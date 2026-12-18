@@ -8,7 +8,7 @@ function mock(fault){
   return ethereum(async(url,options)=>{
     count++
     const {id,method,params}=JSON.parse(options.body)
-    const second=url.includes('llama')
+    const second=!url.includes('publicnode')
     const bad=second?fault:''
     const number=params[0]==='finalized'?(second?'0xa':'0xb'):params[0]
     if(method==='eth_getBalance'||method==='eth_getTransactionCount')assert.equal(params[1],'0xa')

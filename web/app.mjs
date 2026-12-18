@@ -107,6 +107,7 @@ $('#mobile').onchange=e=>{
   if(chosen){active=chosen;select()}
 }
 function tab(review){
+  $("#ethereum").hidden=true;$("#eth").setAttribute("aria-pressed",false)
   $("#station").hidden=true;$("#weather").setAttribute("aria-pressed",false)
   $('.layout').hidden=review
   $('#review').hidden=!review
@@ -139,6 +140,7 @@ $('#checks').onclick=async()=>{
 }
 const city=$('#city'),reading=$('#reading'),read=$('#read')
 $('#weather').onclick=()=>{
+  $("#ethereum").hidden=true
   $('.layout').hidden=$('#review').hidden=true
   $('#station').hidden=false
   for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-pressed',b.id==='weather')
@@ -159,4 +161,34 @@ read.onclick=async()=>{
     reading.replaceChildren(el('strong',d.temperature_c+' °C'),el('p',d.station+' · Observed '+new Date(d.observed_at).toUTCString()),el('p','Retrieved '+new Date(d.retrieved_at).toUTCString()),link)
   }catch{reading.textContent='No recent station reading available. Try again later.'}
   finally{read.disabled=city.disabled=false}
+}
+const address=$('#account'),height=$('#height'),proof=$('#proof'),lookup=$('#lookup')
+$('#eth').onclick=()=>{
+  $('.layout').hidden=$('#review').hidden=$('#station').hidden=true
+  $('#ethereum').hidden=false
+  for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-pressed',b.id==='eth')
+  paint()
+}
+address.oninput=height.oninput=()=>proof.replaceChildren()
+lookup.onclick=async()=>{
+  const block=height.value.trim(),account=address.value.trim()
+  if(!/^0x[0-9a-f]{40}$/i.test(account)||(block&&(!/^\d+$/.test(block)||!Number.isSafeInteger(Number(block))))){
+    proof.textContent='Check the public address and block number.'
+    return
+  }
+  lookup.disabled=height.disabled=address.disabled=true
+  proof.textContent='Comparing finalized records…'
+  try{
+    const response=await fetch('/api/ethereum',{method:'POST',headers:{'content-type':'application/json'},
+      body:JSON.stringify({address:account,chain:1,metric:'balance',block:block?Number(block):'finalized'})})
+    const result=await response.json()
+    if(!response.ok){proof.textContent=result.error;return}
+    const link=el('a','Inspect block on Etherscan')
+    link.href='https://etherscan.io/block/'+result.block
+    link.target='_blank';link.rel='noopener noreferrer'
+    proof.replaceChildren(el('small','Both sources agree'),el('p',result.sources.join(' · ')),el('strong',result.balance_gwei+' Gwei'),
+      el('p','Account nonce '+result.tx_count+' · Block '+result.block),el('p',result.block_hash),
+      el('p','Checked '+new Date(result.checked_at).toUTCString()),link)
+  }catch{proof.textContent='Unable to compare sources. Try again later.'}
+  finally{lookup.disabled=height.disabled=address.disabled=false}
 }

@@ -63,3 +63,10 @@ select{width:100%;font:inherit;color:var(--ink);background:var(--paper);padding:
 #reading strong{font-size:38px}
 #reading a{color:var(--blue);display:inline-block;padding:12px 0}
 @media(max-width:410px){.tabs button{padding-inline:7px}}
+.tabs{flex-wrap:wrap}
+#ethereum label{margin:18px 0;max-width:560px}
+#lookup{background:#2753d6;color:white}
+#proof{margin-top:20px;overflow-wrap:anywhere}
+#proof strong{display:block;font-size:26px}
+#proof a{color:var(--blue);display:inline-block;padding:12px 0}
+@media(max-width:500px){.tabs{display:grid;grid-template-columns:1fr 1fr}}
