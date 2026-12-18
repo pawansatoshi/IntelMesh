@@ -1,0 +1,23 @@
+name: Free MCP discovery
+on: push
+permissions:
+  contents: read
+jobs:
+  discovery:
+    if: contains(github.event.head_commit.message, '[discover]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --prefix "$RUNNER_TEMP/mcp" --ignore-scripts --no-audit --no-fund @telegraphprotocol/telegraph-protocol-mcp@2.4.2
+      - run: node scripts/discover.mjs "$RUNNER_TEMP/mcp/node_modules/@telegraphprotocol/telegraph-protocol-mcp/dist/index.js"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: free-discovery
+          path: discovery.json
+          retention-days: 14
