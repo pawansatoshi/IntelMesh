@@ -22,6 +22,7 @@ jobs:
       - run: python tests/score_regression.py
       - run: python tests/robustness.py
       - run: node tests/crosscheck.mjs && python tests/review_packet.py
+      - run: node tests/named-check.mjs
       - run: python tests/regression_pairs.py | python review.py REGRESSION_VERIFY_GENERAL
       - run: bash scripts/package.sh
       - run: node tests/weather.mjs

@@ -19,3 +19,7 @@ invalid(mock+[mock[0]])
 invalid([dict(mock[0],A='changed')]+mock[1:])
 invalid([dict(mock[0],reason='')]+mock[1:])
 print('PASS review packet isolation, incomplete, altered and duplicate controls')
+named,named_key=build('named')
+assert len(named)==len(named_key)==40
+assert not set(key).intersection(named_key)
+print('PASS named corpus review packet')
