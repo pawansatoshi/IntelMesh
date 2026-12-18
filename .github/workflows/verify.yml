@@ -19,6 +19,10 @@ jobs:
       - run: node --check web/app.mjs && node tests/check.mjs && node tests/http.mjs
       - run: python -m unittest test_review
       - run: node tests/weather.mjs
+      - run: node tests/ethereum.mjs
+      - name: Two public Ethereum reads (opt-in)
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[check-eth]')
+        run: PUBLIC_ETH=yes node tests/ethereum.mjs
       - name: Public NWS sample (explicit opt-in)
         if: github.event_name == 'push' && contains(github.event.head_commit.message, '[check-nws]')
         run: PUBLIC_OBSERVATION=yes node tests/weather.mjs

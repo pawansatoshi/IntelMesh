@@ -1,3 +1,4 @@
+import {ethereum} from "./ethereum.mjs"
 import {weather,locations} from "./weather.mjs"
 import {createServer} from 'node:http'
 import {readFileSync} from 'node:fs'
@@ -7,7 +8,7 @@ import {matches} from './web/evaluate.mjs'
 
 const assets=new Map(['index.html','app.mjs','style.css','core.mjs','evaluate.mjs','references.jsonl'].map(name=>
   ['/'+name,readFileSync(new URL('./web/'+name,import.meta.url))]))
-export function server(observe=weather()){
+export function server(observe=weather(),verify=ethereum()){
   return createServer({requestTimeout:10000,headersTimeout:5000},async(req,res)=>{
     const path=req.url==='/'?'/index.html':req.url
     const send=(status,data,type='application/json')=>{
@@ -27,7 +28,7 @@ export function server(observe=weather()){
       if(path==='/api/tools')return send(200,catalog.map(({fn,...item})=>item))
       if(assets.has(path))return send(200,assets.get(path),path.endsWith('jsonl')?'application/x-ndjson':path.endsWith('html')?'text/html':path.endsWith('css')?'text/css':'text/javascript')
     }
-    if(req.method!=='POST'||!['/api/run','/api/evaluate'].includes(path))return send(404,{error:'Unknown route'})
+    if(req.method!=='POST'||!['/api/run','/api/evaluate','/api/ethereum'].includes(path))return send(404,{error:'Unknown route'})
     if(req.headers['content-type']?.split(';')[0]!=='application/json')return send(415,{error:'Send JSON'})
     try{
       let size=0
@@ -38,6 +39,10 @@ export function server(observe=weather()){
         chunks.push(chunk)
       }
       const body=JSON.parse(Buffer.concat(chunks).toString())
+      if(path==='/api/ethereum'){
+        try{return send(200,await verify(body))}
+        catch(e){return send(e.status||503,{error:({400:'Invalid chain, address, block or metric',409:'Conflicting or unfinalized evidence',429:'Please wait before retrying'})[e.status]||'Two-source check unavailable'})}
+      }
       if(path==='/api/run')return send(200,{mode:'local',tool:body.tool,output:run(body.tool,body.input)})
       if(!Object.hasOwn(body,'reference')||!Object.hasOwn(body,'candidate')||!['labels','exact','numeric'].includes(body.policy))throw Error()
       return send(200,{mode:'local',matches:matches(body.reference,body.candidate,body.policy)})
