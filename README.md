@@ -48,3 +48,15 @@ PUBLIC_OBSERVATION=yes node tests/weather.mjs
 The last command explicitly opts into a single Boston observation. CI uses fixtures unless the push head message contains the bracketed check-nws marker. Only Boston, Chicago, Denver, New York, San Francisco and Seattle are supported. Readings are station measurements, possibly outside city centers. Observe the displayed timestamp. A 90-minute freshness gate, a five-minute cache bounded by the freshness window, coalesced requests and a two-minute cooldown after HTTP 429 limit traffic. Errors never substitute sample values. No availability or suitability for safety-critical use is claimed.
 
 The [draft miner mapping](docs/weather.template.yaml) follows the [published YAML format](https://github.com/telegraphprotocol/telegraph-docs/blob/main/miners/yaml-config.md) for WEATHER_CHECK_TEMPERATURE. This deterministic capability is a local candidate only. It requires live schema validation, coverage and accuracy checks, an unused numeric ID and authorized hosting before any registration. Do not expose the loopback server publicly.
+
+## Ethereum cross-check
+The Ethereum tab makes a read-only request on demand. Use public data only. Two remote providers receive the address and height. The default is the WETH contract. No wallet connection is used.
+
+```sh
+node tests/ethereum.mjs
+curl -H 'Content-Type: application/json' -d '{"chain":1,"address":"0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2","block":"finalized","metric":"balance"}' http://127.0.0.1:8765/api/ethereum
+```
+
+Use a nonnegative integer height or finalized. Both balance and tx_count requests return the account nonce and exact decimal Gwei string. Nonce is not a count of all transfers. The service checks chain ID 1, chooses the lower finalized height unless a specific earlier block was requested, then compares hash, native balance and nonce at that height. It uses PublicNode and dRPC, with LlamaRPC as a fallback during head discovery. Disagreement fails closed. A 30-second single-result cache and a five-second query interval bound traffic. Public RPCs may lack archive state, lag or share infrastructure. Agreement does not prove state inclusion or endpoint independence. Avoid use for financial decisions.
+
+The local route targets the published ONCHAIN_METRIC_VERIFY_GENERAL fields. Live type, mapping and registration checks remain pending. See [Ethereum JSON-RPC methods](https://ethereum.org/en/developers/docs/apis/json-rpc/). Set PUBLIC_ETH=yes for the optional network test. CI only opts in for push subjects containing the bracketed check-eth marker.

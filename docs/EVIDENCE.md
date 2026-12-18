@@ -18,3 +18,11 @@ Next gate is live schema verification and licensed sensor data with independent 
 
 ## Public observation smoke test
 [GitHub job 155137569439](https://github.com/pawansatoshi/IntelMesh/actions/runs/50295938046/job/155137569439) ran the opt-in GET against the local service at commit 17a1e034293fe312bb90ab2d98d57a6db26cc1e1. It returned KBOS 1 °C, observed 2026-12-18T12:05:00Z and retrieved 2026-12-18T12:32:32.263Z from https://api.weather.gov/stations/KBOS/observations/latest. The URL rolls forward. This is a historical sample, one station and one successful request. It demonstrates source connectivity through a GitHub runner only. UI tests use mocked responses to cover zero and unavailability. Independent comparison, all-city coverage, routing, MCP and admission remain unverified.
+
+## Ethereum mainnet read
+[Initial run](https://github.com/pawansatoshi/IntelMesh/actions/runs/50296729324) returned 503 without a balance. After revising source selection, [run 50296904830](https://github.com/pawansatoshi/IntelMesh/actions/runs/50296904830) at 0be6f69dd1eea063a95e84f197e2e2ab19284adf passed. PublicNode and dRPC agreed at 2026-12-18T12:38:29.094Z for WETH 0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2.
+
+- Block 26657193, hash 0x951b5058ff64a53c408dbd87345a1fbcf8842ff4f9bec1f0f31b137a5d73e3d5
+- Native balance 2166755883773299.542079342 Gwei, account nonce 1
+- Replay the README request with block set to integer 26657193. Archive availability varies.
+- This single agreement demonstrates live data access only. Failure cases and Chromium UI checks use synthetic fixtures. No network admission, wallet or payment actions.

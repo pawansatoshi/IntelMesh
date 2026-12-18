@@ -9,6 +9,7 @@ function mock(fault){
     count++
     const {id,method,params}=JSON.parse(options.body)
     const second=!url.includes('publicnode')
+    if(fault==="offline" && url.includes("drpc"))throw new TypeError("offline")
     const bad=second?fault:''
     const number=params[0]==='finalized'?(second?'0xa':'0xb'):params[0]
     if(method==='eth_getBalance'||method==='eth_getTransactionCount')assert.equal(params[1],'0xa')
@@ -35,6 +36,7 @@ now+=31000
 assert.equal((await test({...input,block:10})).block,10)
 await assert.rejects(mock()({...input,block:11}),{status:409})
 for(const f of ['chain','hash','value','nonce','id','limit'])await assert.rejects(mock(f)(input))
+assert.deepEqual((await mock("offline")(input)).sources,["https://ethereum-rpc.publicnode.com","https://eth.llamarpc.com"])
 const live=process.env.PUBLIC_ETH==='yes'
 const s=server(undefined,live?undefined:mock()).listen(0,'127.0.0.1')
 await once(s,'listening')
