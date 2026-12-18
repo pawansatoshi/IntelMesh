@@ -25,9 +25,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
       - name: Split and check before fetching weights
         run: |
-          python tests/named_reports.py pairs
+          python tests/transitions.py pairs
           python -m pip install numpy==2.3.5
           python kit/float_runtime/train_adapter.py --intent REGRESSION_VERIFY --data pairs/train.jsonl --check-data
       - name: CPU dependencies
@@ -42,7 +45,7 @@ jobs:
           for file in config.json model.safetensors tokenizer.json; do
             curl --proto '=https' --proto-redir '=https' -fsSL --retry 2 --max-time 180 "$url/$file" -o "foundation/training-base/$file"
           done
-      - name: Train one epoch and compare frozen test split
+      - name: Train up to two epochs and compare frozen test split
         working-directory: kit
         run: PYTHONPATH=. python -u ../packages/evaluators/experiment.py
       - uses: actions/upload-artifact@v4
@@ -50,6 +53,14 @@ jobs:
           name: regression-comparison
           path: kit/runs/comparison.json
           retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: hashFiles('kit/runs/eligible-for-smoke') != ''
+        with:
+          name: synthetic-peft-checkpoint
+          path: |
+            kit/runs/adapter/adapter_config.json
+            kit/runs/adapter/adapter_model.safetensors
+          retention-days: 7
       - uses: actions/setup-go@v5
         if: hashFiles('kit/runs/eligible-for-smoke') != ''
         with:
