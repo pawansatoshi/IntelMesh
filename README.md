@@ -88,3 +88,7 @@ Run `node tests/preflight.mjs` with Node 24 for an offline HTTP rehearsal. The s
 ## Phase 7
 
 See [regression scoring and provider evidence](docs/PHASE7.md) and the [machine-readable checkpoint](docs/phase7-ledger.json). The CPU experiment is opt-in. Routine verification runs synthetic checks without downloading model weights.
+
+## Phase 8
+
+[Controlled regression experiments](docs/PHASE8.md) cover numerical transitions, paired model comparisons, real workflow history and offline review. Both experiments tied the foundation on held-out accuracy. [Catalog compatibility](docs/CATALOG-QUESTION.md) remains unresolved. No adapter was promoted.
