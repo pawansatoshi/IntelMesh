@@ -1,0 +1,70 @@
+name: Regression evaluator experiment
+on: push
+permissions:
+  contents: read
+jobs:
+  compare:
+    if: github.ref == 'refs/heads/feat/science-workbench' && contains(github.event.head_commit.message, '[experiment]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+      HF_HUB_OFFLINE: '1'
+      TOKENIZERS_PARALLELISM: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: telegraphprotocol/telegraph-wasm-baseline
+          ref: 702b82c89e62d7811e9764179a8ab7d2333a083a
+          path: kit
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Split and check before fetching weights
+        run: |
+          python tests/splits.py pairs
+          python -m pip install numpy==2.3.5
+          python kit/float_runtime/train_adapter.py --intent REGRESSION_VERIFY --data pairs/train.jsonl --check-data
+      - name: CPU dependencies
+        run: |
+          python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r kit/requirements.txt
+      - name: Fetch training files only
+        working-directory: kit
+        run: |
+          mkdir -p foundation/training-base
+          url=https://github.com/telegraphprotocol/telegraph-foundation/releases/download/minicheck-deberta-v3-large-512-with-ref-v1-with-training-base
+          for file in config.json model.safetensors tokenizer.json; do
+            curl --proto '=https' --proto-redir '=https' -fsSL --retry 2 --max-time 180 "$url/$file" -o "foundation/training-base/$file"
+          done
+      - name: Train one epoch and compare frozen test split
+        working-directory: kit
+        run: PYTHONPATH=. python -u ../packages/evaluators/experiment.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: regression-comparison
+          path: kit/runs/comparison.json
+          retention-days: 14
+      - uses: actions/setup-go@v5
+        if: hashFiles('kit/runs/eligible-for-smoke') != ''
+        with:
+          go-version-file: kit/go.mod
+          cache: false
+      - name: Export and repeat WASM scoring only after improvement
+        if: hashFiles('kit/runs/eligible-for-smoke') != ''
+        working-directory: kit
+        run: |
+          bash scripts/download-foundation.sh foundation
+          python tools/minicheck/export_adapter.py --peft runs/adapter --intent REGRESSION_VERIFY --class judgment --manifest foundation/foundation.json --max-tokens 512 --out runs/regression.safetensors
+          go run ./cmd/adapterbuild lora --intent REGRESSION_VERIFY --package runs/regression.safetensors --foundation foundation/foundation.json --score --engine foundation/foundation_engine.wasm --engine-hash 7927d9c857e575ac21b3f2a7b6d5b2fa0d1af8f2c8dd68ef75078ff56ef9a5e8
+      - uses: actions/upload-artifact@v4
+        if: hashFiles('kit/runs/eligible-for-smoke') != ''
+        with:
+          name: unsigned-synthetic-experiment
+          path: kit/runs/regression.safetensors
+          retention-days: 14

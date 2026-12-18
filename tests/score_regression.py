@@ -17,13 +17,14 @@ def verify(prompt,answer):
     return (int(n)==len(new) and sorted(unpack(failures))==sorted(current)
             and sorted(unpack(changed))==sorted(new))
 
-seen=set()
-baseline=0
-for row in rows():
-    p=row['prompt']
-    assert p not in seen
-    seen.add(p)
-    assert verify(p,row['chosen'])
-    assert not verify(p,row['rejected'])
-    baseline+=1 if len(row['chosen'])>len(row['rejected']) else 0.5 if len(row['chosen'])==len(row['rejected']) else 0
-print('Synthetic regression pairs',len(seen),'correct, longer-answer baseline',baseline,'with half-credit ties')
+if __name__=="__main__":
+    seen=set()
+    baseline=0
+    for row in rows():
+        p=row['prompt']
+        assert p not in seen
+        seen.add(p)
+        assert verify(p,row['chosen'])
+        assert not verify(p,row['rejected'])
+        baseline+=1 if len(row['chosen'])>len(row['rejected']) else 0.5 if len(row['chosen'])==len(row['rejected']) else 0
+    print('Synthetic regression pairs',len(seen),'correct, longer-answer baseline',baseline,'with half-credit ties')
