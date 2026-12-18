@@ -1,0 +1,83 @@
+{
+  "version": "1",
+  "kind": "miner",
+  "id": "REPLACE_WITH_UNUSED_INTEGER",
+  "slug": "intelmesh-ecb-conversion",
+  "name": "IntelMesh ECB conversion",
+  "base_url": "https://intelmesh.invalid",
+  "auth": {
+    "type": "none"
+  },
+  "endpoints": [
+    {
+      "path": "/api/convert",
+      "external_path": "/api/convert",
+      "method": "GET",
+      "description": "Daily ECB reference conversion. Publication can lag the present market.",
+      "intents": [
+        "CURRENCY_EXCHANGE_CONVERT"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "from_currency",
+              "type": "string",
+              "description": "Currency code to convert from, e.g. USD",
+              "intents": [
+                "*"
+              ]
+            },
+            {
+              "name": "to_currency",
+              "type": "string",
+              "description": "Currency code to convert into, e.g. EUR",
+              "intents": [
+                "*"
+              ]
+            }
+          ],
+          "optional": [
+            {
+              "name": "amount",
+              "type": "number",
+              "description": "Amount to convert, in the source currency",
+              "intents": [
+                "*"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "CURRENCY_EXCHANGE_CONVERT"
+    ]
+  },
+  "intent_mapping": {
+    "CURRENCY_EXCHANGE_CONVERT": {
+      "endpoint": "/api/convert",
+      "input": {
+        "from_currency": {
+          "from": "from_currency",
+          "how": "Uppercase code"
+        },
+        "to_currency": {
+          "from": "to_currency",
+          "how": "Uppercase code"
+        },
+        "amount": {
+          "from": "amount",
+          "how": "Decimal source amount, default 1"
+        }
+      },
+      "output": {
+        "converted_amount": {
+          "path": "converted_amount"
+        }
+      }
+    }
+  }
+}

@@ -26,3 +26,8 @@ Next gate is live schema verification and licensed sensor data with independent 
 - Native balance 2166755883773299.542079342 Gwei, account nonce 1
 - Replay the README request with block set to integer 26657193. Archive availability varies.
 - This single agreement demonstrates live data access only. Failure cases and Chromium UI checks use synthetic fixtures. No network admission, wallet or payment actions.
+
+## Phase 4 · 18 December 2026
+[Live market coverage run](https://github.com/pawansatoshi/IntelMesh/actions/runs/50297847199) at 9512e51c8cf5a5e806289777c5916e9c9c520972 returned HTTP 200 for BTC, ETH, SOL, XRP and BNB, and for USD 100 to INR, EUR, GBP and JPY. The samples were taken at 12:44 UTC. ECB data was dated 17 December. This demonstrates availability on one runner and does not measure cross-source accuracy. No price history or user data is included in the release.
+
+The public intent endpoints returned active deterministic families. Published comparator tolerances were 100 basis points for crypto and 50 for conversion. Live counts were 70 and 28 miners respectively, without independent verification of competitor claims. Currency conversion had no on-chain decimal specification. No routed calls or network scoring were performed. Future work requires a contemporaneous independent benchmark and a licensed public serving arrangement. UI screenshots use fixtures.

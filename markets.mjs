@@ -36,11 +36,13 @@ export function markets(request=fetch,clock=Date.now){
       return {...await read('https://api.exchange.coinbase.com/products/'+symbol+'-USD/ticker',(raw,now)=>{
         const {price,time}=JSON.parse(raw),t=Date.parse(time)
         check(typeof time==='string'&&time.endsWith('Z')&&now>=t&&now-t<120000,503)
-        return {data:{symbol,price_usd:decimal(price),observed_at:time},until:Math.min(t+120000,now+15000)}
+        const price_usd=decimal(price)
+        check(price_usd>=0.000001&&price_usd<=10000000)
+        return {data:{symbol,price_usd,observed_at:time},until:Math.min(t+120000,now+15000)}
       })}
     }
-    const from=q.get('from_currency'),to=q.get('to_currency'),s=q.get('amount')
-    check(path==='/api/convert'&&q.size===3&&[from,to].every(v=>v&&/^[A-Z]{3}$/.test(v))&&from!==to&&
+    const from=q.get('from_currency'),to=q.get('to_currency'),s=q.get('amount')??'1'
+    check(path==='/api/convert'&&q.size===(q.has("amount")?3:2)&&[from,to].every(v=>v&&/^[A-Z]{3}$/.test(v))&&from!==to&&
       s&&/^\d{1,9}(?:\.\d{1,6})?$/.test(s)&&Number(s)>0,400)
     const {rates,...meta}=await read(ecb,(xml,now)=>{
       const date=xml.match(/<Cube\s+time=['"](\d{4}-\d\d-\d\d)['"]>/)?.[1],t=Date.parse(date)
@@ -55,6 +57,8 @@ export function markets(request=fetch,clock=Date.now){
     })
     check(rates.has(from)&&rates.has(to),400)
     const rate=rates.get(to)/rates.get(from)
-    return {...meta,from_currency:from,to_currency:to,amount:Number(s),rate,converted_amount:Number(s)*rate}
+    const converted_amount=Number(s)*rate
+    check(converted_amount>=0.01&&converted_amount<=100000000,400)
+    return {...meta,from_currency:from,to_currency:to,amount:Number(s),rate,converted_amount}
   }
 }

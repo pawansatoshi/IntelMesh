@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -euo pipefail
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+files=(server.mjs weather.mjs ethereum.mjs markets.mjs web/{app,core,evaluate}.mjs web/{index.html,style.css,references.jsonl})
+tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner -czf "$work/intelmesh.tar.gz" "${files[@]}"
+mkdir "$work/test"
+tar -xzf "$work/intelmesh.tar.gz" -C "$work/test"
+(
+  cd "$work/test"
+  node --input-type=module <<'JS'
+import {server} from './server.mjs'
+import assert from 'node:assert/strict'
+import {once} from 'node:events'
+const app=server().listen(0,'127.0.0.1')
+await once(app,'listening')
+try {
+  const url='http://127.0.0.1:'+app.address().port
+  for(const path of ['/','/style.css','/app.mjs','/core.mjs','/evaluate.mjs','/references.jsonl','/api/tools']){
+    const r=await fetch(url+path)
+    assert(r.ok && (await r.text()).length>0)
+  }
+  assert.equal((await fetch(url+'/private/')).status,404)
+} finally {app.close()}
+JS
+)
+mkdir -p dist
+mv "$work/intelmesh.tar.gz" dist/
+(cd dist && sha256sum intelmesh.tar.gz > SHA256SUMS && sha256sum -c SHA256SUMS)

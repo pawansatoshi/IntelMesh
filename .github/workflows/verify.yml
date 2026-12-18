@@ -18,6 +18,8 @@ jobs:
           python-version: '3.12'
       - run: node --check web/app.mjs && node tests/check.mjs && node tests/http.mjs
       - run: python -m unittest test_review
+      - run: python tests/qualification.py --test
+      - run: bash scripts/package.sh
       - run: node tests/weather.mjs
       - run: node tests/ethereum.mjs
       - run: node tests/markets.mjs
@@ -42,3 +44,8 @@ jobs:
           name: synthetic-workspace
           path: /tmp/intel*.png
           retention-days: 3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: intelmesh-local-runtime
+          path: dist/
+          retention-days: 14
