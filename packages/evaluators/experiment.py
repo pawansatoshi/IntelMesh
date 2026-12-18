@@ -4,7 +4,7 @@ from pathlib import Path
 from float_runtime import train_adapter as kit
 
 base = kit.TRAINING_BASE_DIR
-hp = kit.Hyperparams(batch_size=2, grad_accum=4, epochs=1, grad_checkpointing=False)
+hp = kit.Hyperparams(batch_size=2, grad_accum=2, epochs=1, grad_checkpointing=False)
 train, valid, test = (kit.read_pairs_jsonl('../pairs/'+s+'.jsonl') for s in ['train','validation','test'])
 gate = kit.gate_dataset(train,hp)
 print(kit.format_gate(gate),flush=True)

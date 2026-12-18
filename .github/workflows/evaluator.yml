@@ -27,7 +27,7 @@ jobs:
           python-version: '3.12'
       - name: Split and check before fetching weights
         run: |
-          python tests/splits.py pairs
+          python tests/named_reports.py pairs
           python -m pip install numpy==2.3.5
           python kit/float_runtime/train_adapter.py --intent REGRESSION_VERIFY --data pairs/train.jsonl --check-data
       - name: CPU dependencies
