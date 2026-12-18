@@ -81,3 +81,6 @@ select{width:100%;font:inherit;color:var(--ink);background:var(--paper);padding:
 .quote-grid strong{display:block;font-size:26px;letter-spacing:-.03em}
 .quote-grid a{color:var(--blue);display:inline-block;padding-top:12px}
 @media(max-width:500px){#markets{grid-column:1/-1}.quote-grid section{padding:14px}.pair select{padding:8px}}
+#lab button{background:#2753d6;color:white}
+#lab a{display:block}
+@media(max-width:500px){#markets{grid-column:auto}}

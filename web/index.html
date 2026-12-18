@@ -7,7 +7,18 @@
 <header><div><strong><i></i>IntelMesh</strong><span>Local workspace</span><button id="theme">Dark mode</button></div></header>
 <main>
 <section class="hero"><canvas aria-hidden="true" id="mesh"></canvas><div><h1>Analysis studio</h1><p>Explore calculations and inspect the evidence behind each result.</p></div></section>
-<div class="tabs"><button id="studio" aria-pressed="true">Workspace</button><button id="checks" aria-pressed="false">Checks</button><button id="weather" aria-pressed="false">Weather</button><button id="eth" aria-pressed="false">Ethereum</button><button id="markets" aria-pressed="false">Markets</button></div>
+<div class="tabs"><button id="studio" aria-pressed="true">Workspace</button><button id="checks" aria-pressed="false">Checks</button><button id="weather" aria-pressed="false">Weather</button><button id="eth" aria-pressed="false">Ethereum</button><button id="markets" aria-pressed="false">Markets</button><button id="research" aria-pressed="false">Research</button></div>
+<article id="lab" hidden>
+<small>Research desk</small><h2>Public sources</h2>
+<div class="quote-grid">
+<section id="papers"><h3>Find papers</h3><p>Crossref receives your search terms. Use public topics only.</p>
+<label>Topic<input maxlength="180" id="topic" value="solar cell efficiency"></label>
+<button>Search Crossref</button><div role="status"></div></section>
+<section id="forecast"><h3>Hourly outlook</h3><p>US National Weather Service forecast from the next full hour.</p>
+<div class="pair"><label>City<select id="place"><option>Boston</option><option>Chicago</option><option>Seattle</option></select></label>
+<label>Hours<select id="window"><option>6</option><option>12</option><option selected>24</option></select></label></div>
+<button>Get forecast</button><div role="status"></div></section>
+</div></article>
 <article id="quotes" hidden>
 <small>Public market data</small>
 <h2>Market reference</h2>

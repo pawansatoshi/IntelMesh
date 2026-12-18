@@ -237,3 +237,47 @@ async function quote(spot){
 }
 $('#refresh').onclick=()=>quote(true)
 $('#convert').onclick=()=>quote(false)
+$('.tabs').addEventListener('click',event=>{
+  if(event.target.id!=='research'){
+    $('#lab').hidden=true
+    $('#research').setAttribute('aria-pressed',false)
+    return
+  }
+  for(const sel of ['.layout','#review','#station','#ethereum','#quotes'])$(sel).hidden=true
+  $('#lab').hidden=false
+  for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-pressed',b.id==='research')
+  paint()
+})
+for(const name of ['papers','forecast']){
+  const panel=$('#'+name),out=panel.querySelector('[role=status]')
+  const fields=panel.querySelectorAll('button,input,select')
+  panel.oninput=()=>out.replaceChildren()
+  panel.querySelector('button').onclick=async()=>{
+    const papers=name==='papers'
+    const q=new URLSearchParams(papers?{query:$('#topic').value.trim()}:{location:$('#place').value,window_hours:$('#window').value})
+    fields.forEach(x=>x.disabled=true)
+    out.textContent='Fetching source…'
+    try{
+      const r=await fetch('/api/'+name+'?'+q)
+      const d=await r.json()
+      if(!r.ok){out.textContent=d.error;return}
+      out.replaceChildren()
+      function link(label,url){
+        const a=el('a',label)
+        a.href=url;a.target='_blank';a.rel='noopener noreferrer';out.append(a)
+      }
+      if(papers){
+        out.append(el('p',d.total_matches+' matches · '+d.brief))
+        d.dois.forEach((doi,i)=>link(d.paper_titles[i], 'https://doi.org/'+doi.split('/').map(encodeURIComponent).join('/')))
+      }else{
+        out.append(el('strong',d.temp_min_c.toFixed(1)+' – '+d.temp_max_c.toFixed(1)+' °C'),
+          el('p',d.condition),el('p','Peak hourly precipitation chance '+d.precipitation_probability_pct+'%'),
+          el('p',d.window_hours+' hours from '+new Date(d.when).toUTCString()),
+          el('p','Issued '+new Date(d.issued_at).toUTCString()))
+      }
+      out.append(el('p','Retrieved '+new Date(d.retrieved_at).toUTCString()))
+      link('View source data',d.source)
+    }catch{out.textContent='Source unavailable. Try again later.'}
+    finally{fields.forEach(x=>x.disabled=false)}
+  }
+}

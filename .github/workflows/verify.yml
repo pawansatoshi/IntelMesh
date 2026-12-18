@@ -19,6 +19,8 @@ jobs:
       - run: node --check web/app.mjs && node tests/check.mjs && node tests/http.mjs
       - run: python -m unittest test_review
       - run: python tests/qualification.py --test
+      - run: python tests/score_regression.py
+      - run: python tests/regression_pairs.py | python review.py REGRESSION_VERIFY_GENERAL
       - run: bash scripts/package.sh
       - run: node tests/weather.mjs
       - run: node tests/ethereum.mjs

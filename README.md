@@ -69,3 +69,12 @@ Open Markets in the local dashboard. Prices use the [Coinbase Exchange ticker](h
 - Run `node tests/markets.mjs` offline. `PUBLIC_MARKETS=yes node tests/markets.mjs` explicitly fetches market samples. `node tests/catalog.mjs` reads public metadata. The check-markets push marker opts into both in CI.
 
 [Field snapshots](docs/market-contracts.json) were recorded on 18 December 2026 from devnode engine/v1/intents for CRYPTO_PRICE_USD and CURRENCY_EXCHANGE_CONVERT. [Price](docs/price.template.yaml) and [conversion](docs/conversion.template.yaml) drafts use JSON syntax valid in YAML. They deliberately contain unusable registration placeholders. Tests check field mapping only. Currency inputs are a bounded subset of the published numeric domain. No claim of validation by the protocol. Both families have built-in deterministic scoring and do not accept new evaluator adapters. See [release rehearsal and paired accuracy checks](docs/OPERATIONS.md).
+
+## Research
+Open Research to look up Crossref records or inspect hourly NWS forecasts. The browser sends terms to the local server, which forwards them to Crossref. Use public queries only. No API key is required. Output includes source URLs and retrieval times.
+
+- GET /api/papers?query=solar+cell+efficiency returns up to five bibliographic matches with DOI and title. Counts are Crossref's search totals. Search results are metadata, with no assessment of article validity or peer review.
+- GET /api/forecast?location=Boston&window_hours=12 accepts Boston, Seattle or Chicago. The default is 24 hours. The service supports 1–96 complete future hours within the published 1–240 hour domain. It uses UTC from the next whole hour and reports the highest hourly precipitation probability. Incomplete grids and forecasts issued over 12 hours ago are rejected. This is a research tool and should not guide safety decisions.
+- Requests use fixed origins, single-flight caching, a one-second upstream interval and cooldown after rate limits. Cached searches last five minutes. Forecasts also expire at their start hour.
+- Run node tests/research.mjs locally. PUBLIC_RESEARCH=yes enables two public HTTP checks. The bracketed research push marker opts in to CI. The benchmark marker triggers tests/benchmark.mjs. Both are off by default.
+- [Phase 5 evidence and evaluator instructions](docs/PHASE5.md) · [Published field snapshots](docs/research-contracts.json)
