@@ -1,0 +1,352 @@
+{
+  "manifest_version": 1,
+  "submitted": false,
+  "officially_admitted": false,
+  "human_reviews": 0,
+  "kit": "702b82c89e62d7811e9764179a8ab7d2333a083a",
+  "observations": [
+    {
+      "run_id": 50340369017,
+      "commit": "81f3e66f1d2bcf7dc062d0d7564492aeb8fa123e",
+      "utc": "2026-12-18T16:46:10Z",
+      "conclusion": "success",
+      "scope": "Synthetic flag reports, PyTorch CPU",
+      "commands": [
+        "python tests/splits.py pairs",
+        "cd kit && PYTHONPATH=. python -u ../packages/evaluators/experiment.py"
+      ],
+      "notes": "Training completed, quality gate failed. No export.",
+      "foundation": {
+        "n_eval": 39,
+        "pairwise_accuracy": 0.5385,
+        "val_loss": 0.908809,
+        "length_baseline": 0.5641,
+        "beats_length_baseline": false,
+        "verdict": "FAIL",
+        "negative_memorisation": 0,
+        "fail_reason": "accuracy 0.5385 is below --gate-min-acc 0.65"
+      },
+      "candidate": {
+        "n_eval": 39,
+        "pairwise_accuracy": 0.5897,
+        "val_loss": 0.863251,
+        "length_baseline": 0.5641,
+        "beats_length_baseline": false,
+        "verdict": "FAIL",
+        "negative_memorisation": 0,
+        "fail_reason": "accuracy 0.5897 is below --gate-min-acc 0.65"
+      }
+    },
+    {
+      "run_id": 50340597520,
+      "commit": "21532806bf659f418f1528418bd47c591ad83cda",
+      "utc": "2026-12-18T16:40:46Z",
+      "conclusion": "failure",
+      "scope": "Live benchmark",
+      "commands": [
+        "node tests/benchmark.mjs"
+      ],
+      "notes": "Five crypto comparisons, no same-date FX reference. Failed as recorded."
+    },
+    {
+      "run_id": 50340915401,
+      "commit": "c8e5bb6aa19330087c991870ab73419216d6f491",
+      "utc": "2026-12-18T16:42:39Z",
+      "conclusion": "failure",
+      "scope": "Public observations with local historical FX replay",
+      "commands": [
+        "PUBLIC_RESEARCH=yes node tests/research.mjs",
+        "node tests/benchmark.mjs",
+        "PUBLIC_ETH=yes node tests/ethereum.mjs",
+        "PUBLIC_OBSERVATION=yes node tests/weather.mjs"
+      ],
+      "notes": "Live checks passed. Later UI step failed due to Python module shadowing. FX uses 17 December historical fixing only.",
+      "pairs": [
+        {
+          "key": "BTC",
+          "value": 45587.6,
+          "reference": 45582.43,
+          "bps": 1.1342089484922546,
+          "limit": 100,
+          "within": true,
+          "source": "https://www.bitstamp.net/api/v2/ticker/btcusd/",
+          "as_of": "2026-12-18T16:42:19.296392198Z",
+          "delta_ms": 704
+        },
+        {
+          "key": "ETH",
+          "value": 1498.5,
+          "reference": 1497.54,
+          "bps": 6.410513241716931,
+          "limit": 100,
+          "within": true,
+          "source": "https://www.bitstamp.net/api/v2/ticker/ethusd/",
+          "as_of": "2026-12-18T16:42:19.602766444Z",
+          "delta_ms": 398
+        },
+        {
+          "key": "SOL",
+          "value": 56.85,
+          "reference": 56.804,
+          "bps": 8.09802126610748,
+          "limit": 100,
+          "within": true,
+          "source": "https://www.bitstamp.net/api/v2/ticker/solusd/",
+          "as_of": "2026-12-18T16:42:18.379502779Z",
+          "delta_ms": 1621
+        },
+        {
+          "key": "XRP",
+          "value": 0.7679,
+          "reference": 0.7669,
+          "bps": 13.039509714434239,
+          "limit": 100,
+          "within": true,
+          "source": "https://www.bitstamp.net/api/v2/ticker/xrpusd/",
+          "as_of": "2026-12-18T16:42:18.253105671Z",
+          "delta_ms": 1747
+        },
+        {
+          "key": "BNB",
+          "value": 442.08,
+          "reference": 441.21,
+          "bps": 19.71850139389497,
+          "limit": 100,
+          "within": true,
+          "source": "https://www.bitstamp.net/api/v2/ticker/bnbusd/",
+          "as_of": "2026-12-18T16:42:08.014671065Z",
+          "delta_ms": 11986
+        },
+        {
+          "key": "EUR",
+          "value": 93.36196433572962,
+          "reference": 93.35185424473447,
+          "bps": 1.0830091246671891,
+          "limit": 50,
+          "within": true,
+          "source": "https://www.bankofcanada.ca/valet/observations/FXUSDCAD,FXEURCAD,FXGBPCAD,FXJPYCAD,FXINRCAD/json?recent=7",
+          "as_of": "2026-12-17",
+          "mode": "historical replay",
+          "ecb": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist-90d.xml"
+        },
+        {
+          "key": "GBP",
+          "value": 78.28213985622257,
+          "reference": 78.32285342584562,
+          "bps": 5.198172416126523,
+          "limit": 50,
+          "within": true,
+          "source": "https://www.bankofcanada.ca/valet/observations/FXUSDCAD,FXEURCAD,FXGBPCAD,FXJPYCAD,FXINRCAD/json?recent=7",
+          "as_of": "2026-12-17",
+          "mode": "historical replay",
+          "ecb": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist-90d.xml"
+        },
+        {
+          "key": "JPY",
+          "value": 16118.94314256372,
+          "reference": 16144.134078212292,
+          "bps": 15.603770091682234,
+          "limit": 50,
+          "within": true,
+          "source": "https://www.bankofcanada.ca/valet/observations/FXUSDCAD,FXEURCAD,FXGBPCAD,FXJPYCAD,FXINRCAD/json?recent=7",
+          "as_of": "2026-12-17",
+          "mode": "historical replay",
+          "ecb": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist-90d.xml"
+        },
+        {
+          "key": "INR",
+          "value": 9230.137242087576,
+          "reference": 9226.69220945083,
+          "bps": 3.7337678103299687,
+          "limit": 50,
+          "within": true,
+          "source": "https://www.bankofcanada.ca/valet/observations/FXUSDCAD,FXEURCAD,FXGBPCAD,FXJPYCAD,FXINRCAD/json?recent=7",
+          "as_of": "2026-12-17",
+          "mode": "historical replay",
+          "ecb": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist-90d.xml"
+        }
+      ]
+    },
+    {
+      "run_id": 50341144848,
+      "commit": "b4deb25e837ec8b6f6fb4eae147352522fbf0fd0",
+      "utc": "2026-12-18T16:44:44Z",
+      "conclusion": "success",
+      "scope": "Offline regression and Chromium verification",
+      "commands": [
+        "node tests/crosscheck.mjs",
+        "python tests/robustness.py",
+        "python tests/ui.py",
+        "STATIC_PREVIEW=yes python tests/ui.py"
+      ],
+      "notes": "Synthetic examples, 5 viewport sizes per UI, no physical devices.",
+      "controls": {
+        "flags": 120,
+        "perturbations": 1200,
+        "reference_cases": 300,
+        "widths": [
+          360,
+          390,
+          768,
+          1024,
+          1440
+        ]
+      }
+    },
+    {
+      "run_id": 50342153099,
+      "commit": "cf5517186e3634a7bd9a211a57a096d6dc8895a3",
+      "utc": "2026-12-18T16:50:09Z",
+      "conclusion": "success",
+      "scope": "Public provider checks, offline label audit, Chromium at five widths",
+      "commands": [
+        "node tests/named-check.mjs",
+        "PUBLIC_RESEARCH=yes node tests/research.mjs",
+        "node tests/benchmark.mjs",
+        "PUBLIC_ETH=yes node tests/ethereum.mjs",
+        "PUBLIC_OBSERVATION=yes node tests/weather.mjs",
+        "python tests/ui.py",
+        "STATIC_PREVIEW=yes python tests/ui.py"
+      ],
+      "notes": "Five live ticker comparisons and four historical comparisons using the same December 17 rates as before. No December 18 Bank of Canada match. Ethereum exact endpoint only.",
+      "pairs": [
+        {
+          "key": "BTC",
+          "value": 45747.51,
+          "reference": 45724.44,
+          "bps": 5.045441781243998,
+          "limit": 100,
+          "within": true,
+          "source": "https://www.bitstamp.net/api/v2/ticker/btcusd/",
+          "as_of": "2026-12-18T16:48:51.919901679Z",
+          "delta_ms": 81
+        },
+        {
+          "key": "ETH",
+          "value": 1507.56,
+          "reference": 1506.95,
+          "bps": 4.047911344104982,
+          "limit": 100,
+          "within": true,
+          "source": "https://www.bitstamp.net/api/v2/ticker/ethusd/",
+          "as_of": "2026-12-18T16:48:52.329411818Z",
+          "delta_ms": 1329
+        },
+        {
+          "key": "SOL",
+          "value": 57.19,
+          "reference": 57.155,
+          "bps": 6.1236987140222965,
+          "limit": 100,
+          "within": true,
+          "source": "https://www.bitstamp.net/api/v2/ticker/solusd/",
+          "as_of": "2026-12-18T16:48:51.929453416Z",
+          "delta_ms": 1071
+        },
+        {
+          "key": "XRP",
+          "value": 0.7706,
+          "reference": 0.77032,
+          "bps": 3.6348530480823094,
+          "limit": 100,
+          "within": true,
+          "source": "https://www.bitstamp.net/api/v2/ticker/xrpusd/",
+          "as_of": "2026-12-18T16:48:52.803430220Z",
+          "delta_ms": 197
+        },
+        {
+          "key": "BNB",
+          "value": 443.31,
+          "reference": 441.21,
+          "bps": 47.59638267491706,
+          "limit": 100,
+          "within": true,
+          "source": "https://www.bitstamp.net/api/v2/ticker/bnbusd/",
+          "as_of": "2026-12-18T16:48:21.726589159Z",
+          "delta_ms": 31274
+        },
+        {
+          "key": "EUR",
+          "value": 93.36196433572962,
+          "reference": 93.35185424473447,
+          "bps": 1.0830091246671891,
+          "limit": 50,
+          "within": true,
+          "source": "https://www.bankofcanada.ca/valet/observations/FXUSDCAD,FXEURCAD,FXGBPCAD,FXJPYCAD,FXINRCAD/json?recent=7",
+          "as_of": "2026-12-17",
+          "mode": "historical replay",
+          "ecb": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist-90d.xml"
+        },
+        {
+          "key": "GBP",
+          "value": 78.28213985622257,
+          "reference": 78.32285342584562,
+          "bps": 5.198172416126523,
+          "limit": 50,
+          "within": true,
+          "source": "https://www.bankofcanada.ca/valet/observations/FXUSDCAD,FXEURCAD,FXGBPCAD,FXJPYCAD,FXINRCAD/json?recent=7",
+          "as_of": "2026-12-17",
+          "mode": "historical replay",
+          "ecb": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist-90d.xml"
+        },
+        {
+          "key": "JPY",
+          "value": 16118.94314256372,
+          "reference": 16144.134078212292,
+          "bps": 15.603770091682234,
+          "limit": 50,
+          "within": true,
+          "source": "https://www.bankofcanada.ca/valet/observations/FXUSDCAD,FXEURCAD,FXGBPCAD,FXJPYCAD,FXINRCAD/json?recent=7",
+          "as_of": "2026-12-17",
+          "mode": "historical replay",
+          "ecb": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist-90d.xml"
+        },
+        {
+          "key": "INR",
+          "value": 9230.137242087576,
+          "reference": 9226.69220945083,
+          "bps": 3.7337678103299687,
+          "limit": 50,
+          "within": true,
+          "source": "https://www.bankofcanada.ca/valet/observations/FXUSDCAD,FXEURCAD,FXGBPCAD,FXJPYCAD,FXINRCAD/json?recent=7",
+          "as_of": "2026-12-17",
+          "mode": "historical replay",
+          "ecb": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist-90d.xml"
+        }
+      ],
+      "named_pairs": 120
+    },
+    {
+      "run_id": 50341869936,
+      "commit": "d5892ef71a7d9693a81a22545928be9b40dae660",
+      "utc": "2026-12-18T16:51:15Z",
+      "conclusion": "success",
+      "scope": "Synthetic named reports, PyTorch CPU",
+      "commands": [
+        "python tests/named_reports.py pairs",
+        "cd kit && PYTHONPATH=. python -u ../packages/evaluators/experiment.py"
+      ],
+      "notes": "Training completed, model regressed and failed quality gate. No export.",
+      "foundation": {
+        "n_eval": 40,
+        "pairwise_accuracy": 0.6,
+        "val_loss": 0.767805,
+        "length_baseline": 0.5,
+        "beats_length_baseline": true,
+        "verdict": "FAIL",
+        "negative_memorisation": 0,
+        "fail_reason": "accuracy 0.6000 is below --gate-min-acc 0.65"
+      },
+      "candidate": {
+        "n_eval": 40,
+        "pairwise_accuracy": 0.525,
+        "val_loss": 0.783039,
+        "length_baseline": 0.5,
+        "beats_length_baseline": false,
+        "verdict": "FAIL",
+        "negative_memorisation": 0,
+        "fail_reason": "accuracy 0.5250 is below --gate-min-acc 0.65"
+      }
+    }
+  ]
+}

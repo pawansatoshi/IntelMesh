@@ -84,3 +84,7 @@ Open Research to look up Crossref records or inspect hourly NWS forecasts. The b
 [Private studio build and local verification](docs/PHASE6.md) · [Evidence ledger](docs/phase6-ledger.json) · [MCP discovery snapshot](docs/mcp-discovery.json)
 
 Run `node tests/preflight.mjs` with Node 24 for an offline HTTP rehearsal. The synthetic studio build is separate from the full local runtime. Never expose the local server as a public service.
+
+## Phase 7
+
+See [regression scoring and provider evidence](docs/PHASE7.md) and the [machine-readable checkpoint](docs/phase7-ledger.json). The CPU experiment is opt-in. Routine verification runs synthetic checks without downloading model weights.
