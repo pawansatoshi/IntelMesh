@@ -23,6 +23,10 @@ jobs:
       - run: node tests/weather.mjs
       - run: node tests/ethereum.mjs
       - run: node tests/markets.mjs
+      - name: Research tools
+        env:
+          PUBLIC_RESEARCH: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[research]') && 'yes' || 'no' }}
+        run: node tests/research.mjs
       - name: Independent market observations and discovery
         if: github.event_name == 'push' && contains(github.event.head_commit.message, '[benchmark]')
         run: node tests/benchmark.mjs

@@ -1,3 +1,4 @@
+import {research} from "./research.mjs"
 import {markets} from "./markets.mjs"
 import {ethereum} from "./ethereum.mjs"
 import {weather,locations} from "./weather.mjs"
@@ -9,7 +10,7 @@ import {matches} from './web/evaluate.mjs'
 
 const assets=new Map(['index.html','app.mjs','style.css','core.mjs','evaluate.mjs','references.jsonl'].map(name=>
   ['/'+name,readFileSync(new URL('./web/'+name,import.meta.url))]))
-export function server(observe=weather(),verify=ethereum(),market=markets()){
+export function server(observe=weather(),verify=ethereum(),market=markets(),lookup=research()){
   return createServer({requestTimeout:10000,headersTimeout:5000},async(req,res)=>{
     const path=req.url==='/'?'/index.html':req.url
     const send=(status,data,type='application/json')=>{
@@ -21,6 +22,10 @@ export function server(observe=weather(),verify=ethereum(),market=markets()){
     if(!['127.0.0.1','localhost'].includes(req.headers.host?.split(':')[0]))return send(403,{error:'Local only'})
     if(req.method==='GET'){
       const [route]=path.split("?")
+      if(["/api/papers","/api/forecast"].includes(route)){
+        try{return send(200,await lookup(route,new URLSearchParams(path.slice(route.length+1))))}
+        catch(e){return send(e.status||503,{error:({400:"Check query or forecast window",429:"Please wait before retrying"})[e.status]||"Complete source evidence unavailable"})}
+      }
       if(["/api/price","/api/convert"].includes(route)){
         try{return send(200,await market(route,new URLSearchParams(path.slice(route.length+1))))}
         catch(e){return send(e.status||503,{error:({400:"Check amount and currency selection",429:"Source rate limited"})[e.status]||"Recent market data unavailable"})}

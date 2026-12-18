@@ -2,7 +2,7 @@
 set -euo pipefail
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-files=(server.mjs weather.mjs ethereum.mjs markets.mjs web/{app,core,evaluate}.mjs web/{index.html,style.css,references.jsonl})
+files=(server.mjs research.mjs weather.mjs ethereum.mjs markets.mjs web/{app,core,evaluate}.mjs web/{index.html,style.css,references.jsonl})
 tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner -czf "$work/intelmesh.tar.gz" "${files[@]}"
 mkdir "$work/test"
 tar -xzf "$work/intelmesh.tar.gz" -C "$work/test"
