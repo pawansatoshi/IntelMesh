@@ -107,6 +107,7 @@ $('#mobile').onchange=e=>{
   if(chosen){active=chosen;select()}
 }
 function tab(review){
+  $("#quotes").hidden=true;$("#markets").setAttribute("aria-pressed",false)
   $("#ethereum").hidden=true;$("#eth").setAttribute("aria-pressed",false)
   $("#station").hidden=true;$("#weather").setAttribute("aria-pressed",false)
   $('.layout').hidden=review
@@ -140,6 +141,7 @@ $('#checks').onclick=async()=>{
 }
 const city=$('#city'),reading=$('#reading'),read=$('#read')
 $('#weather').onclick=()=>{
+  $("#quotes").hidden=true;$("#markets").setAttribute("aria-pressed",false)
   $("#ethereum").hidden=true
   $('.layout').hidden=$('#review').hidden=true
   $('#station').hidden=false
@@ -164,6 +166,7 @@ read.onclick=async()=>{
 }
 const address=$('#account'),height=$('#height'),proof=$('#proof'),lookup=$('#lookup')
 $('#eth').onclick=()=>{
+  $("#quotes").hidden=true;$("#markets").setAttribute("aria-pressed",false)
   $('.layout').hidden=$('#review').hidden=$('#station').hidden=true
   $('#ethereum').hidden=false
   for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-pressed',b.id==='eth')
@@ -192,3 +195,45 @@ lookup.onclick=async()=>{
   }catch{proof.textContent='Unable to compare sources. Try again later.'}
   finally{lookup.disabled=height.disabled=address.disabled=false}
 }
+$('#markets').onclick=()=>{
+  for(const sel of ['.layout','#review','#station','#ethereum'])$(sel).hidden=true
+  $('#quotes').hidden=false
+  for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-pressed',b.id==='markets')
+  paint()
+}
+const from=$('#from'),to=$('#to'),amount=$('#amount'),asset=$('#asset')
+for(const code of ['USD','INR','EUR','GBP','JPY','CAD','AUD','CHF','CNY','SGD','BRL','KRW','MXN','NZD','SEK','ZAR']){
+  from.add(new Option(code,code))
+  to.add(new Option(code,code))
+}
+to.value='INR'
+const fxStatus=$('#fx [role=status]'),priceStatus=$('#spot [role=status]')
+from.oninput=to.oninput=amount.oninput=()=>fxStatus.replaceChildren()
+asset.oninput=()=>priceStatus.replaceChildren()
+$('#swap').onclick=()=>{
+  const prev=from.value
+  from.value=to.value
+  to.value=prev
+  fxStatus.replaceChildren()
+}
+async function quote(spot){
+  const box=spot?priceStatus:fxStatus
+  const controls=$(spot?'#spot':'#fx').querySelectorAll('input,select,button')
+  const params=new URLSearchParams(spot?{symbol:asset.value}:{from_currency:from.value,to_currency:to.value,amount:amount.value.trim()})
+  controls.forEach(c=>c.disabled=true)
+  box.textContent='Checking source…'
+  try{
+    const r=await fetch((spot?'/api/price?':'/api/convert?')+params)
+    const d=await r.json()
+    if(!r.ok){box.textContent=d.error;return}
+    const value=spot?d.price_usd:d.converted_amount
+    const link=el('a',spot?'Coinbase ticker':'ECB reference data')
+    link.href=d.source;link.target='_blank';link.rel='noopener noreferrer'
+    box.replaceChildren(el('strong',value.toLocaleString('en-US',{maximumSignificantDigits:12})+' '+(spot?'USD':to.value)),
+      el('p',spot?'Trade · '+new Date(d.observed_at).toUTCString():'Reference date · '+d.reference_date),
+      el('p','Retrieved · '+new Date(d.retrieved_at).toUTCString()),link)
+  }catch{box.textContent='Source unavailable. Try again later.'}
+  finally{controls.forEach(c=>c.disabled=false)}
+}
+$('#refresh').onclick=()=>quote(true)
+$('#convert').onclick=()=>quote(false)

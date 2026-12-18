@@ -7,7 +7,24 @@
 <header><div><strong><i></i>IntelMesh</strong><span>Local workspace</span><button id="theme">Dark mode</button></div></header>
 <main>
 <section class="hero"><canvas aria-hidden="true" id="mesh"></canvas><div><h1>Analysis studio</h1><p>Explore calculations and inspect the evidence behind each result.</p></div></section>
-<div class="tabs"><button id="studio" aria-pressed="true">Workspace</button><button id="checks" aria-pressed="false">Checks</button><button id="weather" aria-pressed="false">Weather</button><button id="eth" aria-pressed="false">Ethereum</button></div>
+<div class="tabs"><button id="studio" aria-pressed="true">Workspace</button><button id="checks" aria-pressed="false">Checks</button><button id="weather" aria-pressed="false">Weather</button><button id="eth" aria-pressed="false">Ethereum</button><button id="markets" aria-pressed="false">Markets</button></div>
+<article id="quotes" hidden>
+<small>Public market data</small>
+<h2>Market reference</h2>
+<div class="quote-grid">
+<section id="spot">
+<h3>Crypto in USD</h3><p>Last Coinbase trade within two minutes.</p>
+<label>Asset<select id="asset"><option>BTC</option><option>ETH</option><option>SOL</option></select></label>
+<button id="refresh">Get price</button><div role="status"></div>
+</section>
+<section id="fx">
+<h3>Currency conversion</h3><p>ECB daily reference rates may lag on holidays and weekends.</p>
+<label>Amount<input id="amount" value="100" inputmode="decimal"></label>
+<div class="pair"><label>From<select id="from"></select></label><button id="swap" aria-label="Swap currencies">⇄</button><label>To<select id="to"></select></label></div>
+<button id="convert">Convert</button><div role="status"></div>
+</section>
+</div>
+</article>
 <article id="ethereum" hidden><small>Ethereum mainnet</small><h2>Cross-check a balance</h2><p>Two public providers from PublicNode, dRPC and LlamaRPC receive the public address and block when you run this check. Enter public addresses only. The example is the WETH contract.</p><label>Public address<input id="account" spellcheck="false" value="0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"></label><label>Block number<input id="height" inputmode="numeric" placeholder="Latest common finalized block"></label><button id="lookup">Compare sources</button><div id="proof" role="status"></div></article>
 <article id="station" hidden><small>US National Weather Service</small><h2>Station temperature</h2><p>Request the latest reading from a nearby station. Observations older than 90 minutes are excluded.</p><label>City<select id="city"><option>Boston</option><option>Chicago</option><option>Denver</option><option>New York</option><option>San Francisco</option><option>Seattle</option></select></label><button id="read">Get observation</button><div id="reading" role="status"></div></article>
 <article id="review" hidden><h2>Reference checks</h2><p>Compare local tools with synthetic Python references. Independent human review is pending for every case.</p><p id="count" role="status"></p><div id="coverage"></div><label>Inspect a case<select id="case"></select></label><pre id="detail"></pre></article>
@@ -25,6 +42,6 @@
 <details><summary>Calculation record</summary><pre></pre><button id="save">Save JSON</button></details>
 </section>
 </article></div>
-<footer>IntelMesh · Local workspace · Weather and Ethereum use public sources on request · Telegraph disconnected</footer>
+<footer>IntelMesh · Local workspace · Live tools contact public sources on request · Telegraph disconnected</footer>
 </main>
 <script type="module" src="app.mjs"></script></html>

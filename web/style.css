@@ -70,3 +70,14 @@ select{width:100%;font:inherit;color:var(--ink);background:var(--paper);padding:
 #proof strong{display:block;font-size:26px}
 #proof a{color:var(--blue);display:inline-block;padding:12px 0}
 @media(max-width:500px){.tabs{display:grid;grid-template-columns:1fr 1fr}}
+.quote-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:24px;margin-top:24px}
+.quote-grid section{padding:20px;border:1px solid var(--edge);border-radius:16px;min-width:0}
+.quote-grid label{margin:16px 0}
+.pair{display:flex;align-items:center;gap:8px}
+.pair label{flex:1;min-width:0;margin-top:0}
+#swap{margin-top:12px;font-size:19px}
+#refresh,#convert{background:#2753d6;color:white}
+.quote-grid [role=status]{margin-top:18px;overflow-wrap:anywhere}
+.quote-grid strong{display:block;font-size:26px;letter-spacing:-.03em}
+.quote-grid a{color:var(--blue);display:inline-block;padding-top:12px}
+@media(max-width:500px){#markets{grid-column:1/-1}.quote-grid section{padding:14px}.pair select{padding:8px}}
