@@ -45,4 +45,11 @@ try{
    return data
  }))
  assert(results[0].price_usd>0&&results[1].converted_amount>0)
+ if(live){
+  for(const query of ['price?symbol=ETH','price?symbol=SOL','price?symbol=XRP','price?symbol=BNB',...['EUR','GBP','JPY'].map(x=>'convert?from_currency=USD&amount=100&to_currency='+x)]){
+   const response=await fetch(base+'/api/'+query)
+   console.log('Coverage',query,response.status,JSON.stringify(await response.json()))
+   if(!response.ok)process.exitCode=1
+  }
+ }
 }finally{s.close()}

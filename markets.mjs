@@ -1,4 +1,4 @@
-const symbols=['BTC','ETH','SOL']
+const symbols=['BTC','ETH','SOL','XRP','BNB']
 const ecb='https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml'
 const day=86400000
 function check(ok,status=502){
