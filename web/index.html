@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IntelMesh · Scientific workspace</title>
+<link rel="stylesheet" href="style.css">
+<header><div><strong><i></i>IntelMesh</strong><span>Local workspace</span><button id="theme">Dark mode</button></div></header>
+<main>
+<section class="hero"><canvas aria-hidden="true" id="mesh"></canvas><div><h1>Analysis studio</h1><p>Explore calculations and inspect the evidence behind each result.</p></div></section>
+<div class="layout">
+<aside><label for="search">Tools</label><input type="search" id="search" placeholder="Find a tool"><nav aria-label="Tools"></nav></aside>
+<article>
+<div class="row"><small id="group"></small><button id="reset">Reset example</button></div>
+<h2></h2><p id="method"></p>
+<form><div id="fields"></div>
+<div class="row"><span id="status"></span><button id="run">Run analysis ↗</button></div></form>
+<div role="alert"></div>
+<section id="result" aria-live="polite" hidden>
+<h3>Result</h3><div id="numbers"></div>
+<canvas id="plot" role="img" aria-label="Measured points and fitted line. Exact inputs are listed above."></canvas>
+<details><summary>Calculation record</summary><pre></pre><button id="save">Save JSON</button></details>
+</section>
+</article></div>
+<footer>IntelMesh · Local calculations only. No Telegraph connection.</footer>
+</main>
+<script type="module" src="app.mjs"></script></html>
