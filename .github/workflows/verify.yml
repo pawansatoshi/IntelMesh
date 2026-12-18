@@ -24,6 +24,7 @@ jobs:
       - run: bash scripts/package.sh
       - run: node tests/weather.mjs
       - run: node tests/ethereum.mjs
+      - run: node tests/preflight.mjs
       - run: node tests/markets.mjs
       - name: Research tools
         env:

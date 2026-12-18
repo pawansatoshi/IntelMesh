@@ -1,6 +1,6 @@
 import {research} from "./research.mjs"
 import {markets} from "./markets.mjs"
-import {ethereum} from "./ethereum.mjs"
+import {ethereum,ethereumIntent} from "./ethereum.mjs"
 import {weather,locations} from "./weather.mjs"
 import {createServer} from 'node:http'
 import {readFileSync} from 'node:fs'
@@ -39,7 +39,7 @@ export function server(observe=weather(),verify=ethereum(),market=markets(),look
       if(path==='/api/tools')return send(200,catalog.map(({fn,...item})=>item))
       if(assets.has(path))return send(200,assets.get(path),path.endsWith('jsonl')?'application/x-ndjson':path.endsWith('html')?'text/html':path.endsWith('css')?'text/css':'text/javascript')
     }
-    if(req.method!=='POST'||!['/api/run','/api/evaluate','/api/ethereum'].includes(path))return send(404,{error:'Unknown route'})
+    if(req.method!=='POST'||!['/api/run','/api/evaluate','/api/ethereum','/api/intent/ethereum'].includes(path))return send(404,{error:'Unknown route'})
     if(req.headers['content-type']?.split(';')[0]!=='application/json')return send(415,{error:'Send JSON'})
     try{
       let size=0
@@ -50,8 +50,8 @@ export function server(observe=weather(),verify=ethereum(),market=markets(),look
         chunks.push(chunk)
       }
       const body=JSON.parse(Buffer.concat(chunks).toString())
-      if(path==='/api/ethereum'){
-        try{return send(200,await verify(body))}
+      if(path==='/api/ethereum'||path==='/api/intent/ethereum'){
+        try{return send(200,path==='/api/ethereum'?await verify(body):await ethereumIntent(body,verify))}
         catch(e){return send(e.status||503,{error:({400:'Invalid chain, address, block or metric',409:'Conflicting or unfinalized evidence',429:'Please wait before retrying'})[e.status]||'Two-source check unavailable'})}
       }
       if(path==='/api/run')return send(200,{mode:'local',tool:body.tool,output:run(body.tool,body.input)})

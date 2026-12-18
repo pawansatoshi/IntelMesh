@@ -74,3 +74,24 @@ export function ethereum(request=fetch,clock=Date.now){
     return structuredClone(result)
   }
 }
+
+// Restricted Ethereum subset. Keep the original evidence route unchanged.
+export async function ethereumIntent(body,verify){
+  requireValue(body && typeof body==='object' &&
+    Object.keys(body).every(k=>['address','block','chain','metric'].includes(k)) &&
+    Number.isSafeInteger(body.block)&&body.block>=0 &&
+    (body.chain===undefined||body.chain==='ethereum') &&
+    (body.metric===undefined||['balance','tx_count'].includes(body.metric)),400)
+  const data=await verify({...body,chain:1,metric:body.metric??'balance'})
+  requireValue(data.chain===1&&data.block===body.block&&data.address===body.address.toLowerCase()&&
+    typeof data.balance_gwei==='string'&&/^(0|[1-9]\d*)\.\d{9}$/.test(data.balance_gwei)&&
+    Number.isSafeInteger(data.tx_count)&&data.tx_count>=0)
+  // Reject if decimal parsing would change even one wei on a JSON round trip.
+  const [digits,exp='0']=Number(data.balance_gwei).toString().split('e')
+  const [whole,fraction='']=digits.split('.')
+  const power=9+Number(exp)-fraction.length
+  requireValue(Number.isFinite(Number(data.balance_gwei)) && power>=0 &&
+    BigInt(whole+fraction)*10n**BigInt(power)===BigInt(data.balance_gwei.replace('.','')),409)
+  return {balance_gwei:JSON.rawJSON(data.balance_gwei),chain:'ethereum',block:String(data.block),
+    address:data.address,tx_count:data.tx_count}
+}
