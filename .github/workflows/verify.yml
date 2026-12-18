@@ -20,6 +20,7 @@ jobs:
       - run: python -m unittest test_review
       - run: python tests/qualification.py --test
       - run: python tests/score_regression.py
+      - run: node tests/crosscheck.mjs && python tests/queue.py
       - run: python tests/regression_pairs.py | python review.py REGRESSION_VERIFY_GENERAL
       - run: bash scripts/package.sh
       - run: node tests/weather.mjs
