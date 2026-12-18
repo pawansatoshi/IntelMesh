@@ -1,3 +1,4 @@
+import {markets} from "./markets.mjs"
 import {ethereum} from "./ethereum.mjs"
 import {weather,locations} from "./weather.mjs"
 import {createServer} from 'node:http'
@@ -8,7 +9,7 @@ import {matches} from './web/evaluate.mjs'
 
 const assets=new Map(['index.html','app.mjs','style.css','core.mjs','evaluate.mjs','references.jsonl'].map(name=>
   ['/'+name,readFileSync(new URL('./web/'+name,import.meta.url))]))
-export function server(observe=weather(),verify=ethereum()){
+export function server(observe=weather(),verify=ethereum(),market=markets()){
   return createServer({requestTimeout:10000,headersTimeout:5000},async(req,res)=>{
     const path=req.url==='/'?'/index.html':req.url
     const send=(status,data,type='application/json')=>{
@@ -19,6 +20,11 @@ export function server(observe=weather(),verify=ethereum()){
     }
     if(!['127.0.0.1','localhost'].includes(req.headers.host?.split(':')[0]))return send(403,{error:'Local only'})
     if(req.method==='GET'){
+      const [route]=path.split("?")
+      if(["/api/price","/api/convert"].includes(route)){
+        try{return send(200,await market(route,new URLSearchParams(path.slice(route.length+1))))}
+        catch(e){return send(e.status||503,{error:({400:"Check amount and currency selection",429:"Source rate limited"})[e.status]||"Recent market data unavailable"})}
+      }
       if(path.startsWith('/api/temperature?')){
         const query=new URLSearchParams(path.slice(path.indexOf('?')+1))
         if(query.size!==1||!query.has('location'))return send(400,{error:'Expected location'})

@@ -20,6 +20,12 @@ jobs:
       - run: python -m unittest test_review
       - run: node tests/weather.mjs
       - run: node tests/ethereum.mjs
+      - run: node tests/markets.mjs
+      - name: Public market data and intent discovery
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[check-markets]')
+        run: |
+          node tests/catalog.mjs
+          PUBLIC_MARKETS=yes node tests/markets.mjs
       - name: Two public Ethereum reads (opt-in)
         if: github.event_name == 'push' && contains(github.event.head_commit.message, '[check-eth]')
         run: PUBLIC_ETH=yes node tests/ethereum.mjs
