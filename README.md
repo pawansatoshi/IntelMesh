@@ -92,3 +92,7 @@ See [regression scoring and provider evidence](docs/PHASE7.md) and the [machine-
 ## Phase 8
 
 [Controlled regression experiments](docs/PHASE8.md) cover numerical transitions, paired model comparisons, real workflow history and offline review. Both experiments tied the foundation on held-out accuracy. [Catalog compatibility](docs/CATALOG-QUESTION.md) remains unresolved. No adapter was promoted.
+
+## Structured CI comparison
+
+The [offline report checker](docs/TRACE.md) ranks two candidate reports from explicit pass/fail evidence or abstains when the comparison is ambiguous. It is a local evidence tool. The participant kit catalog blocker remains open.

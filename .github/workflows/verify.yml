@@ -26,6 +26,7 @@ jobs:
       - run: python tests/boundary_metrics.py docs/boundary-evidence.json
       - run: python tests/ci_history.py
       - run: python tests/trace_cases.py
+      - run: python tests/trace_replay.py docs/trace-evidence.json
       - name: Check public regression intent metadata
         if: github.event_name == 'push' && contains(github.event.head_commit.message, '[regression-intent]')
         run: node tests/regression-intent.mjs

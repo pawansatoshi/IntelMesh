@@ -55,3 +55,19 @@ def rank(reference,options):
         return matches[0] if len(matches)==1 else None
     except (TypeError,ValueError,RecursionError):
         return None
+
+
+if __name__=='__main__':
+    # One local record on stdin. Reject extra inputs so the answer key cannot leak.
+    import sys
+    try:
+        raw=sys.stdin.buffer.read(24577)
+        if len(raw)>24576:
+            raise ValueError('too large')
+        request=json.loads(raw.decode('utf8'),object_pairs_hook=distinct)
+        if type(request) is not dict or set(request)!={'reference','options'}:
+            raise ValueError('missing fields')
+        decision=rank(json.dumps(request['reference']),[json.dumps(x) for x in request['options']])
+    except (ValueError,RecursionError,TypeError):
+        decision=None
+    print(json.dumps(dict(status='abstain' if decision is None else 'selected',index=decision)))
