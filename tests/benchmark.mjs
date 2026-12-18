@@ -28,7 +28,7 @@ try{observations=(await get(url)).observations}catch(e){console.log('Bank error'
 const convert=(provider,key)=>provider('/api/convert',new URLSearchParams({from_currency:'USD',to_currency:key,amount:'100'}))
 const latest=(await convert(market,'EUR')).reference_date
 const lag=!observations?.some(r=>r.d===latest)
-console.log('FX_WINDOW',JSON.stringify({latest,referenceLatest:observations?.at(-1)?.d,liveComparisonAvailable:!lag}))
+console.log('FX_WINDOW',JSON.stringify({latest,referenceLatest:observations?.map(r=>r.d).sort().at(-1),liveComparisonAvailable:!lag}))
 const provider=lag?(await overlap(observations,latest)).market:market
 for(const key of ['EUR','GBP','JPY','INR']){
   try{

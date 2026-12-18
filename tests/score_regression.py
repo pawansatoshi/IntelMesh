@@ -3,14 +3,23 @@ import re
 from regression_pairs import rows
 
 def verify(prompt,answer):
-    names=prompt.split(': ',1)[1].split('.')[0].split(', ')
-    flags=re.findall(r'\[([01, ]+)\]',prompt)
-    assert len(flags)==2
-    baseline,current=[{name for name,v in zip(names,x.split(', '),strict=True) if v=='0'} for x in flags]
+    if not all(isinstance(x,str) and len(x)<=4096 for x in (prompt,answer)):
+        return False
+    match=re.fullmatch(
+        r'Tests in order: ([a-z, ]+)\. Pass=1\. Baseline \[([01, ]+)\], current \[([01, ]+)\]\. '
+        r'Which failures are new\? List all current failures too\.',prompt)
+    if not match:
+        return False
+    names,old,now=[part.split(', ') for part in match.groups()]
+    if len(set(names))!=len(names) or any(n=='none' or not n.isalpha() for n in names):
+        return False
+    if len(old)!=len(names) or len(now)!=len(names) or not set(old+now)<={'0','1'}:
+        return False
+    baseline,current=[{name for name,v in zip(names,x,strict=True) if v=='0'} for x in (old,now)]
     new=current-baseline
     def unpack(s):
         return [] if s=='none' else s.split(', ')
-    parsed=re.fullmatch(r'(\d+) new failures\. Current failures: ([a-z, ]+)\. Regressions: ([a-z, ]+)\.',answer)
+    parsed=re.fullmatch(r'([0-9]{1,4}) new failures\. Current failures: ([a-z, ]+)\. Regressions: ([a-z, ]+)\.',answer)
     if not parsed:
         return False
     n,failures,changed=parsed.groups()
