@@ -1,0 +1,69 @@
+{
+  "version": "1",
+  "kind": "miner",
+  "id": "REPLACE_WITH_UNUSED_INTEGER",
+  "slug": "intelmesh-papers",
+  "name": "IntelMesh Papers",
+  "base_url": "https://intelmesh.invalid",
+  "auth": {
+    "type": "none"
+  },
+  "endpoints": [
+    {
+      "path": "/api/papers",
+      "external_path": "/api/papers",
+      "method": "GET",
+      "description": "Find up to five Crossref records with titles and DOIs.",
+      "intents": [
+        "ACADEMIC_SEARCH_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "query",
+              "type": "string",
+              "description": "Public bibliographic search terms",
+              "intents": [
+                "*"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "ACADEMIC_SEARCH_GENERAL"
+    ]
+  },
+  "intent_mapping": {
+    "ACADEMIC_SEARCH_GENERAL": {
+      "endpoint": "/api/papers",
+      "input": {
+        "query": {
+          "from": "query",
+          "how": "Public bibliographic search terms"
+        }
+      },
+      "output": {
+        "answer": {
+          "path": "answer"
+        },
+        "paper_titles": {
+          "path": "paper_titles"
+        },
+        "dois": {
+          "path": "dois"
+        },
+        "total_matches": {
+          "path": "total_matches"
+        },
+        "brief": {
+          "path": "brief"
+        }
+      }
+    }
+  }
+}

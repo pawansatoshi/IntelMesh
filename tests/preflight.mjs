@@ -48,6 +48,23 @@ try{
  for(const {params,input,output} of snapshot.results){
   const name=params.arguments.intent
   const [route,q,expected]=services[name]
+  const slug=({convert:'conversion',temperature:'weather','intent/ethereum':'ethereum'})[route]??route
+  const draft=JSON.parse(readFileSync('docs/'+slug+'.template.yaml'))
+  assert.equal(draft.base_url,'https://intelmesh.invalid')
+  assert.equal(draft.id,'REPLACE_WITH_UNUSED_INTEGER')
+  const mapping=draft.intent_mapping[name],endpoint=draft.endpoints[0]
+  assert.equal(mapping.endpoint,'/api/'+route)
+  assert.equal(endpoint.path,mapping.endpoint)
+  assert.equal(endpoint.external_path,mapping.endpoint)
+  assert.equal(endpoint.method,slug==='ethereum'?'POST':'GET')
+  const fields=endpoint.params[slug==='ethereum'?'body':'query']
+  assert.deepEqual(Object.keys(mapping.input).sort(),input.map(x=>x[0]).sort())
+  for(const [key,type,required] of input){
+    assert.equal(mapping.input[key].from,key)
+    const field=fields[required?'required':'optional'].find(x=>x.name===key)
+    assert.equal(field.type,type==='enum'?'string':type)
+  }
+  for(const [key] of output)assert.equal(mapping.output[key].path,key)
   for(const [k,t,required] of input)if(required||k in q)assert(types[t]?.(q[k]),name+' input '+k)
   for(const k in q)assert(input.some(([key])=>key===k))
   const res=route==='intent/ethereum'?await post(q):await fetch(base+route+'?'+new URLSearchParams(q))

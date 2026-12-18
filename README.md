@@ -78,3 +78,9 @@ Open Research to look up Crossref records or inspect hourly NWS forecasts. The b
 - Requests use fixed origins, single-flight caching, a one-second upstream interval and cooldown after rate limits. Cached searches last five minutes. Forecasts also expire at their start hour.
 - Run node tests/research.mjs locally. PUBLIC_RESEARCH=yes enables two public HTTP checks. The bracketed research push marker opts in to CI. The benchmark marker triggers tests/benchmark.mjs. Both are off by default.
 - [Phase 5 evidence and evaluator instructions](docs/PHASE5.md) · [Published field snapshots](docs/research-contracts.json)
+
+## Phase 6
+
+[Private studio build and local verification](docs/PHASE6.md) · [Evidence ledger](docs/phase6-ledger.json) · [MCP discovery snapshot](docs/mcp-discovery.json)
+
+Run `node tests/preflight.mjs` with Node 24 for an offline HTTP rehearsal. The synthetic studio build is separate from the full local runtime. Never expose the local server as a public service.

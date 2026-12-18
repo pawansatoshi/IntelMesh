@@ -1,0 +1,86 @@
+{
+  "version": "1",
+  "kind": "miner",
+  "id": "REPLACE_WITH_UNUSED_INTEGER",
+  "slug": "intelmesh-forecast",
+  "name": "IntelMesh Forecast",
+  "base_url": "https://intelmesh.invalid",
+  "auth": {
+    "type": "none"
+  },
+  "endpoints": [
+    {
+      "path": "/api/forecast",
+      "external_path": "/api/forecast",
+      "method": "GET",
+      "description": "Summarize 1\u201396 complete hours of NWS forecasts for Boston, Seattle or Chicago.",
+      "intents": [
+        "WEATHER_FORECAST_GENERAL"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "location",
+              "type": "string",
+              "description": "Boston, Seattle or Chicago",
+              "intents": [
+                "*"
+              ]
+            }
+          ],
+          "optional": [
+            {
+              "name": "window_hours",
+              "type": "integer",
+              "description": "Whole hours from 1 to 96, default 24",
+              "intents": [
+                "*"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "WEATHER_FORECAST_GENERAL"
+    ]
+  },
+  "intent_mapping": {
+    "WEATHER_FORECAST_GENERAL": {
+      "endpoint": "/api/forecast",
+      "input": {
+        "location": {
+          "from": "location",
+          "how": "Boston, Seattle or Chicago"
+        },
+        "window_hours": {
+          "from": "window_hours",
+          "how": "Whole hours from 1 to 96, default 24"
+        }
+      },
+      "output": {
+        "location": {
+          "path": "location"
+        },
+        "when": {
+          "path": "when"
+        },
+        "temp_max_c": {
+          "path": "temp_max_c"
+        },
+        "temp_min_c": {
+          "path": "temp_min_c"
+        },
+        "precipitation_probability_pct": {
+          "path": "precipitation_probability_pct"
+        },
+        "condition": {
+          "path": "condition"
+        }
+      }
+    }
+  }
+}
