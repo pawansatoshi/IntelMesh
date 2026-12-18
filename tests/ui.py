@@ -21,7 +21,7 @@ with sync_playwright() as pw:
             title=button.inner_text()
             if w<=760: p.select_option('#mobile',label=title)
             else: button.click()
-            assert p.inner_text('h2')==title
+            assert p.inner_text('.layout h2')==title
             p.click('#run')
             assert p.is_visible('#result'),title
             assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),title
@@ -36,6 +36,7 @@ with sync_playwright() as pw:
             p.click('#save')
         assert json.load(open(download.value.path()))['source']=='Synthetic example'
         p.click('#checks')
+        assert p.inner_text('#review h2')=='Reference checks'
         p.wait_for_selector('#case option',state='attached')
         assert '300 of 300' in p.inner_text('#count')
         p.select_option('#case','299')

@@ -24,7 +24,7 @@ function menu(){
 function select(){
   menu()
   $('#group').textContent=active.group
-  $('h2').textContent=active.title
+  $('.layout h2').textContent=active.title
   $('#method').textContent=active.method
   $('#fields').replaceChildren()
   for(const [k,v] of Object.entries(active.sample)){
