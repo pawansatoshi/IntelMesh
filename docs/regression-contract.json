@@ -1,0 +1,74 @@
+{
+  "source": "https://devnode.telegraphprotocol.com/engine/v1/intents/REGRESSION_VERIFY_GENERAL",
+  "checked": "2026-12-18T17:00:37.017Z",
+  "kind": "judgment",
+  "request": {
+    "params": [
+      {
+        "name": "change",
+        "type": "string",
+        "required": true,
+        "description": "Repository and change, commit or CI run to check"
+      }
+    ],
+    "schema_version": 4,
+    "served_by": "REGRESSION_VERIFY"
+  },
+  "answer": {
+    "fields": [
+      {
+        "name": "regression_found",
+        "description": "Whether a regression was found",
+        "type": "bool",
+        "true_when": [
+          "true",
+          "yes",
+          "regression",
+          "failed"
+        ],
+        "false_when": [
+          "false",
+          "no",
+          "0",
+          "passed",
+          "pass",
+          "success",
+          "no regression"
+        ],
+        "scored": true
+      },
+      {
+        "name": "verdict",
+        "description": "Regression verdict",
+        "type": "enum",
+        "allowed": [
+          "pass",
+          "fail",
+          "inconclusive"
+        ],
+        "processed": true
+      },
+      {
+        "name": "failing_tests",
+        "description": "Tests or checks that regressed",
+        "type": "list",
+        "off_chain": true
+      },
+      {
+        "name": "summary",
+        "description": "One- or two-sentence summary of the regression check",
+        "type": "string",
+        "off_chain": true
+      }
+    ],
+    "format_version": 4,
+    "served_by": "REGRESSION_VERIFY"
+  },
+  "adapter": {
+    "register_on": "REGRESSION_VERIFY",
+    "tested_as": "judgment",
+    "module": "evaluator_adapter",
+    "serves_intent": true,
+    "hint": "REGRESSION_VERIFY is a judgment family: it takes an Evaluator adapter (a LoRA package declaring class \"judgment\")"
+  }
+}
