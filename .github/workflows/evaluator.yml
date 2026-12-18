@@ -22,6 +22,13 @@ jobs:
           ref: 702b82c89e62d7811e9764179a8ab7d2333a083a
           path: kit
           persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: kit/go.mod
+          cache: false
+      - name: Resolve family before downloading weights
+        working-directory: kit
+        run: go run ../scripts/catalog.go require
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -61,11 +68,6 @@ jobs:
             kit/runs/adapter/adapter_config.json
             kit/runs/adapter/adapter_model.safetensors
           retention-days: 7
-      - uses: actions/setup-go@v5
-        if: hashFiles('kit/runs/diagnostic-only') != ''
-        with:
-          go-version-file: kit/go.mod
-          cache: false
       - name: Ephemeral WASM compatibility test after kit gate
         if: hashFiles('kit/runs/diagnostic-only') != ''
         working-directory: kit
@@ -79,3 +81,34 @@ jobs:
           name: unsigned-synthetic-experiment
           path: kit/runs/regression.safetensors
           retention-days: 14
+  compatibility:
+    if: github.ref == 'refs/heads/feat/science-workbench' && contains(github.event.head_commit.message, '[catalog]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: telegraphprotocol/telegraph-wasm-baseline
+          ref: 702b82c89e62d7811e9764179a8ab7d2333a083a
+          path: kit
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: kit/go.mod
+          cache: false
+      - name: Inspect stock resolver without training
+        working-directory: kit
+        run: go run ../scripts/catalog.go inspect
+      - name: Verify rejection when unresolved
+        working-directory: kit
+        run: |
+          go build -o "$RUNNER_TEMP/checkcatalog" ../scripts/catalog.go
+          status=0
+          "$RUNNER_TEMP/checkcatalog" require || status=$?
+          test "$status" = 1
+      - name: Participant kit tiny WASM fixtures only
+        working-directory: kit
+        run: go test -count=1 -v ./pkg/wasm/runtime -run '^TestFoundation_(GoldenBits|MatchesTorchReference|BitIdenticalAcrossLanesAndInterleaving)$'
