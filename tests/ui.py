@@ -7,7 +7,10 @@ with sync_playwright() as pw:
         errors=[]
         p.on('pageerror',lambda e:errors.append(str(e)))
         p.set_default_timeout(15000)
-        p.goto('http://127.0.0.1:8765/')
+        preview = os.getenv('STATIC_PREVIEW') == 'yes'
+        requests = []
+        p.on('request', lambda r: requests.append(r.url))
+        p.goto('http://127.0.0.1:8766/' if preview else 'http://127.0.0.1:8765/')
         p.wait_for_selector('#result')
         p.screenshot(path=f'/tmp/intel{w}.png',full_page=True)
         assert p.locator('nav button').count()==15
@@ -44,6 +47,13 @@ with sync_playwright() as pw:
         p.screenshot(path=f'/tmp/intel{w}-review.png',full_page=True)
         p.click('#studio')
         assert p.is_visible('#fields')
+        if preview:
+            assert p.locator('.tabs button').count()==2
+            assert all(url in {'http://127.0.0.1:8766/'+file for file in ('','style.css','core.js','evaluate.js','app.js')} or url.startswith('blob:') for url in requests),requests
+            assert not errors,errors
+            print('PASS studio',w,flush=True)
+            p.close()
+            continue
         p.click("#weather")
         p.route("**/api/temperature?*",lambda route: route.fulfill(json=dict(temperature_c=0,station="KBOS",source="https://api.weather.gov/stations/KBOS/observations/latest",observed_at="2026-12-18T11:00:00Z",retrieved_at="2026-12-18T11:01:00Z")))
         p.click("#read")

@@ -47,6 +47,11 @@ jobs:
       - run: |
           node server.mjs &
           python tests/ui.py
+      - name: Synthetic-only preview
+        run: |
+          python scripts/preview.py /tmp/studio
+          python -m http.server 8766 --bind 127.0.0.1 --directory /tmp/studio &
+          STATIC_PREVIEW=yes python tests/ui.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

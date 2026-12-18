@@ -1,0 +1,232 @@
+{
+  "job": "https://github.com/pawansatoshi/IntelMesh/actions/runs/50300434911/job/155152816077",
+  "version": "2.4.2",
+  "results": [
+    {
+      "timestamp": "2026-12-18T13:00:43.2311871Z",
+      "params": {
+        "name": "telegraph_intent",
+        "arguments": {
+          "intent": "WEATHER_CHECK_TEMPERATURE"
+        }
+      },
+      "kind": "deterministic",
+      "miners": 41,
+      "input": [
+        [
+          "location",
+          "string",
+          true
+        ]
+      ],
+      "output": [
+        [
+          "temperature_c",
+          "number"
+        ]
+      ]
+    },
+    {
+      "timestamp": "2026-12-18T13:00:43.4122226Z",
+      "params": {
+        "name": "telegraph_intent",
+        "arguments": {
+          "intent": "ONCHAIN_METRIC_VERIFY_GENERAL"
+        }
+      },
+      "kind": "judgment",
+      "miners": 47,
+      "input": [
+        [
+          "address",
+          "string",
+          true
+        ],
+        [
+          "block",
+          "integer",
+          true
+        ],
+        [
+          "chain",
+          "enum",
+          false
+        ],
+        [
+          "metric",
+          "enum",
+          false
+        ]
+      ],
+      "output": [
+        [
+          "balance_gwei",
+          "number"
+        ],
+        [
+          "address",
+          "string"
+        ],
+        [
+          "block",
+          "string"
+        ],
+        [
+          "chain",
+          "string"
+        ],
+        [
+          "tx_count",
+          "integer"
+        ]
+      ]
+    },
+    {
+      "timestamp": "2026-12-18T13:00:43.5924082Z",
+      "params": {
+        "name": "telegraph_intent",
+        "arguments": {
+          "intent": "CRYPTO_PRICE_USD"
+        }
+      },
+      "kind": "deterministic",
+      "miners": 70,
+      "input": [
+        [
+          "symbol",
+          "string",
+          true
+        ]
+      ],
+      "output": [
+        [
+          "price_usd",
+          "number"
+        ]
+      ]
+    },
+    {
+      "timestamp": "2026-12-18T13:00:43.7743663Z",
+      "params": {
+        "name": "telegraph_intent",
+        "arguments": {
+          "intent": "CURRENCY_EXCHANGE_CONVERT"
+        }
+      },
+      "kind": "deterministic",
+      "miners": 28,
+      "input": [
+        [
+          "from_currency",
+          "string",
+          true
+        ],
+        [
+          "to_currency",
+          "string",
+          true
+        ],
+        [
+          "amount",
+          "number",
+          false
+        ]
+      ],
+      "output": [
+        [
+          "converted_amount",
+          "number"
+        ]
+      ]
+    },
+    {
+      "timestamp": "2026-12-18T13:00:43.9544832Z",
+      "params": {
+        "name": "telegraph_intent",
+        "arguments": {
+          "intent": "ACADEMIC_SEARCH_GENERAL"
+        }
+      },
+      "kind": "judgment",
+      "miners": 28,
+      "input": [
+        [
+          "query",
+          "string",
+          true
+        ]
+      ],
+      "output": [
+        [
+          "answer",
+          "string"
+        ],
+        [
+          "paper_titles",
+          "list"
+        ],
+        [
+          "dois",
+          "list"
+        ],
+        [
+          "total_matches",
+          "integer"
+        ],
+        [
+          "brief",
+          "string"
+        ]
+      ]
+    },
+    {
+      "timestamp": "2026-12-18T13:00:44.1421936Z",
+      "params": {
+        "name": "telegraph_intent",
+        "arguments": {
+          "intent": "WEATHER_FORECAST_GENERAL"
+        }
+      },
+      "kind": "judgment",
+      "miners": 32,
+      "input": [
+        [
+          "location",
+          "string",
+          true
+        ],
+        [
+          "window_hours",
+          "integer",
+          false
+        ]
+      ],
+      "output": [
+        [
+          "location",
+          "string"
+        ],
+        [
+          "when",
+          "string"
+        ],
+        [
+          "temp_max_c",
+          "number"
+        ],
+        [
+          "temp_min_c",
+          "number"
+        ],
+        [
+          "precipitation_probability_pct",
+          "number"
+        ],
+        [
+          "condition",
+          "string"
+        ]
+      ]
+    }
+  ]
+}
