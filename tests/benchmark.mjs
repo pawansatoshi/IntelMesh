@@ -1,3 +1,4 @@
+import {overlap,history} from './overlap.mjs'
 import {markets} from '../markets.mjs'
 import assert from 'node:assert/strict'
 const get=async url=>{
@@ -24,12 +25,17 @@ for(const symbol of ['BTC','ETH','SOL','XRP','BNB']){
 const url='https://www.bankofcanada.ca/valet/observations/FXUSDCAD,FXEURCAD,FXGBPCAD,FXJPYCAD,FXINRCAD/json?recent=7'
 let observations
 try{observations=(await get(url)).observations}catch(e){console.log('Bank error',e.message)}
+const convert=(provider,key)=>provider('/api/convert',new URLSearchParams({from_currency:'USD',to_currency:key,amount:'100'}))
+const latest=(await convert(market,'EUR')).reference_date
+const lag=!observations?.some(r=>r.d===latest)
+console.log('FX_WINDOW',JSON.stringify({latest,referenceLatest:observations?.at(-1)?.d,liveComparisonAvailable:!lag}))
+const provider=lag?(await overlap(observations,latest)).market:market
 for(const key of ['EUR','GBP','JPY','INR']){
   try{
-    const d=await market('/api/convert',new URLSearchParams({from_currency:'USD',to_currency:key,amount:'100'}))
+    const d=await convert(provider,key)
     const r=observations?.find(x=>x.d===d.reference_date)
     assert(r,'No matching date')
-    record(key,d.converted_amount,100*Number(r.FXUSDCAD.v)/Number(r['FX'+key+'CAD'].v),50,{source:url,as_of:r.d})
+    record(key,d.converted_amount,100*Number(r.FXUSDCAD.v)/Number(r['FX'+key+'CAD'].v),50,{source:url,as_of:r.d,mode:lag?"historical replay":"current",ecb:lag?history:d.source})
   }catch(e){results.push({key,unavailable:e.message})}
 }
 for(const r of results)console.log('PAIR',JSON.stringify(r))
@@ -40,3 +46,5 @@ for(const intent of ['WEATHER_FORECAST_GENERAL','ACADEMIC_SEARCH_GENERAL']){
  }catch(e){console.log('SPEC unavailable',intent,e.message)}
 }
 assert(results.some(x=>x.limit===100)&&results.some(x=>x.limit===50),'No independent pairs for a market family')
+
+assert(results.every(x=>!x.limit||x.within),'Matched pair outside tolerance')

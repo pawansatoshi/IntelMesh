@@ -1,3 +1,4 @@
+import {readText} from './upstream.mjs'
 import {run} from './web/core.mjs'
 const sources=['https://ethereum-rpc.publicnode.com','https://eth.drpc.org','https://eth.llamarpc.com']
 function requireValue(ok,status=502){
@@ -16,7 +17,7 @@ export function ethereum(request=fetch,clock=Date.now){
     if(response.status===429)next=clock()+60000
     if(!response.ok)console.warn('RPC error',url,method,response.status)
     requireValue(response.ok,503)
-    const data=await response.json()
+    const data=JSON.parse(await readText(response,524288))
     if(data.error)console.warn('RPC error',url,method,data.error.code)
     requireValue(data.jsonrpc==='2.0'&&data.id===id&&!data.error&&data.result!=null)
     return data.result

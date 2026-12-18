@@ -1,3 +1,4 @@
+import {readText} from './upstream.mjs'
 const symbols=['BTC','ETH','SOL','XRP','BNB']
 const ecb='https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml'
 const day=86400000
@@ -14,8 +15,7 @@ export function markets(request=fetch,clock=Date.now){
     const response=await request(url,{signal:AbortSignal.timeout(7000),redirect:'error'})
     if(response.status===429)retry.set(host,clock()+60000)
     check(response.ok,503)
-    const text=await response.text()
-    check(text.length<65536)
+    const text=await readText(response,65535)
     const now=clock()
     const {data,until}=parse(text,now)
     const value={...data,source:url,retrieved_at:new Date(now).toISOString()}

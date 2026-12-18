@@ -1,3 +1,4 @@
+import {readText} from './upstream.mjs'
 const cities = new Map([
   ['new york','KNYC'], ['boston','KBOS'], ['chicago','KORD'],
   ['seattle','KSEA'], ['denver','KDEN'], ['san francisco','KSFO']
@@ -17,7 +18,7 @@ export function weather(request=fetch, clock=Date.now) {
     })
     if(response.status===429)pauseUntil=clock()+120000
     if(!response.ok)fail(503,'Observation source unavailable')
-    const {properties:p}=await response.json()
+    const {properties:p}=JSON.parse(await readText(response,262144))
     const t=p?.temperature, now=clock(), time=Date.parse(p?.timestamp)
     if(p?.station!=='https://api.weather.gov/stations/'+station||
        t?.unitCode!=='wmoUnit:degC'||!Number.isFinite(t.value)||t.value < -95||t.value>60||
