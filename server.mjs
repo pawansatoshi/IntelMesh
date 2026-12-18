@@ -1,3 +1,4 @@
+import {weather,locations} from "./weather.mjs"
 import {createServer} from 'node:http'
 import {readFileSync} from 'node:fs'
 import {pathToFileURL} from 'node:url'
@@ -6,7 +7,7 @@ import {matches} from './web/evaluate.mjs'
 
 const assets=new Map(['index.html','app.mjs','style.css','core.mjs','evaluate.mjs','references.jsonl'].map(name=>
   ['/'+name,readFileSync(new URL('./web/'+name,import.meta.url))]))
-export function server(){
+export function server(observe=weather()){
   return createServer({requestTimeout:10000,headersTimeout:5000},async(req,res)=>{
     const path=req.url==='/'?'/index.html':req.url
     const send=(status,data,type='application/json')=>{
@@ -17,6 +18,12 @@ export function server(){
     }
     if(!['127.0.0.1','localhost'].includes(req.headers.host?.split(':')[0]))return send(403,{error:'Local only'})
     if(req.method==='GET'){
+      if(path.startsWith('/api/temperature?')){
+        const query=new URLSearchParams(path.slice(path.indexOf('?')+1))
+        if(query.size!==1||!query.has('location'))return send(400,{error:'Expected location'})
+        try{return send(200,await observe(query.get('location')))}
+        catch(e){return send(e.status||503,{error:e.status?e.message:'Observation unavailable',locations})}
+      }
       if(path==='/api/tools')return send(200,catalog.map(({fn,...item})=>item))
       if(assets.has(path))return send(200,assets.get(path),path.endsWith('jsonl')?'application/x-ndjson':path.endsWith('html')?'text/html':path.endsWith('css')?'text/css':'text/javascript')
     }

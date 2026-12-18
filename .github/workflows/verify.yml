@@ -18,6 +18,10 @@ jobs:
           python-version: '3.12'
       - run: node --check web/app.mjs && node tests/check.mjs && node tests/http.mjs
       - run: python -m unittest test_review
+      - run: node tests/weather.mjs
+      - name: Public NWS sample (explicit opt-in)
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[check-nws]')
+        run: PUBLIC_OBSERVATION=yes node tests/weather.mjs
       - run: python -m pip install playwright==1.55.0
       - run: |
           node server.mjs &
