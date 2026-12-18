@@ -19,7 +19,8 @@ with sync_playwright() as pw:
         for i in range(15):
             button=p.locator('nav button').nth(i)
             title=button.inner_text()
-            button.click()
+            if w<=760: p.select_option('#mobile',label=title)
+            else: button.click()
             assert p.inner_text('h2')==title
             p.click('#run')
             assert p.is_visible('#result'),title
@@ -34,6 +35,14 @@ with sync_playwright() as pw:
         with p.expect_download() as download:
             p.click('#save')
         assert json.load(open(download.value.path()))['source']=='Synthetic example'
+        p.click('#checks')
+        p.wait_for_selector('#case option',state='attached')
+        assert '300 of 300' in p.inner_text('#count')
+        p.select_option('#case','299')
+        assert 'area-59' in p.inner_text('#detail')
+        p.screenshot(path=f'/tmp/intel{w}-review.png',full_page=True)
+        p.click('#studio')
+        assert p.is_visible('#fields')
         assert not errors,errors
         p.close()
         print('PASS',w,flush=True)

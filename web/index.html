@@ -7,8 +7,10 @@
 <header><div><strong><i></i>IntelMesh</strong><span>Local workspace</span><button id="theme">Dark mode</button></div></header>
 <main>
 <section class="hero"><canvas aria-hidden="true" id="mesh"></canvas><div><h1>Analysis studio</h1><p>Explore calculations and inspect the evidence behind each result.</p></div></section>
+<div class="tabs"><button id="studio" aria-pressed="true">Workspace</button><button id="checks" aria-pressed="false">Reference checks</button></div>
+<article id="review" hidden><h2>Reference checks</h2><p>Compare local tools with synthetic Python references. Independent human review is pending for every case.</p><p id="count" role="status"></p><div id="coverage"></div><label>Inspect a case<select id="case"></select></label><pre id="detail"></pre></article>
 <div class="layout">
-<aside><label for="search">Tools</label><input type="search" id="search" placeholder="Find a tool"><nav aria-label="Tools"></nav></aside>
+<aside><label for="search">Tools</label><input type="search" id="search" placeholder="Find a tool"><select id="mobile" aria-label="Choose tool"></select><nav aria-label="Tools"></nav></aside>
 <article>
 <div class="row"><small id="group"></small><button id="reset">Reset example</button></div>
 <h2></h2><p id="method"></p>

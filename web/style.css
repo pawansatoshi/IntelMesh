@@ -48,3 +48,12 @@ footer{padding:28px 0}
 @media(max-width:760px){
 .layout{display:block}header span{display:none}.hero{padding:30px 0 18px}.hero div{width:100%}.hero p{max-width:80%;font-size:14px}#mesh{opacity:.25;width:56%}
 nav{display:flex;overflow:auto;gap:6px;margin:6px 0 14px}nav button{width:auto;white-space:nowrap;flex:none}nav small{display:none}h2{font-size:27px}#run{flex:none}#numbers{grid-template-columns:1fr 1fr}#numbers div{font-size:20px}}
+[hidden]{display:none!important}
+select{width:100%;font:inherit;color:var(--ink);background:var(--paper);padding:12px;border-radius:10px;border:1px solid var(--edge);margin-top:10px}
+#mobile{display:none}
+.tabs{display:flex;gap:5px;margin-bottom:20px;border-bottom:1px solid var(--edge)}
+.tabs button{border:0;background:none;border-radius:0;color:var(--muted)}
+.tabs [aria-pressed=true]{color:var(--blue);border-bottom:2px solid var(--blue)}
+#coverage div{padding:12px 0;border-bottom:1px solid var(--edge)}
+#coverage{margin:12px 0 26px}
+@media(max-width:760px){nav{display:none}#mobile{display:block;margin-bottom:14px}.tabs{margin-bottom:7px}.tabs button{padding:10px}}

@@ -4,18 +4,21 @@ let active=catalog[0], edited=false,record
 const el=(tag,v)=>{const e=document.createElement(tag);e.textContent=v;return e}
 const label=k=>({rmse:'RMSE',sd:'Standard deviation',mae:'MAE'}[k]||k[0].toUpperCase()+k.slice(1).replaceAll('_',' '))
 function menu(){
-  const nav=$('nav')
+  const nav=$('nav'),mobile=$('#mobile');mobile.replaceChildren()
   nav.replaceChildren()
   for(const group of new Set(catalog.map(p=>p.group))){
     const items=catalog.filter(p=>p.group===group&&(p.title+' '+group).toLowerCase().includes($('#search').value.trim().toLowerCase()))
     if(items.length)nav.append(el('small',group))
     for(const item of items){
       const b=el('button',item.title)
+      mobile.add(new Option(item.title,item.id,false,item===active))
       b.setAttribute('aria-current',item===active)
       b.onclick=()=>{active=item;select();$('nav [aria-current=true]').scrollIntoView({block:'nearest',inline:'nearest'});$('nav [aria-current=true]').focus({preventScroll:true})}
       nav.append(b)
     }
   }
+  if(!mobile.length)mobile.add(new Option('No matching tools',''))
+  else if(![...mobile.options].some(o=>o.value===active.id))mobile.add(new Option('Choose a match','',true,true),0)
   if(!nav.children.length)nav.append(el('p','No matching tools.'))
 }
 function select(){
@@ -49,7 +52,7 @@ function calculate(){
     }
     const output=run(active.id,input)
     record={tool:active.id,version:1,source:$('#status').textContent,method:active.method,input,output,computedAt:new Date().toISOString()}
-    $('pre').textContent=JSON.stringify(record,null,2)
+    $('#result pre').textContent=JSON.stringify(record,null,2)
     $('#numbers').replaceChildren()
     for(const [k,v] of Object.entries(output)){
       const box=el('div','')
@@ -80,10 +83,10 @@ function paint(){
   if(!record||active.id!=='trend')return
   const [p,W,H]=context('#plot'),{x,y}=record.input,{slope,intercept}=record.output
   const lo=Math.min(...x),hi=Math.max(...x),ys=[...y,slope*lo+intercept,slope*hi+intercept],min=Math.min(...ys),max=Math.max(...ys)
-  const X=n=>10+(W-20)*(n-lo)/(hi-lo),Y=n=>max===min?H/2:H-24-(H-36)*(n-min)/(max-min)
+  const X=n=>52+(W-62)*(n-lo)/(hi-lo),Y=n=>max===min?H/2:H-24-(H-36)*(n-min)/(max-min)
   p.strokeStyle=dark?'#414758':'#e4e7ef'
   for(let i=0;i<=4;i++){p.beginPath();p.moveTo(0,12+i*(H-36)/4);p.lineTo(W,12+i*(H-36)/4);p.stroke()}
-  p.fillStyle=dark?'#c3cfe6':'#52617a';p.fillText('x = '+lo,2,H-4);p.textAlign='right';p.fillText('x = '+hi,W-2,H-4)
+  p.fillStyle=dark?'#c3cfe6':'#52617a';p.fillText(String(+max.toPrecision(4)),1,14);if(max!==min)p.fillText(String(+min.toPrecision(4)),1,H-24);p.fillText('x = '+lo,2,H-4);p.textAlign='right';p.fillText('x = '+hi,W-2,H-4)
   p.strokeStyle=dark?'#95b4ff':'#315ee8';p.lineWidth=2;p.beginPath();p.moveTo(X(lo),Y(slope*lo+intercept));p.lineTo(X(hi),Y(slope*hi+intercept));p.stroke()
   x.forEach((v,i)=>{p.beginPath();p.arc(X(v),Y(y[i]),4,0,Math.PI*2);p.fill()})
 }
@@ -94,7 +97,42 @@ $('form').onsubmit=e=>{e.preventDefault();calculate()}
 $('#theme').onclick=()=>{$('#theme').textContent=document.body.classList.toggle('dark')?'Light mode':'Dark mode';paint()}
 $('#save').onclick=()=>{
   if(!record)return
-  const a=el('a','');a.download='IntelMesh-'+active.id+'.json';a.href=URL.createObjectURL(new Blob([$('pre').textContent],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+  const a=el('a','');a.download='IntelMesh-'+active.id+'.json';a.href=URL.createObjectURL(new Blob([$('#result pre').textContent],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }
 window.onresize=paint
 select()
+import {matches} from './evaluate.mjs'
+$('#mobile').onchange=e=>{
+  const chosen=catalog.find(t=>t.id===e.target.value)
+  if(chosen){active=chosen;select()}
+}
+function tab(review){
+  $('.layout').hidden=review
+  $('#review').hidden=!review
+  $('#studio').setAttribute('aria-pressed',!review)
+  $('#checks').setAttribute('aria-pressed',review)
+  paint()
+}
+$('#studio').onclick=()=>tab(false)
+$('#checks').onclick=async()=>{
+  tab(true)
+  if($('#case').length)return
+  $('#count').textContent='Checking fixtures…'
+  try{
+    const response=await fetch('./references.jsonl')
+    if(!response.ok)throw Error()
+    const cases=(await response.text()).trim().split('\n').map(line=>{
+      const row=JSON.parse(line),actual=run(row.tool,row.input)
+      return {...row,actual,pass:matches(row.expected,actual,'numeric')}
+    })
+    $('#count').textContent=cases.filter(row=>row.pass).length+' of '+cases.length+' passed · tolerance 10⁻⁹ × max(1, |reference|)'
+    $('#coverage').replaceChildren()
+    for(const item of catalog){
+      const batch=cases.filter(c=>c.tool===item.id)
+      if(batch.length)$('#coverage').append(el('div',item.title+' · '+batch.filter(c=>c.pass).length+' / '+batch.length))
+    }
+    $('#case').replaceChildren(...cases.map((c,i)=>new Option(c.id+(c.pass?' · Pass':' · Fail'),i)))
+    $('#case').onchange=()=>{$('#detail').textContent=JSON.stringify(cases[$('#case').value],null,2)}
+    $('#case').onchange()
+  }catch{$('#count').textContent='References unavailable. Select Reference checks to retry.'}
+}

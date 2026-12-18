@@ -1,0 +1,41 @@
+import {createServer} from 'node:http'
+import {readFileSync} from 'node:fs'
+import {pathToFileURL} from 'node:url'
+import {catalog,run} from './web/core.mjs'
+import {matches} from './web/evaluate.mjs'
+
+const assets=new Map(['index.html','app.mjs','style.css','core.mjs','evaluate.mjs','references.jsonl'].map(name=>
+  ['/'+name,readFileSync(new URL('./web/'+name,import.meta.url))]))
+export function server(){
+  return createServer({requestTimeout:10000,headersTimeout:5000},async(req,res)=>{
+    const path=req.url==='/'?'/index.html':req.url
+    const send=(status,data,type='application/json')=>{
+      res.writeHead(status,{'Content-Type':type+'; charset=utf-8','Cache-Control':'no-store',
+        'Content-Security-Policy':"default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'",
+        'X-Content-Type-Options':'nosniff'})
+      res.end(Buffer.isBuffer(data)?data:JSON.stringify(data))
+    }
+    if(!['127.0.0.1','localhost'].includes(req.headers.host?.split(':')[0]))return send(403,{error:'Local only'})
+    if(req.method==='GET'){
+      if(path==='/api/tools')return send(200,catalog.map(({fn,...item})=>item))
+      if(assets.has(path))return send(200,assets.get(path),path.endsWith('jsonl')?'application/x-ndjson':path.endsWith('html')?'text/html':path.endsWith('css')?'text/css':'text/javascript')
+    }
+    if(req.method!=='POST'||!['/api/run','/api/evaluate'].includes(path))return send(404,{error:'Unknown route'})
+    if(req.headers['content-type']?.split(';')[0]!=='application/json')return send(415,{error:'Send JSON'})
+    try{
+      let size=0
+      const chunks=[]
+      for await(const chunk of req){
+        size+=chunk.length
+        if(size>32768)return send(413,{error:'32 KiB limit'})
+        chunks.push(chunk)
+      }
+      const body=JSON.parse(Buffer.concat(chunks).toString())
+      if(path==='/api/run')return send(200,{mode:'local',tool:body.tool,output:run(body.tool,body.input)})
+      if(!Object.hasOwn(body,'reference')||!Object.hasOwn(body,'candidate')||!['labels','exact','numeric'].includes(body.policy))throw Error()
+      return send(200,{mode:'local',matches:matches(body.reference,body.candidate,body.policy)})
+    }catch{return send(400,{error:'Invalid input. Check the tool example or evaluation policy.'})}
+  })
+}
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)
+  server().listen(8765,'127.0.0.1',()=>console.log('http://127.0.0.1:8765'))

@@ -5,6 +5,7 @@ import {execFileSync} from 'node:child_process'
 import {createHash} from 'node:crypto'
 import {readFileSync} from 'node:fs'
 const raw=execFileSync('python3',['tests/reference.py'],{encoding:'utf8'})
+assert.equal(raw,readFileSync('web/references.jsonl','utf8'))
 const rows=raw.trim().split('\n').map(x=>JSON.parse(x))
 assert.equal(new Set(rows.map(x=>JSON.stringify(x.input))).size,300)
 const report={}
