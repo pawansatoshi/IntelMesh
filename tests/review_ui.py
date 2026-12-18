@@ -19,7 +19,7 @@ with tempfile.TemporaryDirectory() as work,sync_playwright() as pw:
         p.on('request',lambda req:requests.append(req.url))
         p.on('pageerror',lambda e:errors.append(str(e)))
         p.goto(html.as_uri())
-        assert p.locator('#case option').count()==48
+        assert p.locator('#case option').count()==96
         assert p.is_disabled('#finish') and p.is_disabled('#back')
         for k in ('A','B','abstain'):
             p.click('#'+k)
@@ -41,20 +41,24 @@ with tempfile.TemporaryDirectory() as work,sync_playwright() as pw:
         altered.write_text(json.dumps([dict(draft[0],A='edited')]+draft[1:]))
         p.set_input_files('#file',altered)
         p.get_by_text('This draft does not match this review file.').wait_for()
-        p.select_option('#case','47')
+        p.select_option('#case','95')
         p.click('#next')
         assert p.input_value('#case')=='1'
         if width==390:
-            for i in range(1,48):
+            for i in range(1,96):
+                for key in ('A','B'):
+                    label=p.inner_text('#'+key)
+                    positive=draft[i][key].endswith(('true.','has a regression.'))
+                    assert ('No regression' in label)==(not positive)
                 p.click('#abstain')
                 p.fill('#reason','temporary UI control')
-                if i<47:p.click('#next')
+                if i<95:p.click('#next')
             assert p.is_disabled('#next')
             with p.expect_download() as result:
                 p.click('#finish')
             exported=json.loads(result.value.path().read_text())
-            assert check(exported)['abstain']==48
-            for bad in (exported[:-1],exported[:47]+[exported[0]],[dict(exported[0],B='changed')]+exported[1:]):
+            assert check(exported)['abstain']==96
+            for bad in (exported[:-1],exported[:95]+[exported[0]],[dict(exported[0],B='changed')]+exported[1:]):
                 try:check(bad)
                 except ValueError:pass
                 else:raise AssertionError('Invalid export passed')

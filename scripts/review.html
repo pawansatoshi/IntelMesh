@@ -69,7 +69,7 @@ function show(i){
   el('case').value=String(i)
   el('name').textContent=c.name+' · '+c.field
   document.querySelectorAll('dd').forEach((node,j)=>node.textContent=String(c.values[j]))
-  for(const k of ['A','B'])el(k).textContent=k+' · '+(c[k].endsWith('true.')?'Regression found':'No regression')
+  for(const k of ['A','B'])el(k).textContent=k+' · '+(/ (true|a regression)\.$/.test(c[k])?'Regression found':'No regression')
   el('reason').value=c.reason
   el('back').disabled=i===0
   el('next').textContent=i===cards.length-1?'Find unfinished':'Next case'

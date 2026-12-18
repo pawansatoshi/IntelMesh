@@ -3,22 +3,32 @@ import argparse, json, secrets, sys
 from pathlib import Path
 from review_queue import compare, digest
 from transitions import split
+from boundary import split as boundary
+from functools import lru_cache
+
+@lru_cache(maxsize=1)
+def samples():
+    return split()['test']+boundary()['test']
 
 def packet():
     cards=[]
-    for row in split()['test']:
+    for row in samples():
         source=row['provenance']
         answers=[row['chosen'],row['rejected']]
         secrets.SystemRandom().shuffle(answers)
         card=dict(prompt=row['prompt'],A=answers[0],B=answers[1])
-        cards.append(dict(**card,id=digest(card),field=source['field'],name=source['case']['id'],
-            values=[source['case']['expected'][source['field']],source['previous'],source['current']],
+        field=source.get('field') or source['case']['field']
+        expected=source['case']['expected']
+        if isinstance(expected,dict):
+            expected=expected[field]
+        cards.append(dict(**card,id=digest(card),field=field,name=source['case']['id'],
+            values=[expected,source['previous'],source['current']],
             preference=None,reason=''))
     secrets.SystemRandom().shuffle(cards)
     return cards
 
 def check(rows):
-    original={r['prompt']:r for r in split()['test']}
+    original={r['prompt']:r for r in samples()}
     key={}
     if len(rows)!=len(original):
         raise ValueError('Wrong case count')
