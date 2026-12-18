@@ -1,0 +1,47 @@
+{
+  "commit": "5c8a1ac5d4873844e20d857914013e1755dfb1ff",
+  "fields": [
+    {
+      "name": "ONCHAIN_METRIC_VERIFY_GENERAL",
+      "params": [
+        "address",
+        "block",
+        "chain",
+        "metric"
+      ],
+      "answer": [
+        "balance_gwei",
+        "address",
+        "block",
+        "chain",
+        "tx_count"
+      ]
+    },
+    {
+      "name": "REGRESSION_VERIFY_GENERAL",
+      "params": [
+        "change"
+      ],
+      "answer": [
+        "regression_found",
+        "verdict",
+        "failing_tests",
+        "summary"
+      ]
+    },
+    {
+      "name": "SENSOR_TELEMETRY_VERIFY_GENERAL",
+      "params": [
+        "sensor",
+        "metric"
+      ],
+      "answer": [
+        "sensor",
+        "metric",
+        "value",
+        "unit",
+        "observed_at"
+      ]
+    }
+  ]
+}
