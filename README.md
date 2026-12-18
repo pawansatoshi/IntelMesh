@@ -35,3 +35,16 @@ Browser QA uses Playwright 1.55.0 and Chrome on Ubuntu. With the server running,
 Keep drafts outside git. For unsigned preference pairs, run `python3 review.py SENSOR_TELEMETRY_VERIFY_GENERAL < /path/to/private.jsonl`. Use the selected intent from contracts.json. Each line needs prompt, truth, chosen, rejected and provenance with source_kind and source_url. The utility checks presence, normalized collisions and repeated prompts. It cannot verify source rights, signatures, human review or official acceptance.
 
 [Research and scorecard](docs/OFFICIAL-RESEARCH.md) · [Evidence](docs/EVIDENCE.md) · [Master mission](MASTER-MISSION.md) · [Boundaries](AGENTS.md)
+
+## Opt-in public observation
+Start the Node server and open Weather. Choose a city and select Get observation. Only this action or a direct call to the temperature route requests NWS data. The browser sends the city to localhost. The server sends a mapped station ID to the [NWS public API](https://www.weather.gov/documentation/services-web-api). No key, wallet or Telegraph request is involved.
+
+```sh
+curl 'http://127.0.0.1:8765/api/temperature?location=Boston'
+node tests/weather.mjs
+PUBLIC_OBSERVATION=yes node tests/weather.mjs
+```
+
+The last command explicitly opts into a single Boston observation. CI uses fixtures unless the push head message contains the bracketed check-nws marker. Only Boston, Chicago, Denver, New York, San Francisco and Seattle are supported. Readings are station measurements, possibly outside city centers. Observe the displayed timestamp. A 90-minute freshness gate, a five-minute cache bounded by the freshness window, coalesced requests and a two-minute cooldown after HTTP 429 limit traffic. Errors never substitute sample values. No availability or suitability for safety-critical use is claimed.
+
+The [draft miner mapping](docs/weather.template.yaml) follows the [published YAML format](https://github.com/telegraphprotocol/telegraph-docs/blob/main/miners/yaml-config.md) for WEATHER_CHECK_TEMPERATURE. This deterministic capability is a local candidate only. It requires live schema validation, coverage and accuracy checks, an unused numeric ID and authorized hosting before any registration. Do not expose the loopback server publicly.

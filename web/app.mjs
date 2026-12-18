@@ -107,6 +107,7 @@ $('#mobile').onchange=e=>{
   if(chosen){active=chosen;select()}
 }
 function tab(review){
+  $("#station").hidden=true;$("#weather").setAttribute("aria-pressed",false)
   $('.layout').hidden=review
   $('#review').hidden=!review
   $('#studio').setAttribute('aria-pressed',!review)
@@ -135,4 +136,27 @@ $('#checks').onclick=async()=>{
     $('#case').onchange=()=>{$('#detail').textContent=JSON.stringify(cases[$('#case').value],null,2)}
     $('#case').onchange()
   }catch{$('#count').textContent='References unavailable. Select Reference checks to retry.'}
+}
+const city=$('#city'),reading=$('#reading'),read=$('#read')
+$('#weather').onclick=()=>{
+  $('.layout').hidden=$('#review').hidden=true
+  $('#station').hidden=false
+  for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-pressed',b.id==='weather')
+  paint()
+}
+city.onchange=()=>reading.replaceChildren()
+read.onclick=async()=>{
+  read.disabled=city.disabled=true
+  reading.textContent='Checking station…'
+  try{
+    const r=await fetch('/api/temperature?location='+encodeURIComponent(city.value))
+    if(!r.ok)throw Error()
+    const d=await r.json()
+    const link=el('a','Open NWS observation feed')
+    link.href=d.source
+    link.target='_blank'
+    link.rel='noopener noreferrer'
+    reading.replaceChildren(el('strong',d.temperature_c+' °C'),el('p',d.station+' · Observed '+new Date(d.observed_at).toUTCString()),el('p','Retrieved '+new Date(d.retrieved_at).toUTCString()),link)
+  }catch{reading.textContent='No recent station reading available. Try again later.'}
+  finally{read.disabled=city.disabled=false}
 }

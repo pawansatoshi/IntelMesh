@@ -57,3 +57,9 @@ select{width:100%;font:inherit;color:var(--ink);background:var(--paper);padding:
 #coverage div{padding:12px 0;border-bottom:1px solid var(--edge)}
 #coverage{margin:12px 0 26px}
 @media(max-width:760px){nav{display:none}#mobile{display:block;margin-bottom:14px}.tabs{margin-bottom:7px}.tabs button{padding:10px}}
+#station label{display:block;margin:20px 0;max-width:390px}
+#read{background:#2753d6;color:white;border:none}
+#reading{margin-top:22px}
+#reading strong{font-size:38px}
+#reading a{color:var(--blue);display:inline-block;padding:12px 0}
+@media(max-width:410px){.tabs button{padding-inline:7px}}

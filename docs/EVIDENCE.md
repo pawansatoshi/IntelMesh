@@ -15,3 +15,6 @@ Local Node 24.24 sample, microseconds per distinct call including validation/cac
 | Exposure |60|34.25|156.49|
 
 Next gate is live schema verification and licensed sensor data with independent reference readings. Validate an unsigned private draft using the official kit. Keep activation, signing, submission and deployment disabled. Rollback by returning to main without merging this branch. No persistent database changes.
+
+## Public observation smoke test
+[GitHub job 155137569439](https://github.com/pawansatoshi/IntelMesh/actions/runs/50295938046/job/155137569439) ran the opt-in GET against the local service at commit 17a1e034293fe312bb90ab2d98d57a6db26cc1e1. It returned KBOS 1 °C, observed 2026-12-18T12:05:00Z and retrieved 2026-12-18T12:32:32.263Z from https://api.weather.gov/stations/KBOS/observations/latest. The URL rolls forward. This is a historical sample, one station and one successful request. It demonstrates source connectivity through a GitHub runner only. UI tests use mocked responses to cover zero and unavailability. Independent comparison, all-city coverage, routing, MCP and admission remain unverified.

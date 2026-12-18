@@ -7,7 +7,8 @@
 <header><div><strong><i></i>IntelMesh</strong><span>Local workspace</span><button id="theme">Dark mode</button></div></header>
 <main>
 <section class="hero"><canvas aria-hidden="true" id="mesh"></canvas><div><h1>Analysis studio</h1><p>Explore calculations and inspect the evidence behind each result.</p></div></section>
-<div class="tabs"><button id="studio" aria-pressed="true">Workspace</button><button id="checks" aria-pressed="false">Reference checks</button></div>
+<div class="tabs"><button id="studio" aria-pressed="true">Workspace</button><button id="checks" aria-pressed="false">Checks</button><button id="weather" aria-pressed="false">Weather</button></div>
+<article id="station" hidden><small>US National Weather Service</small><h2>Station temperature</h2><p>Request the latest reading from a nearby station. Observations older than 90 minutes are excluded.</p><label>City<select id="city"><option>Boston</option><option>Chicago</option><option>Denver</option><option>New York</option><option>San Francisco</option><option>Seattle</option></select></label><button id="read">Get observation</button><div id="reading" role="status"></div></article>
 <article id="review" hidden><h2>Reference checks</h2><p>Compare local tools with synthetic Python references. Independent human review is pending for every case.</p><p id="count" role="status"></p><div id="coverage"></div><label>Inspect a case<select id="case"></select></label><pre id="detail"></pre></article>
 <div class="layout">
 <aside><label for="search">Tools</label><input type="search" id="search" placeholder="Find a tool"><select id="mobile" aria-label="Choose tool"></select><nav aria-label="Tools"></nav></aside>
@@ -23,6 +24,6 @@
 <details><summary>Calculation record</summary><pre></pre><button id="save">Save JSON</button></details>
 </section>
 </article></div>
-<footer>IntelMesh · Local calculations only. No Telegraph connection.</footer>
+<footer>IntelMesh · Local workspace · Weather uses NWS on request · Telegraph disconnected</footer>
 </main>
 <script type="module" src="app.mjs"></script></html>
