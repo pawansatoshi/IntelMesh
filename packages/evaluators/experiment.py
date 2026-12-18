@@ -40,7 +40,10 @@ result = dict(family='REGRESSION_VERIFY',foundation=kit.foundation_record(base),
               config=vars(hp),base_margins=base_margins,new_margins=new_margins,dataset=gate,baseline=baseline,candidate=candidate,
               improvement=candidate['pairwise_accuracy']-baseline['pairwise_accuracy'])
 (out/'comparison.json').write_text(json.dumps(result,indent=2))
+# A kit pass may be tested ephemerally. Keep packages only on strict improvement.
+if candidate['verdict']=='PASS':
+    (out/'diagnostic-only').touch()
 if candidate['verdict']=='PASS' and result['improvement']>0:
     (out/'eligible-for-smoke').touch()
 else:
-    print('Research result only. Export withheld.')
+    print('Research result only. No adapter publication or promotion.')

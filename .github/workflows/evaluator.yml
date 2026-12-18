@@ -30,7 +30,7 @@ jobs:
           node-version: 24
       - name: Split and check before fetching weights
         run: |
-          python tests/transitions.py pairs
+          python tests/boundary.py pairs
           python -m pip install numpy==2.3.5
           python kit/float_runtime/train_adapter.py --intent REGRESSION_VERIFY --data pairs/train.jsonl --check-data
       - name: CPU dependencies
@@ -62,12 +62,12 @@ jobs:
             kit/runs/adapter/adapter_model.safetensors
           retention-days: 7
       - uses: actions/setup-go@v5
-        if: hashFiles('kit/runs/eligible-for-smoke') != ''
+        if: hashFiles('kit/runs/diagnostic-only') != ''
         with:
           go-version-file: kit/go.mod
           cache: false
-      - name: Export and repeat WASM scoring only after improvement
-        if: hashFiles('kit/runs/eligible-for-smoke') != ''
+      - name: Ephemeral WASM compatibility test after kit gate
+        if: hashFiles('kit/runs/diagnostic-only') != ''
         working-directory: kit
         run: |
           bash scripts/download-foundation.sh foundation
