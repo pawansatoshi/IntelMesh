@@ -1,0 +1,65 @@
+{
+  "source": "https://devnode.telegraphprotocol.com/engine/v1/intents/TASK_EXECUTION_QUALITY_GENERAL",
+  "checked": "2026-12-20T11:04:26.781Z",
+  "kind": "judgment",
+  "request": {
+    "params": [
+      {
+        "name": "task",
+        "type": "string",
+        "required": true,
+        "description": "The task"
+      },
+      {
+        "name": "result",
+        "type": "string",
+        "required": true,
+        "description": "The result to judge"
+      }
+    ],
+    "schema_version": 4,
+    "served_by": "TASK_EXECUTION_QUALITY"
+  },
+  "answer": {
+    "fields": [
+      {
+        "name": "verdict",
+        "description": "Whether the result satisfies the task",
+        "type": "enum",
+        "allowed": [
+          "satisfies",
+          "partially_satisfies",
+          "fails"
+        ],
+        "processed": true
+      },
+      {
+        "name": "reason",
+        "description": "Why the result was judged so",
+        "type": "string",
+        "off_chain": true
+      },
+      {
+        "name": "score",
+        "description": "Quality score the answer gives, 0 to 10",
+        "type": "number",
+        "unit": "score (0-10)",
+        "range": [
+          0,
+          10
+        ],
+        "decimals": 6,
+        "off_chain": true
+      }
+    ],
+    "format_version": 4,
+    "served_by": "TASK_EXECUTION_QUALITY"
+  },
+  "adapter": {
+    "register_on": "TASK_EXECUTION_QUALITY",
+    "tested_as": "judgment",
+    "module": "evaluator_adapter",
+    "serves_intent": true,
+    "hint": "TASK_EXECUTION_QUALITY is a judgment family: it takes an Evaluator adapter (a LoRA package declaring class \"judgment\")"
+  }
+}

@@ -1,10 +1,14 @@
 """Run from the pinned participant kit. Only synthetic records enter this experiment."""
 import json
+import os
 from pathlib import Path
 from float_runtime import train_adapter as kit
 
+family = os.environ.get('FAMILY','REGRESSION_VERIFY')
+if family not in ('REGRESSION_VERIFY','TASK_EXECUTION_QUALITY'):
+    raise ValueError('Unknown experiment')
 base = kit.TRAINING_BASE_DIR
-hp = kit.Hyperparams(batch_size=2, grad_accum=2, epochs=2, lr=0.00004, grad_checkpointing=False)
+hp = kit.Hyperparams(batch_size=2, grad_accum=2, epochs=1 if family == "TASK_EXECUTION_QUALITY" else 2, lr=0.00004, grad_checkpointing=False)
 train, valid, test = (kit.read_pairs_jsonl('../pairs/'+s+'.jsonl') for s in ['train','validation','test'])
 gate = kit.gate_dataset(train,hp)
 print(kit.format_gate(gate),flush=True)
@@ -36,11 +40,11 @@ with model.disable_adapter():
 print('FOUNDATION',json.dumps(baseline),flush=True)
 candidate,new_margins = measure()
 print('CANDIDATE',json.dumps(candidate),flush=True)
-result = dict(family='REGRESSION_VERIFY',foundation=kit.foundation_record(base),
+result = dict(family=family,foundation=kit.foundation_record(base),
               config=vars(hp),base_margins=base_margins,new_margins=new_margins,dataset=gate,baseline=baseline,candidate=candidate,
               improvement=candidate['pairwise_accuracy']-baseline['pairwise_accuracy'])
 (out/'comparison.json').write_text(json.dumps(result,indent=2))
-# A kit pass may be tested ephemerally. Keep packages only on strict improvement.
+# A kit pass may be tested ephemerally. Quality diagnostics may be retained separately from promotion.
 if candidate['verdict']=='PASS':
     (out/'diagnostic-only').touch()
 if candidate['verdict']=='PASS' and result['improvement']>0:
