@@ -67,11 +67,20 @@ try{
   for(const [key] of output)assert.equal(mapping.output[key].path,key)
   for(const [k,t,required] of input)if(required||k in q)assert(types[t]?.(q[k]),name+' input '+k)
   for(const k in q)assert(input.some(([key])=>key===k))
-  const res=route==='intent/ethereum'?await post(q):await fetch(base+route+'?'+new URLSearchParams(q))
-  const data=await res.json()
-  assert.equal(res.status,200,JSON.stringify(data))
-  for(const [k,t] of output)assert(types[t]?.(data[k]),name+' output '+k)
-  for(const k in expected)assert.deepEqual(data[k],expected[k])
+  // Each route was injected with a fixture above. Never repeat a public call.
+  const timings=[]
+  for(let i=0;i<=30;i++){
+   const start=performance.now()
+   const res=route==='intent/ethereum'?await post(q):await fetch(base+route+'?'+new URLSearchParams(q))
+   const data=await res.json()
+   assert.equal(res.status,200,JSON.stringify(data))
+   for(const [k,t] of output)assert(types[t]?.(data[k]),name+' output '+k)
+   for(const k in expected)assert.deepEqual(data[k],expected[k])
+   if(i) timings.push(performance.now()-start)
+  }
+  timings.sort((a,b)=>a-b)
+  console.log('LOOPBACK',JSON.stringify({name,n:timings.length,
+    p50_ms:+timings[14].toFixed(3),p95_ms:+timings[28].toFixed(3)}))
   console.log('PASS',name,output.length,'fields')
  }
  for(const extra of [{chain:'polygon'},{metric:'other'},{block:'finalized'},{extra:true}]){
