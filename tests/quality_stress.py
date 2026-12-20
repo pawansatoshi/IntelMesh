@@ -22,16 +22,20 @@ def trials():
                                    result=json.dumps(dict(unit='kg', value=scaled/10**6))), 10 if ok else 0
 
 
-if __name__ == '__main__':
-    cases, expected = zip(*trials())
+def score_js(cases):
     code = """
       import {readFileSync} from 'node:fs'
       import {quality} from './quality.mjs'
       const cases = JSON.parse(readFileSync(0,'utf8'))
       console.log(JSON.stringify(cases.map(c=>quality(c).score)))
     """
-    actual = json.loads(subprocess.check_output(['node','--input-type=module','-e',code],
+    return json.loads(subprocess.check_output(['node','--input-type=module','-e',code],
                                                input=json.dumps(cases), text=True, timeout=30))
+
+
+if __name__ == '__main__':
+    cases, expected = zip(*trials())
+    actual = score_js(cases)
     for i, (a, b) in enumerate(zip(actual, expected, strict=True)):
         if a != b:
             raise AssertionError((i, a, b))

@@ -16,7 +16,22 @@ if not gate['ok']:
     raise RuntimeError('Dataset gate failed')
 out = Path('runs')
 out.mkdir()
-model, tokenizer, negatives = kit.train(base,train,valid,out/'adapter',hp)
+matched = os.environ.get('MATCHED') == 'yes'
+if matched:
+    import sys
+    import hashlib
+    from peft import set_peft_model_state_dict
+    from safetensors.torch import load_file
+    sys.path.insert(0,'../tests')
+    from quality_matched import matched as challenge
+    assert family == 'TASK_EXECUTION_QUALITY'
+    model, tokenizer = kit.build_model(base,hp)
+    weights = load_file('checkpoint/adapter_model.safetensors')
+    loaded = set_peft_model_state_dict(model,weights)
+    assert not loaded.unexpected_keys
+    negatives = {p['rejected'].strip() for p in train}
+else:
+    model, tokenizer, negatives = kit.train(base,train,valid,out/'adapter',hp)
 def measure():
     # Capture the official evaluation forwards without changing model output.
     rewards=[]
@@ -34,16 +49,31 @@ def measure():
     print('MARGINS',json.dumps(margins),flush=True)
     return report,margins
 
+if matched:
+    # Verify the restored head and LoRA against the original held-out predictions.
+    previous = json.loads(Path('../docs/quality-evidence.json').read_text())
+    _, restored = measure()
+    delta = max(abs(a-b) for a,b in zip(restored,previous['new_margins'],strict=True))
+    print('RESTORE_MAX_ERROR',delta,flush=True)
+    assert delta < 0.001
+    raw = ''.join(json.dumps(row,sort_keys=True)+'\n' for row in challenge()).encode()
+    print('MATCHED_SHA256',hashlib.sha256(raw).hexdigest(),flush=True)
+    (out/'matched.jsonl').write_bytes(raw)
+    test = kit.read_pairs_jsonl(str(out/'matched.jsonl'))
+    assert len(test) == 144
+
 # disable_adapter restores the original classifier and disables the LoRA weights.
 with model.disable_adapter():
     baseline,base_margins = measure()
 print('FOUNDATION',json.dumps(baseline),flush=True)
 candidate,new_margins = measure()
 print('CANDIDATE',json.dumps(candidate),flush=True)
-result = dict(family=family,foundation=kit.foundation_record(base),
+result = dict(matched=matched,family=family,foundation=kit.foundation_record(base),
               config=vars(hp),base_margins=base_margins,new_margins=new_margins,dataset=gate,baseline=baseline,candidate=candidate,
               improvement=candidate['pairwise_accuracy']-baseline['pairwise_accuracy'])
 (out/'comparison.json').write_text(json.dumps(result,indent=2))
+if matched:
+    raise SystemExit(0)
 # A kit pass may be tested ephemerally. Quality diagnostics may be retained separately from promotion.
 if candidate['verdict']=='PASS':
     (out/'diagnostic-only').touch()
