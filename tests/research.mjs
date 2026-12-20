@@ -42,3 +42,4 @@ if(process.env.PUBLIC_RESEARCH==='yes'){
   }
  }finally{s.close()}
 }
+await import('./paper-index.mjs')
