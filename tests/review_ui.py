@@ -67,3 +67,7 @@ with tempfile.TemporaryDirectory() as work,sync_playwright() as pw:
         p.close()
         print('PASS offline review',width,flush=True)
     browser.close()
+
+# Keep both standalone offline pages under the same Chromium CI gate.
+import runpy
+runpy.run_path(str(Path(__file__).with_name('numerical_ui.py')))

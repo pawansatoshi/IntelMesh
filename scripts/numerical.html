@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Numerical review · IntelMesh</title>
+<style>
+:root{color-scheme:light dark;--bg:#f3f6fb;--paper:white;--ink:#172439;--blue:#214fc6;--line:#c5cfe1}
+@media(prefers-color-scheme:dark){:root{--bg:#101722;--paper:#192334;--ink:#f3f6fc;--blue:#a9c5ff;--line:#596982}}
+body{margin:0 auto;max-width:620px;padding:24px 16px;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui;font-variant-numeric:tabular-nums}
+header,footer{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+strong,output{color:var(--blue)}h1{font-size:clamp(26px,5vw,36px);letter-spacing:-.04em;margin:16px 0 4px}
+progress{width:100%;accent-color:var(--blue);height:10px}
+section{background:var(--paper);padding:18px;border-radius:16px;margin:14px 0;border:1px solid var(--line)}
+h2{margin:0;font-size:21px}p{margin:8px 0 14px;overflow-wrap:anywhere}
+#answer{font-size:24px;margin:0}#choices{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{font:inherit;font-weight:600;color:inherit;border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:10px;min-height:48px;cursor:pointer}
+button[aria-pressed=true]{color:var(--paper);background:var(--blue)}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#record{width:100%;background:#2451ce;color:white;margin:12px 0}
+button:disabled{opacity:.55;cursor:default}
+footer button{flex:1;font-size:15px}small{display:block;margin:10px 0}
+</style>
+<header><strong>IntelMesh / Offline</strong><span id="kind"></span></header>
+<h1>Numerical review</h1>
+<output id="count"></output>
+<progress aria-label="Recorded judgments"></progress>
+<main>
+<section>
+<h2 tabindex="-1" id="operation"></h2>
+<p id="values"></p><p id="limit"></p>
+<strong>Proposed answer</strong><p id="answer"></p>
+</section>
+<p>Include both tolerance limits. Within tolerance, give 10 for the requested unit or 5 for a missing unit. Give 0 for a wrong unit or a value outside tolerance.</p>
+<div id="choices" role="group" aria-label="Your judgment">
+<button>10 · Full</button><button>5 · Partial</button><button>0 · Fail</button><button>Unsure</button>
+</div>
+<button id="record" disabled>Record and continue</button>
+</main>
+<p role="status" id="status"></p>
+<footer><button id="save">Save draft</button><button id="load">Import draft</button></footer>
+<input hidden id="file" type="file" accept=".json,application/json">
+<small>Save before closing. Reopen this same page and import your latest JSON file to resume. Recorded decisions are locked in this session. Keep files private.</small>
+<script>
+/*VALIDATE*/
+const packet = /*PACKET*/
+const $ = id=>document.getElementById(id)
+const buttons = [...document.querySelectorAll('#choices button')]
+const reviews = []
+let selected
+$('kind').textContent=packet.synthetic?'Synthetic practice':'Private packet'
+function draw(){
+  const n=reviews.length, total=packet.items.length
+  $('count').textContent=n+' of '+total+' recorded'
+  const progress=document.querySelector('progress')
+  progress.max=total
+  progress.value=n
+  selected=undefined
+  buttons.forEach(b=>b.setAttribute('aria-pressed','false'))
+  $('record').disabled=true
+  if(n===total){
+    document.querySelector('main').hidden=true
+    $('load').disabled=true
+    $('save').textContent='Export completed review'
+    $('status').textContent='All decisions recorded. Export your JSON file now.'
+    $('save').focus()
+    return
+  }
+  const {task,result}=packet.items[n]
+  $('operation').textContent='Find the '+task.operation+' in '+task.unit
+  $('values').textContent=task.values.join(', ')
+  $('limit').textContent='Absolute tolerance ±'+task.tolerance+' '+task.unit+' (inclusive)'
+  $('answer').textContent=result.value+' '+(result.unit??'· unit omitted')
+  if(n) $('operation').focus()
+}
+buttons.forEach((b,i)=>b.onclick=()=>{
+  selected=[10,5,0,'unsure'][i]
+  buttons.forEach(el=>el.setAttribute('aria-pressed',String(el===b)))
+  $('record').disabled=false
+})
+$('record').onclick=()=>{
+  if(selected===undefined)return
+  reviews.push({id:packet.items[reviews.length].id,score:selected})
+  $('status').textContent=''
+  draw()
+}
+$('save').onclick=()=>{
+  const link=document.createElement('a')
+  link.href=URL.createObjectURL(new Blob([JSON.stringify({packet:packet.id,reviews})],{type:'application/json'}))
+  link.download='review-'+packet.id.slice(0,8)+'-'+reviews.length+'.json'
+  link.click()
+  setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+}
+$('load').onclick=()=>$('file').click()
+$('file').onchange=async()=>{
+  const file=$('file').files[0]
+  $('file').value=''
+  if(!file)return
+  try{
+    if(file.size>64000)throw Error()
+    const next=validate(packet,JSON.parse(await file.text()))
+    if(next.length<=reviews.length || reviews.some((r,i)=>next[i].score!==r.score))throw Error()
+    reviews.push(...next.slice(reviews.length))
+    $('status').textContent='Draft restored.'
+    draw()
+  }catch{
+    $('status').textContent='Import rejected. Use a newer matching draft. No decisions changed.'
+  }
+}
+draw()
+</script></html>
