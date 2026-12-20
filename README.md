@@ -96,3 +96,14 @@ See [regression scoring and provider evidence](docs/PHASE7.md) and the [machine-
 ## Structured CI comparison
 
 The [offline report checker](docs/TRACE.md) ranks two candidate reports from explicit pass/fail evidence or abstains when the comparison is ambiguous. It is a local evidence tool. The participant kit catalog blocker remains open.
+
+## Numerical task quality
+POST JSON to `/api/quality` on the local server. Both fields are strings containing JSON. For example, this request earns partial credit because the answer omits metres.
+
+```json
+{"task":"{\"operation\":\"mean\",\"values\":[1,2,3],\"unit\":\"m\",\"tolerance\":0}","result":"{\"value\":2}"}
+```
+
+Supported operations are sum, mean, median, minimum, maximum and range of 1–512 integers of magnitude at most 1,000,000. Units are m, kg or s. Supply a nonnegative absolute tolerance. Result value and tolerance must be finite numbers of magnitude at most 1 billion with up to six decimal places after JSON parsing. The service uses integer cross products to include the exact tolerance boundary. A value in tolerance with matching unit earns 10, a missing unit with correct value earns 5, and an incorrect value or mismatched supported unit earns 0. Unsupported inputs return HTTP 400. No unit conversion or arbitrary natural-language judging is attempted.
+
+Run `node tests/quality.mjs` and `python tests/quality_stress.py` from the repository root. This deterministic route runs independently of the experimental model. The synthetic examples are developer tests and have no human review credit.
