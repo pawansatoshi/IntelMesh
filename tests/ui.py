@@ -124,3 +124,34 @@ with sync_playwright() as pw:
         p.close()
         print('PASS',w,flush=True)
     b.close()
+
+if os.getenv('STATIC_PREVIEW') == 'yes':
+    import subprocess, sys, tempfile
+    from pathlib import Path
+    with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
+        demo=Path(tmp)/'IntelMesh-Demo.html'
+        subprocess.run([sys.executable,'scripts/offline.py',demo], check=True)
+        browser=pw.chromium.launch(executable_path=shutil.which('google-chrome') or shutil.which('chromium'))
+        for width in (360,390,768,1024,1440):
+            page=browser.new_page(viewport=dict(width=width,height=900),offline=True)
+            errors=[]
+            page.set_default_timeout(6000)
+            page.on('pageerror',lambda e:errors.append(str(e)))
+            page.on('request',lambda r:None if r.url.startswith(('file:','blob:')) else errors.append(r.url))
+            page.goto(demo.as_uri())
+            page.wait_for_selector('#result')
+            assert '3.5' in page.inner_text('#result')
+            assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+            page.click('.tour summary')
+            page.fill('#fields :is(input,textarea) >> nth=0','')
+            page.click('#run')
+            assert page.inner_text('[role=alert]') and not page.is_visible('#result')
+            page.click('#reset')
+            page.fill('#search','Sample statistics')
+            assert page.locator('nav button').count()==1
+            page.click('#checks')
+            page.wait_for_function("document.querySelector('#count').textContent.startsWith('300 of 300')")
+            assert not errors,errors
+            page.close()
+            print('PASS offline demo',width,flush=True)
+        browser.close()
