@@ -1,4 +1,6 @@
 # IntelMesh
+[Project handoff and roadmap](START-HERE.md) · [New chat prompt](NEW-CHAT.md) · [Development history](docs/HISTORY.md)
+
 A local scientific workbench with 15 tools, reproducible comparisons and an offline review utility. This branch has no network registration, official evaluator, independent human reviews or competition admissions.
 
 ## Run
