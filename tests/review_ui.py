@@ -71,3 +71,6 @@ with tempfile.TemporaryDirectory() as work,sync_playwright() as pw:
 # Keep both standalone offline pages under the same Chromium CI gate.
 import runpy
 runpy.run_path(str(Path(__file__).with_name('numerical_ui.py')))
+
+import subprocess
+subprocess.run([sys.executable, Path(__file__).with_name('panel_test.py')], check=True)

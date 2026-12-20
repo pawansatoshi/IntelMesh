@@ -74,6 +74,10 @@ bash scripts/package.sh
 
 Use the verification workflow for the full suite. Start the interactive workbench with `node server.mjs`. If local Git access is unavailable, use the authorized GitHub connector with the exact branch and current parent SHA. Verify every push and final Actions result. Keep the feature branch unmerged. Revert only your own changes if necessary, without resetting shared history.
 
+## Phase 12 in progress
+
+The [two-reviewer workflow](docs/NUMERICAL-REVIEW.md#phase-12-panel) prepares 36 synthetic cases, matches shuffled returns and blocks incomplete comparisons. Run `python tests/panel_test.py` for controls. No independent reviews or new model scores are claimed. Preserve the private owner packet. Never send it without named recipients and approved channels. The existing preference models still require a validated rubric scoring method before a four-system comparison.
+
 ## Roadmap after Phase 11
 
 1. **Phase 12 · Independent evaluation.** Obtain genuine external judgments through an owner-approved channel. Record provenance, consent, disagreements and adjudication. Separate tasks by source and template before training. Reserve a fresh blind test, freeze acceptance criteria and compare against the unchanged foundation, word overlap and deterministic rule. Require improvement on complete pairs and per-condition outcomes. Do not tune against the published 144 cases.
