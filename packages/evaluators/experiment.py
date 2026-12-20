@@ -77,7 +77,7 @@ if matched:
 # A kit pass may be tested ephemerally. Quality diagnostics may be retained separately from promotion.
 if candidate['verdict']=='PASS':
     (out/'diagnostic-only').touch()
-if candidate['verdict']=='PASS' and result['improvement']>0:
+if family == 'REGRESSION_VERIFY' and candidate['verdict']=='PASS' and result['improvement']>0:
     (out/'eligible-for-smoke').touch()
 else:
     print('Research result only. No adapter publication or promotion.')
