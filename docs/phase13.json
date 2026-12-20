@@ -1,0 +1,403 @@
+{
+  "version": 1,
+  "commit": "506a0dcdbbe5b97cd5c00b3197f35c44667847c2",
+  "run": 50660040164,
+  "mcpRun": 50660040059,
+  "network": "https://devnode.telegraphprotocol.com",
+  "client": "intelmesh-discovery 1.0.0",
+  "mcp": "2.4.2",
+  "at": "2026-12-20T17:59:23.0729613Z",
+  "results": [
+    {
+      "params": {
+        "name": "telegraph_intent",
+        "arguments": {
+          "intent": "WEATHER_CHECK_TEMPERATURE"
+        }
+      },
+      "kind": "deterministic",
+      "miners": 46,
+      "input": [
+        [
+          "location",
+          "string",
+          true
+        ]
+      ],
+      "output": [
+        [
+          "temperature_c",
+          "number"
+        ]
+      ]
+    },
+    {
+      "params": {
+        "name": "telegraph_intent",
+        "arguments": {
+          "intent": "ONCHAIN_METRIC_VERIFY_GENERAL"
+        }
+      },
+      "kind": "judgment",
+      "miners": 48,
+      "input": [
+        [
+          "address",
+          "string",
+          true
+        ],
+        [
+          "block",
+          "integer",
+          true
+        ],
+        [
+          "chain",
+          "enum",
+          false
+        ],
+        [
+          "metric",
+          "enum",
+          false
+        ]
+      ],
+      "output": [
+        [
+          "balance_gwei",
+          "number"
+        ],
+        [
+          "address",
+          "string"
+        ],
+        [
+          "block",
+          "string"
+        ],
+        [
+          "chain",
+          "string"
+        ],
+        [
+          "tx_count",
+          "integer"
+        ]
+      ]
+    },
+    {
+      "params": {
+        "name": "telegraph_intent",
+        "arguments": {
+          "intent": "CRYPTO_PRICE_USD"
+        }
+      },
+      "kind": "deterministic",
+      "miners": 75,
+      "input": [
+        [
+          "symbol",
+          "string",
+          true
+        ]
+      ],
+      "output": [
+        [
+          "price_usd",
+          "number"
+        ]
+      ]
+    },
+    {
+      "params": {
+        "name": "telegraph_intent",
+        "arguments": {
+          "intent": "CURRENCY_EXCHANGE_CONVERT"
+        }
+      },
+      "kind": "deterministic",
+      "miners": 33,
+      "input": [
+        [
+          "from_currency",
+          "string",
+          true
+        ],
+        [
+          "to_currency",
+          "string",
+          true
+        ],
+        [
+          "amount",
+          "number",
+          false
+        ]
+      ],
+      "output": [
+        [
+          "converted_amount",
+          "number"
+        ]
+      ]
+    },
+    {
+      "params": {
+        "name": "telegraph_intent",
+        "arguments": {
+          "intent": "ACADEMIC_SEARCH_GENERAL"
+        }
+      },
+      "kind": "judgment",
+      "miners": 32,
+      "input": [
+        [
+          "query",
+          "string",
+          true
+        ]
+      ],
+      "output": [
+        [
+          "answer",
+          "string"
+        ],
+        [
+          "paper_titles",
+          "list"
+        ],
+        [
+          "dois",
+          "list"
+        ],
+        [
+          "total_matches",
+          "integer"
+        ],
+        [
+          "brief",
+          "string"
+        ]
+      ]
+    },
+    {
+      "params": {
+        "name": "telegraph_intent",
+        "arguments": {
+          "intent": "WEATHER_FORECAST_GENERAL"
+        }
+      },
+      "kind": "judgment",
+      "miners": 35,
+      "input": [
+        [
+          "location",
+          "string",
+          true
+        ],
+        [
+          "window_hours",
+          "integer",
+          false
+        ]
+      ],
+      "output": [
+        [
+          "location",
+          "string"
+        ],
+        [
+          "when",
+          "string"
+        ],
+        [
+          "temp_max_c",
+          "number"
+        ],
+        [
+          "temp_min_c",
+          "number"
+        ],
+        [
+          "precipitation_probability_pct",
+          "number"
+        ],
+        [
+          "condition",
+          "string"
+        ]
+      ]
+    }
+  ],
+  "loopback": [
+    {
+      "name": "WEATHER_CHECK_TEMPERATURE",
+      "n": 30,
+      "p50_ms": 0.882,
+      "p95_ms": 2.396
+    },
+    {
+      "name": "ONCHAIN_METRIC_VERIFY_GENERAL",
+      "n": 30,
+      "p50_ms": 1.057,
+      "p95_ms": 2.005
+    },
+    {
+      "name": "CRYPTO_PRICE_USD",
+      "n": 30,
+      "p50_ms": 0.624,
+      "p95_ms": 0.88
+    },
+    {
+      "name": "CURRENCY_EXCHANGE_CONVERT",
+      "n": 30,
+      "p50_ms": 0.53,
+      "p95_ms": 0.825
+    },
+    {
+      "name": "ACADEMIC_SEARCH_GENERAL",
+      "n": 30,
+      "p50_ms": 0.466,
+      "p95_ms": 0.776
+    },
+    {
+      "name": "WEATHER_FORECAST_GENERAL",
+      "n": 30,
+      "p50_ms": 0.483,
+      "p95_ms": 0.721
+    }
+  ],
+  "pairs": [
+    {
+      "key": "BTC",
+      "bps": 1.8297277626477815,
+      "limit": 100,
+      "within": true,
+      "as_of": "2026-12-20T17:59:20.859212532Z",
+      "delta_ms": 859
+    },
+    {
+      "key": "ETH",
+      "bps": 2.5214158719899515,
+      "limit": 100,
+      "within": true,
+      "as_of": "2026-12-20T17:59:17.984819219Z",
+      "delta_ms": 3016
+    },
+    {
+      "key": "SOL",
+      "bps": 5.993606819392205,
+      "limit": 100,
+      "within": true,
+      "as_of": "2026-12-20T17:59:19.605614931Z",
+      "delta_ms": 395
+    },
+    {
+      "key": "XRP",
+      "bps": 0.25462137801079976,
+      "limit": 100,
+      "within": true,
+      "as_of": "2026-12-20T17:59:19.783217274Z",
+      "delta_ms": 1217
+    },
+    {
+      "key": "BNB",
+      "bps": 5.82228096158488,
+      "limit": 100,
+      "within": true,
+      "as_of": "2026-12-20T17:58:16.517859947Z",
+      "delta_ms": 63483
+    },
+    {
+      "key": "EUR",
+      "bps": 17.2199879100543,
+      "limit": 50,
+      "within": true,
+      "as_of": "2026-12-18"
+    },
+    {
+      "key": "GBP",
+      "bps": 10.402244577087938,
+      "limit": 50,
+      "within": true,
+      "as_of": "2026-12-18"
+    },
+    {
+      "key": "JPY",
+      "bps": 13.979389066038905,
+      "limit": 50,
+      "within": true,
+      "as_of": "2026-12-18"
+    },
+    {
+      "key": "INR",
+      "bps": 1.8660642623946622,
+      "limit": 50,
+      "within": true,
+      "as_of": "2026-12-18"
+    }
+  ],
+  "ethereum": {
+    "balance_gwei": "2150616692817790.593751661",
+    "address": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+    "block": 26673172,
+    "chain": 1,
+    "tx_count": 1,
+    "block_hash": "0xfb605fc2f650309953b41be7943eda3d84914dd576db89ed85f900c0986e83d8",
+    "sources": [
+      "https://ethereum-rpc.publicnode.com",
+      "https://eth.drpc.org"
+    ],
+    "checked_at": "2026-12-20T17:59:28.858Z"
+  },
+  "observation": {
+    "temperature_c": 3,
+    "station": "KBOS",
+    "source": "https://api.weather.gov/stations/KBOS/observations/latest",
+    "observed_at": "2026-12-20T17:15:00.000Z",
+    "retrieved_at": "2026-12-20T17:59:29.064Z"
+  },
+  "checks": [
+    "2026-12-20T17:59:21.2145015Z LIVE5 /api/forecast?location=Boston&window_hours=12 200 2026-12-20T17:59:21.210Z 3.888889 - - https://api.weather.gov/gridpoints/BOX/71,101/forecast/hourly",
+    "2026-12-20T17:59:21.5023586Z LIVE5 /api/papers?query=solar+cell+efficiency 200 2026-12-20T17:59:21.500Z - 3929092 5 https://api.crossref.org/works?rows=5&select=DOI,title&query.bibliographic=solar%20cell%20efficiency"
+  ],
+  "limits": "Discovery only. No paid ask, delivery receipt, public endpoint, independent review or official admission. Loopback uses synthetic responses. Market differences are comparisons, not prices.",
+  "paper_index": {
+    "commit": "d5d3ff1b607c03a25f18eb89dbd52684cd996911",
+    "run": 50660546525,
+    "observed_utc": "2026-12-20T18:04:19Z",
+    "results": [
+      {
+        "query": "solar cell efficiency",
+        "ms": 604,
+        "ids": [
+          "10.2139/ssrn.7682048",
+          "10.21275/v5i5.nov163495",
+          "10.1364/solar.2008.stua1",
+          "10.33140/eoa.01.01.07",
+          "10.1021/acsami.7b01306.s001"
+        ],
+        "indexes": {
+          "openalex": [
+            "match",
+            "match",
+            "match",
+            "match",
+            "different"
+          ],
+          "europepmc": [
+            "missing",
+            "missing",
+            "missing",
+            "missing",
+            "missing"
+          ]
+        }
+      },
+      {
+        "query": "protein structure prediction",
+        "status": "source or identifier unavailable"
+      }
+    ]
+  }
+}

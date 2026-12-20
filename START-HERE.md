@@ -2,7 +2,7 @@
 
 **20 December 2026 · Pawansatoshi · [working branch](https://github.com/pawansatoshi/IntelMesh/tree/feat/science-workbench)**
 
-Start on `feat/science-workbench`. The implementation is unmerged. Reading only main misses it. Check the latest branch head and Actions before editing. This document summarizes the Phase 11 checkpoint. Later verified evidence takes precedence. Read [AGENTS.md](AGENTS.md), the full [master mission](MASTER-MISSION.md), [runtime guide](README.md) and [46-commit history](docs/HISTORY.md). The [new chat prompt](NEW-CHAT.md) is ready to paste.
+Start on `feat/science-workbench`. The implementation is unmerged. Reading only main misses it. Check the latest branch head and Actions before editing. The [release rehearsal](docs/RELEASE.md) and [website draft](docs/SUBMISSION-DRAFT.md) cover Phases 13 and 14. Start there. The earlier Phase 11 checkpoint is preserved below. Later verified evidence takes precedence. Read [AGENTS.md](AGENTS.md), the full [master mission](MASTER-MISSION.md), [runtime guide](README.md) and [46-commit history](docs/HISTORY.md). The [new chat prompt](NEW-CHAT.md) is ready to paste.
 
 ## Vision and qualification
 
@@ -78,7 +78,11 @@ Use the verification workflow for the full suite. Start the interactive workbenc
 
 The [two-reviewer workflow](docs/NUMERICAL-REVIEW.md#phase-12-panel) prepares 36 synthetic cases, matches shuffled returns and blocks incomplete comparisons. Run `python tests/panel_test.py` for controls. No independent reviews or new model scores are claimed. Preserve the private owner packet. Never send it without named recipients and approved channels. The existing preference models still require a validated rubric scoring method before a four-system comparison.
 
-## Roadmap after Phase 11
+## Phase 13 and 14 handoff
+
+All six schemas passed the measured loopback checks. The standalone demo passed [offline Chromium tests](https://github.com/pawansatoshi/IntelMesh/actions/runs/50660188212). Run `python scripts/verify-release.py` for the local rehearsal and `python scripts/offline.py IntelMesh-Demo.html` for a portable demo. Public qualification, an MCP delivery record and official entry remain open. Focus on a single academic search candidate. Check the release guide before considering owner-authorized network activity.
+
+## Original roadmap after Phase 11
 
 1. **Phase 12 · Independent evaluation.** Obtain genuine external judgments through an owner-approved channel. Record provenance, consent, disagreements and adjudication. Separate tasks by source and template before training. Reserve a fresh blind test, freeze acceptance criteria and compare against the unchanged foundation, word overlap and deterministic rule. Require improvement on complete pairs and per-condition outcomes. Do not tune against the published 144 cases.
 2. **Phase 13 · Provider qualification.** Recheck current rules, all six schemas, licensing, validated precision and source agreement. Rank candidates by user utility and independent evidence. Close gaps with bounded read-only measurements. Expand only when an actual intent and distinct need are proven. Keep disabled templates inert.
