@@ -99,9 +99,17 @@ jobs:
         with:
           go-version-file: kit/go.mod
           cache: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node tests/quality-intent.mjs
+      - run: node tests/regression-intent.mjs
       - name: Inspect stock resolver without training
         working-directory: kit
         run: go run ../scripts/catalog.go inspect
+      - name: Check independent task quality family
+        working-directory: kit
+        run: go run ../scripts/catalog.go quality
       - name: Verify rejection when unresolved
         working-directory: kit
         run: |

@@ -9,12 +9,16 @@ import (
 )
 
 func main() {
-    if len(os.Args) != 2 || (os.Args[1] != "inspect" && os.Args[1] != "require") {
-        fmt.Fprintln(os.Stderr, "expected inspect or require")
+    if len(os.Args) != 2 || (os.Args[1] != "inspect" && os.Args[1] != "require" && os.Args[1] != "quality") {
+        fmt.Fprintln(os.Stderr, "expected inspect, require or quality")
         os.Exit(2)
     }
     blocked := false
-    for _, name := range []string{"REGRESSION_VERIFY", "REGRESSION_VERIFY_GENERAL"} {
+    names := []string{"REGRESSION_VERIFY", "REGRESSION_VERIFY_GENERAL"}
+    if os.Args[1] == "quality" {
+        names = []string{"TASK_EXECUTION_QUALITY", "TASK_EXECUTION_QUALITY_GENERAL"}
+    }
+    for _, name := range names {
         class, err := adapterbuild.ResolveClass(name, "judgment")
         if err != nil || class != "judgment" {
             fmt.Printf("BLOCKED %s %v\n", name, err)
@@ -23,7 +27,7 @@ func main() {
             fmt.Printf("SUPPORTED %s %s\n", name, class)
         }
     }
-    if blocked && os.Args[1] == "require" {
+    if blocked && os.Args[1] != "inspect" {
         os.Exit(1)
     }
 }
