@@ -2,7 +2,7 @@
 
 **20 December 2026 · Pawansatoshi · [working branch](https://github.com/pawansatoshi/IntelMesh/tree/feat/science-workbench)**
 
-Start on `feat/science-workbench`. The implementation is unmerged. Reading only main misses it. Check the latest branch head and Actions before editing. This document summarizes the Phase 10 checkpoint. Later verified evidence takes precedence. Read [AGENTS.md](AGENTS.md), the full [master mission](MASTER-MISSION.md), [runtime guide](README.md) and [46-commit history](docs/HISTORY.md). The [new chat prompt](NEW-CHAT.md) is ready to paste.
+Start on `feat/science-workbench`. The implementation is unmerged. Reading only main misses it. Check the latest branch head and Actions before editing. This document summarizes the Phase 11 checkpoint. Later verified evidence takes precedence. Read [AGENTS.md](AGENTS.md), the full [master mission](MASTER-MISSION.md), [runtime guide](README.md) and [46-commit history](docs/HISTORY.md). The [new chat prompt](NEW-CHAT.md) is ready to paste.
 
 ## Vision and qualification
 
@@ -33,6 +33,7 @@ The early phase labels below reconstruct the sequence from commits. Phases 9 and
 | 8 | C and D tied foundation at 83.33% and 93.75%. Review utility, 96-case review packet and CI snapshots. Stock builder rejected regression | [Phase 8](docs/PHASE8.md) |
 | 9 | Structured CI checker scored 64/64 synthetic and 33/33 historical comparisons versus foundation 25/64 and 23/33. Historical comparisons share snapshots | [Trace](docs/TRACE.md) |
 | 10 | Numerical task quality, independent tests, adapter export, stock WASM smoke and a failed harder comparison | [Quality](docs/QUALITY.md) |
+| 11 | Blind offline numerical review, resume, export and local audit. No independent judgments collected. | [Review guide](docs/NUMERICAL-REVIEW.md) |
 
 ## Implementation blueprint
 
@@ -43,6 +44,10 @@ The early phase labels below reconstruct the sequence from commits. Phases 9 and
 - [Standard CI](.github/workflows/verify.yml) runs tests, browser interactions and package checks. [Experiment workflow](.github/workflows/evaluator.yml) is opt-in and CPU intensive. Inspect its triggers before committing. Do not accidentally start another training run. Old GitHub artifacts expire. Replays use committed hashes and margins. [Operations](docs/OPERATIONS.md) documents activation gates.
 
 ## Last verified checkpoint
+
+[Phase 11 implementation](https://github.com/pawansatoshi/IntelMesh/commit/55bda544b94de66eabd538f461620b8dc327480a) · [Verification run](https://github.com/pawansatoshi/IntelMesh/actions/runs/50620346487). The offline review step passed 36 synthetic cases per viewport at 360, 390, 768, 1024 and 1440 CSS pixels. The test covers export, resume, malformed imports, duplicate decisions and complete local audit. All responses are test controls. Physical devices remain unverified. See the [review guide and independent evaluation plan](docs/NUMERICAL-REVIEW.md). Next obtain permission for an independent reviewer and channel. Keep all packets private.
+
+### Phase 10 evidence
 
 [Code and evidence at 0e9088d](https://github.com/pawansatoshi/IntelMesh/commit/0e9088d81c707cef9ee35f66614e85d092e2aa64) passed [full CI](https://github.com/pawansatoshi/IntelMesh/actions/runs/50618418354). Chromium coverage spans 360, 390, 768, 1024 and 1440 CSS pixels for local and preview builds. Physical phones, Safari and full accessibility certification remain open.
 
@@ -69,11 +74,10 @@ bash scripts/package.sh
 
 Use the verification workflow for the full suite. Start the interactive workbench with `node server.mjs`. If local Git access is unavailable, use the authorized GitHub connector with the exact branch and current parent SHA. Verify every push and final Actions result. Keep the feature branch unmerged. Revert only your own changes if necessary, without resetting shared history.
 
-## Proposed roadmap after Phase 10
+## Roadmap after Phase 11
 
-1. **Phase 11 · Unit and tolerance review.** First implement an offline review flow for the numerical rubric. Include the requested unit, value, inclusive tolerance and missing-unit rule. Randomize presentation, hide answers until review is recorded, support resume and validate imports. Add synthetic QA for wrong units, omitted units, boundaries, invalid inputs, duplicate reviews and leakage. Test mobile and desktop. Keep real review packets private. No outreach without permission.
-2. **Phase 12 · Independent evaluation.** Obtain genuine external judgments through an owner-approved channel. Record provenance, consent, disagreements and adjudication. Separate tasks by source and template before training. Reserve a fresh blind test, freeze acceptance criteria and compare against the unchanged foundation, word overlap and deterministic rule. Require improvement on complete pairs and per-condition outcomes. Do not tune against the published 144 cases.
-3. **Phase 13 · Provider qualification.** Recheck current rules, all six schemas, licensing, validated precision and source agreement. Rank candidates by user utility and independent evidence. Close gaps with bounded read-only measurements. Expand only when an actual intent and distinct need are proven. Keep disabled templates inert.
-4. **Phase 14 · Product and release rehearsal.** Improve evidence inspection, accessibility, mobile interaction, failure handling and resource budgets. Run reproducible browser, differential, performance and package checks. Prepare an unsigned demo, evidence matrix, rollback instructions and clear owner decisions. Keep all external actions gated.
+1. **Phase 12 · Independent evaluation.** Obtain genuine external judgments through an owner-approved channel. Record provenance, consent, disagreements and adjudication. Separate tasks by source and template before training. Reserve a fresh blind test, freeze acceptance criteria and compare against the unchanged foundation, word overlap and deterministic rule. Require improvement on complete pairs and per-condition outcomes. Do not tune against the published 144 cases.
+2. **Phase 13 · Provider qualification.** Recheck current rules, all six schemas, licensing, validated precision and source agreement. Rank candidates by user utility and independent evidence. Close gaps with bounded read-only measurements. Expand only when an actual intent and distinct need are proven. Keep disabled templates inert.
+3. **Phase 14 · Product and release rehearsal.** Improve evidence inspection, accessibility, mobile interaction, failure handling and resource budgets. Run reproducible browser, differential, performance and package checks. Prepare an unsigned demo, evidence matrix, rollback instructions and clear owner decisions. Keep all external actions gated.
 
 Update this handoff with each verified milestone. Report commit links, passed and failed measurements, missing evidence and the single next priority. Continue independent work when one path is blocked.
