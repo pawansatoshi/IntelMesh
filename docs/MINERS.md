@@ -73,3 +73,9 @@ node miners/manifest.mjs https://your-host.example out
 ```
 
 The live check reads public sources, so CI runs it only for commits marked `[live-miners]`. Set `MINER_USER_AGENT` when hosting: MET Norway and the SEC ask automated clients to give a contact.
+
+## Entered and held back
+
+`docs/registration/` holds the two files the owner signs: 12 miners and 17 question types at `https://intelmesh.pawansatoshi.workers.dev`. Their exact bytes are hashed on-chain, so a test fails if the code and the files differ.
+
+Held back until they pass at the public address: company filings (the SEC refuses requests without a contact), wallet balance and the past-forecast check. The deployment job tests the entered miners first, and the run fails if any of them fails. Held-back miners are tested in a separate job that may fail.

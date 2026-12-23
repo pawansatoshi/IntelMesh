@@ -2,7 +2,8 @@
 // Usage: node tests/miners/live.mjs <output.json> [base URL of a running service]
 import {readFileSync,writeFileSync} from 'node:fs'
 import {gzipSync} from 'node:zlib'
-import {service} from '../../miners/index.mjs'
+import {service,miners} from '../../miners/index.mjs'
+import {held} from '../../miners/manifest.mjs'
 const [out,base]=process.argv.slice(2),app=base?null:service()
 const day=n=>new Date(Date.now()+n*86400000).toISOString().slice(0,10)
 const near=(v,x,t)=>Math.abs(v-x)<=t
@@ -94,6 +95,10 @@ if(base&&process.env.GITHUB_SHA){
   if(same<10){console.log('FAIL the address does not serve commit',process.env.GITHUB_SHA);process.exit(1)}
 }
 const results=[]
+// MINERS=entered runs the miners in the registration files. MINERS=held runs the others. Neither changes a case.
+const only=process.env.MINERS,slugOf=name=>miners.find(m=>m.slug===name||m.intents[name]).slug
+const chosen=only?cases.filter(([name])=>(slugOf(name) in held)===(only==='held')):cases
+if(only)console.log('SCOPE',only,[...new Set(chosen.map(c=>slugOf(c[0])))].join(', '))
 // Different miners run side by side. Cases for one miner stay in order, so each source sees normal traffic.
 async function work([miner,input,expected]){
   const began=performance.now()
@@ -104,7 +109,7 @@ async function work([miner,input,expected]){
     result:body.result,verification:body.verification,error:body.error,provenance:body.provenance})
   console.log(pass?'PASS':'FAIL',miner,JSON.stringify(input),status,ms+'ms',body.verification?.status??body.error?.message??'',pass?'':String(JSON.stringify(body.result??body.provenance??body.error)).slice(0,900))
 }
-const groups=Map.groupBy(cases,c=>c[0])
+const groups=Map.groupBy(chosen,c=>c[0])
 await Promise.all([...groups.values()].map(async group=>{for(const c of group)await work(c)}))
 for(const r of results)for(const c of [...(r.provenance??[]).filter(p=>!p.ok),...(r.verification?.checks??[]).filter(c=>c.agrees===false)])console.log('NOTE',r.miner,JSON.stringify(r.input),JSON.stringify(c).slice(0,300))
 if(!base&&process.env.CHECK_ZONES==='yes'){
@@ -120,7 +125,7 @@ const by={}
 for(const r of results){const b=by[r.miner]??={cases:0,passed:0,ms:[]};b.cases++;b.passed+=r.pass;if(r.status===200)b.ms.push(r.ms)}
 for(const b of Object.values(by))b.ms.sort((x,y)=>x-y)
 const health=base?await(await fetch(base+'/v1/health')).json():{sources:app.report()}
-writeFileSync(out,JSON.stringify({kind:'live',at:new Date().toISOString(),commit:process.env.GITHUB_SHA??null,run:process.env.GITHUB_RUN_ID?'https://github.com/'+process.env.GITHUB_REPOSITORY+'/actions/runs/'+process.env.GITHUB_RUN_ID:null,target:base??'in process',
+writeFileSync(out,JSON.stringify({kind:'live',address:base??null,scope:only??'all',at:new Date().toISOString(),commit:process.env.GITHUB_SHA??null,run:process.env.GITHUB_RUN_ID?'https://github.com/'+process.env.GITHUB_REPOSITORY+'/actions/runs/'+process.env.GITHUB_RUN_ID:null,target:base??'in process',
   passed:results.filter(r=>r.pass).length,total:results.length,miners:by,sources:health.sources,results},null,1))
 console.log('TOTAL',results.filter(r=>r.pass).length+'/'+results.length)
 console.log('SOURCES',JSON.stringify(health.sources))
