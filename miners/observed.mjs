@@ -6,11 +6,12 @@ const round=v=>v===null?null:+v.toFixed(1)
 const wet=/\b(?:[-+]|VC)?(?:SH|TS|FZ)?(?:RA|DZ|SN|SG|PL|GR|GS|UP)[A-Z]*\b/
 // Reports from the airports nearest the place, over one local day.
 async function reports(s,p,from){
-  const near=await nearbyStations(s,p,3)
+  // Two reads in a row have to fit a 30 second reply, so each gets one patient try instead of two short ones.
+  const once={timeout:11000,retries:0},near=await nearbyStations(s,p,3,once)
   if(!near.length)return null
   const end=from+day,ids=near.map(x=>x.station)
   const stamp=new Date(end).toISOString().slice(0,16).replace(/[-:]/g,'').replace('T','_')
-  const rows=await s.get(AWC,'https://aviationweather.gov/api/data/metar?format=json&ids='+ids.join(',')+'&hours=24&date='+stamp,{ttl:hour,stale:day,limit:3000000,absent:[204,404],accept:'*/*',parse:t=>t.trim()?JSON.parse(t):[],license:'US public domain'})
+  const rows=await s.get(AWC,'https://aviationweather.gov/api/data/metar?format=json&ids='+ids.join(',')+'&hours=24&date='+stamp,{ttl:hour,stale:day,limit:3000000,absent:[204,404],accept:'*/*',parse:t=>t.trim()?JSON.parse(t):[],license:'US public domain',...once})
   const found=[]
   for(const {station,name,distance_km} of near){
     const mine=(rows??[]).filter(m=>m.icaoId===station&&m.obsTime*1000>=from&&m.obsTime*1000<=end&&Number.isFinite(m.temp)&&m.temp>-90&&m.temp<60)

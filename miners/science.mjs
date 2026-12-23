@@ -141,10 +141,10 @@ async function met(s,p){
   expect(d.properties?.meta?.units?.air_temperature==='celsius')
   return {updated:d.properties.meta.updated_at,series:expect(d.properties.timeseries?.length&&d.properties.timeseries).map(x=>({at:Date.parse(x.time),...x.data}))}
 }
-export async function nearbyStations(s,p,count=2){
+export async function nearbyStations(s,p,count=2,o={}){
   const dx=0.9/Math.max(0.2,Math.cos(p.lat*Math.PI/180))
   const box=[p.lat-0.7,p.lon-dx,p.lat+0.7,p.lon+dx].map(v=>v.toFixed(2)).join(',')
-  const d=await s.get(AWC,'https://aviationweather.gov/api/data/metar?format=json&bbox='+box,{ttl:5*minute,limit:3000000,absent:[204,404],accept:'*/*',parse:t=>t.trim()?JSON.parse(t):[],license:'US public domain'})
+  const d=await s.get(AWC,'https://aviationweather.gov/api/data/metar?format=json&bbox='+box,{ttl:5*minute,limit:3000000,absent:[204,404],accept:'*/*',parse:t=>t.trim()?JSON.parse(t):[],license:'US public domain',...o})
   const latest=new Map()
   for(const m of d??[]){
     const at=m.obsTime*1000
