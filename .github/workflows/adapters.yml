@@ -1,0 +1,75 @@
+name: Family adapters
+# Opt-in and CPU intensive. Trains, measures and packages. Never signs, uploads to a network or registers.
+on:
+  push:
+    branches: [claude/project-thread-o246jk]
+permissions:
+  contents: read
+jobs:
+  adapter:
+    if: contains(github.event.head_commit.message, '[adapters]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {family: MACRO_ECONOMIC_INDICATOR, source: ds-inflation}
+          - {family: VULNERABILITY_TRIAGE, source: cve}
+    env:
+      HF_HUB_OFFLINE: '1'
+      TOKENIZERS_PARALLELISM: 'false'
+      PYTHONPATH: '.'
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/checkout@v4
+        with:
+          repository: telegraphprotocol/telegraph-wasm-baseline
+          ref: 702b82c89e62d7811e9764179a8ab7d2333a083a
+          path: kit
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/setup-go@v5
+        with: {go-version-file: kit/go.mod, cache: false}
+      - name: Build pairs from pinned sources
+        run: |
+          bash packages/evaluators/sources.sh "$RUNNER_TEMP/src"
+          mkdir pairs
+          for x in "train 600" "validation 90" "test 240"; do set -- $x
+            python packages/evaluators/pairs.py --family ${{ matrix.family }} --source "$RUNNER_TEMP/src/${{ matrix.source }}" --split $1 --count $2 --out pairs/$1.jsonl
+          done
+          sha256sum pairs/*
+      - name: Dependencies and verified foundation
+        working-directory: kit
+        run: |
+          pip install -q torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q -r requirements.txt
+          bash scripts/download-foundation.sh foundation --training-base 2>&1 | grep -v '%'
+          grep -o -m1 -E 'amx_bf16|avx512_bf16' /proc/cpuinfo | sort -u || true
+      - name: Foundation on held-out wording and records
+        working-directory: kit
+        run: python ../packages/evaluators/measure.py --base foundation/training-base --pairs ../pairs/test.jsonl --out ../foundation.json
+      - name: Train
+        working-directory: kit
+        run: python ../packages/evaluators/train.py --base foundation/training-base --family ${{ matrix.family }} --train ../pairs/train.jsonl --validation ../pairs/validation.jsonl --out runs/x
+      - name: Adapter on the same pairs
+        working-directory: kit
+        run: python ../packages/evaluators/measure.py --base foundation/training-base --adapter runs/x/adapter --pairs ../pairs/test.jsonl --out ../adapter.json
+      - name: Export and score with the official engine
+        working-directory: kit
+        run: |
+          python tools/minicheck/export_adapter.py --peft runs/x/adapter --manifest foundation/foundation.json --class judgment --intent ${{ matrix.family }} --max-tokens 512 --out ../${{ matrix.family }}.safetensors
+          go run ./cmd/adapterbuild lora --intent ${{ matrix.family }} --package ../${{ matrix.family }}.safetensors --foundation foundation/foundation.json --score --engine foundation/foundation_engine.wasm --engine-hash 7927d9c857e575ac21b3f2a7b6d5b2fa0d1af8f2c8dd68ef75078ff56ef9a5e8 | tee ../package.json
+          cp runs/x/result.json ../training.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: adapter-${{ matrix.family }}
+          path: |
+            foundation.json
+            adapter.json
+            training.json
+            package.json
+            ${{ matrix.family }}.safetensors
+          retention-days: 30
