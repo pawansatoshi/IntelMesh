@@ -87,12 +87,13 @@ Slow 3G here means two seconds of delay on every request, so it is dominated by 
 
 ### Public address
 
-23 December 2026, 23:24 UTC, `https://intelmesh.pawansatoshi.workers.dev` at commit `c0291de`, from GitHub Actions ([run](https://github.com/pawansatoshi/IntelMesh/actions/runs/51462780304)), one run per page.
+23 December 2026, 23:44 UTC, `https://intelmesh.pawansatoshi.workers.dev` at commit `0721419`, from GitHub Actions ([run](https://github.com/pawansatoshi/IntelMesh/actions/runs/51466171621)), one run per page. A [second run](https://github.com/pawansatoshi/IntelMesh/actions/runs/51466371509) by the project’s own testing workstream also passed.
 
-- Lighthouse on Ask, Live, Network and Evidence: performance 99 on phone and 99 to 100 on desktop. Accessibility, best practices and SEO 100 everywhere.
-- Phone, tablet and desktop layouts passed. A live currency question was answered by three agreeing central banks on each.
-- 15 of 16 miners answered their example. `filings` did not, because the SEC returned HTTP 403.
-- The size check failed. The reference file arrived uncompressed, so Ask weighed 142 KB and Evidence 145 KB. `web/_headers` now gives it a type Cloudflare compresses. This has to be measured again after the next release.
+- Lighthouse on Ask, Live, Network and Evidence: performance 99 on phone and 100 on desktop. Accessibility, best practices and SEO 100 everywhere.
+- Phone, tablet and desktop layouts passed, and all 15 listed miners answered their example.
+- Pages weigh 52 to 80 KB. On the low-end phone profile they are ready in 0.7 to 2.2 s on slow 4G and 5.0 to 8.0 s on slow 3G, with a worst layout shift of 0.048.
+
+The [first check](https://github.com/pawansatoshi/IntelMesh/actions/runs/51462780304), at `c0291de`, failed on size: the reference file arrived uncompressed, so Ask weighed 142 KB. `web/_headers` now gives it a type Cloudflare compresses, and the check fails if that stops working.
 
 ## Lessons
 
