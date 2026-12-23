@@ -26,13 +26,12 @@ INTENTS = {'VULNERABILITY_TRIAGE': 'VULNERABILITY_TRIAGE_GENERAL',
 
 # Wording used only in the test and pool splits, so a gain there cannot come from memorised templates.
 HELD_OUT = {
-    'CVE_Q': ['A scanner flagged {cve} on one of our hosts. The advisory reads: {text}. State the CVSS v3.1 base score it was assigned.',
-              'How many points out of ten does {cve} get under CVSS v3.1? Advisory summary: {text}.',
-              'Please confirm the CVSS 3.1 base rating recorded for {cve}. {text}.'],
-    'CVE_LONG': ['According to the CVE record, {cve} is rated {s} under CVSS v3.1, a {b} severity issue.',
-                 'Result for {cve}: base score {s}, severity {b}, metric version 3.1.',
-                 'I checked the CVE record. {cve} was given a base score of {s} and is considered {b}.'],
-    'CVE_SHORT': ['{{"score": {s}, "cvss_severity": "{b}"}}', 'CVSS {s} / {b}', '{s} out of 10'],
+    'CVE_Q': ['Our scanner returned {n} findings: {items}. In what order should we remediate them if CVSS v3.1 base score decides?',
+              'Patch window is short. Sort {items} from most to least severe using CVSS v3.1 base scores.',
+              'Prioritise these CVEs by published CVSS v3.1 base severity: {items}.'],
+    'CVE_LONG': ['Remediation order based on CVSS v3.1: {scored}.', 'Most severe first, the list reads {scored}.',
+                 'Going by published base scores, work through them as follows: {scored}.'],
+    'CVE_SHORT': ['{{"order": [{quoted}]}}', '{arrow}', 'Order: {plain}'],
     'MACRO_Q': ['For {year}, what percentage change does the World Bank report for {label} in {country}?',
                 'Pull the {country} {label} reading for calendar year {year} and answer in percent.',
                 'How high was {label} in {country} back in {year}? Annual rate, please.'],
@@ -87,7 +86,6 @@ def band(score):
 # --- VULNERABILITY_TRIAGE ------------------------------------------------------------------------
 CVE_SPLIT = {'train': ['2025/20xxx', '2025/24xxx', '2025/30xxx'], 'validation': ['2025/20xxx', '2025/24xxx', '2025/30xxx'],
              'test': ['2026/1xxx'], 'pool': ['2026/20xxx', '2026/25xxx']}
-AV = {'N': 'over the network', 'A': 'only from an adjacent network', 'L': 'only with local access', 'P': 'only with physical access'}
 
 
 def cve_facts(root, split):
@@ -104,73 +102,75 @@ def cve_facts(root, split):
                 continue
             if cvss3(vector) != score or score == 0:   # the record must agree with its own vector
                 continue
-            text = next((x['value'] for x in cna.get('descriptions', []) if x['lang'].startswith('en')), '')
-            text = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', text)).strip()
-            first = re.split(r'(?<=[a-z0-9)])(?<!Inc)(?<!Ltd)(?<!Corp)(?<!Co)\. ', text)[0].rstrip('.')
-            if not 40 <= len(first) <= 260 or re.search(r'cvss|severity|https?:', first, re.I):
+            product = re.sub(r'\s+', ' ', (cna.get('affected') or [{}])[0].get('product') or '').strip()
+            if not 3 <= len(product) <= 40 or product.lower() in ('n/a', 'unknown') or not product.isascii():
                 continue
             cve = d['cveMetadata']['cveId']
             if split in ('train', 'validation') and (bucket(cve, 8) == 0) != (split == 'validation'):
                 continue
-            out.append(dict(key=cve, cve=cve, score=score, vector=vector, text=first,
-                            cna=cna.get('providerMetadata', {}).get('shortName', d['cveMetadata']['assignerShortName']),
-                            url=f'https://www.cve.org/CVERecord?id={cve}'))
+            out.append(dict(key=cve, cve=cve, score=score, product=product, size=3 + bucket(cve + 'n', 2)))
     return out
 
 
-CVE_Q = ['{text}. This is tracked as {cve}. What CVSS v3.1 base score did the assigning CNA give it?',
-         'Triage {cve} for our patch queue: {text}. Return the CVSS v3.1 base score.',
-         'What is the CVSS 3.1 base score of {cve}? For context, {text}.',
-         'We run software affected by {cve} ({text}). How severe is it on the CVSS v3.1 base scale?',
-         '{cve}: {text}. Look up its published CVSS v3.1 base score and severity.']
-CVE_LONG = ['{cve} carries a CVSS v3.1 base score of {s} ({b}).',
-            'The assigning CNA scored {cve} at {s} on the CVSS v3.1 base scale, which is {b} severity.',
-            'CVSS v3.1 base score for {cve}: {s}. Severity: {b}.',
-            'For {cve} the published base score is {s} out of 10, so it falls in the {b} band.']
-CVE_SHORT = ['{{"cvss_base_score": {s}}}', 'Base score {s}', '{s} ({b})', '{{"cve_id": "{cve}", "cvss_base_score": {s}, "severity": "{b}"}}', 'cvss_base_score={s}']
+CVE_Q = ['Rank these {n} findings by CVSS v3.1 base score, highest first: {items}.',
+         'We can only patch one at a time. Order {items} by CVSS v3.1 base severity.',
+         'Triage this backlog: {items}. Which order should we fix them in, going by CVSS v3.1 base score?',
+         'Security review found {items}. Give me a fix order by published CVSS v3.1 base score.']
+CVE_LONG = ['Fix them in this order: {scored}.', 'Ranked by CVSS v3.1 base score: {scored}.',
+            'The priority list, highest base score first, is {scored}.', 'Start at the top and work down: {scored}.']
+CVE_SHORT = ['{arrow}', '{{"ranking": [{quoted}]}}', '{plain}']
 
 
-def other_score(score, rng, scores, same_band):
-    pool = [x for x in scores if abs(x - score) >= .3 and (band(x) == band(score)) == same_band]
-    return rng.choice(pool) if pool else None
+def ranking(template, items, scores=None):
+    """items is the claimed order. scores may differ from the published ones in wrong answers."""
+    ids = [x['cve'] for x in items]
+    scores = scores or [x['score'] for x in items]
+    return template.format(scored=', then '.join(f'{i} ({v})' for i, v in zip(ids, scores)), arrow=' > '.join(ids),
+                           quoted=', '.join(f'"{i}"' for i in ids), plain=', '.join(ids))
 
 
 def cve_pair(f, facts, rng, split):
-    s, b = f['score'], band(f['score'])
-    scores = [x['score'] for x in facts]   # sampled as published, so wrong scores look like real ones
-    truth = f"{f['cve']} has a CVSS v3.1 base score of {s} ({b}). Vector {f['vector']}. Scored by the CNA, {f['cna']}."
+    """VULNERABILITY_TRIAGE ranks a set of findings. A single score lookup belongs to CVE_LOOKUP_CVSS."""
+    group = [f]
+    for x in rng.sample(facts, 40):
+        if len(group) < f['size'] and all(abs(x['score'] - y['score']) >= .5 for y in group):
+            group.append(x)
+    if len(group) < 3:
+        return None
+    right = sorted(group, key=lambda x: -x['score'])
+    listed = group[:]
+    rng.shuffle(listed)
+    items = '; '.join(f"{x['cve']} ({x['product']})" for x in listed)
+    describe = lambda order, scores: 'By CVSS v3.1 base score: ' + '; '.join(
+        f"{i}. {x['cve']} {v} {band(v)}" for i, (x, v) in enumerate(zip(order, scores), 1)) + '. Scores are the CNA values in the CVE List.'
+    true = [x['score'] for x in right]
+    truth = describe(right, true)
+    i = rng.randrange(len(right) - 1)
+    wrong = right[:]
+    wrong[i], wrong[i + 1] = wrong[i + 1], wrong[i]
     long, short = rng.choice(wording('CVE_LONG', split)), rng.choice(wording('CVE_SHORT', split))
-    fill = lambda t, s, b=None: t.format(cve=f['cve'], s=s, b=b or band(s))
-    av = f['vector'].split('/')[1][-1]
-    kind = rng.choice(['value_same_style', 'near_value', 'terse_right', 'terse_wrong', 'reference_copy', 'wrong_band', 'sibling', 'wrong_reason'])
-    if kind == 'value_same_style':
-        t = rng.choice([long, short]); w = other_score(s, rng, scores, False)
-        c, r = fill(t, s), fill(t, w)
-    elif kind == 'near_value':
-        t = rng.choice([long, short]); w = other_score(s, rng, scores, True)
-        c, r = fill(t, s), w and fill(t, w)
+    kind = rng.choice(['swap_long', 'swap_short', 'swap_with_false_scores', 'reversed', 'terse_right', 'terse_wrong', 'reference_copy', 'missing_item'])
+    if kind == 'swap_long':                  # true scores, printed in the wrong order
+        c, r = ranking(long, right), ranking(long, wrong)
+    elif kind == 'swap_short':
+        c, r = ranking(short, right), ranking(short, wrong)
+    elif kind == 'swap_with_false_scores':   # looks sorted, but two scores belong to each other's CVE
+        c, r = ranking(long, right), ranking(long, wrong, true)
+    elif kind == 'reversed':
+        t = rng.choice([long, short])
+        c, r = ranking(t, right), ranking(t, right[::-1])
     elif kind == 'terse_right':
-        w = other_score(s, rng, scores, rng.random() < .5)
-        c, r = fill(short, s), w and fill(long, w)
+        c, r = ranking(short, right), ranking(long, wrong, true)
     elif kind == 'terse_wrong':
-        w = other_score(s, rng, scores, rng.random() < .5)
-        c, r = fill(long, s), w and fill(short, w)
-    elif kind == 'reference_copy':      # the wrong answer shares almost every word with the reference
-        w = other_score(s, rng, scores, rng.random() < .5)
-        c = rng.choice([f'{s} out of 10, {b.lower()} severity, going by the CNA rating.', f'It is rated {s}, which counts as {b.lower()}.', f'Published rating: {s}/10 ({b.lower()}).'])
-        r = w and truth.replace(f'score of {s} ({b})', f'score of {w} ({band(w)})')
-    elif kind == 'wrong_band':
-        w = band(rng.choice([x for x in scores if band(x) != b]))
-        t = rng.choice(wording('CVE_LONG', split))
-        c, r = fill(t, s), fill(t, s, w)
-    elif kind == 'sibling':             # a true statement about a different record
-        o = rng.choice([x for x in facts if abs(x['score'] - s) >= .3])
-        c, r = fill(long, s), long.format(cve=o['cve'], s=o['score'], b=band(o['score']))
-    else:
-        wrong = [x['vector'].split('/')[1][-1] for x in facts if x['vector'].split('/')[1][-1] != av]
-        c, r = (f'{fill(long, s)} The flaw is exploitable {AV[x]}.' for x in (av, rng.choice(wrong)))
-    q = rng.choice(wording('CVE_Q', split)).format(cve=f['cve'], text=f['text'])
-    return r and (kind, q, truth, c, r)
+        c, r = ranking(long, right), ranking(short, wrong)
+    elif kind == 'reference_copy':
+        c, r = ranking(short, right), describe(wrong, true)
+    else:                                    # the most severe finding is silently dropped
+        t = rng.choice([long, short])
+        c, r = ranking(t, right), ranking(t, right[1:])
+    f['url'] = f"https://www.cve.org/CVERecord?id={right[0]['cve']}"
+    f['sources'] = [f"https://www.cve.org/CVERecord?id={x['cve']}" for x in right]
+    return kind, rng.choice(wording('CVE_Q', split)).format(n=len(listed), items=items), truth, c, r
 
 
 # --- MACRO_ECONOMIC_INDICATOR --------------------------------------------------------------------
@@ -348,7 +348,7 @@ def build(family, source, split, count, unique_prompts=.85):
         seen.append(g)
         texts |= {c, r}
         rows.append(dict(intent_id=INTENTS[family], label_kind='preference_pair', prompt=q, truth=truth, chosen=c, rejected=r,
-                         provenance=dict(source_kind='generated', source_url=f['url']), _kind=kind, _key=f['key'], _licence=licence))
+                         provenance=dict(source_kind='generated', source_url=f['url']), _kind=kind, _key=f['key'], _licence=licence, _sources=f.get('sources', [f['url']])))
     return rows
 
 
