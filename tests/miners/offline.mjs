@@ -300,3 +300,38 @@ test('DNS answers ignore notation, keep a definite answer over a fault, and refu
   assert.deepEqual(route('Does example.com have a DMARC record?').input,{name:'_dmarc.example.com',record_type:'TXT'})
   assert.equal(route('What are the MX records of gmail.com?').miner,'dns')
 })
+
+test('a miner the host cannot serve is left out everywhere, not offered and then failed',async()=>{
+  const app=service({...network([]).options,without:['filings']}),get=async p=>{const r=await app.handle(new Request('http://x/v1/'+p));return [r.status,await r.json()]}
+  const [,list]=await get('miners');assert.equal(list.miners.length,miners.length-1);assert.ok(!list.miners.some(m=>m.slug==='filings'))
+  assert.equal((await get('health'))[1].miners,miners.length-1)
+  for(const p of ['filings?entity=AAPL','REGULATORY_FILING_MONITOR_GENERAL?entity=AAPL'])assert.equal((await get(p))[0],404)
+  const plan=(await get('route?run=true&question='+encodeURIComponent('Has Tesla filed its latest 10-Q?')))[1];assert.equal(plan.routed,false);assert.match(plan.reason,/not available/)
+  assert.equal(service().route('Has Tesla filed its latest 10-Q?').miner,'filings')
+})
+
+test('hashprice survives the loss of either explorer, and gives the same number',async()=>{
+  const h=900000,ids=[...Array(20)].map((_,i)=>h-i),basic=n=>({height:n,id:'h'+n,difficulty:86388558925171,timestamp:T/1000}),fee=n=>1000000+(h-n)*1000
+  const mempool=(_,url)=>url.endsWith('/tip/height')?h+1:ids.slice(0,15).map(n=>({...basic(n),extras:{reward:312500000+fee(n),totalFees:fee(n)}}))
+  const blockstream=(_,url)=>{
+    if(url.endsWith('/tip/height'))return h
+    const b=url.match(/block\/h(\d+)\/txs\/0$/)
+    if(b)return [{vin:[{is_coinbase:true}],vout:[{value:312500000},{value:fee(+b[1])},{value:0}]}]
+    const top=+url.split('/').at(-1);return ids.filter(n=>n<=top&&n>top-10).map(basic)
+  }
+  const go=(table,q={})=>service(network(table).options).run('hashprice',q)
+  const both=await go([['mempool',mempool],['blockstream',blockstream]]),spare=await go([['blockstream',blockstream]]),alone=await go([['mempool',mempool]],{block_height:h})
+  assert.equal(both.result.block_height,h);assert.equal(both.verification.status,'corroborated')
+  assert.deepEqual(spare.result,both.result);assert.equal(spare.verification.status,'single_source')
+  assert.deepEqual(alone.result,both.result);assert.equal(alone.verification.status,'single_source')
+  await assert.rejects(go([['mempool',json('',404)],['blockstream',json('',404)]],{block_height:9999999}),{status:404})
+  await assert.rejects(go([]),{status:503})
+})
+
+test('a code that is no currency is refused at once, even when every bank is down',async()=>{
+  const net=network([]),app=service(net.options)
+  for(const to_currency of ['XXX','QQQ'])await assert.rejects(app.run('fx',{from_currency:'USD',to_currency}),{status:404})
+  assert.equal(net.calls.length,0)
+  await assert.rejects(app.run('fx',{from_currency:'USD',to_currency:'INR'}),{status:503})
+  assert.equal((await service({commit:'abc'}).handle(new Request('http://x/v1/health'))).headers.get('x-commit'),'abc')
+})

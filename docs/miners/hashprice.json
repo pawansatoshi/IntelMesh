@@ -30,21 +30,38 @@
   }
  ],
  "evidence": {
-  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51462386987",
-  "commit": "c0291de9e0b422511f9dbee5ccae46279a6b03df",
-  "at": "2026-12-23T23:21:49.812Z",
+  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51465813084",
+  "commit": "07214192fd338d17f8ea94bf87ecf10fd27172a7",
+  "at": "2026-12-23T23:42:40.583Z",
   "cases": 4,
   "passed": 4,
   "valid_requests": 3,
   "answered": 3,
   "latency_ms": {
    "samples": 3,
-   "p50": 630,
-   "p95": 2026,
-   "max": 2026,
+   "p50": 401,
+   "p95": 545,
+   "max": 545,
    "note": "Small sample from one GitHub runner. Includes cached answers. Not an uptime measurement."
   },
-  "sources": {}
+  "sources": {
+   "mempool.space": {
+    "requests": 5,
+    "succeeded": 5,
+    "success_rate": 1,
+    "latency_ms": 185,
+    "paused": false,
+    "last_error": null
+   },
+   "Blockstream Explorer": {
+    "requests": 5,
+    "succeeded": 5,
+    "success_rate": 1,
+    "latency_ms": 61,
+    "paused": false,
+    "last_error": null
+   }
+  }
  },
  "results": [
   {
@@ -52,7 +69,7 @@
     "block_height": 840000
    },
    "intent": "MINING_HASHPRICE_VERIFY_GENERAL",
-   "ms": 630,
+   "ms": 545,
    "result": {
     "hashprice_sats_per_ph_day": 153439.378,
     "block_height": 840000,
@@ -70,7 +87,7 @@
      "source": "mempool.space",
      "url": "https://mempool.space/api/v1/blocks/840000",
      "ok": true,
-     "sha256": "1ee6bbb5d0cf7ddb424e101ad859be75ebab54a2d80b3d85e7d9d33891e9355e"
+     "sha256": "05c4059c24144dec714be0c33600e72b665977f0a91cd5e342f7486871b70878"
     }
    ]
   },
@@ -79,7 +96,7 @@
     "block_height": 900000
    },
    "intent": "MINING_HASHPRICE_VERIFY_GENERAL",
-   "ms": 112,
+   "ms": 340,
    "result": {
     "hashprice_sats_per_ph_day": 49851.677,
     "block_height": 900000,
@@ -88,47 +105,53 @@
    "verification": "corroborated",
    "sources": [
     {
-     "source": "mempool.space",
-     "url": "https://mempool.space/api/v1/blocks/900000",
-     "ok": true,
-     "sha256": "3698ba4fabf7af682f87fbbedf99f50a61f04ed1cd62a4b4a941c41c86a9c201"
-    },
-    {
      "source": "Blockstream Explorer",
      "url": "https://blockstream.info/api/blocks/900000",
      "ok": true,
      "sha256": "1c3a47d39f982078e4792ebbff96c8b210ecd9cc3f185582cab8fa33c4ccb07f"
+    },
+    {
+     "source": "mempool.space",
+     "url": "https://mempool.space/api/v1/blocks/900000",
+     "ok": true,
+     "sha256": "16c96e8698a228baab59b8440ed76917a3094463b687b4e01f31f3d0658421e2"
     }
    ]
   },
   {
    "input": {},
    "intent": "MINING_HASHPRICE_VERIFY_GENERAL",
-   "ms": 2026,
+   "ms": 401,
    "result": {
-    "hashprice_sats_per_ph_day": 47077.599,
-    "block_height": 981358,
+    "hashprice_sats_per_ph_day": 47022.233,
+    "block_height": 981360,
     "hashrate_eh_s": 964.05
    },
    "verification": "corroborated",
    "sources": [
     {
+     "source": "Blockstream Explorer",
+     "url": "https://blockstream.info/api/blocks/tip/height",
+     "ok": true,
+     "sha256": "72b6b06cf6b312a980c60443016b1c3a5d574c45a57f918c12355a3785f4a775"
+    },
+    {
      "source": "mempool.space",
      "url": "https://mempool.space/api/blocks/tip/height",
      "ok": true,
-     "sha256": "6bd36e437ee3512a0f0422d9c51ade0be2ae6b5f594a3e58721b05b9c23a0e68"
+     "sha256": "72b6b06cf6b312a980c60443016b1c3a5d574c45a57f918c12355a3785f4a775"
     },
     {
      "source": "Blockstream Explorer",
-     "url": "https://blockstream.info/api/blocks/981358",
+     "url": "https://blockstream.info/api/blocks/981360",
      "ok": true,
-     "sha256": "a2fd641e33a6e47a2b78da4be2fe0dc89ae2aaaa3fd7a84e1ba098aec8e8f2a6"
+     "sha256": "e70c4f1fadecf113a6eb489d2144b45e5a06f9d3f1a236266e19cf8615e2d769"
     },
     {
      "source": "mempool.space",
-     "url": "https://mempool.space/api/v1/blocks/981358",
+     "url": "https://mempool.space/api/v1/blocks/981360",
      "ok": true,
-     "sha256": "6b02103314c0d08e2dad533d0180f128e32dca34f7feb51c6c2f80f2fd6d00fc"
+     "sha256": "0af8f01ea65d54cf2517ea8eac0498cddfd785238ca538debe500cfba0769e5b"
     }
    ]
   }

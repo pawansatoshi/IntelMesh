@@ -86,7 +86,15 @@ const cases=[
 ]
 async function call(slug,input){
   const url=(base??'http://local')+'/v1/'+slug,init={method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input)}
-  const r=base?await fetch(url,{...init,signal:AbortSignal.timeout(60000)}):await app.handle(new Request(url,init))
+  let r
+  for(let i=0;;i++){
+    r=base?await fetch(url,{...init,signal:AbortSignal.timeout(60000)}):await app.handle(new Request(url,init))
+    // Some locations keep the previous code for a while. Its reply says nothing about this commit, so ask again.
+    const by=r.headers.get('x-commit')
+    if(!base||!process.env.GITHUB_SHA||!by||by===process.env.GITHUB_SHA||i>=20)break
+    console.log('OLD CODE answered',slug,by.slice(0,7));await r.body?.cancel();await new Promise(done=>setTimeout(done,3000))
+  }
+  if(process.env.GITHUB_SHA&&base&&r.headers.get('x-commit')&&r.headers.get('x-commit')!==process.env.GITHUB_SHA)return {status:0,body:{error:{code:'wrong_commit',message:'Not answered by this commit'}}}
   const text=await r.text()
   // A host can answer with its own error page, which is a failed case and must be recorded as one.
   try{return {status:r.status,body:JSON.parse(text)}}catch{return {status:r.status,body:{error:{code:'not_json',message:(text.match(/Error \d{4}|error code: \d+|<title>[^<]*/i)?.[0]??text.slice(0,120)).replace('<title>','').trim()}}}}
@@ -102,9 +110,14 @@ if(base&&process.env.GITHUB_SHA){
   if(same<10){console.log('FAIL the address does not serve commit',process.env.GITHUB_SHA);process.exit(1)}
 }
 const results=[]
-// MINERS=entered runs the miners in the registration files. MINERS=held runs the others. Neither changes a case.
+// MINERS=entered runs the miners in the registration files. MINERS=held runs the others. Neither changes a case,
+// except that a held miner the address does not list must answer 404 instead.
 const only=process.env.MINERS,slugOf=name=>miners.find(m=>m.slug===name||m.intents[name]).slug
 const chosen=only?cases.filter(([name])=>(slugOf(name) in held)===(only==='held')):cases
+if(base&&only==='held'){
+  const listed=(await(await fetch(base+'/v1/miners')).json()).miners.map(m=>m.slug)
+  for(const c of chosen)if(!listed.includes(slugOf(c[0]))){console.log('NOT SERVED',c[0],held[slugOf(c[0])]);c[2]={error:404}}
+}
 if(only)console.log('SCOPE',only,[...new Set(chosen.map(c=>slugOf(c[0])))].join(', '))
 // Different miners run side by side. Cases for one miner stay in order, so each source sees normal traffic.
 async function work([miner,input,expected]){
@@ -127,6 +140,14 @@ if(!base&&process.env.CHECK_ZONES==='yes'){
     const p=d.price.filter((_,i)=>d.unix_seconds[i]*1000>=start&&d.unix_seconds[i]*1000<start+3600000),other=p.reduce((a,b)=>a+b,0)/p.length
     console.log('ZONE',zone,near(mine,other,0.02)?'match':'MISMATCH',mine,other.toFixed(3))
   }catch(e){console.log('ZONE',zone,'unchecked',e.message)}
+}
+if(!base){
+  // The path used when mempool.space is down has to give the same number from the other explorer.
+  const real=fetch,spare=service({request:(url,init)=>url.includes('mempool.space')?Promise.reject(new TypeError('blocked for this check')):real(url,init)})
+  const [a,b]=await Promise.all([app,spare].map(x=>x.run('hashprice',{block_height:900000}).catch(e=>({error:e.message}))))
+  const same=!!a.result&&near(a.result.hashprice_sats_per_ph_day,b.result?.hashprice_sats_per_ph_day,0.01)
+  console.log(same?'PASS':'FAIL','hashprice without mempool.space',a.result?.hashprice_sats_per_ph_day??a.error,b.result?.hashprice_sats_per_ph_day??b.error)
+  results.push({miner:'hashprice',input:{block_height:900000,mempool_blocked:true},expected:'the same number as with mempool.space',pass:same,status:0,ms:0})
 }
 const by={}
 for(const r of results){const b=by[r.miner]??={cases:0,passed:0,ms:[]};b.cases++;b.passed+=r.pass;if(r.status===200)b.ms.push(r.ms)}

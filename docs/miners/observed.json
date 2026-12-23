@@ -5,7 +5,8 @@
  "status": "tested at https://intelmesh.pawansatoshi.workers.dev, not registered",
  "missions": [
   "resources-agriculture",
-  "commodities"
+  "commodities",
+  "autonomous-systems"
  ],
  "pairs": [
   {
@@ -64,21 +65,38 @@
   }
  ],
  "evidence": {
-  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51462386987",
-  "commit": "c0291de9e0b422511f9dbee5ccae46279a6b03df",
-  "at": "2026-12-23T23:21:49.812Z",
+  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51465813084",
+  "commit": "07214192fd338d17f8ea94bf87ecf10fd27172a7",
+  "at": "2026-12-23T23:42:40.583Z",
   "cases": 4,
   "passed": 4,
   "valid_requests": 3,
   "answered": 3,
   "latency_ms": {
    "samples": 3,
-   "p50": 884,
-   "p95": 2281,
-   "max": 2281,
+   "p50": 433,
+   "p95": 3258,
+   "max": 3258,
    "note": "Small sample from one GitHub runner. Includes cached answers. Not an uptime measurement."
   },
-  "sources": {}
+  "sources": {
+   "NOAA Aviation Weather Center": {
+    "requests": 6,
+    "succeeded": 6,
+    "success_rate": 1,
+    "latency_ms": 503,
+    "paused": false,
+    "last_error": null
+   },
+   "NASA POWER": {
+    "requests": 2,
+    "succeeded": 2,
+    "success_rate": 1,
+    "latency_ms": 295,
+    "paused": false,
+    "last_error": null
+   }
+  }
  },
  "results": [
   {
@@ -88,7 +106,7 @@
     "forecast_temp_max_c": 45
    },
    "intent": "WEATHER_FORECAST_VERIFY_GENERAL",
-   "ms": 884,
+   "ms": 3258,
    "result": {
     "location": "Lisbon, PT",
     "date": "2026-12-17",
@@ -100,22 +118,22 @@
    "verification": "conflict",
    "sources": [
     {
+     "source": "NASA POWER",
+     "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M_MAX%2CT2M_MIN%2CPRECTOTCORR&community=AG&longitude=-9.133&latitude=38.717&start=20261217&end=20261217&format=JSON&time-standard=LST",
+     "ok": true,
+     "sha256": "3b81778066bbd99a1d0305be36142eacab932611c5855a4505f271e5747c2ab5"
+    },
+    {
      "source": "NOAA Aviation Weather Center",
      "url": "https://aviationweather.gov/api/data/metar?format=json&bbox=38.02,-10.29,39.42,-7.98",
      "ok": true,
-     "sha256": "ea7be43080e41a6ee0fffbe37012680f001179500c18855643bbd1285c1de4d6"
+     "sha256": "bd8864f772b1222f28705e59adaee5191ab58e948a92168d40a055f16c752ecf"
     },
     {
      "source": "NOAA Aviation Weather Center",
      "url": "https://aviationweather.gov/api/data/metar?format=json&ids=LPPT,LPMT&hours=24&date=20261218_0100",
      "ok": true,
      "sha256": "c3f43b9160f584f47c5b0f84a6b13f259e93fc609d0d547b09fdcbb60e6ca419"
-    },
-    {
-     "source": "NASA POWER",
-     "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M_MAX%2CT2M_MIN%2CPRECTOTCORR&community=AG&longitude=-9.133&latitude=38.717&start=20261217&end=20261217&format=JSON&time-standard=LST",
-     "ok": true,
-     "sha256": "2168bea812ba321f28a19b29c71e4b49bae8e934d0053fad4a62167075a443cb"
     }
    ]
   },
@@ -125,7 +143,7 @@
     "date": "2026-12-21"
    },
    "intent": "WEATHER_FORECAST_VERIFY_GENERAL",
-   "ms": 2281,
+   "ms": 433,
    "result": {
     "location": "Chicago, IL, US",
     "date": "2026-12-21",
@@ -137,16 +155,16 @@
    "verification": "corroborated",
    "sources": [
     {
-     "source": "NASA POWER",
-     "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M_MAX%2CT2M_MIN%2CPRECTOTCORR&community=AG&longitude=-87.650&latitude=41.850&start=20261221&end=20261221&format=JSON&time-standard=LST",
-     "ok": true,
-     "sha256": "1191250a04c70f7648eb0cafd8d78ad31b22aa6388561ffc713b652cab847f9e"
-    },
-    {
      "source": "NOAA Aviation Weather Center",
      "url": "https://aviationweather.gov/api/data/metar?format=json&bbox=41.15,-88.86,42.55,-86.44",
      "ok": true,
-     "sha256": "4cd696cbd565785d9316ec5fa6979c0912c3d718575ac9c064e925799e7266dc"
+     "sha256": "f5db4173241ae88434b2d7819a408cad7fae918ec7f1dc7fb054cc6b21af2e53"
+    },
+    {
+     "source": "NASA POWER",
+     "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M_MAX%2CT2M_MIN%2CPRECTOTCORR&community=AG&longitude=-87.650&latitude=41.850&start=20261221&end=20261221&format=JSON&time-standard=LST",
+     "ok": true,
+     "sha256": "8e26fcd8674a999d4f32d79e5e1b944c550ff0a8cae0e00171624ecb77229e8c"
     },
     {
      "source": "NOAA Aviation Weather Center",
@@ -163,7 +181,7 @@
     "forecast_precipitation_mm": 0
    },
    "intent": "WEATHER_FORECAST_VERIFY_GENERAL",
-   "ms": 743,
+   "ms": 281,
    "result": {
     "location": "Mumbai, IN",
     "date": "2005-07-26",
@@ -178,7 +196,7 @@
      "source": "NASA POWER",
      "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M_MAX%2CT2M_MIN%2CPRECTOTCORR&community=AG&longitude=72.883&latitude=19.073&start=20050726&end=20050726&format=JSON&time-standard=LST",
      "ok": true,
-     "sha256": "28e15892183d320721423744665563e43a08bf447f89793d3110a76a15dbbbdf"
+     "sha256": "6206bd0632457330beb28fd3c9f6dfb33f5ef9e0f7285c82d65a0d4a338a930e"
     }
    ]
   }

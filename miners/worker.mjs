@@ -6,7 +6,8 @@ export default {
     const {pathname}=new URL(request.url)
     if(pathname==='/v1'||pathname.startsWith('/v1/')){
       // Edge hosts do not let one request use another request's connections.
-      app??=service({shared:false,commit:env.COMMIT})
+      // The SEC refuses requests that do not name a contact, so filings stays out until one is set.
+      app??=service({shared:false,commit:env.COMMIT,without:env.MINER_USER_AGENT?[]:['filings']})
       return app.handle(request)
     }
     return env.ASSETS?env.ASSETS.fetch(request):new Response('Not found',{status:404})

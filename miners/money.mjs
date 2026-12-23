@@ -7,7 +7,7 @@ const positive=v=>expect(Number.isFinite(+v)&&+v>0&&+v,'Rate is not a positive n
 const readers={
   'European Central Bank':async s=>{
     const xml=await s.get('European Central Bank','https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml',
-      {parse:t=>t,limit:65535,ttl:900000,stale:day,license:'ECB reuse policy, source attribution',accept:'application/xml'})
+      {parse:t=>t,limit:65535,ttl:900000,stale:day,timeout:6000,license:'ECB reuse policy, source attribution',accept:'application/xml'})
     const date=expect(xml.match(/time=['"](\d{4}-\d\d-\d\d)['"]/)?.[1]),euro=new Map([['EUR',1]])
     for(const [,code,rate] of xml.matchAll(/currency=['"]([A-Z]{3})['"]\s+rate=['"]([\d.]+)['"]/g))euro.set(code,positive(rate))
     const usd=expect(euro.get('USD'))
@@ -15,7 +15,7 @@ const readers={
   },
   'Bank of Canada':async s=>{
     const data=await s.get('Bank of Canada','https://www.bankofcanada.ca/valet/observations/group/FX_RATES_DAILY/json?recent=3',
-      {ttl:900000,stale:day,license:'Bank of Canada terms, source attribution'})
+      {ttl:900000,stale:day,timeout:6000,license:'Bank of Canada terms, source attribution'})
     const row=expect(data.observations?.filter(o=>o.FXUSDCAD?.v).sort((a,b)=>b.d.localeCompare(a.d))[0],'No US dollar rate'),usd=positive(row.FXUSDCAD?.v),rates=new Map([['CAD',usd],['USD',1]])
     for(const [key,cell] of Object.entries(row)){
       const code=key.match(/^FX([A-Z]{3})CAD$/)?.[1]
@@ -25,7 +25,7 @@ const readers={
   },
   'Norges Bank':async s=>{
     const csv=await s.get('Norges Bank','https://data.norges-bank.no/api/data/EXR/B..NOK.SP?format=csv&locale=en&lastNObservations=1',
-      {parse:t=>t,ttl:900000,stale:day,license:'NLOD 2.0',accept:'text/csv'})
+      {parse:t=>t,ttl:900000,stale:day,timeout:6000,license:'NLOD 2.0',accept:'text/csv'})
     const lines=csv.trim().split(/\r?\n/).map(l=>l.replace(/^\uFEFF/,'').split(';').map(v=>v.replace(/^"|"$/g,'')))
     const at=name=>{const i=lines[0].indexOf(name);expect(i>=0,'Missing column');return i}
     const [base,mult,time,value]=['BASE_CUR','UNIT_MULT','TIME_PERIOD','OBS_VALUE'].map(at)
@@ -36,7 +36,11 @@ const readers={
     return {date,rates:new Map([...nok].map(([c,r])=>[c,usd/r]))}
   }
 }
+// Codes that ISO 4217 reserves for tests and for "no currency", and codes it never assigned, have no rate anywhere.
+const assigned=new Set(Intl.supportedValuesOf('currency').filter(c=>!['XXX','XTS'].includes(c)))
 async function quote(s,from,to){
+  const unknown=[from,to].find(c=>!assigned.has(c))
+  if(unknown)throw missing(unknown+' is not a currency that any central bank here publishes')
   const {answers,failures}=await s.consult(Object.keys(readers).map(source=>({source,read:async()=>{
     const {date,rates}=await readers[source](s),age=s.now()-Date.parse(date)
     expect(age>=-day&&age<6*day,'Reference rate is out of date')

@@ -6,16 +6,15 @@ Text for the [official form](https://anjoman.ai/dashboard/submit). **PENDING** m
 
 In the order they can be finished. Submit each track once its rows are done, without waiting for the others.
 
-Checked 23 December 2026, 23:20 UTC. The Miner entry is otherwise ready.
+Checked 23 December 2026, 23:37 UTC. The Miner entry is otherwise ready.
 
 | Entry | Missing step | Who |
 |---|---|---|
 | All main tracks | Part 2 registration, contact details, showcase choice | Owner |
 | Miners | Test and sign two registrations on the Earn page. About 3.50 test USDC of refundable bond, plus a little Sepolia test ETH. A third file, about 1.20 more, is optional. | Owner |
 | Miners | Registration IDs, then one Telegraph request answered by an IntelMesh Miner | Telegraph workstream, after registration |
-| Material | Final batches that match the live Intent inputs, repeat source check, exact upload message | Evaluator workstream |
-| Material | Sign the upload. It costs nothing and needs no test ETH. | Owner |
-| Material | Eligible and rejected counts, review evidence | Evaluator workstream |
+| Material | Sign the upload of the final files. It costs nothing and needs no test ETH. | Owner |
+| Material | Eligible and rejected counts after upload, independent review evidence | Evaluator workstream |
 | Adapters | Beat the foundation model on untouched pairs, pass the official builder, host the runnable endpoint | Evaluator workstream |
 | All main tracks | Demo of the submitted revision, final check, form text | Rules workstream |
 | All entries | Press Submit on the signed-in form, or approve another supported route | Owner |
@@ -27,7 +26,7 @@ Checked 23 December 2026, 23:20 UTC. The Miner entry is otherwise ready.
 - **Project:** IntelMesh, https://github.com/pawansatoshi/IntelMesh
 - **Network:** Telegraph testnet, Ethereum Sepolia
 - **MCP client:** official Telegraph MCP server 2.4.4 through [packages/telegraph](https://github.com/pawansatoshi/IntelMesh/tree/feat/science-workbench/packages/telegraph)
-- **Real MCP requests:** [paid run, 23 December 2026, 23:02 UTC](https://github.com/pawansatoshi/IntelMesh/actions/runs/51459229728), commit `db00011`. All 5 routed questions and 8 of 10 questions to named Miners were answered, with receipts. The balance fell by $0.14 of test USDC. The [record](telegraph/paid-run-2026-12-23T2302Z.json) and [summary](telegraph/PAID-RUN.md) arrive with [PR 9](https://github.com/pawansatoshi/IntelMesh/pull/9).
+- **Real MCP requests:** [paid run, 23 December 2026, 23:02 UTC](https://github.com/pawansatoshi/IntelMesh/actions/runs/51459229728), commit `db00011`. All 5 routed questions and 8 of 10 questions to named Miners were answered, with receipts. The balance fell by $0.14 of test USDC. The [record](telegraph/paid-run-2026-12-23T2302Z.json) and [summary](telegraph/PAID-RUN.md) are in this repository.
 - **What it shows:** 4 of the 5 routed answers agreed with a source outside Telegraph. The academic answer did not, because it gave PubMed links where DOIs belong. The named-Miner answers were not checked against an outside source in that run.
 - **What it does not show:** every answer came from other providers' Miners, not ours. The network sent no completion status, so never call the answers confirmed complete.
 - **Demo:** the [guided demo](DEMO.md), about four minutes, is the accessible equivalent for the Miner track. The other tracks still need theirs.
@@ -61,36 +60,36 @@ Checked 23 December 2026, 23:20 UTC. The Miner entry is otherwise ready.
 
 **Access.** https://intelmesh.pawansatoshi.workers.dev, on a free Cloudflare Worker. No key is needed. `GET /v1/miners` lists the services and their inputs, `GET /v1/<INTENT>` answers, and `GET /v1/health` shows the deployed commit.
 
-**Version.** Commit [`c0291de`](https://github.com/pawansatoshi/IntelMesh/commit/c0291de9e0b422511f9dbee5ccae46279a6b03df), which also serves the website. If a later commit is deployed, replace this and the run below before submitting.
+**Version.** Commit [`0721419`](https://github.com/pawansatoshi/IntelMesh/commit/07214192fd338d17f8ea94bf87ecf10fd27172a7), which also serves the website. If a later commit is deployed, replace this and the run below before submitting.
 
-**Evidence.** The [run against the public address](https://github.com/pawansatoshi/IntelMesh/actions/runs/51462386987) passed 72 of 72 cases for the entered services on 23 December 2026, 23:20 UTC. They include valid questions, unknown items and malformed inputs. Company filings is not entered. It is tested separately and failed there because the SEC limited our requests. The rules workstream also called five services from a separate client on the previous commit, and each answer was consistent with its sources. Nobody outside the project has tested them yet.
+**Evidence.** The [run against the public address](https://github.com/pawansatoshi/IntelMesh/actions/runs/51465813084) passed 72 of 72 cases for the entered services on 23 December 2026, 23:43 UTC. They include valid questions, unknown items and malformed inputs. Two deployments earlier the same day failed, with 71 and 70 of 72, when outside sources timed out. The hashprice and currency services were changed to cope with that. Company filings is not entered and is no longer listed at the public address. The rules workstream also called five services from a separate client on an earlier commit, and each answer was consistent with its sources. Nobody outside the project has tested them yet.
 
 Seconds per answered request in that run. The samples are small, may include cached replies, and give no uptime guarantee.
 
 | Service | Answers | Median | Slowest |
 |---|---:|---:|---:|
-| fx | 4 | 0.06 | 0.80 |
-| dns | 6 | 0.10 | 0.24 |
-| cve | 3 | 0.20 | 0.30 |
-| macro | 3 | 0.23 | 0.24 |
-| airport | 1 | 0.34 | 0.34 |
-| triage | 2 | 0.49 | 0.66 |
-| wallet | 4 | 0.61 | 6.79 |
-| hashprice | 3 | 0.63 | 2.03 |
-| registry | 4 | 0.65 | 1.42 |
-| weather, storm risk | 3 | 0.75 | 1.62 |
-| vendor | 3 | 0.77 | 1.44 |
-| supply | 3 | 0.84 | 9.99 |
-| observed | 3 | 0.88 | 2.28 |
-| power | 3 | 1.18 | 5.44 |
-| weather, forecast and temperature | 6 | 1.57 | 4.93 |
-| papers | 5 | 3.99 | 5.29 |
+| fx | 4 | 0.04 | 0.84 |
+| dns | 6 | 0.05 | 0.17 |
+| macro | 3 | 0.24 | 0.25 |
+| weather, forecast and temperature | 6 | 0.28 | 1.06 |
+| cve | 3 | 0.32 | 0.76 |
+| airport | 1 | 0.38 | 0.38 |
+| hashprice | 3 | 0.40 | 0.55 |
+| observed | 3 | 0.43 | 3.26 |
+| weather, storm risk | 3 | 0.44 | 0.92 |
+| power | 3 | 0.61 | 5.43 |
+| triage | 2 | 0.66 | 0.69 |
+| registry | 4 | 0.67 | 1.05 |
+| supply | 3 | 0.70 | 0.77 |
+| wallet | 4 | 0.94 | 6.76 |
+| vendor | 3 | 1.85 | 2.43 |
+| papers | 5 | 4.88 | 8.33 |
 
 **Cost and licences.** Serving costs nothing today on Cloudflare's free plan, which allows 100,000 requests a day across the whole account. Every answer names the licence of each source it used.
 
 **MCP evidence for this track.** Use the ACADEMIC_SEARCH_GENERAL request for mission 18. It shows a real gap: both top-listed Miners for that Intent searched only PubMed and missed a named computer science paper. Our papers service found that paper at the public address. This compares one question only and is not a ranking.
 
-**Known limits to disclose.** FX answers use daily central bank reference rates, which can lag a market rate. Airport status does not track single flights. Several services rest on one official source, and their answers say so. In the cited run every papers answer was marked single source, because OpenAlex was limiting requests. Public blockchain nodes can also limit or slow requests. In the cited run all three supply answers rested on one node, and one took 10 seconds.
+**Known limits to disclose.** FX answers use daily central bank reference rates, which can lag a market rate. Airport status does not track single flights. Several services rest on one official source, and their answers say so. In the cited run every papers answer was marked single source. OpenAlex, the second source, often limits requests from Cloudflare's shared addresses. Public blockchain nodes can also limit or slow requests. In the cited run one of three supply answers and two of four wallet answers rested on one node, and one wallet answer took 6.8 seconds.
 
 **Still needed**
 
@@ -99,9 +98,11 @@ Seconds per answered request in that run. The samples are small, may include cac
 
 ## Track 2 · Evaluator adapters
 
-**Summary.** Adapters planned for ACADEMIC_SEARCH, MACRO_ECONOMIC_INDICATOR and VULNERABILITY_TRIAGE. The academic one is trained and being measured. The other two need retraining, because their first pairs did not match what the live Intents accept. They target a weakness measured in early tests: the foundation model often preferred a long wrong answer to a short correct one.
+**Summary.** Five adapters are in training, for ACADEMIC_SEARCH, FACT_CHECK, GAME_RESULT, MACRO_ECONOMIC_INDICATOR and VULNERABILITY_TRIAGE. They target a weakness seen in early tests: the foundation model often preferred a long wrong answer to a short correct one. The work is in [PR 16](https://github.com/pawansatoshi/IntelMesh/pull/16).
 
-**Evidence.** Exploratory only, reported by the evaluator workstream. The foundation model scored 118 of 160 academic pairs and 142 of 160 inflation pairs. Those pairs have since been reworded, so do not quote these as final baselines.
+**Evidence.** None to claim yet. The first measurements used question sets that have since been replaced, so do not quote them.
+
+**Known limits to disclose.** Training pairs come from templates, so results may not carry over to freely written answers. The official kit's built-in catalogue predates some live Intents, so we load Telegraph's published classes through a function that the kit provides.
 
 **Decision rule.** Enter only adapters that beat the foundation model on untouched test pairs and pass the official builder. The earlier TASK_EXECUTION_QUALITY adapter tied its baseline and is excluded.
 
@@ -113,17 +114,29 @@ Seconds per answered request in that run. The samples are small, may include cac
 
 ## Track 3 · Evaluation material
 
-**Summary.** Truth sources for Intents scored against a reference value, and question pairs built from primary records (CVE List, World Bank, ACL Anthology).
+**Summary.** Question pairs for five Intents, built from openly licensed records, and 16 reference sources for Intents scored against a value.
 
-**Evidence.** The [truth source check](https://github.com/pawansatoshi/IntelMesh/actions/runs/51402375662) covers 23 documents and 36 questions. All 36 agreed with the comparison values within the stated tolerance on one day. FX sources partly share central bank data, so they are not fully independent. An earlier set of 360 private pairs was checked against source records. The inflation and vulnerability pairs in it are being rebuilt to match the live Intents, so do not claim 360. Row content stays private.
+| Intent | Record | Pairs ready to upload |
+|---|---|---:|
+| ACADEMIC_SEARCH_GENERAL | ACL Anthology | 800 |
+| FACT_CHECK_GENERAL | World Bank, 16 series | 380 |
+| GAME_RESULT_GENERAL | openfootball, checked against a second dataset | 718 |
+| VULNERABILITY_TRIAGE_GENERAL | NVD CVSS v3.1 scores | 670 |
+| MACRO_ECONOMIC_INDICATOR_GENERAL | World Bank unemployment rate | 31 |
 
-**Decision rule.** Leave out the four crypto price documents until the owner has read the exchanges' terms. That leaves 19 truth source documents.
+**What the counts mean.** These 2,599 pairs have been checked only by us. The rules count distinct accepted items and exclude duplicate, paraphrased and superficial ones, so claim only the number Telegraph accepts. An earlier draft of 2,940 pairs was withdrawn because filler sentences made similar questions look different. The current questions have no filler, and within each Intent no two reach a text similarity of 0.80. Unemployment has few pairs because its questions vary only by country and year.
+
+**Evidence.** Our verifier re-reads each source record and decides which answer is right. In a control it flagged all 1,115 deliberately swapped test pairs. The reference sources agreed with the comparison values on all 36 questions in two runs about seven hours apart ([first](https://github.com/pawansatoshi/IntelMesh/actions/runs/51402375662), [second](https://github.com/pawansatoshi/IntelMesh/actions/runs/51462317828)). Those runs covered 23 documents, of which 16 are offered.
+
+**Known limits to disclose.** Our program wrote the question wording and both answers, so every row is marked as generated and Telegraph labels it unverified. The generator and the verifier have the same author. FX sources partly share central bank data. Academic questions cover computational linguistics only and use three question wordings, and football covers five European leagues.
+
+**Decision rule.** Leave out the seven exchange documents until the owner has read the exchanges' terms. Row content stays private.
 
 **Still needed**
 
 - PENDING: independent review evidence. Our own scripts do not count as review.
 - PENDING: upload with the owner's wallet signature, batch IDs, and eligible and rejected counts
-- PENDING: repeat of the truth source check on another day
+- PENDING: demo for this track
 
 ## Track 4 · Contract security
 
