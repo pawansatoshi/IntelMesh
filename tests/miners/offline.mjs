@@ -190,6 +190,20 @@ test('wallet balance needs both nodes, resolves names and never answers about a 
   assert.deepEqual(route('How much USDC does vitalik.eth hold on base?').input,{address:'vitalik.eth',chain:'base',token:'USDC'})
   assert.equal(route('How many holders does USDC have on ethereum?').routed,false)
 })
+test('past forecasts are judged on observations, and missing rain data gives no verdict',async()=>{
+  // Noon on 23 December. Lisbon is at UTC-1 in solar time, so its 20 December ran from 01:00Z.
+  const from=Date.parse('2026-12-20T01:00:00Z')/1000,metar=(gap=1)=>(_,url)=>url.includes('bbox')?[{icaoId:'LPPT',name:'Lisbon',lat:38.77,lon:-9.13,temp:14,obsTime:T/1000-600}]
+    :Array.from({length:24/gap},(_,i)=>({icaoId:'LPPT',temp:i*gap===14?17:9,obsTime:from+i*gap*3600+60,wxString:i===3?'-RA':null}))
+  const power=(rain,max=16.5)=>({properties:{parameter:{T2M_MAX:{20261220:max},T2M_MIN:{20261220:9.5},PRECTOTCORR:{20261220:rain}}}})
+  const go=(m,p,q={})=>service(network([['aviationweather',m],...(p?[['nasa.gov',p]]:[])]).options).run('observed',{location:'Lisbon',date:'2026-12-20',...q})
+  const r=await go(metar(),power(11),{forecast_precipitation_mm:12,forecast_temp_max_c:18})
+  assert.equal(r.result.temp_max_c,17);assert.equal(r.result.precipitation_mm,11);assert.equal(r.result.forecast_held,true);assert.equal(r.verification.status,'corroborated')
+  assert.equal((await go(metar(),power(0),{forecast_precipitation_mm:12})).result.forecast_held,false)
+  const late=await go(metar(),power(-999,-999),{forecast_precipitation_mm:12});assert.equal(late.result.precipitation_mm,null);assert.equal(late.result.forecast_held,null);assert.equal(late.result.condition,'precipitation reported');assert.equal(late.verification.status,'single_source')
+  assert.equal((await go(metar(2),power(3))).result.basis,'NASA analysis');assert.equal((await go(metar(),power(3,28))).verification.status,'conflict')
+  for(const date of ['2026-12-23','2026-02-30','1970-01-01'])await assert.rejects(go(metar(),power(1),{date}),e=>e.status===400,date)
+  assert.deepEqual(route('The forecast for 2026-12-15 called for 12 mm of rain in Lisbon: did it verify?').input,{location:'Lisbon',date:'2026-12-15',forecast_precipitation_mm:12})
+})
 test('storm risk follows the published thresholds and official alerts',async()=>{
   const met=(wind,mm)=>({properties:{meta:{units:{air_temperature:'celsius'}},timeseries:Array.from({length:30},(_,h)=>({time:new Date(T+h*3600000).toISOString(),data:{instant:{details:{air_temperature:5,wind_speed:wind}},next_1_hours:{summary:{symbol_code:'rain'},details:{precipitation_amount:mm}}}}))}})
   const go=(location,...extra)=>service(network(extra).options).handle(new Request('http://x/v1/STORM_ALERT_GENERAL?location='+encodeURIComponent(location))).then(r=>r.json())
@@ -219,7 +233,7 @@ test('every example passes its own checks, and the catalogue is complete',()=>{
     const d=describe(m);assert.ok(d.sources.every(s=>s.terms.startsWith('https://')&&s.name));assert.ok(m.limitations.length&&m.missions.length)
     for(const i of d.intents){assert.ok(!seen.has(i.intent));seen.add(i.intent);assert.ok(i.params.filter(p=>p.required).every(p=>p.name in i.example));assert.ok(Object.keys(i.example).every(k=>i.params.some(p=>p.name===k)))}
   }
-  assert.equal(seen.size,19)
+  assert.equal(seen.size,20)
 })
 test('bad inputs are refused as the caller\'s mistake, never a server error',async()=>{
   const net=network([]),app=service(net.options)
@@ -250,7 +264,7 @@ test('miner files use only keys the Telegraph schema allows',async()=>{
     for(const [intent,x] of Object.entries(m.intent_mapping)){const e=m.endpoints.find(e=>e.path===x.endpoint);assert.ok(e.intents.includes(intent));const names=Object.values(e.params.query).flat().map(p=>p.name);assert.ok(Object.keys(x.input).every(k=>names.includes(k)))}
     assert.ok(yaml(m).startsWith('version: "1"\nkind: "miner"\nslug: '))
   }
-  assert.equal(new Set(all).size,19);assert.throws(()=>manifest('intelmesh-records','http://x'))
+  assert.equal(new Set(all).size,20);assert.throws(()=>manifest('intelmesh-records','http://x'))
 })
 test('an intent name works as an endpoint',async()=>{
   const app=service(network([['ecb.europa',json(ecb(1.1,1.5))]]).options),r=await app.handle(new Request('http://x/v1/FX_NOW_CAD')),b=await r.json()

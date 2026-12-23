@@ -27,6 +27,7 @@ The interface is in `GET /v1/miners`. Each file in [docs/miners](miners) holds o
 | hashprice | MINING_HASHPRICE_VERIFY_GENERAL | mempool.space, Blockstream | Mining revenue at any block |
 | supply | TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL | PublicNode, dRPC | Supply at one finalized block |
 | wallet | WALLET_BALANCE_CHECK_GENERAL | PublicNode, dRPC | One address or ENS name, read at one finalized block |
+| observed | WEATHER_FORECAST_VERIFY_GENERAL | NOAA station reports, NASA POWER | Whether a past forecast held |
 | airport | TRAVEL_DISRUPTION_GENERAL | FAA | Travel and delivery replanning |
 
 ## The 18 missions

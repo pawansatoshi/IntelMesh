@@ -4,9 +4,10 @@ import {fx,macro} from './money.mjs'
 import {cve,triage} from './security.mjs'
 import {registry,vendor,filings} from './companies.mjs'
 import {findPlace,papers,weather} from './science.mjs'
+import {observed} from './observed.mjs'
 import {hashprice,power,airport,supply,wallet} from './infrastructure.mjs'
 export const version='1.0.0'
-export const miners=[papers,weather,cve,triage,registry,fx,macro,vendor,power,hashprice,supply,wallet,filings,airport]
+export const miners=[papers,weather,cve,triage,registry,fx,macro,vendor,power,hashprice,supply,wallet,observed,filings,airport]
 const bySlug=new Map(miners.map(m=>[m.slug,m])),byIntent=new Map(miners.flatMap(m=>Object.keys(m.intents).map(i=>[i,m])))
 
 function check(spec,input){
@@ -102,6 +103,10 @@ const rules=[
   ['airport disruption',t=>{const a=t.match(/\b[A-Z]{3}\b/g)?.filter(c=>!['FAA','USA','NAS'].includes(c));return a?.length&&/delay|disrupt|ground stop|airport|cancel/i.test(t)&&['TRAVEL_DISRUPTION_GENERAL',{route_or_flight:a.slice(0,3).join('-')}]}],
   ['SEC filing',t=>{const f=t.match(/\b(10-K|10-Q|8-K|20-F|6-K|S-1|DEF 14A)\b/i),e=t.match(/\b(?:[Hh]as|[Dd]id|[Ff]or|[Bb]y|[Ff]rom)\s+([A-Z][\w.&' -]*?)(?=\s+(?:filed|file|submit\w*|its|in|on|with|since)\b|[?,]|$)/)?.[1];return f&&e&&['REGULATORY_FILING_MONITOR_GENERAL',{entity:e.replace(/'s.*$/,''),form:f[0].toUpperCase()}]}],
   ['papers',t=>/\b(papers?|studies|literature|journal articles|peer[- ]reviewed)\b/i.test(t)&&['ACADEMIC_SEARCH_GENERAL',{query:t.slice(0,300)}]],
+  ['past forecast',t=>{
+    if(!/\b(forecast|predicted|called for)\b/i.test(t)||!/\b(verif\w*|held|hold up|accurate|actually|observed|recorded?|come true|came true)\b/i.test(t))return
+    const date=t.match(/\b\d{4}-\d\d-\d\d\b/)?.[0]??(/\byesterday\b/i.test(t)?new Date(Date.now()-86400000).toISOString().slice(0,10):null),p=placeIn(t.replace(/:/g,'.').replace(/\bon \d{4}-\d\d-\d\d/g,'today'),'in|for|at'),mm=t.match(/(\d+(?:\.\d+)?)\s*mm\b/i)?.[1]
+    return date&&p&&['WEATHER_FORECAST_VERIFY_GENERAL',{location:p,date,...(mm?{forecast_precipitation_mm:+mm}:{})}]}],
   ['storm risk',t=>{const p=placeIn(t,'in|for|at|near|hit|threaten\\w*');return p&&/\b(storm|hurricane|tornado|cyclone|typhoon|blizzard|high winds?|severe weather|gale)/i.test(t)&&['STORM_ALERT_GENERAL',{location:p}]}],
   ['weather',t=>{const p=placeIn(t,'in|for|at');if(!p||!/weather|temperature|forecast|rain|snow|hot|cold|warm|umbrella/i.test(t))return
     const h=t.match(/(\d{1,3})\s*hours?/i),d=t.match(/(\d{1,2})\s*days?/i);return /forecast|will|tomorrow|next|over the/i.test(t)?['WEATHER_FORECAST_GENERAL',{location:p,window_hours:Math.min(240,h?+h[1]:d?+d[1]*24:/tomorrow/i.test(t)?48:24)}]:['WEATHER_CHECK_TEMPERATURE',{location:p}]}],

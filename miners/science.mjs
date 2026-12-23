@@ -140,7 +140,7 @@ async function met(s,p){
   expect(d.properties?.meta?.units?.air_temperature==='celsius')
   return {updated:d.properties.meta.updated_at,series:expect(d.properties.timeseries?.length&&d.properties.timeseries).map(x=>({at:Date.parse(x.time),...x.data}))}
 }
-async function stations(s,p){
+export async function nearbyStations(s,p,count=2){
   const dx=0.9/Math.max(0.2,Math.cos(p.lat*Math.PI/180))
   const box=[p.lat-0.7,p.lon-dx,p.lat+0.7,p.lon+dx].map(v=>v.toFixed(2)).join(',')
   const d=await s.get(AWC,'https://aviationweather.gov/api/data/metar?format=json&bbox='+box,{ttl:5*minute,limit:3000000,absent:[204,404],accept:'*/*',parse:t=>t.trim()?JSON.parse(t):[],license:'US public domain'})
@@ -150,7 +150,7 @@ async function stations(s,p){
     if(!Number.isFinite(m.temp)||m.temp<-90||m.temp>60||s.now()-at>90*minute||at-s.now()>10*minute)continue
     if(!(latest.get(m.icaoId)?.at>at))latest.set(m.icaoId,{station:m.icaoId,name:m.name,value:m.temp,at,distance_km:+km(p,m).toFixed(1)})
   }
-  return [...latest.values()].filter(x=>x.distance_km<=60).sort((a,b)=>a.distance_km-b.distance_km).slice(0,2)
+  return [...latest.values()].filter(x=>x.distance_km<=60).sort((a,b)=>a.distance_km-b.distance_km).slice(0,count)
 }
 async function grid(s,p,o){
   return (await s.get(NWS,'https://api.weather.gov/points/'+p.lat.toFixed(4).replace(/\.?0+$/,'')+','+p.lon.toFixed(4).replace(/\.?0+$/,''),{...o,ttl:24*hour,absent:[404]}))?.properties??null
@@ -228,7 +228,7 @@ export const weather={
     if(intent==='STORM_ALERT_GENERAL')return storm(s,findPlace(q.location),q.window_hours)
     const p=findPlace(q.location),now=s.now(),round=v=>+v.toFixed(1)
     if(intent==='WEATHER_CHECK_TEMPERATURE'){
-      const {answers,failures}=await s.consult([{source:AWC,read:async()=>{const r=await stations(s,p);return r.length?r:null}},
+      const {answers,failures}=await s.consult([{source:AWC,read:async()=>{const r=await nearbyStations(s,p);return r.length?r:null}},
         {source:MET,read:async()=>{
           const {series}=await met(s,p),i=series.findLastIndex(x=>x.at<=now),a=series[Math.max(i,0)],b=series[Math.max(i,0)+1]
           expect(Math.abs(a.at-now)<2*hour,'Model data is out of date')

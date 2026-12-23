@@ -64,6 +64,11 @@ const cases=[
   ['wallet',{address:'0xBA12222222228d8Ba445958a75a0704d566BF2C8',chain:'ethereum',token:'USDC'},r=>r.token_symbol==='USDC'&&r.balance>=0],
   ['wallet',{address:'zzqxv-blorptang-wuggletron.eth',chain:'ethereum'},{error:404}],
   ['wallet',{address:'vitalik.eth',chain:'solana'},{error:400}],
+  ['observed',{location:'Lisbon',date:day(-6),forecast_temp_max_c:45},r=>r.temp_max_c>5&&r.temp_max_c<30&&r.temp_min_c<=r.temp_max_c&&r.precipitation_mm>=0&&r.forecast_held===false],
+  ['observed',{location:'Chicago',date:day(-2)},r=>r.temp_max_c>-35&&r.temp_max_c<25&&r.temp_min_c<=r.temp_max_c],
+  // Mumbai flooded on 26 July 2005: official gauges recorded up to 944 mm that day.
+  ['observed',{location:'Mumbai',date:'2005-07-26',forecast_precipitation_mm:0},r=>r.precipitation_mm>50&&r.forecast_held===false],
+  ['observed',{location:'London',date:day(3)},{error:400}],
   ['filings',{entity:'TSLA',period:'365 days',form:'10-Q'},r=>r.filing_count>=2&&r.filings.every(f=>/^10-Q/.test(f.form))],
   ['airport',{route_or_flight:'JFK-LAX'},r=>typeof r.disrupted==='boolean'&&r.airports.length===2],
   ['airport',{route_or_flight:'UA328'},{error:400}]
