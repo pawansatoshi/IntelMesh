@@ -122,7 +122,7 @@ def judge_acl(src, row, text):
     says_other = any(a not in authors for a in names if not any(a in b for b in authors))
     says_other |= any(t in text for t, _ in _ACL.values() if len(t) > 30 and t != title and t not in title)
     label = re.match(r'(.{3,28}?)(?: \(|: 10\.|, see )', text)      # the short citation forms name the paper first
-    says_other |= bool(label) and label[1].strip() != title.split(': ')[0].strip() and label[1] not in ''.join(authors)
+    says_other |= bool(label) and title.split(': ')[0].strip() not in text and label[1] not in ''.join(authors)
     return bool(doi) and doi[0] == topic and (title in text or title.split(': ')[0].strip() in text or authors[0] in text) and not says_other
 
 

@@ -45,7 +45,7 @@ Keyless public APIs for the intents Telegraph scores against a reference value. 
 
 ## Limits
 
-- Agreement on one day does not establish uptime. Repeat the check before uploading.
+- A [second check](https://github.com/pawansatoshi/IntelMesh/actions/runs/51462317828) about seven hours later also agreed on all 36. Two checks do not establish uptime.
 - FX sources share upstream central bank data in part. Frankfurter, ExchangeRate-API and the central banks are not fully independent of each other. Coinbase is the only live market source for FX.
 - NVD and Red Hat score some CVEs differently by design. CVE-2021-44228 is 10.0 at NVD and 9.8 at Red Hat.
 - The published format documents dot paths, `{name}` insertion and formulas. The checker implements only the parts used here. Telegraph's own parser has not run these documents.
@@ -68,4 +68,4 @@ Keyless public APIs for the intents Telegraph scores against a reference value. 
 | NIST National Vulnerability Database, US public domain | https://nvd.nist.gov/developers/terms-of-use |
 | Red Hat Security Data API, CC BY 4.0 | https://access.redhat.com/security/data |
 
-Exchange terms can restrict commercial redistribution. The owner should read them before uploading the four crypto documents.
+Exchange terms can restrict commercial redistribution. The seven exchange documents (four crypto, three Coinbase currency) are left out of uploads until the owner has read them.
