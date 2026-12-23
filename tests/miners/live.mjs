@@ -78,8 +78,12 @@ const cases=[
 async function call(slug,input){
   const url=(base??'http://local')+'/v1/'+slug,init={method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input)}
   const r=base?await fetch(url,{...init,signal:AbortSignal.timeout(60000)}):await app.handle(new Request(url,init))
-  return {status:r.status,body:await r.json()}
+  const text=await r.text()
+  // A host can answer with its own error page, which is a failed case and must be recorded as one.
+  try{return {status:r.status,body:JSON.parse(text)}}catch{return {status:r.status,body:{error:{code:'not_json',message:(text.match(/Error \d{4}|error code: \d+|<title>[^<]*/i)?.[0]??text.slice(0,120)).replace('<title>','').trim()}}}}
 }
+// A new deployment takes a few seconds to reach every location.
+for(let i=0;base&&i<30&&!await fetch(base+'/v1/health').then(r=>r.ok&&r.json(),()=>false).catch(()=>false);i++)await new Promise(r=>setTimeout(r,2000))
 const results=[]
 // Different miners run side by side. Cases for one miner stay in order, so each source sees normal traffic.
 async function work([miner,input,expected]){
