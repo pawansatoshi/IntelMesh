@@ -18,7 +18,8 @@ Resume from here. Nothing has been submitted, registered, hosted or paid for. Of
 ## Facts that change decisions
 
 - A question type missing from one ranking is weak evidence of an opening. The network ranks only about half the types in any epoch.
-- A paid run at 18:03 UTC stopped before sending anything, because `TELEGRAPH_API_KEY` is not set ([run](https://github.com/pawansatoshi/IntelMesh/actions/runs/51401597340)).
+- The key works. A paid run at 18:29 UTC reached the account, but its balance is $0, so the network refused every question and charged nothing ([run](https://github.com/pawansatoshi/IntelMesh/actions/runs/51406987549), [record](telegraph/paid-attempt-2026-12-23T1829Z.json)).
+- `MACRO_ECONOMIC_INDICATOR_GENERAL` accepts only the unemployment rate, and `VULNERABILITY_TRIAGE_GENERAL` accepts one CVE per request. A miner called by name refuses other inputs.
 - No existing deployment can serve the miners. The testing workstream recommends one separate free Cloudflare Worker. The miners workstream decides, and the owner approves.
 - A registered miner's address cannot be edited, so choose the final address first. Two unreachable epochs disqualify it.
 - AXIOM can run repository backups, web status checks and short AI prompts in the background. It cannot run this code or Telegraph questions. Its backup covers only the `main` branch, which has none of the current work. Its run time (90 minutes a day) and AI allowance are shared with other projects.
@@ -29,16 +30,15 @@ Resume from here. Nothing has been submitted, registered, hosted or paid for. Of
 | Task | Who | Needs |
 |---|---|---|
 | Register for Part 2 on the website | Owner | Sign-in |
-| Claim test USDC, deposit about $3 of it, create the key and save it as the secret `TELEGRAPH_API_KEY` | Owner | Sign-in. No real money |
+| Claim test USDC and deposit about $3 of it into the account that owns the key | Owner | Sign-in. No real money |
 | Entrant name, contact email, Discord name and showcase consent | Owner | |
 | Wallet with Sepolia test ETH, to sign miner registrations | Owner | |
 | Approve hosting once the miners workstream proposes it | Owner | |
-| Five routed paid questions and three evaluator questions to two miners each, at most $0.55 of test USDC, from an approved total of $2 | Telegraph workstream | The key |
+| Five routed paid questions and five evaluator questions to two miners each, at most $0.55 of test USDC, from an approved total of $2 | Telegraph workstream | A balance |
 | Fix the 2 failed live miner cases and open a pull request | Miners workstream | |
 | Storm alerts, link verdicts, forecast checks and code patch checks | Miners workstream | Order in OPPORTUNITIES.md |
 | Finish and measure the adapters, check them with the official engine, build the private pool and open a pull request | Evaluator workstream | |
 | Review PRs 1, 3 and 4 together and retest on phone and desktop | Testing workstream | Owner approval to merge |
-| Put `background.yml` on `main`, so GitHub starts its 6-hour schedule | Telegraph workstream | Owner approval |
 | Demo of 2 to 5 minutes, then the website entry form | Rules workstream | Everything above |
 
 ## Resume

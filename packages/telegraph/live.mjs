@@ -1,7 +1,7 @@
 // Live checks against the Telegraph test network. Writes one JSON evidence file.
 //   node live.mjs free out.json   discovery only, no key
 //   node live.mjs schemas out.json  free, adds the request and answer fields of every open intent
-//   node live.mjs paid out.json   five routed asks compared with sources outside Telegraph, then three questions
+//   node live.mjs paid out.json   five routed asks compared with sources outside Telegraph, then five questions
 //                                 put to two miners each. At most $0.05 an ask and $0.55 a run
 import assert from 'node:assert/strict'
 import {mkdtempSync,writeFileSync} from 'node:fs'
@@ -85,26 +85,27 @@ async function plan(){
   ]
 }
 // The same question goes to two miners, so evaluators can score real answers side by side.
+// A named miner takes only the parameters in the schema, not a written question.
 const COMPARED=[
-  {intent:'ACADEMIC_SEARCH_GENERAL',question:'Reversible multi-agent reasoning for knowledge-enhanced multi-hop QA, EMNLP 2025. Give the title and DOI.'},
-  {intent:'MACRO_ECONOMIC_INDICATOR_GENERAL',question:'What was consumer price inflation (annual %) in Kenya in 2019?'},
-  {intent:'VULNERABILITY_TRIAGE_GENERAL',question:'Rank CVE-2021-44228, CVE-2023-4911 and CVE-2024-3094 by CVSS v3.1 base score, highest first.'}
+  {intent:'ACADEMIC_SEARCH_GENERAL',params:{query:'Reversible multi-agent reasoning for knowledge-enhanced multi-hop QA, EMNLP 2025. Give the title and DOI.'}},
+  {intent:'MACRO_ECONOMIC_INDICATOR_GENERAL',params:{indicator:'unemployment rate',country:'Kenya',year:2019}},
+  ...['CVE-2021-44228','CVE-2023-4911','CVE-2024-3094'].map(cve_id=>({intent:'VULNERABILITY_TRIAGE_GENERAL',params:{cve_id}}))
 ]
 async function compareMiners(client){
   evidence.miner_answers=[]
-  for(const {intent,question} of COMPARED){
-    const group={intent,question,answers:[]}
+  for(const {intent,params} of COMPARED){
+    const group={intent,params,answers:[]}
     evidence.miner_answers.push(group)
     try{
-      const {params,answer_fields}=(await client.intent(intent)).data
+      const {params:schema,answer_fields}=(await client.intent(intent)).data
       const {miners}=(await client.miners({intent,limit:100})).data
       const chosen=miners.filter(m=>m.price_usd<=MAX_ASK_USD).slice(0,2)
-      Object.assign(group,{params,answer_fields,listed:miners.length})
+      Object.assign(group,{schema,answer_fields,listed:miners.length})
       if(chosen.length<2)group.note=`Only ${chosen.length} miner within the price limit`
       for(const {slug,rank,score,price_usd} of chosen){
         const row={asked_miner:slug,rank,score,price_usd}
         group.answers.push(row)
-        try{Object.assign(row,await client.askMiner({miner:slug,intent,question}))}
+        try{Object.assign(row,await client.askMiner({miner:slug,intent,params}))}
         catch(error){row.error={code:error.code,message:error.message,may_be_billed:!!error.mayBeBilled}}
       }
     }catch(error){group.error=error.message}
@@ -113,6 +114,8 @@ async function compareMiners(client){
 async function paid(client){
   evidence.asks=[]
   const before=(await client.account()).data
+  const usd=before.balance.spendable_usd
+  assert(Number(usd)>=MAX_ASK_USD,`The key works, but the account has $${usd} to spend. Nothing was asked`)
   for(const {intent,params,check} of await plan()){
     const row={intent,params}
     evidence.asks.push(row)

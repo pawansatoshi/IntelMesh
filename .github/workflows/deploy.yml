@@ -21,6 +21,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      # Says whether each name exists. Never prints a value.
+      - name: Check for the deployment token
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+          ALTERNATE: ${{ secrets.CF_API_TOKEN != '' || secrets.CLOUDFLARE_TOKEN != '' || secrets.CLOUDFLARE_KEY != '' }}
+        run: |
+          echo "CLOUDFLARE_API_TOKEN present: $TOKEN"
+          echo "CLOUDFLARE_ACCOUNT_ID present: $ACCOUNT"
+          echo "CF_API_TOKEN, CLOUDFLARE_TOKEN or CLOUDFLARE_KEY present: $ALTERNATE"
+          test "$TOKEN" = true
       - run: node --test tests/miners/offline.mjs
       - run: npx --yes wrangler@4.177.0 deploy --message "$GITHUB_SHA"
         env:

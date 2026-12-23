@@ -6,11 +6,11 @@ GitHub is the source of truth for code. The copies below are for losing the repo
 
 | What | Where | How often | Covers | Checked |
 |---|---|---|---|---|
-| Restore-tested backup and ranking check | [`background.yml`](../.github/workflows/background.yml) in GitHub Actions | On a push that changes it. Every 6 hours once the file is on `main` | Every branch and tag, kept 30 days. Telegraph ranking, kept 90 days | [First run](https://github.com/pawansatoshi/IntelMesh/actions/runs/51405310086) passed: 9 branches restored identically. **The 6-hour schedule is not active yet** |
+| Restore-tested backup and ranking check | [`background.yml`](../.github/workflows/background.yml) in GitHub Actions | On a push that changes it. Every 6 hours from `main` | Every branch and tag, kept 30 days. Telegraph ranking, kept 90 days | [First run](https://github.com/pawansatoshi/IntelMesh/actions/runs/51405310086) passed: 9 branches restored identically. The schedule was added to `main` on 23 December. Its first scheduled run is not confirmed yet |
 | Copy to Google Drive | Scheduled task in the Claude project | Daily at 12:13 AM IST until 2 January 2027 | Every branch and tag | See the dated files in the Drive folder `Backups` |
 | AXIOM repository backup | Owner's Google Apps Script | Daily, only when changed | `main` only | Copy of commit `a8811d1` is intact. A test asking for the working branch still returned `main` |
 
-GitHub runs schedules only from the default branch. `main` holds three documents and none of the current work, so until the working branch reaches `main`, AXIOM's copy cannot restore the project.
+GitHub runs schedules only from the default branch. `main` holds three documents, this workflow and none of the current work, so until the working branch reaches `main`, AXIOM's copy cannot restore the project.
 
 AXIOM shares 90 minutes a day with other projects, so IntelMesh adds no schedule there. It cannot run this code.
 
