@@ -1,0 +1,304 @@
+{
+ "miner": "fx",
+ "name": "Central bank exchange rates",
+ "version": "1.0.0",
+ "status": "tested against live sources, not registered and not deployed",
+ "missions": [
+  "stablecoin",
+  "institutional-markets",
+  "commodities",
+  "personal-agent",
+  "business-commerce"
+ ],
+ "pairs": [
+  {
+   "intent": "FX_NOW_EUR",
+   "endpoint": "/v1/FX_NOW_EUR",
+   "method": "GET or POST",
+   "params": [
+    {
+     "name": "currency",
+     "required": false,
+     "type": "string",
+     "description": "Quote currency per US dollar. Defaults to EUR.",
+     "default": "EUR"
+    }
+   ],
+   "answer_fields": [
+    "rate"
+   ],
+   "live_cases": 1
+  },
+  {
+   "intent": "FX_NOW_CAD",
+   "endpoint": "/v1/FX_NOW_CAD",
+   "method": "GET or POST",
+   "params": [
+    {
+     "name": "currency",
+     "required": false,
+     "type": "string",
+     "description": "Quote currency per US dollar. Defaults to CAD.",
+     "default": "CAD"
+    }
+   ],
+   "answer_fields": [
+    "rate"
+   ],
+   "live_cases": 1
+  },
+  {
+   "intent": "FX_NOW_SEK",
+   "endpoint": "/v1/FX_NOW_SEK",
+   "method": "GET or POST",
+   "params": [
+    {
+     "name": "currency",
+     "required": false,
+     "type": "string",
+     "description": "Quote currency per US dollar. Defaults to SEK.",
+     "default": "SEK"
+    }
+   ],
+   "answer_fields": [
+    "rate"
+   ],
+   "live_cases": 1
+  },
+  {
+   "intent": "CURRENCY_EXCHANGE_CONVERT",
+   "endpoint": "/v1/CURRENCY_EXCHANGE_CONVERT",
+   "method": "GET or POST",
+   "params": [
+    {
+     "name": "from_currency",
+     "required": true,
+     "type": "string",
+     "description": "ISO 4217 code, for example EUR"
+    },
+    {
+     "name": "to_currency",
+     "required": true,
+     "type": "string",
+     "description": "ISO 4217 code, for example EUR"
+    },
+    {
+     "name": "amount",
+     "required": false,
+     "type": "number",
+     "min": 0,
+     "max": 1000000000000,
+     "default": 1,
+     "description": "Amount to convert. Defaults to 1."
+    }
+   ],
+   "answer_fields": [
+    "converted_amount"
+   ],
+   "live_cases": 1
+  }
+ ],
+ "evidence": {
+  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51405840136",
+  "commit": "ae456a8101791685a676079fd2fbea0f0307d5ed",
+  "at": "2026-12-23T18:23:43.406Z",
+  "cases": 5,
+  "passed": 5,
+  "valid_requests": 4,
+  "answered": 4,
+  "latency_ms": {
+   "samples": 4,
+   "p50": 1,
+   "p95": 2228,
+   "max": 2228,
+   "note": "Small sample from one GitHub runner. Includes cached answers. Not an uptime measurement."
+  },
+  "sources": {
+   "European Central Bank": {
+    "requests": 1,
+    "succeeded": 1,
+    "success_rate": 1,
+    "latency_ms": 1572,
+    "paused": false,
+    "last_error": null
+   },
+   "Bank of Canada": {
+    "requests": 1,
+    "succeeded": 1,
+    "success_rate": 1,
+    "latency_ms": 1397,
+    "paused": false,
+    "last_error": null
+   },
+   "Norges Bank": {
+    "requests": 1,
+    "succeeded": 1,
+    "success_rate": 1,
+    "latency_ms": 1819,
+    "paused": false,
+    "last_error": null
+   }
+  }
+ },
+ "results": [
+  {
+   "input": {
+    "currency": "EUR"
+   },
+   "intent": "FX_NOW_EUR",
+   "ms": 2228,
+   "result": {
+    "rate": 0.9365065994
+   },
+   "verification": "corroborated",
+   "sources": [
+    {
+     "source": "Bank of Canada",
+     "url": "https://www.bankofcanada.ca/valet/observations/group/FX_RATES_DAILY/json?recent=3",
+     "ok": true,
+     "sha256": "309a39ddf74b4e486c1f3f681abfa1fdbe925c1f4ebc40a49d9b6f1198a4af9b"
+    },
+    {
+     "source": "European Central Bank",
+     "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml",
+     "ok": true,
+     "sha256": "8b717ebe98c4860ddb22df848a0d08d0ef6189651c896cd489479fe3baaae748"
+    },
+    {
+     "source": "Norges Bank",
+     "url": "https://data.norges-bank.no/api/data/EXR/B..NOK.SP?format=csv&locale=en&lastNObservations=1",
+     "ok": true,
+     "sha256": "98899c20d690ef819a1218d35eb657ad932a558c2868a117a46e47fb45e57ad2"
+    }
+   ]
+  },
+  {
+   "input": {
+    "currency": "CAD"
+   },
+   "intent": "FX_NOW_CAD",
+   "ms": 2,
+   "result": {
+    "rate": 1.438101567
+   },
+   "verification": "corroborated",
+   "sources": [
+    {
+     "source": "European Central Bank",
+     "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml",
+     "ok": true,
+     "sha256": "8b717ebe98c4860ddb22df848a0d08d0ef6189651c896cd489479fe3baaae748"
+    },
+    {
+     "source": "Bank of Canada",
+     "url": "https://www.bankofcanada.ca/valet/observations/group/FX_RATES_DAILY/json?recent=3",
+     "ok": true,
+     "sha256": "309a39ddf74b4e486c1f3f681abfa1fdbe925c1f4ebc40a49d9b6f1198a4af9b"
+    },
+    {
+     "source": "Norges Bank",
+     "url": "https://data.norges-bank.no/api/data/EXR/B..NOK.SP?format=csv&locale=en&lastNObservations=1",
+     "ok": true,
+     "sha256": "98899c20d690ef819a1218d35eb657ad932a558c2868a117a46e47fb45e57ad2"
+    }
+   ]
+  },
+  {
+   "input": {
+    "currency": "SEK"
+   },
+   "intent": "FX_NOW_SEK",
+   "ms": 1,
+   "result": {
+    "rate": 10.51073964
+   },
+   "verification": "corroborated",
+   "sources": [
+    {
+     "source": "European Central Bank",
+     "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml",
+     "ok": true,
+     "sha256": "8b717ebe98c4860ddb22df848a0d08d0ef6189651c896cd489479fe3baaae748"
+    },
+    {
+     "source": "Bank of Canada",
+     "url": "https://www.bankofcanada.ca/valet/observations/group/FX_RATES_DAILY/json?recent=3",
+     "ok": true,
+     "sha256": "309a39ddf74b4e486c1f3f681abfa1fdbe925c1f4ebc40a49d9b6f1198a4af9b"
+    },
+    {
+     "source": "Norges Bank",
+     "url": "https://data.norges-bank.no/api/data/EXR/B..NOK.SP?format=csv&locale=en&lastNObservations=1",
+     "ok": true,
+     "sha256": "98899c20d690ef819a1218d35eb657ad932a558c2868a117a46e47fb45e57ad2"
+    }
+   ]
+  },
+  {
+   "input": {
+    "from_currency": "USD",
+    "to_currency": "INR",
+    "amount": 250
+   },
+   "intent": "CURRENCY_EXCHANGE_CONVERT",
+   "ms": 1,
+   "result": {
+    "converted_amount": 23212.08292
+   },
+   "verification": "corroborated",
+   "sources": [
+    {
+     "source": "European Central Bank",
+     "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml",
+     "ok": true,
+     "sha256": "8b717ebe98c4860ddb22df848a0d08d0ef6189651c896cd489479fe3baaae748"
+    },
+    {
+     "source": "Bank of Canada",
+     "url": "https://www.bankofcanada.ca/valet/observations/group/FX_RATES_DAILY/json?recent=3",
+     "ok": true,
+     "sha256": "309a39ddf74b4e486c1f3f681abfa1fdbe925c1f4ebc40a49d9b6f1198a4af9b"
+    },
+    {
+     "source": "Norges Bank",
+     "url": "https://data.norges-bank.no/api/data/EXR/B..NOK.SP?format=csv&locale=en&lastNObservations=1",
+     "ok": true,
+     "sha256": "98899c20d690ef819a1218d35eb657ad932a558c2868a117a46e47fb45e57ad2"
+    }
+   ]
+  }
+ ],
+ "refusals": [
+  {
+   "input": {
+    "from_currency": "USD",
+    "to_currency": "XXX"
+   },
+   "status": 404,
+   "error": {
+    "code": "not_found",
+    "message": "No central bank source publishes this currency pair",
+    "retryable": false
+   }
+  }
+ ],
+ "data_licences": [
+  {
+   "name": "European Central Bank",
+   "terms": "https://www.ecb.europa.eu/services/using-our-site/disclaimer/html/index.en.html"
+  },
+  {
+   "name": "Bank of Canada",
+   "terms": "https://www.bankofcanada.ca/terms/"
+  },
+  {
+   "name": "Norges Bank",
+   "terms": "https://data.norge.no/nlod/en/2.0"
+  }
+ ],
+ "limitations": [
+  "Daily reference rates, not tradable live quotes. Check reference_date.",
+  "Weekends and holidays return the last published rate."
+ ],
+ "serving_cost": "No paid upstream. Hosting cost depends on the host chosen by the owner."
+}

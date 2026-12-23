@@ -1,0 +1,10 @@
+{
+  // One free Worker serves the miner API at /v1. Deployed only by .github/workflows/deploy.yml.
+  "name": "intelmesh",
+  "main": "miners/worker.mjs",
+  "compatibility_date": "2026-12-18",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": {"enabled": true}
+}

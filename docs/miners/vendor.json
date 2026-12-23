@@ -1,0 +1,179 @@
+{
+ "miner": "vendor",
+ "name": "EU supplier check",
+ "version": "1.0.0",
+ "status": "tested against live sources, not registered and not deployed",
+ "missions": [
+  "business-commerce"
+ ],
+ "pairs": [
+  {
+   "intent": "VENDOR_VERIFY_GENERAL",
+   "endpoint": "/v1/VENDOR_VERIFY_GENERAL",
+   "method": "GET or POST",
+   "params": [
+    {
+     "name": "vendor",
+     "required": true,
+     "type": "string",
+     "minLength": 2,
+     "maxLength": 200,
+     "description": "Supplier name"
+    },
+    {
+     "name": "vat_number",
+     "required": true,
+     "type": "string",
+     "maxLength": 24,
+     "description": "VAT number with its country prefix, for example IE6388047V"
+    }
+   ],
+   "answer_fields": [
+    "vendor",
+    "vat_number",
+    "valid",
+    "registered_name",
+    "registered_address"
+   ],
+   "live_cases": 3
+  }
+ ],
+ "evidence": {
+  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51405840136",
+  "commit": "ae456a8101791685a676079fd2fbea0f0307d5ed",
+  "at": "2026-12-23T18:23:43.406Z",
+  "cases": 3,
+  "passed": 3,
+  "valid_requests": 3,
+  "answered": 3,
+  "latency_ms": {
+   "samples": 3,
+   "p50": 2832,
+   "p95": 6677,
+   "max": 6677,
+   "note": "Small sample from one GitHub runner. Includes cached answers. Not an uptime measurement."
+  },
+  "sources": {
+   "GLEIF": {
+    "requests": 7,
+    "succeeded": 7,
+    "success_rate": 1,
+    "latency_ms": 408,
+    "paused": false,
+    "last_error": null
+   },
+   "European Commission VIES": {
+    "requests": 2,
+    "succeeded": 2,
+    "success_rate": 1,
+    "latency_ms": 3340,
+    "paused": false,
+    "last_error": null
+   }
+  }
+ },
+ "results": [
+  {
+   "input": {
+    "vendor": "Google Ireland Limited",
+    "vat_number": "IE6388047V"
+   },
+   "intent": "VENDOR_VERIFY_GENERAL",
+   "ms": 2832,
+   "result": {
+    "vendor": "Google Ireland Limited",
+    "vat_number": "IE6388047V",
+    "valid": true,
+    "registered_name": "GOOGLE IRELAND LIMITED",
+    "registered_address": "3RD FLOOR, GORDON HOUSE, BARROW STREET, DUBLIN 4"
+   },
+   "verification": "corroborated",
+   "sources": [
+    {
+     "source": "European Commission VIES",
+     "url": "https://ec.europa.eu/taxation_customs/vies/rest-api/check-vat-number",
+     "ok": true,
+     "sha256": "1c23b385842d42f46ea16336e5eeaaa1e659a7f989ba026326bec4d7605dc1ff"
+    },
+    {
+     "source": "GLEIF",
+     "url": "https://api.gleif.org/api/v1/lei-records?page%5Bsize%5D=15&filter%5Bentity.legalName%5D=GOOGLE+IRELAND+LIMITED&filter%5Bentity.legalAddress.country%5D=IE",
+     "ok": true,
+     "sha256": "58f14151bf7960552a0425cd5bdd5a935b3b8909108dcd44d6d7013f25e29bd3"
+    }
+   ]
+  },
+  {
+   "input": {
+    "vendor": "Acme Widgets",
+    "vat_number": "IE6388047V"
+   },
+   "intent": "VENDOR_VERIFY_GENERAL",
+   "ms": 1,
+   "result": {
+    "vendor": "Acme Widgets",
+    "vat_number": "IE6388047V",
+    "valid": true,
+    "registered_name": "GOOGLE IRELAND LIMITED",
+    "registered_address": "3RD FLOOR, GORDON HOUSE, BARROW STREET, DUBLIN 4"
+   },
+   "verification": "conflict",
+   "sources": [
+    {
+     "source": "European Commission VIES",
+     "url": "https://ec.europa.eu/taxation_customs/vies/rest-api/check-vat-number",
+     "ok": true,
+     "sha256": "1c23b385842d42f46ea16336e5eeaaa1e659a7f989ba026326bec4d7605dc1ff"
+    },
+    {
+     "source": "GLEIF",
+     "url": "https://api.gleif.org/api/v1/lei-records?page%5Bsize%5D=15&filter%5Bentity.legalName%5D=GOOGLE+IRELAND+LIMITED&filter%5Bentity.legalAddress.country%5D=IE",
+     "ok": true,
+     "sha256": "58f14151bf7960552a0425cd5bdd5a935b3b8909108dcd44d6d7013f25e29bd3"
+    }
+   ]
+  },
+  {
+   "input": {
+    "vendor": "Nobody",
+    "vat_number": "IE0000000A"
+   },
+   "intent": "VENDOR_VERIFY_GENERAL",
+   "ms": 6677,
+   "result": {
+    "vendor": "Nobody",
+    "vat_number": "IE0000000A",
+    "valid": false,
+    "registered_name": null,
+    "registered_address": null
+   },
+   "verification": "single_source",
+   "sources": [
+    {
+     "source": "European Commission VIES",
+     "url": "https://ec.europa.eu/taxation_customs/vies/rest-api/check-vat-number",
+     "ok": true,
+     "sha256": "97084180c2dc13f0144683d5f6f57bf4238acce839acbe4d5cb4807f1c4f218e"
+    }
+   ]
+  }
+ ],
+ "refusals": [],
+ "data_licences": [
+  {
+   "name": "European Commission VIES",
+   "terms": "https://ec.europa.eu/taxation_customs/vies/#/disclaimer"
+  },
+  {
+   "name": "GLEIF",
+   "license": "CC0 1.0",
+   "terms": "https://www.gleif.org/en/meta/lei-data-terms-of-use"
+  }
+ ],
+ "limitations": [
+  "EU and Northern Ireland VAT numbers only.",
+  "Some countries do not disclose the trader’s name, so the name cannot be compared.",
+  "Does not check bank accounts, certifications or sanctions."
+ ],
+ "serving_cost": "No paid upstream. Hosting cost depends on the host chosen by the owner."
+}
