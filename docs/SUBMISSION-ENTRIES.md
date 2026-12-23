@@ -6,14 +6,13 @@ Text for the [official form](https://anjoman.ai/dashboard/submit). **PENDING** m
 
 In the order they can be finished. Submit each track once its rows are done, without waiting for the others.
 
-Checked 23 December 2026, 23:35 UTC. The Miner entry is otherwise ready.
+Checked 23 December 2026, 23:37 UTC. The Miner entry is otherwise ready.
 
 | Entry | Missing step | Who |
 |---|---|---|
 | All main tracks | Part 2 registration, contact details, showcase choice | Owner |
 | Miners | Test and sign two registrations on the Earn page. About 3.50 test USDC of refundable bond, plus a little Sepolia test ETH. A third file, about 1.20 more, is optional. | Owner |
 | Miners | Registration IDs, then one Telegraph request answered by an IntelMesh Miner | Telegraph workstream, after registration |
-| Material | Rebuild four question files without filler sentences, then issue new file hashes | Evaluator workstream |
 | Material | Sign the upload of the final files. It costs nothing and needs no test ETH. | Owner |
 | Material | Eligible and rejected counts after upload, independent review evidence | Evaluator workstream |
 | Adapters | Beat the foundation model on untouched pairs, pass the official builder, host the runnable endpoint | Evaluator workstream |
@@ -117,25 +116,24 @@ Seconds per answered request in that run. The samples are small, may include cac
 
 **Summary.** Question pairs for five Intents, built from openly licensed records, and 16 reference sources for Intents scored against a value.
 
-| Intent | Record | Pairs in the first draft |
+| Intent | Record | Pairs ready to upload |
 |---|---|---:|
 | ACADEMIC_SEARCH_GENERAL | ACL Anthology | 800 |
-| FACT_CHECK_GENERAL | World Bank, 16 series | 800 |
-| GAME_RESULT_GENERAL | openfootball, checked against a second dataset | 800 |
-| VULNERABILITY_TRIAGE_GENERAL | NVD CVSS v3.1 scores | 299 |
-| MACRO_ECONOMIC_INDICATOR_GENERAL | World Bank unemployment rate | 241 |
+| FACT_CHECK_GENERAL | World Bank, 16 series | 380 |
+| GAME_RESULT_GENERAL | openfootball, checked against a second dataset | 718 |
+| VULNERABILITY_TRIAGE_GENERAL | NVD CVSS v3.1 scores | 670 |
+| MACRO_ECONOMIC_INDICATOR_GENERAL | World Bank unemployment rate | 31 |
 
-**Do not claim 2,940 distinct items.** The rules count distinct items and exclude duplicate, paraphrased and superficial ones. They do not say how rows from one source record are treated. Every draft row rests on a different fact. However, most questions outside academic search carry a filler sentence, and without it only about 2,090 of the 2,940 pass a 0.85 text similarity limit. Those four files should be rebuilt before upload. Claim only the final accepted count.
+**What the counts mean.** These 2,599 pairs have been checked only by us. The rules count distinct accepted items and exclude duplicate, paraphrased and superficial ones, so claim only the number Telegraph accepts. An earlier draft of 2,940 pairs was withdrawn because filler sentences made similar questions look different. The current questions have no filler, and within each Intent no two reach a text similarity of 0.80. Unemployment has few pairs because its questions vary only by country and year.
 
 **Evidence.** Our verifier re-reads each source record and decides which answer is right. In a control it flagged all 1,115 deliberately swapped test pairs. The reference sources agreed with the comparison values on all 36 questions in two runs about seven hours apart ([first](https://github.com/pawansatoshi/IntelMesh/actions/runs/51402375662), [second](https://github.com/pawansatoshi/IntelMesh/actions/runs/51462317828)). Those runs covered 23 documents, of which 16 are offered.
 
-**Known limits to disclose.** Our program wrote the question wording and both answers, so every row is marked as generated and Telegraph labels it unverified. The generator and the verifier have the same author. FX sources partly share central bank data. Academic questions cover computational linguistics only, and football covers five European leagues.
+**Known limits to disclose.** Our program wrote the question wording and both answers, so every row is marked as generated and Telegraph labels it unverified. The generator and the verifier have the same author. FX sources partly share central bank data. Academic questions cover computational linguistics only and use three question wordings, and football covers five European leagues.
 
 **Decision rule.** Leave out the seven exchange documents until the owner has read the exchanges' terms. Row content stays private.
 
 **Still needed**
 
-- PENDING: rebuilt question files and their final counts
 - PENDING: independent review evidence. Our own scripts do not count as review.
 - PENDING: upload with the owner's wallet signature, batch IDs, and eligible and rejected counts
 - PENDING: demo for this track
