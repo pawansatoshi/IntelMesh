@@ -1,0 +1,47 @@
+name: Check the public website
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  site:
+    # Reads public sources through the deployed site, so it runs only when a commit message or a person asks for it.
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[site-check]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SITE: https://intelmesh.${{ github.repository_owner }}.workers.dev/
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright==1.55.0
+      - run: mkdir pictures && python tests/public.py "$SITE" pictures
+      - name: Low-end phone profile
+        if: success() || failure()
+        run: python tests/perf.py
+      - name: Lighthouse
+        if: success() || failure()
+        run: |
+          for page in "" "#/live/weather" "#/network" "#/evidence"; do
+            for form in mobile desktop; do
+              npx --yes lighthouse@12 "$SITE$page" $([ $form = desktop ] && echo --preset=desktop) --quiet --chrome-flags=--headless --output=json --output-path=report.json
+              node -e 'const r=JSON.parse(require("fs").readFileSync("report.json"));console.log("LIGHTHOUSE",process.argv[1],process.argv[2]||"home",Object.values(r.categories).map(c=>c.id+" "+Math.round(c.score*100)).join(", "),r.audits["largest-contentful-paint"].displayValue,"shift",r.audits["cumulative-layout-shift"].displayValue)' $form "$page"
+            done
+          done
+      # Also in the log, for reviewers who cannot open artifact storage.
+      - if: always()
+        run: for f in pictures/phone-answer.jpg pictures/desktop-ask.jpg; do [ -f $f ] && echo "PICTURE $f $(base64 -w0 $f)"; done; true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-site
+          path: pictures/
+          retention-days: 30
