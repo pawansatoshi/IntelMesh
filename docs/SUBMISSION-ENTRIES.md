@@ -89,7 +89,7 @@ Seconds per answered request in that run. The samples are small, may include cac
 
 **MCP evidence for this track.** Use the ACADEMIC_SEARCH_GENERAL request for mission 18. It shows a real gap: both top-listed Miners for that Intent searched only PubMed and missed a named computer science paper. Our papers service found that paper at the public address. This compares one question only and is not a ranking.
 
-**Known limits to disclose.** FX answers use daily central bank reference rates, which can lag a market rate. Airport status does not track single flights. Several services rest on one official source, and their answers say so. In the cited run every papers answer was marked single source, because OpenAlex was limiting requests. Public blockchain nodes can also limit or slow requests. In the cited run one of three supply answers and two of four wallet answers rested on one node, and one wallet answer took 6.8 seconds.
+**Known limits to disclose.** FX answers use daily central bank reference rates, which can lag a market rate. Airport status does not track single flights. Several services rest on one official source, and their answers say so. In the cited run every papers answer was marked single source. OpenAlex, the second source, often limits requests from Cloudflare's shared addresses. Public blockchain nodes can also limit or slow requests. In the cited run one of three supply answers and two of four wallet answers rested on one node, and one wallet answer took 6.8 seconds.
 
 **Still needed**
 
