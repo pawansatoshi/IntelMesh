@@ -41,6 +41,11 @@ def visit(browser, name):
     response = page.goto(SITE)
     policy = response.headers
     assert "default-src 'self'" in policy.get('content-security-policy', ''), 'No content security policy'
+    # The host decides what to compress by file type, so each text type is checked.
+    for name in ('app.mjs', 'style.css', 'network.json', 'references.jsonl'):
+        coding = page.request.get(SITE + name).headers.get('content-encoding')
+        print('coding', name, coding)
+        assert coding, name + ' arrived uncompressed'
     assert policy.get('x-content-type-options') == 'nosniff'
     expect(page.locator('#proof-title')).to_contain_text('300 of 300')
     picture('ask')
