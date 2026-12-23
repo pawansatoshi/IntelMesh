@@ -3,7 +3,7 @@ import {countryCode,nameScore,words} from './text.mjs'
 import places from './data/places.mjs'
 const minute=60000,hour=3600000
 
-const CR='Crossref',PMC='Europe PMC',OA='OpenAlex'
+const CR='Crossref',PMC='Europe PMC',OA='OpenAlex',AX='arXiv'
 const stop=new Set('a an and are as at by for from in into is of on or the to with about using find show me papers paper articles article studies study literature research peer reviewed recent latest published publications search scholarly academic journal journals that what which'.split(' '))
 const numbers={one:1,two:2,three:3,four:4,five:5,ten:10}
 // Turn a request in plain words into search terms and a date range.
@@ -36,12 +36,23 @@ const indexes={
     const filter=[q.from&&'from_publication_date:'+q.from+'-01-01',q.reviewed&&'type:article'].filter(Boolean).join(',')
     const d=await s.get(OA,'https://api.openalex.org/works?'+new URLSearchParams({search:q.terms.join(' '),'per-page':'20',select:'doi,display_name,publication_year,cited_by_count,is_retracted,primary_location',...(filter?{filter}:{})}),{ttl:hour,stale:24*hour,timeout:10000,limit:3000000,license:'CC0 1.0'})
     return {total:d.meta.count,items:d.results.map(x=>({doi:doi(x.doi),title:plain(x.display_name),year:x.publication_year,venue:x.primary_location?.source?.display_name??null,cited:x.cited_by_count,retracted:x.is_retracted}))}
+  },
+  // Preprints only, so it is skipped when the question asks for peer-reviewed work.
+  [AX]:async(s,q)=>{
+    if(q.reviewed)return null
+    const terms=q.terms.map(t=>'all:'+t).join(' AND ')+(q.from?' AND submittedDate:['+q.from+'01010000 TO 300012312359]':'')
+    const xml=await s.get(AX,'https://export.arxiv.org/api/query?'+new URLSearchParams({search_query:terms,max_results:'20',sortBy:'relevance'}),{ttl:24*hour,stale:72*hour,timeout:8000,gap:3000,parse:t=>t,accept:'application/atom+xml',license:'CC0 1.0 metadata'})
+    const pick=(x,tag)=>x.match(new RegExp('<'+tag+'(?:\\s[^>]*)?>([\\s\\S]*?)</'+tag+'>'))?.[1]
+    return {total:+(pick(xml,'opensearch:totalResults')??0),items:[...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].map(([,e])=>{
+      const id=pick(e,'id')?.match(/abs\/(.+?)(?:v\d+)?$/)?.[1]
+      return {doi:doi(pick(e,'arxiv:doi')??(id?'10.48550/arxiv.'+id:'')),title:plain(pick(e,'title')),year:+pick(e,'published')?.slice(0,4)||null,venue:'arXiv',cited:null,retracted:false}
+    })}
   }
 }
 export const papers={
-  slug:'papers',name:'Academic search',summary:'Finds papers across three scholarly indexes, removes retractions and shows which indexes agree on each one.',
+  slug:'papers',name:'Academic search',summary:'Finds papers across four scholarly indexes, removes retractions and shows which indexes agree on each one.',
   missions:['healthcare-life-sciences','science-engineering'],
-  sources:[{name:CR,terms:'https://www.crossref.org/documentation/retrieve-metadata/rest-api/'},{name:PMC,terms:'https://www.ebi.ac.uk/about/terms-of-use/'},{name:OA,license:'CC0 1.0',terms:'https://docs.openalex.org/'}],
+  sources:[{name:CR,terms:'https://www.crossref.org/documentation/retrieve-metadata/rest-api/'},{name:PMC,terms:'https://www.ebi.ac.uk/about/terms-of-use/'},{name:OA,license:'CC0 1.0',terms:'https://docs.openalex.org/'},{name:AX,license:'CC0 1.0 metadata',terms:'https://info.arxiv.org/help/api/tou.html'}],
   limitations:['Titles and identifiers only, no abstracts.','Retractions are removed only when an index has recorded them.','Being indexed does not prove that a finding is correct.'],
   intents:{ACADEMIC_SEARCH_GENERAL:{params:{query:{type:'string',required:true,minLength:3,maxLength:300,description:'What to search for. Phrases such as "since 2023" or "last two years" limit the dates.'}},
     answer:['answer','paper_titles','dois','total_matches','brief'],example:{query:'peer-reviewed papers on perovskite solar cell stability since 2023'}}},
@@ -49,7 +60,7 @@ export const papers={
     const want=readQuery(q.query,s.now())
     if(!want.terms.length)throw invalid('Add a subject to search for')
     if(want.terms.length>16)want.terms=want.terms.slice(0,16)
-    const {answers,failures}=await s.consult(Object.entries(indexes).map(([source,read])=>({source,read:()=>read(s,want)})),{patience:5000})
+    const {answers,failures}=await s.consult(Object.entries(indexes).map(([source,read])=>({source,read:()=>read(s,want)})),{patience:4000,quorum:2})
     if(!answers.length)throw failures[0].error
     const merged=new Map()
     for(const {source,value} of answers)value.items.forEach((item,i)=>{
@@ -87,7 +98,7 @@ export const papers={
     await confirm(OA,lone()).catch(()=>{})
     for(let i=top.length-1;i>=0;i--)if(top[i].retracted){top.splice(i,1);removed++}
     // Crossref counts papers matching any word. The other two need every word, so their count means more.
-    const counted=[OA,PMC,CR].map(n=>answers.find(a=>a.source===n)).find(Boolean),total=counted.value.total,shared=top.filter(m=>m.indexes.length>1).length
+    const counted=[OA,PMC,AX,CR].map(n=>answers.find(a=>a.source===n)).find(Boolean),total=counted.value.total,shared=top.filter(m=>m.indexes.length>1).length
     return {result:{answer:top.map((m,i)=>(i+1)+'. '+m.title+(m.year?' ('+m.year+')':'')+'. https://doi.org/'+m.doi).join('\n')||'No matching papers found.',
       paper_titles:top.map(m=>m.title),dois:top.map(m=>m.doi),total_matches:total,
       brief:top.length+' papers from '+answers.map(a=>a.source).join(', ')+(want.from?', published since '+want.from:'')+'. '+shared+' appear in more than one index.'+(removed?' '+removed+' retracted removed.':''),

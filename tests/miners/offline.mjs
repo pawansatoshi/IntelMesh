@@ -63,6 +63,10 @@ test('answers without a source that is too slow',async()=>{
   const s=kernel({}).session(),r=await s.consult([{source:'fast',read:async()=>1},{source:'slow',read:()=>new Promise(r=>setTimeout(r,400,2))}],{patience:20})
   assert.deepEqual(r.answers,[{source:'fast',value:1}]);assert.equal(r.failures[0].error.code,'source_slow');assert.equal(s.provenance[0].ok,false)
 })
+test('waits longer while fewer sources than wanted have answered',async()=>{
+  const later=(ms,v)=>()=>new Promise(r=>setTimeout(r,ms,v)),r=await kernel({}).session().consult([{source:'a',read:later(1,1)},{source:'b',read:later(60,2)},{source:'c',read:later(400,3)}],{patience:40,quorum:2})
+  assert.deepEqual(r.answers.map(a=>a.source),['a','b'])
+})
 test('waits for a source the answer needs',async()=>{
   const r=await kernel({}).session().consult([{source:'fast',read:async()=>1},{source:'must',read:()=>new Promise(r=>setTimeout(r,60,2))}],{patience:10,needs:'must'})
   assert.equal(r.answers.length,2)

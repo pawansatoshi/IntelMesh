@@ -126,23 +126,27 @@ export function kernel({request=fetch,clock=Date.now,sleep=ms=>new Promise(r=>se
     }
     // Ask every source at once. Once one has answered, give the rest `patience` ms, then answer without them.
     // A late source still finishes in the background and fills the cache for the next caller.
-    async function consult(options,{patience=4000,needs}={}){
+    async function consult(options,{patience=4000,needs,quorum=1}={}){
       const answers=[],failures=[],waiting=new Set(options.map(o=>o.source))
       await new Promise(done=>{
         if(!waiting.size)return done()
-        let timer=null
+        let timer=null,firm=false
         for(const {source,read} of rank(options)){
           Promise.resolve().then(read).then(value=>{
             if(!waiting.delete(source))return
             if(value!=null)answers.push({source,value})
             // `needs` names a source the answer cannot do without, so the countdown starts only after it.
-            if(answers.length&&waiting.size&&timer===null&&!waiting.has(needs))timer=setTimeout(()=>{
+            // Below the quorum, wait twice as long before giving up on the rest.
+            const enough=answers.length>=quorum
+            if(!answers.length||!waiting.size||firm||waiting.has(needs)||(timer!==null&&!enough))return
+            clearTimeout(timer);firm=enough
+            timer=setTimeout(()=>{
               for(const late of waiting){
                 failures.push({source:late,error:new MinerError(503,'source_slow',late+' was too slow to include')})
                 provenance.push({source:late,url:null,license:null,retrieved_at:new Date(clock()).toISOString(),cache:'miss',ms:patience,sha256:null,ok:false,error:'source_slow'})
               }
               waiting.clear();done()
-            },patience)
+            },enough?patience:patience*2)
           },error=>{
             if(waiting.delete(source))failures.push({source,error:error instanceof MinerError?error:new MinerError(502,'bad_source_data',source+' returned unexpected data')})
           }).finally(()=>{if(!waiting.size){clearTimeout(timer);done()}})
