@@ -1,0 +1,234 @@
+{
+ "miner": "cve",
+ "name": "CVE severity",
+ "version": "1.0.0",
+ "status": "tested against live sources, not registered and not deployed",
+ "missions": [
+  "web3-defi",
+  "model-economy"
+ ],
+ "pairs": [
+  {
+   "intent": "CVE_LOOKUP_CVSS",
+   "endpoint": "/v1/CVE_LOOKUP_CVSS",
+   "method": "GET or POST",
+   "params": [
+    {
+     "name": "cve_id",
+     "required": true,
+     "type": "string",
+     "maxLength": 1000,
+     "description": "One CVE identifier, for example CVE-2021-44228"
+    }
+   ],
+   "answer_fields": [
+    "cve_id",
+    "cvss_score",
+    "severity",
+    "description",
+    "published",
+    "references"
+   ],
+   "live_cases": 3
+  }
+ ],
+ "evidence": {
+  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51405840136",
+  "commit": "ae456a8101791685a676079fd2fbea0f0307d5ed",
+  "at": "2026-12-23T18:23:43.406Z",
+  "cases": 5,
+  "passed": 5,
+  "valid_requests": 3,
+  "answered": 3,
+  "latency_ms": {
+   "samples": 3,
+   "p50": 1020,
+   "p95": 1424,
+   "max": 1424,
+   "note": "Small sample from one GitHub runner. Includes cached answers. Not an uptime measurement."
+  },
+  "sources": {
+   "NIST National Vulnerability Database": {
+    "requests": 5,
+    "succeeded": 5,
+    "success_rate": 1,
+    "latency_ms": 564,
+    "paused": false,
+    "last_error": null
+   },
+   "CVE Program": {
+    "requests": 5,
+    "succeeded": 5,
+    "success_rate": 1,
+    "latency_ms": 879,
+    "paused": false,
+    "last_error": null
+   }
+  }
+ },
+ "results": [
+  {
+   "input": {
+    "cve_id": "CVE-2021-44228"
+   },
+   "intent": "CVE_LOOKUP_CVSS",
+   "ms": 1424,
+   "result": {
+    "cve_id": "CVE-2021-44228",
+    "cvss_score": 10,
+    "severity": "CRITICAL",
+    "description": "Apache Log4j2 2.0-beta9 through 2.15.0 (excluding security releases 2.12.2, 2.12.3, and 2.3.1) JNDI features used in configuration, log messages, and parameters do not protect against attacker controlled LDAP and other JNDI related endpoints. An attacker who can control log messages or log message parameters can execute arbitrary code loaded from LDAP servers when message lookup substitution is en",
+    "published": "2021-12-10T10:15:09.143",
+    "references": [
+     "http://packetstormsecurity.com/files/165225/Apache-Log4j2-2.14.1-Remote-Code-Execution.html",
+     "http://packetstormsecurity.com/files/165260/VMware-Security-Advisory-2021-0028.html",
+     "http://packetstormsecurity.com/files/165261/Apache-Log4j2-2.14.1-Information-Disclosure.html",
+     "http://packetstormsecurity.com/files/165270/Apache-Log4j2-2.14.1-Remote-Code-Execution.html",
+     "http://packetstormsecurity.com/files/165281/Log4j2-Log4Shell-Regexes.html",
+     "http://packetstormsecurity.com/files/165282/Log4j-Payload-Generator.html",
+     "http://packetstormsecurity.com/files/165306/L4sh-Log4j-Remote-Code-Execution.html",
+     "http://packetstormsecurity.com/files/165307/Log4j-Remote-Code-Execution-Word-Bypassing.html",
+     "http://packetstormsecurity.com/files/165311/log4j-scan-Extensive-Scanner.html",
+     "http://packetstormsecurity.com/files/165371/VMware-Security-Advisory-2021-0028.4.html"
+    ]
+   },
+   "verification": "corroborated",
+   "sources": [
+    {
+     "source": "NIST National Vulnerability Database",
+     "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2021-44228",
+     "ok": true,
+     "sha256": "8538eb3ed3723990a2ecd58d32b4977a22f5780dfd99156eb514e3c088c19daf"
+    },
+    {
+     "source": "CVE Program",
+     "url": "https://cveawg.mitre.org/api/cve/CVE-2021-44228",
+     "ok": true,
+     "sha256": "cae2ad45ea2739a59680c360555a538019b8f46199c797aed96fba49c073aa89"
+    }
+   ]
+  },
+  {
+   "input": {
+    "cve_id": "cve-2014-0160"
+   },
+   "intent": "CVE_LOOKUP_CVSS",
+   "ms": 1020,
+   "result": {
+    "cve_id": "CVE-2014-0160",
+    "cvss_score": 7.5,
+    "severity": "HIGH",
+    "description": "The (1) TLS and (2) DTLS implementations in OpenSSL 1.0.1 before 1.0.1g do not properly handle Heartbeat Extension packets, which allows remote attackers to obtain sensitive information from process memory via crafted packets that trigger a buffer over-read, as demonstrated by reading private keys, related to d1_both.c and t1_lib.c, aka the Heartbleed bug.",
+    "published": "2014-04-07T22:55:03.893",
+    "references": [
+     "http://advisories.mageia.org/MGASA-2014-0165.html",
+     "http://blog.fox-it.com/2014/04/08/openssl-heartbleed-bug-live-blog/",
+     "http://cogentdatahub.com/ReleaseNotes.html",
+     "http://download.schneider-electric.com/files?p_Doc_Ref=SEVD%202014-119-01",
+     "http://git.openssl.org/gitweb/?p=openssl.git%3Ba=commit%3Bh=96db9023b881d7cd9f379b0c154650d6c108e9a3",
+     "http://heartbleed.com/",
+     "http://lists.fedoraproject.org/pipermail/package-announce/2014-April/131221.html",
+     "http://lists.fedoraproject.org/pipermail/package-announce/2014-April/131291.html",
+     "http://lists.fedoraproject.org/pipermail/package-announce/2014-August/136473.html",
+     "http://lists.opensuse.org/opensuse-security-announce/2014-04/msg00004.html"
+    ]
+   },
+   "verification": "corroborated",
+   "sources": [
+    {
+     "source": "NIST National Vulnerability Database",
+     "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2014-0160",
+     "ok": true,
+     "sha256": "d7ecdfb4ca5eb8a26767ed0a489cfb85a41aa458dee5182850876a59939c4c5f"
+    },
+    {
+     "source": "CVE Program",
+     "url": "https://cveawg.mitre.org/api/cve/CVE-2014-0160",
+     "ok": true,
+     "sha256": "b0b80e14890433984e302ac8c3e6fe5d1669bcd52dfd8bd52de6945a2d06dff9"
+    }
+   ]
+  },
+  {
+   "input": {
+    "cve_id": "CVE-2024-3094"
+   },
+   "intent": "CVE_LOOKUP_CVSS",
+   "ms": 1,
+   "result": {
+    "cve_id": "CVE-2024-3094",
+    "cvss_score": 10,
+    "severity": "CRITICAL",
+    "description": "Malicious code was discovered in the upstream tarballs of xz, starting with version 5.6.0. \r\nThrough a series of complex obfuscations, the liblzma build process extracts a prebuilt object file from a disguised test file existing in the source code, which is then used to modify specific functions in the liblzma code. This results in a modified liblzma library that can be used by any software linked",
+    "published": "2024-03-29T17:15:21.150",
+    "references": [
+     "https://access.redhat.com/security/cve/CVE-2024-3094",
+     "https://bugzilla.redhat.com/show_bug.cgi?id=2272210",
+     "https://www.openwall.com/lists/oss-security/2024/03/29/4",
+     "https://www.redhat.com/en/blog/urgent-security-alert-fedora-41-and-rawhide-users",
+     "http://www.openwall.com/lists/oss-security/2024/03/29/10",
+     "http://www.openwall.com/lists/oss-security/2024/03/29/12",
+     "http://www.openwall.com/lists/oss-security/2024/03/29/4",
+     "http://www.openwall.com/lists/oss-security/2024/03/29/5",
+     "http://www.openwall.com/lists/oss-security/2024/03/29/8",
+     "http://www.openwall.com/lists/oss-security/2024/03/30/12"
+    ]
+   },
+   "verification": "corroborated",
+   "sources": [
+    {
+     "source": "NIST National Vulnerability Database",
+     "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2024-3094",
+     "ok": true,
+     "sha256": "80f4434858ee6abedccf98dc71f1f7a8f6ea6efa53690394c90baa5fd4055842"
+    },
+    {
+     "source": "CVE Program",
+     "url": "https://cveawg.mitre.org/api/cve/CVE-2024-3094",
+     "ok": true,
+     "sha256": "5d6863d3441b05d79590259fd4fd2a4ab229eb58b9be806a3dd40ea90ec29e31"
+    }
+   ]
+  }
+ ],
+ "refusals": [
+  {
+   "input": {
+    "cve_id": "CVE-1999-99999"
+   },
+   "status": 404,
+   "error": {
+    "code": "not_found",
+    "message": "CVE-1999-99999 is not in either vulnerability database",
+    "retryable": false
+   }
+  },
+  {
+   "input": {
+    "cve_id": "log4shell"
+   },
+   "status": 400,
+   "error": {
+    "code": "invalid_input",
+    "message": "Give a CVE identifier such as CVE-2021-44228",
+    "retryable": false
+   }
+  }
+ ],
+ "data_licences": [
+  {
+   "name": "NIST National Vulnerability Database",
+   "license": "US public domain",
+   "terms": "https://nvd.nist.gov/general/legal-disclaimer"
+  },
+  {
+   "name": "CVE Program",
+   "terms": "https://www.cve.org/legal/termsofuse"
+  }
+ ],
+ "limitations": [
+  "This product uses data from the NVD API but is not endorsed or certified by the NVD.",
+  "New CVEs may not have a score yet."
+ ],
+ "serving_cost": "No paid upstream. Hosting cost depends on the host chosen by the owner."
+}
