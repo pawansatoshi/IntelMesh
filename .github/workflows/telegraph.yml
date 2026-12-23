@@ -30,7 +30,9 @@ jobs:
         if: contains(github.event.head_commit.message, '[telegraph-paid]')
         env:
           TELEGRAPH_API_KEY: ${{ secrets.TELEGRAPH_API_KEY }}
-        run: node live.mjs paid "$RUNNER_TEMP/paid.json"
+        run: |
+          if [ -z "$TELEGRAPH_API_KEY" ]; then echo '::error::TELEGRAPH_API_KEY is not set, so no paid ask was sent'; exit 1; fi
+          node live.mjs paid "$RUNNER_TEMP/paid.json"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
