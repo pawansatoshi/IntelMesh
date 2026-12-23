@@ -43,7 +43,7 @@ pre{margin:0;padding:14px;border-radius:12px;background:var(--bg);white-space:pr
 #theme{margin-left:auto;width:48px;padding:0;display:grid;place-items:center;border:0;background:none}
 #theme .fill{fill:currentColor;stroke:none}
 #primary{position:fixed;inset:auto 0 0;z-index:5;display:flex;background:var(--paper);border-top:1px solid var(--line);padding:4px 8px calc(4px + env(safe-area-inset-bottom))}
-#primary a{flex:1;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:14px;color:var(--muted);font-size:.8125rem;font-weight:550;text-decoration:none}
+#primary a{flex:1;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:14px;color:var(--muted);font-size:min(.8125rem,3.7vw);font-weight:550;text-decoration:none;min-width:0}
 #primary [aria-current]{color:var(--accent)}
 
 .opening{display:grid;gap:36px;padding:24px 0 48px}
@@ -189,7 +189,7 @@ circle.one{fill:var(--one)}circle.two{fill:var(--two)}
 .tabs [aria-current]{border-color:var(--accent);background:var(--wash);color:var(--accent)}
 .tick{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer}
 .tick[hidden]{display:none}
-.tick input{width:22px;height:22px;min-height:0;margin:0;accent-color:var(--button)}
+.tick input{width:24px;height:24px;flex:none;min-height:0;margin:0;accent-color:var(--button)}
 #livenav{margin-top:12px}
 #livenav a{flex-direction:column;align-items:flex-start;justify-content:center;gap:0;min-height:64px;padding-block:8px}
 #livenav a span{text-align:left}
@@ -198,6 +198,8 @@ circle.one{fill:var(--one)}circle.two{fill:var(--two)}
 #how{padding:32px 0;border-top:1px solid var(--line)}
 .howhead{display:flex;align-items:center;justify-content:space-between;gap:16px}
 .howgrid{display:grid;gap:32px;margin-top:20px}
+.howgrid>*,.howhead>*{min-width:0}
+.readings .who,.steps h3{overflow-wrap:anywhere}
 .specimen{align-self:start;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:22px}
 .specimen .big{margin-top:12px}
 .specimen .readings{margin-top:10px}
@@ -241,8 +243,8 @@ body:not(.loading) .waiting{display:none}
 .legend .b,#netlist .b{background:var(--one)}
 #netlist{margin-top:10px;border-top:1px solid var(--line)}
 #netlist details{border-bottom:1px solid var(--line);content-visibility:auto;contain-intrinsic-size:auto 92px}
-#netlist summary{display:grid;grid-template-columns:14px 1fr auto;gap:0 10px;padding:12px 0;color:var(--ink);font-weight:400}
-#netlist summary strong{font-weight:550}
+#netlist summary{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:0 10px;padding:12px 0;color:var(--ink);font-weight:400}
+#netlist summary strong{font-weight:550;overflow-wrap:anywhere}
 #netlist summary small{display:block;font-weight:400;font-size:.875rem;color:var(--accent)}
 #netlist summary .track{grid-column:2/3}
 #netlist .track{margin-inline:6px}
