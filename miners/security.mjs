@@ -34,7 +34,8 @@ async function record(s,id){
   const {answers,failures}=await s.consult([{source:NVD,read:()=>nvd(s,id)},{source:CVE,read:()=>program(s,id)}])
   const a=answers.find(x=>x.source===NVD)?.value,b=answers.find(x=>x.source===CVE)?.value
   if(!a&&!b){
-    if(failures.length)throw unavailable('Vulnerability sources are unavailable for '+id)
+    // The CVE Program assigns the identifiers, so its "not found" is final even when NVD does not reply.
+    if(failures.some(f=>f.source===CVE))throw unavailable('Vulnerability sources are unavailable for '+id)
     throw missing(id+' is not in either vulnerability database')
   }
   if(b?.state==='REJECTED'||a?.status==='Rejected')return {id,rejected:true,description:b?.description??a?.description,checks:[]}

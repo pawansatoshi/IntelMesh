@@ -147,6 +147,8 @@ const tokens={ethereum:{USDC:'0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48',USDT:'
   LINK:'0x514910771AF9Ca656af840dff83E8264EcF986CA',UNI:'0x1f9840a85d5aF5bf1D1762F925BDADdC4201F984',AAVE:'0x7Fc66500c84A76Ad7e9c93437bFc5Ac33E2DDaE9',SHIB:'0x95aD61b0a150d79219dCF64E1E6Cc01f0B64C4cE',PEPE:'0x6982508145454Ce325dDbE47a25d4ec3d2311933'},
   base:{USDC:'0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913'},arbitrum:{USDC:'0xaf88d065e77c8cC2239327C5EDb3A432268e5831'},optimism:{USDC:'0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85'},polygon:{USDC:'0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359'}}
 const nodeSources=[{name:PN,terms:'https://www.publicnode.com/terms-of-service'},{name:DR,terms:'https://drpc.org/terms'},{name:FB,terms:'https://docs.flashbots.net/flashbots-protect/overview'},{name:MB,terms:'https://mevblocker.io'},{name:'Base, Arbitrum and Optimism public nodes',terms:'https://docs.base.org/'}]
+// One node saying the contract does not exist tells the caller more than another being busy.
+const firmest=failures=>(failures.find(f=>f.error.status===404)??failures[0]).error
 const pairUp={quorum:2,grace:250}
 function decodeText(hex){
   const b=Buffer.from(hex.slice(2),'hex')
@@ -199,7 +201,7 @@ export const supply={
       if(raw==='0x'||dec==='0x')throw missing('That address is not a token contract on '+chain)
       return {raw:BigInt(raw).toString(),decimals:Number(dec),symbol:decodeText(sym)}
     }})),pairUp)
-    if(!reads.answers.length)throw reads.failures[0].error
+    if(!reads.answers.length)throw firmest(reads.failures)
     const first=reads.answers[0].value
     expect(first.decimals<=36)
     if(symbol)expect(first.symbol.toUpperCase()===symbol||(symbol==='USDT'&&/USD.?T/i.test(first.symbol)),'Contract symbol does not match')
@@ -254,7 +256,7 @@ export const wallet={
       if(raw==='0x'||dec==='0x')throw missing('That address is not a token contract on '+chain)
       return {raw:BigInt(raw).toString(),decimals:Number(dec),symbol:decodeText(sym)}
     }})),pairUp)
-    if(!reads.answers.length)throw reads.failures[0].error
+    if(!reads.answers.length)throw firmest(reads.failures)
     const first=reads.answers[0].value
     expect(first.decimals<=36)
     if(token&&!/^0X/.test(symbol))expect(first.symbol.toUpperCase()===symbol||(symbol==='USDT'&&/USD.?T/i.test(first.symbol)),'Contract symbol does not match')

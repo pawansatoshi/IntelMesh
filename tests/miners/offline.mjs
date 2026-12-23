@@ -170,6 +170,13 @@ test('airport reads FAA programmes and ignores partial closures',()=>{
   const s=readStatus('<X><Update_Time>now</Update_Time><Ground_Delay><ARPT>JFK</ARPT><Reason>wind</Reason><Avg>1 hour and 5 minutes</Avg><Max>2 hours</Max></Ground_Delay><Airport_Closure_List><Airport><ARPT>LAS</ARPT><Reason>closed to NON-SKED traffic</Reason></Airport></Airport_Closure_List></X>')
   assert.equal(s.events[0].delay,65);assert.equal(s.events.length,2)
 })
+test('a firm "not found" beats a busy source',async()=>{
+  const gone=(table,...a)=>assert.rejects(service(network(table).options).run(...a),e=>e.status===404)
+  await gone([['nvd.nist.gov',json('',429)],['cveawg',json('',404)]],'cve',{cve_id:'CVE-1999-99999'})
+  await assert.rejects(service(network([['nvd.nist.gov',{vulnerabilities:[]}],['cveawg',json('',503)]]).options).run('cve',{cve_id:'CVE-1999-99999'}),e=>e.status===503)
+  const node=code=>rpc(method=>method==='eth_chainId'?'0x1':method==='eth_getBlockByNumber'?{number:'0x10'}:code)
+  await gone([['flashbots',node(null)],['publicnode',node('0x')]],'supply',{token:'0x'+'de'.repeat(20)})
+})
 test('supply needs both nodes to agree and checks the symbol',async()=>{
   const word=n=>'0x'+BigInt(n).toString(16).padStart(64,'0'),text='0x'+Buffer.from('UNI'.padEnd(32,'\0')).toString('hex')
   const node=total=>rpc((method,params)=>method==='eth_chainId'?'0x1':method==='eth_getBlockByNumber'?{number:'0x10'}:params[0].data==='0x18160ddd'?word(total):params[0].data==='0x313ce567'?word(18):text)
