@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: node --check web/app.mjs && node tests/check.mjs && node tests/http.mjs
+      - run: node --check web/app.mjs && node --check web/live.mjs && node tests/check.mjs && node tests/http.mjs && node tests/find.mjs && node scripts/evidence.mjs --check
       - run: node --test tests/miners/offline.mjs
       - run: node tests/quality.mjs
       - run: python tests/quality_stress.py
