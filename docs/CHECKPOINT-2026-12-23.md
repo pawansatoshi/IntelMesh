@@ -12,7 +12,7 @@ Resume from here. Nothing has been submitted, registered, hosted or paid for. Of
 | Contract security log | [PR 3](https://github.com/pawansatoshi/IntelMesh/pull/3) | Open. See the pull request for its status |
 | Website redesign | [PR 4](https://github.com/pawansatoshi/IntelMesh/pull/4) | Open |
 | 14 miners covering 18 question types | Branch `claude/project-thread-fkj1qp` | First live run passed 49 of 51 cases ([run](https://github.com/pawansatoshi/IntelMesh/actions/runs/51366083219)). No pull request yet |
-| Evaluator adapters and material | Not on GitHub when this was written | Adapter training in progress |
+| Evaluator adapters and material | Branch `claude/project-thread-o246jk` | Truth sources: 36 of 36 live checks agreed ([run](https://github.com/pawansatoshi/IntelMesh/actions/runs/51402375662)), none uploaded to Telegraph. Three adapters still training, no result yet. No pull request yet |
 | Combined testing | Branch `claude/project-thread-camzug` | PRs 1 and 2 pass together ([run](https://github.com/pawansatoshi/IntelMesh/actions/runs/51366215024)) |
 
 ## Facts that change decisions
@@ -35,7 +35,7 @@ Resume from here. Nothing has been submitted, registered, hosted or paid for. Of
 | Five routed paid questions, at most $0.25 of test USDC, from an approved total of $2 | Telegraph workstream | The key |
 | Fix the 2 failed live miner cases and open a pull request | Miners workstream | |
 | Storm alerts, link verdicts, forecast checks and code patch checks | Miners workstream | Order in OPPORTUNITIES.md |
-| Finish and measure the adapters, then push them | Evaluator workstream | |
+| Finish and measure the adapters, check them with the official engine, build the private pool and open a pull request | Evaluator workstream | |
 | Review PRs 1, 3 and 4 together and retest on phone and desktop | Testing workstream | Owner approval to merge |
 | Demo of 2 to 5 minutes, then the website entry form | Rules workstream | Everything above |
 
