@@ -1,6 +1,8 @@
 // Live checks against the Telegraph test network. Writes one JSON evidence file.
 //   node live.mjs free out.json   discovery only, no key
-//   node live.mjs paid out.json   five routed asks, at most $0.05 each, compared with sources outside Telegraph
+//   node live.mjs schemas out.json  free, adds the request and answer fields of every open intent
+//   node live.mjs paid out.json   five routed asks compared with sources outside Telegraph, then five questions
+//                                 put to two miners each. At most $0.05 an ask and $0.55 a run
 import assert from 'node:assert/strict'
 import {mkdtempSync,writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
@@ -11,13 +13,14 @@ import {weather} from '../../weather.mjs'
 import {ethereum} from '../../ethereum.mjs'
 
 const [mode,out]=process.argv.slice(2)
-assert(['free','paid'].includes(mode)&&out,'Usage: node live.mjs free|paid out.json')
+assert(['free','schemas','paid'].includes(mode)&&out,'Usage: node live.mjs free|schemas|paid out.json')
 const NODE='https://devnode.telegraphprotocol.com'
 const get=async url=>{
   const r=await fetch(url,{signal:AbortSignal.timeout(30_000)})
   assert(r.ok,`HTTP ${r.status} from ${new URL(url).hostname}`)
   return r.json()
 }
+const MAX_ASK_USD=.05
 const evidence={level:'network',mode,network:'Telegraph testnet, Ethereum Sepolia',started_at:new Date().toISOString(),
   commit:process.env.GITHUB_SHA??null,
   run:process.env.GITHUB_RUN_ID?`https://github.com/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`:null}
@@ -42,6 +45,17 @@ async function free(client){
     epoch:board.epoch,next_ranking_in:board.next_ranking_in,samples,
     intents:direct.map(i=>({intent:i.intent_name,kind:i.class??null,miners:i.miner_count,top:ranked[i.intent_name]??[]}))
   })
+  if(mode==='schemas'){
+    evidence.schemas=[]
+    // Open means that miners serve it but none is ranked, or the best score is under 0.5.
+    for(const i of evidence.intents.filter(i=>i.miners&&!(i.top[0]?.score>=.5))){
+      const d=await get(`${NODE}/engine/v1/intents/${encodeURIComponent(i.intent)}`)
+      evidence.schemas.push({intent:i.intent,kind:d.class,description:direct.find(x=>x.intent_name===i.intent)?.description,
+        params:(d.request?.params??[]).map(p=>[p.name,p.type,!!p.required]),fields:(d.response?.fields??[]).map(f=>[f.name,f.type]),
+        adapter:d.adapter_registration??null})
+      await new Promise(r=>setTimeout(r,150))
+    }
+  }
   assert(evidence.checks.intents_match_direct_read,'Intent count differs from the direct read')
   assert(!mismatches?.length,`Ranking differs from the direct read: ${mismatches}`)
 }
@@ -70,9 +84,38 @@ async function plan(){
       return {source:'https://api.crossref.org',dois,registered:found,within:dois.length>0&&found.every(x=>x===true),note:'Checks that the DOIs exist, not that they are relevant'}}}
   ]
 }
+// The same question goes to two miners, so evaluators can score real answers side by side.
+// A named miner takes only the parameters in the schema, not a written question.
+const COMPARED=[
+  {intent:'ACADEMIC_SEARCH_GENERAL',params:{query:'Reversible multi-agent reasoning for knowledge-enhanced multi-hop QA, EMNLP 2025. Give the title and DOI.'}},
+  {intent:'MACRO_ECONOMIC_INDICATOR_GENERAL',params:{indicator:'unemployment rate',country:'Kenya',year:2019}},
+  ...['CVE-2021-44228','CVE-2023-4911','CVE-2024-3094'].map(cve_id=>({intent:'VULNERABILITY_TRIAGE_GENERAL',params:{cve_id}}))
+]
+async function compareMiners(client){
+  evidence.miner_answers=[]
+  for(const {intent,params} of COMPARED){
+    const group={intent,params,answers:[]}
+    evidence.miner_answers.push(group)
+    try{
+      const {params:schema,answer_fields}=(await client.intent(intent)).data
+      const {miners}=(await client.miners({intent,limit:100})).data
+      const chosen=miners.filter(m=>m.price_usd<=MAX_ASK_USD).slice(0,2)
+      Object.assign(group,{schema,answer_fields,listed:miners.length})
+      if(chosen.length<2)group.note=`Only ${chosen.length} miner within the price limit`
+      for(const {slug,rank,score,price_usd} of chosen){
+        const row={asked_miner:slug,rank,score,price_usd}
+        group.answers.push(row)
+        try{Object.assign(row,await client.askMiner({miner:slug,intent,params}))}
+        catch(error){row.error={code:error.code,message:error.message,may_be_billed:!!error.mayBeBilled}}
+      }
+    }catch(error){group.error=error.message}
+  }
+}
 async function paid(client){
   evidence.asks=[]
   const before=(await client.account()).data
+  const usd=before.balance.spendable_usd
+  assert(Number(usd)>=MAX_ASK_USD,`The key works, but the account has $${usd} to spend. Nothing was asked`)
   for(const {intent,params,check} of await plan()){
     const row={intent,params}
     evidence.asks.push(row)
@@ -83,15 +126,18 @@ async function paid(client){
       catch(error){row.comparison={unavailable:error.message}}
     }catch(error){row.error={code:error.code,message:error.message,may_be_billed:!!error.mayBeBilled}}
   }
+  await compareMiners(client)
   const after=(await client.account()).data
   const answered=evidence.asks.filter(a=>!a.error)
-  evidence.spend={before_usd:before.balance.spendable_usd,after_usd:after.balance.spendable_usd,reported_cost_usd:answered.reduce((s,a)=>s+(a.costUsd??0),0)}
+  const byMiner=evidence.miner_answers.flatMap(g=>g.answers).filter(a=>!a.error)
+  evidence.spend={before_usd:before.balance.spendable_usd,after_usd:after.balance.spendable_usd,reported_cost_usd:[...answered,...byMiner].reduce((s,a)=>s+(a.costUsd??0),0)}
   evidence.summary={asked:evidence.asks.length,answered:answered.length,complete:answered.filter(a=>a.complete).length,
-    agreed:answered.filter(a=>a.comparison?.within).length,compared:answered.filter(a=>a.comparison&&!a.comparison.unavailable).length}
-  assert(answered.length,'No ask returned an answer')
+    agreed:answered.filter(a=>a.comparison?.within).length,compared:answered.filter(a=>a.comparison&&!a.comparison.unavailable).length,
+    miner_answers:byMiner.length}
+  assert(answered.length||byMiner.length,'No ask returned an answer')
 }
 
-const client=await telegraph(mode==='paid'?{paid:true,apiKey:process.env.TELEGRAPH_API_KEY,home:mkdtempSync(join(tmpdir(),'telegraph-live-')),maxAskUsd:.05,dailyLimitUsd:.25}:{})
+const client=await telegraph(mode==='paid'?{paid:true,apiKey:process.env.TELEGRAPH_API_KEY,home:mkdtempSync(join(tmpdir(),'telegraph-live-')),maxAskUsd:MAX_ASK_USD,dailyLimitUsd:.55}:{})
 evidence.server=client.server
 try{await (mode==='paid'?paid:free)(client)}
 catch(error){evidence.failure=error.message;process.exitCode=1}

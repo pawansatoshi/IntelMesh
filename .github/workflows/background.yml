@@ -1,0 +1,66 @@
+name: Background checks
+# Bounded work that needs no person and no paid service: back up every branch, prove that the backup
+# restores, and read the current Telegraph ranking (free, no key).
+# GitHub runs the schedule only from the default branch, so it starts once this file is on main.
+on:
+  schedule:
+    - cron: '23 */6 * * *'
+  push:
+    branches-ignore: [main]
+    paths: ['.github/workflows/background.yml', 'scripts/backup.sh']
+permissions:
+  contents: read
+concurrency: background-checks
+env:
+  # A scheduled run starts on main, which has none of the tools.
+  TOOLS: ${{ github.event_name == 'schedule' && 'feat/science-workbench' || github.sha }}
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TOOLS }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Back up every branch, then restore it and test the restored copy
+        run: |
+          # Until pull request 5 is merged, the script exists only on its branch.
+          [ -f scripts/backup.sh ] || git checkout -q origin/claude/project-thread-3oem5d -- scripts/backup.sh
+          bundle=$(scripts/backup.sh create "$RUNNER_TEMP/backup")
+          scripts/backup.sh restore "$bundle" "$RUNNER_TEMP/restored"
+          cat "${bundle%.bundle}.refs" "${bundle%.bundle}.sha256"
+          cd "$RUNNER_TEMP/restored" && node tests/check.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: intelmesh-backup
+          path: ${{ runner.temp }}/backup/
+          retention-days: 30
+  epoch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: packages/telegraph
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TOOLS }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Read the ranking and check it against a direct read
+        run: node live.mjs free "$RUNNER_TEMP/epoch.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: telegraph-epoch
+          path: ${{ runner.temp }}/epoch.json
+          if-no-files-found: ignore
+          retention-days: 90
