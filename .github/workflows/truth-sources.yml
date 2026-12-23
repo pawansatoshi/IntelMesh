@@ -1,0 +1,20 @@
+name: Truth source check
+# Opt-in. One free keyless GET per source and question. No Telegraph upload.
+on:
+  push:
+    branches: [claude/project-thread-o246jk]
+permissions:
+  contents: read
+jobs:
+  check:
+    if: contains(github.event.head_commit.message, '[truth-sources]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python packages/evaluation-material/truth_sources.py check truth-sources.json
+      - uses: actions/upload-artifact@v4
+        with: {name: truth-sources, path: truth-sources.json, retention-days: 30}
