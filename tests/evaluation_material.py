@@ -21,26 +21,29 @@ with tempfile.TemporaryDirectory() as tmp:
     root = Path(tmp)
     vectors = ['AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H', 'AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N', 'AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H',
                'AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:N/A:N', 'AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:L/A:N']
-    folder = root / 'cve/cves/2026/1xxx'
+    folder = root / 'nvd/CVE-2026/CVE-2026-10xx'
     folder.mkdir(parents=True)
     for n in range(60):
-        v = 'CVSS:3.1/' + vectors[n % 5]
-        name = f'CVE-2026-{1000 + n}'
-        (folder / f'{name}.json').write_text(json.dumps({'cveMetadata': {'state': 'PUBLISHED', 'cveId': name}, 'containers': {'cna': {
-            'affected': [{'product': f'Example Product {n}'}], 'metrics': [{'cvssV3_1': {'vectorString': v, 'baseScore': pairs.cvss3(v)}}]}}}))
-    data = root / 'ds-inflation/data'
-    data.mkdir(parents=True)
-    for series, base in (('consumer', 3), ('gdp', 7)):
-        lines = ['Country,Country Code,Year,Inflation']
-        lines += [f'Land{chr(65 + c)},L{chr(65 + c)}X,{y},{base + c / 7 + (y % 9) * 1.37:.5f}' for c in range(26) for y in range(1995, 2020)]
-        (data / f'inflation-{series}.csv').write_text('\n'.join(lines))
+        cve, vector = f'CVE-2026-{1000 + n}', 'CVSS:3.1/' + vectors[n % 5]
+        metrics = [{'source': 'nvd@nist.gov', 'type': 'Primary', 'cvssData': {'vectorString': vector, 'baseScore': pairs.cvss3(vector), 'baseSeverity': pairs.band(pairs.cvss3(vector)),
+                                                                             'attackVector': 'LOCAL' if 'AV:L' in vector else 'NETWORK'}},
+                   {'source': 'vendor@example.com', 'type': 'Secondary', 'cvssData': {'vectorString': vector, 'baseScore': 4.4}}]
+        (folder / f'{cve}.json').write_text(json.dumps({'id': cve, 'vulnStatus': 'Analyzed', 'metrics': {'cvssMetricV31': metrics}, 'configurations': [
+            {'nodes': [{'cpeMatch': [{'vulnerable': True, 'criteria': f'cpe:2.3:a:example:example_product_{n}:1.0'}]}]}]}))
+    codes = list(pairs.INDICATORS) + ['SL.UEM.TOTL.ZS', 'SL.UEM.TOTL.MA.ZS', 'SL.UEM.TOTL.FE.ZS']
+    for k, code in enumerate(codes):
+        data = root / 'wdi/indicators' / code.lower()
+        data.mkdir(parents=True)
+        lines = ['Country Name,Country Code,Year,Value']
+        lines += [f'Land{chr(65 + c)}ia,L{chr(65 + c)}X,{y},{12 + k + c * 2.13 + (y % 9) * 1.37:.5f}' for c in range(26) for y in range(1995, 2020)]
+        (data / 'data.csv').write_text('\n'.join(lines))
     xml = root / 'acl/data/xml'
     xml.mkdir(parents=True)
     words = 'parsing speech retrieval grammar dialogue semantics translation morphology discourse phonology'.split()
     papers = ''.join(f'<paper id="{n}"><title>Tool{n:03d}: Careful measurement of {words[n % 10]} across {words[n // 10]} corpora number {n}</title>'
                      f'<author><first>Given{n:03d}</first><last>Family{n:03d}</last></author><doi>10.18653/v1/2025.acl-long.{n}</doi></paper>' for n in range(1, 80))
     (xml / '2025.acl.xml').write_text(f'<collection id="2025.acl"><volume id="long">{papers}</volume></collection>')
-    for family, name in (('VULNERABILITY_TRIAGE', 'cve'), ('MACRO_ECONOMIC_INDICATOR', 'ds-inflation'), ('ACADEMIC_SEARCH', 'acl')):
+    for family, name in (('VULNERABILITY_TRIAGE', 'nvd'), ('MACRO_ECONOMIC_INDICATOR', 'wdi'), ('FACT_CHECK', 'wdi'), ('ACADEMIC_SEARCH', 'acl')):
         rows = pairs.build(family, root / name, 'test', 40)
         assert len(rows) >= 30 and rows == pairs.build(family, root / name, 'test', 40), family
         assert verify.verify(rows, root, unique=False) == [], (family, verify.verify(rows, root, unique=False)[:3])

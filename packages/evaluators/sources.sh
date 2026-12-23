@@ -12,6 +12,7 @@ get() { # name repository revision [sparse paths...]
   git -c advice.detachedHead=false checkout -q FETCH_HEAD
   cd ..
 }
-get cve https://github.com/CVEProject/cvelistV5 a96f769ea8470d5e9ed5bb82859796bf48cf061f cves/2025/20xxx cves/2025/24xxx cves/2025/30xxx cves/2026/1xxx cves/2026/20xxx cves/2026/25xxx
-get ds-inflation https://github.com/datasets/inflation aa936469b14cb9827e6d6bc2a37ffe39bb3403b1
+get nvd https://github.com/fkie-cad/nvd-json-data-feeds 929161b7fc7a60440c3b5a3f1a142c76e31ababb \
+  $(printf 'CVE-2025/CVE-2025-%sxx ' {200..279} {300..309}) $(printf 'CVE-2026/CVE-2026-%sxx ' {10..19} {200..259})
+get wdi https://github.com/datasets/world-development-indicators 4ebec5a2273f531ba238a34dbe440394dc5a6c4b
 get acl https://github.com/acl-org/acl-anthology 52af33d12cd14ff3fb543df3fd6ff2b00953ffce data/xml

@@ -7,6 +7,7 @@ Run from a checkout of telegraph-wasm-baseline with its foundation downloaded:
 import argparse
 import hashlib
 import json
+import re
 from collections import defaultdict
 from pathlib import Path
 
@@ -44,6 +45,23 @@ def margins(model, tok, rows, batch=8, fast=False):
     return [a - b for a, b in zip(reward[::2], reward[1::2])]
 
 
+def baselines(rows):
+    """Pairs each trivial rule gets right (ties count half), to show what surface features alone achieve."""
+    words = lambda x: set(re.findall(r'\w+', x.lower()))
+    rules = dict(longer=len, shorter=lambda x: -len(x))
+    report = {k: sum((f(r['chosen']) > f(r['rejected'])) + .5 * (f(r['chosen']) == f(r['rejected'])) for r in rows) for k, f in rules.items()}
+    gap = [len(words(r['truth']) & words(r['chosen'])) - len(words(r['truth']) & words(r['rejected'])) for r in rows]
+    return dict(report, more_reference_words=sum((g > 0) + .5 * (g == 0) for g in gap))
+
+
+def calibration(values):
+    """How often the preferred answer is right, by size of the reward gap."""
+    bins = defaultdict(list)
+    for v in values:
+        bins[min(int(abs(v) / 2) * 2, 8)].append(v > 0)
+    return {f'gap {k}+': [sum(b), len(b)] for k, b in sorted(bins.items())}
+
+
 def summary(rows, values):
     kinds = defaultdict(list)
     for r, v in zip(rows, values, strict=True):
@@ -56,6 +74,7 @@ if __name__ == '__main__':
     p.add_argument('--base', required=True)
     p.add_argument('--pairs', nargs='+', required=True)
     p.add_argument('--adapter')
+    p.add_argument('--intent', help='score only rows of this intent')
     p.add_argument('--fast', action='store_true')
     p.add_argument('--out', required=True)
     a = p.parse_args()
@@ -63,8 +82,10 @@ if __name__ == '__main__':
     report = {}
     for path in a.pairs:
         raw = Path(path).read_bytes()
-        rows = [json.loads(x) for x in raw.decode().splitlines()]
+        rows = [r for r in map(json.loads, raw.decode().splitlines()) if a.intent in (None, r['intent_id'])]
+        if not rows:
+            continue
         m = margins(model, tok, rows, fast=a.fast)
-        report[Path(path).stem] = dict(sha256=hashlib.sha256(raw).hexdigest(), **summary(rows, m), margins=[round(x, 5) for x in m])
+        report[Path(path).stem] = dict(sha256=hashlib.sha256(raw).hexdigest(), **summary(rows, m), baselines=baselines(rows), calibration=calibration(m), margins=[round(x, 5) for x in m])
         print(Path(path).stem, summary(rows, m), flush=True)
         Path(a.out).write_text(json.dumps(report, indent=1))

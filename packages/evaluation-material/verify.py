@@ -18,38 +18,90 @@ from collections import Counter
 from pathlib import Path
 
 
-def cve_record(src, cve):
-    _, year, n = cve.split('-')
-    d = json.loads((Path(src) / f'cve/cves/{year}/{int(n) // 1000}xxx/{cve}.json').read_text())
-    return next(m['cvssV3_1']['baseScore'] for m in d['containers']['cna']['metrics'] if 'cvssV3_1' in m)
-
-
 def judge_cve(src, row, text):
-    """Right when every listed CVE appears once, in descending published score, with no false score."""
-    asked = set(re.findall(r'CVE-\d+-\d+', row['prompt']))
-    ids = re.findall(r'CVE-\d+-\d+', text)
-    published = {c: cve_record(src, c) for c in asked}
-    claims = re.findall(r'(CVE-\d+-\d+)\s*\(?(\d+\.\d|\d+(?=\)))', text)
-    return (sorted(ids) == sorted(asked) and [published[c] for c in ids] == sorted(published.values(), reverse=True)
-            and all(float(v) == published[c] for c, v in claims))
+    """Right when the CVE, score, severity and stated attack vector all match the NVD analysis."""
+    cve = re.search(r'CVE-(\d+)-(\d+)', row['prompt'])
+    folder = f'{cve[1]}-{int(cve[2]) // 100:02d}xx'
+    d = json.loads((Path(src) / f'nvd/CVE-{cve[1]}/CVE-{folder}/{cve[0]}.json').read_text())
+    nvd = next(m['cvssData'] for m in d['metrics']['cvssMetricV31'] if m['source'] == 'nvd@nist.gov')
+    if any(c != cve[0] for c in re.findall(r'CVE-\d+-\d+', text)):
+        return False
+    body = re.sub(r'CVE-\d+-\d+|v3\.1|version 3\.1|CVSS:3\.1|out of 10', ' ', text)
+    score = re.search(r'\d+(?:\.\d)?', body)
+    bands = re.findall(r'\b(NONE|LOW|MEDIUM|HIGH|CRITICAL)\b', body)
+    route = {'NETWORK': 'over the network', 'ADJACENT_NETWORK': 'adjacent network', 'LOCAL': 'local access', 'PHYSICAL': 'physical access'}[nvd['attackVector']]
+    return (bool(score) and float(score[0]) == nvd['baseScore'] and all(b == nvd['baseSeverity'] for b in bands)
+            and ('exploitable' not in text or route in text))
 
 
-_WB = {}
+_WDI = {}
+
+
+def wdi(src, code):
+    if code not in _WDI:
+        _WDI[code] = {(x['Country Name'], int(x['Year'])): float(x['Value'])
+                      for x in csv.DictReader(open(f'{src}/wdi/indicators/{code.lower()}/data.csv')) if x['Value']}
+    return _WDI[code]
+
+
+def countries(table, text):
+    """Longest names first, so that Guinea is not found inside Equatorial Guinea."""
+    text = re.sub(r'World (Bank|Development)', ' ', text)
+    found = []
+    for c in sorted({c for c, _ in table}, key=len, reverse=True):
+        if c in text:
+            found.append((text.index(c), c))
+            text = text.replace(c, '#' * len(c))
+    return [c for _, c in sorted(found)]
+
+
+def close(number, value):
+    places = len(number.split('.')[1]) if '.' in number else 0
+    return abs(float(number) - value) <= .5 * 10 ** -places + 1e-9
 
 
 def judge_macro(src, row, text):
-    series = 'gdp' if 'GDP deflator' in row['prompt'] else 'consumer'
-    if series not in _WB:
-        _WB[series] = {(x['Country'], x['Year']): float(x['Inflation']) for x in csv.DictReader(open(f'{src}/ds-inflation/data/inflation-{series}.csv'))}
+    table = wdi(src, 'SL.UEM.TOTL.ZS')
     year = re.search(r'\b(?:19|20)\d\d\b', row['prompt'])[0]
-    asked = re.sub(r'World (Bank|Development)', '', row['prompt'])
-    country = max((c for c, y in _WB[series] if y == year and c in asked), key=len)
-    published = _WB[series][country, year]
-    wrong_year = [y for y in re.findall(r'\b(?:19|20)\d\d\b', text) if y != year]
-    cleaned = re.sub(r'\b(?:19|20)\d\d\b|NY\.GDP\S+|FP\.CPI\S+', ' ', text.replace(country, ' '))
-    number = re.search(r'-?\d+(?:\.\d+)?', cleaned)[0]
-    places = len(number.split('.')[1]) if '.' in number else 0
-    return not wrong_year and abs(float(number) - published) <= .5 * 10 ** -places + 1e-9
+    country = countries(table, row['prompt'])[0]
+    if any(y != year for y in re.findall(r'\b(?:19|20)\d\d\b', text)):
+        return False
+    cleaned = re.sub(r'\b(?:19|20)\d\d\b|SL\.UEM\S+', ' ', text.replace(country, ' '))
+    return close(re.search(r'-?\d+(?:\.\d+)?', cleaned)[0], table[country, int(year)])
+
+
+SUBJECTS = {'life expectancy at birth': 'SP.DYN.LE00.IN', 'infant mortality rate': 'SP.DYN.IMRT.IN', 'access to electricity': 'EG.ELC.ACCS.ZS',
+            'urban population share': 'SP.URB.TOTL.IN.ZS', 'forest share': 'AG.LND.FRST.ZS', 'fertility rate': 'SP.DYN.TFRT.IN',
+            'parliamentary seats': 'SG.GEN.PARL.ZS', 'aged 65': 'SP.POP.65UP.TO.ZS', 'population density': 'EN.POP.DNST',
+            'renewable share': 'EG.FEC.RNEW.ZS', 'mobile subscriptions': 'IT.CEL.SETS.P2', 'military spending': 'MS.MIL.XPND.GD.ZS',
+            'agriculture share': 'NV.AGR.TOTL.ZS', 'education spending': 'SE.XPD.TOTL.GD.ZS', 'crude death rate': 'SP.DYN.CDRT.IN',
+            'female labour force': 'SL.TLF.CACT.FE.ZS'}
+
+
+def judge_claim(src, row, text):
+    """Decide the claim from the data, then check the verdict and every figure quoted in the answer."""
+    claim = row['prompt']
+    subject = next(k for k in SUBJECTS if k in claim)
+    table = wdi(src, SUBJECTS[subject])
+    names = countries(table, claim)
+    years = [int(y) for y in re.findall(r'\b(?:19|20)\d\d\b', claim)]
+    if 'than in' in claim:
+        values = [table[c, years[0]] for c in names[:2]]
+        holds = values[0] > values[1] if 'higher than' in claim else values[0] < values[1]
+    elif 'between' in claim:
+        values = [table[names[0], y] for y in years[:2]]
+        holds = values[1] > values[0] if ' rose ' in claim else values[1] < values[0]
+    else:
+        values = [table[names[0], years[0]]]
+        limit = float(re.search(r'(?:above|below) (\d+(?:\.\d+)?)', claim)[1])
+        holds = values[0] > limit if ' above ' in claim.replace('65 and above', '') else values[0] < limit
+    said = re.findall(r'\b(true|false)\b', text.lower())
+    body = text
+    for c in names:
+        body = body.replace(c, ' ')
+    body = re.sub(r'per 1,000|per 100|\b(?:19|20)\d\d\b(?!\.\d)|[A-Z]{2}\.[A-Z0-9.]+', ' ', body)
+    figures = re.findall(r'\d+(?:\.\d+)?', body)
+    return said == [str(holds).lower()] and len(figures) == len(values) and all(close(n, v) for n, v in zip(figures, values))
 
 
 _ACL = {}
@@ -66,13 +118,15 @@ def judge_acl(src, row, text):
     topic = max((t for t in _ACL if _ACL[t][0].split(': ')[-1] in row['prompt']), key=lambda t: len(_ACL[t][0].split(': ')[-1]))
     title, authors = _ACL[topic]
     doi = re.search(r'10\.18653/v1/[\w.-]*\w', text)
-    names = {a for _, group in _ACL.values() for a in group[:1] if len(a) > 5 and a in text}
+    names = {a for _, group in _ACL.values() for a in group[:1] if len(a) > 4 and a in text}
     says_other = any(a not in authors for a in names if not any(a in b for b in authors))
     says_other |= any(t in text for t, _ in _ACL.values() if len(t) > 30 and t != title and t not in title)
-    return bool(doi) and doi[0] == topic and (title in text or title.split(': ')[0] in text or authors[0] in text) and not says_other
+    label = re.match(r'(.{3,28}?)(?: \(|: 10\.|, see )', text)      # the short citation forms name the paper first
+    says_other |= bool(label) and label[1].strip() != title.split(': ')[0].strip() and label[1] not in ''.join(authors)
+    return bool(doi) and doi[0] == topic and (title in text or title.split(': ')[0].strip() in text or authors[0] in text) and not says_other
 
 
-JUDGES = {'VULNERABILITY_TRIAGE_GENERAL': judge_cve, 'MACRO_ECONOMIC_INDICATOR_GENERAL': judge_macro, 'ACADEMIC_SEARCH_GENERAL': judge_acl}
+JUDGES = {'VULNERABILITY_TRIAGE_GENERAL': judge_cve, 'MACRO_ECONOMIC_INDICATOR_GENERAL': judge_macro, 'FACT_CHECK_GENERAL': judge_claim, 'ACADEMIC_SEARCH_GENERAL': judge_acl}
 
 
 def verify(rows, src, unique=True):
