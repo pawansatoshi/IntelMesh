@@ -167,8 +167,9 @@ test('storm risk follows the published thresholds and official alerts',async()=>
   let r=await go('Lisbon',['met.no',met(3,0)]);assert.equal(r.result.risk_level,'LOW');assert.equal(r.result.official_alerts_checked,false);assert.equal(r.result.peak_gust_kmh,null)
   r=await go('Lisbon',['met.no',met(62/3.6,0)]);assert.ok(Math.abs(r.result.risk_score-0.5)<0.002)
   r=await go('Lisbon',['met.no',met(3,100/24)]);assert.equal(r.result.risk_level,'SEVERE');assert.equal(r.result.precipitation_mm,100)
-  const us=[['/points/',{properties:{forecastGridData:'https://api.weather.gov/gridpoints/MFL/1,1'}}],['alerts/active',{features:[{properties:{status:'Actual',event:'Hurricane Warning',severity:'Extreme'}}]}],['gridpoints',{properties:{windGust:{uom:'wmoUnit:km_h-1',values:[{validTime:'2026-12-23T12:00:00+00:00/PT3H',value:80}]}}}]]
+  const us=[['/points/',{properties:{forecastGridData:'https://api.weather.gov/gridpoints/MFL/1,1'}}],['alerts/active',{features:[{properties:{status:'Actual',event:'Hurricane Warning',severity:'Extreme'}},{properties:{status:'Actual',event:'Rip Current Statement',severity:'Moderate'}}]}],['gridpoints',{properties:{windGust:{uom:'wmoUnit:km_h-1',values:[{validTime:'2026-12-23T12:00:00+00:00/PT3H',value:80}]}}}]]
   r=await go('Miami, Florida',['met.no',met(3,0)],...us);assert.equal(r.result.risk_level,'SEVERE');assert.equal(r.result.peak_gust_kmh,80);assert.equal(r.verification.status,'conflict')
+  us[1]=['alerts/active',{features:[{properties:{status:'Actual',event:'Rip Current Statement',severity:'Moderate'}}]}];r=await go('Miami, Florida',['met.no',met(3,0)],...us);assert.equal(r.result.drivers.some(d=>/Rip/.test(d.reason)),false);assert.equal(r.result.official_alerts.length,1)
   r=await go('Miami, Florida',['met.no',met(3,0)]);assert.equal(r.verification.status,'conflict');assert.equal(r.result.official_alerts_checked,false)
 })
 test('text helpers',()=>{

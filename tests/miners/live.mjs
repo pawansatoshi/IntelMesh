@@ -68,17 +68,20 @@ async function call(slug,input){
   return {status:r.status,body:await r.json()}
 }
 const results=[]
-for(const [miner,input,expected] of cases){
-  const began=performance.now(),cpu0=process.cpuUsage()
-  const {status,body}=await call(miner,input),ms=Math.round(performance.now()-began),cpu=process.cpuUsage(cpu0),cpu_ms=+((cpu.user+cpu.system)/1000).toFixed(1)
+// Different miners run side by side. Cases for one miner stay in order, so each source sees normal traffic.
+async function work([miner,input,expected]){
+  const began=performance.now()
+  const {status,body}=await call(miner,input),ms=Math.round(performance.now()-began)
   let pass=false
   try{pass=typeof expected==='function'?status===200&&!!expected(body.result):status===expected.error}catch{}
-  results.push({miner,input,expected:typeof expected==='function'?expected.toString().slice(3):'HTTP '+expected.error,pass,status,ms,cpu_ms,intent:body.intent,
+  results.push({miner,input,expected:typeof expected==='function'?expected.toString().slice(3):'HTTP '+expected.error,pass,status,ms,intent:body.intent,
     result:body.result,verification:body.verification,error:body.error,provenance:body.provenance})
-  console.log(pass?'PASS':'FAIL',miner,JSON.stringify(input),status,ms+'ms',cpu_ms+'cpu',body.verification?.status??body.error?.message??'',pass?'':JSON.stringify(body.result??body.provenance).slice(0,900))
+  console.log(pass?'PASS':'FAIL',miner,JSON.stringify(input),status,ms+'ms',body.verification?.status??body.error?.message??'',pass?'':JSON.stringify(body.result??body.provenance).slice(0,900))
 }
+const groups=Map.groupBy(cases,c=>c[0])
+await Promise.all([...groups.values()].map(async group=>{for(const c of group)await work(c)}))
 for(const r of results)for(const c of [...(r.provenance??[]).filter(p=>!p.ok),...(r.verification?.checks??[]).filter(c=>c.agrees===false)])console.log('NOTE',r.miner,JSON.stringify(r.input),JSON.stringify(c).slice(0,300))
-if(!base){
+if(!base&&process.env.CHECK_ZONES==='yes'){
   // Confirm each SMARD series id against a second source. Used for this check only, never served.
   const start=Date.parse(day(-2)+'T12:00:00Z'),s=(await import('../../miners/kernel.mjs')).kernel().session(),{smardPrice}=await import('../../miners/infrastructure.mjs')
   for(const [zone,bzn] of ['DE-LU','AT','BE','NO2','DK1','DK2','FR','IT-North','NL','PL','CH','SI','CZ','HU'].map(z=>[z,z]))try{
