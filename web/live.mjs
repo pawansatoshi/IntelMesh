@@ -70,6 +70,7 @@ export function openLive(id,params){
 }
 
 let loaded=false
+const breakable=name=>{const s=el('span');name.split('_').forEach((w,i)=>{if(i)s.append('_',document.createElement('wbr'));s.append(w)});return s}
 export async function network(){
   if(loaded)return
   loaded=true
@@ -82,10 +83,10 @@ export async function network(){
     const a=el('section'),b=el('section')
     a.append(el('h2','Telegraph readiness'),el('p','No question has been routed to IntelMesh through Telegraph yet. On '+day(d.at)+' the official Telegraph MCP server returned these published contracts, and IntelMesh’s sample answers matched their fields.'),
       el('p','The providers and leaders below are a snapshot of testnet epoch '+m.epoch+', read on '+when(m.at)+'. They change with each epoch.'),
-      table(['Contract','Providers','Leader and score','Local response'],d.contracts.map(c=>[c.name,String(c.miners),c.leader?c.leader+', '+c.score:'Not on the leaderboard',c.p50_ms.toFixed(2)+' ms'])),
+      table(['Contract','Providers','Leader and score','Local response'],d.contracts.map(c=>[breakable(c.name),String(c.miners),c.leader?c.leader+', '+c.score:'Not on the leaderboard',c.p50_ms.toFixed(2)+' ms'])),
       el('p','Local response is the median of '+d.contracts[0].n+' requests on one machine with synthetic source data. It excludes internet time.','hint'))
     b.append(el('h2','Exchange rates against a second source'),el('p','Four European Central Bank rates for 18 December 2026, compared with Bank of Canada rates. A basis point is one hundredth of a percent, and our limit is 50.'),
-      table(['Pair','Difference','Limit used'],d.pairs.map(p=>{const used=Math.round(p.bps/p.limit*100)+'%',x=el('meter'),s=el('span','','share');x.max=p.limit;x.value=p.bps;x.setAttribute('aria-label',p.key+' limit used');s.append(x,used);return [p.key+' / USD',p.bps.toFixed(2)+' basis points',s]})))
+      table(['Pair','Basis points apart','Limit used'],d.pairs.map(p=>{const used=Math.round(p.bps/p.limit*100)+'%',x=el('meter'),s=el('span','','share');x.max=p.limit;x.value=p.bps;x.setAttribute('aria-label',p.key+' limit used');s.append(x,used);return [p.key+' / USD',p.bps.toFixed(2),s]})))
     const src=el('p');src.append(out('Measurement run','https://github.com/pawansatoshi/IntelMesh/actions/runs/'+d.run),' ',out('Telegraph snapshot run',m.run));src.className='links'
     b.append(src);box.replaceChildren(a,b)
   }catch{loaded=false;box.replaceChildren(el('p','Network evidence did not load. Reopen this page to retry.','bad'))}

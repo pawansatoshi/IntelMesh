@@ -60,6 +60,7 @@ def common(p, width, shot):
     for i in range(15):
         title = tools.nth(i).inner_text()
         tools.nth(i).click()
+        expect(p).to_have_title(title + ' · IntelMesh')
         expect(p.locator('#bench h2')).to_have_text(title)
         p.click('#run')
         assert p.is_visible('#result'), title
@@ -223,7 +224,8 @@ def offline(args):
         p.click('.tour summary')
         fits(p, 'demo')
         p.click('[data-nav=tools]')
-        p.locator('#toolnav a', has_text='Linear trend').click()
+        p.locator('#toolnav').get_by_role('link', name='Linear trend').click()
+        expect(p).to_have_title('Linear trend · IntelMesh')
         assert '3.5' in p.inner_text('#result')
         p.fill('#fields :is(input,textarea) >> nth=0', '')
         p.click('#run')
