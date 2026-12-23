@@ -125,7 +125,8 @@ def live(p, shot):
         route.fulfill(status=reply['status'], json=reply['body'])
 
     p.route(re.compile(r'/v1/(?!miners|route)'), answer)
-    expect(p.locator('#readiness table').first.locator('tr')).to_have_count(6)
+    expect(p.locator('.receipts > li')).to_have_count(5)
+    assert '0x9544' not in p.locator('#readiness').text_content()  # the owner's wallet stays private
     fits(p, 'network evidence')
     shot('-evidence')
 
@@ -191,15 +192,16 @@ def live(p, shot):
     p.click('#source .primary')
     expect(p.locator('.answer')).to_contain_text('from 1 to')
 
-    # Ethereum is offered only on this computer
-    open_('ethereum')
-    seen = '2026-12-18T10:00:00Z'
-    for gwei, shown in (('0.000000001', '0.000000000000000001 ETH'), ('2150616692817790.593751661', '2,150,616.692817790593751661 ETH'), ('0.000000000', '0 ETH')):
-        p.unroute('**/api/ethereum')
-        p.route('**/api/ethereum', lambda r: r.fulfill(json=dict(balance_gwei=gwei, sources=['https://a.example', 'https://b.example'], tx_count=0, block=10, block_hash='0x' + 'a' * 64, checked_at=seen)))
-        p.fill('[name=block]', '10')
-        p.click('#source .primary')
-        expect(p.locator('.answer .big')).to_have_text(shown)
+    # Ethereum is offered only on this computer, and only while there is no wallet miner
+    if all(m['slug'] != 'wallet' for m in p.request.get(BASE + 'v1/miners').json()['miners']):
+        open_('ethereum')
+        seen = '2026-12-18T10:00:00Z'
+        for gwei, shown in (('0.000000001', '0.000000000000000001 ETH'), ('2150616692817790.593751661', '2,150,616.692817790593751661 ETH'), ('0.000000000', '0 ETH')):
+            p.unroute('**/api/ethereum')
+            p.route('**/api/ethereum', lambda r: r.fulfill(json=dict(balance_gwei=gwei, sources=['https://a.example', 'https://b.example'], tx_count=0, block=10, block_hash='0x' + 'a' * 64, checked_at=seen)))
+            p.fill('[name=block]', '10')
+            p.click('#source .primary')
+            expect(p.locator('.answer .big')).to_have_text(shown)
 
     # Source list search, and the phone's way back
     if phone:
@@ -250,9 +252,10 @@ def live(p, shot):
     shot('-network')
     p.fill('#netfind', '')
     p.check('#netmine')
-    expect(rows).to_have_count(18)
+    served = {i['intent'] for m in p.request.get(BASE + 'v1/miners').json()['miners'] for i in m['intents']}
+    expect(rows).to_have_count(len(served))
     p.select_option('#netsort', 'name')
-    assert rows.first.locator('strong').inner_text().startswith('Academic search')
+    assert rows.first.locator('strong').text_content().startswith('Academic search')
 
 
 def site(width):

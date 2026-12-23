@@ -11,7 +11,7 @@ const show=v=>typeof v==='number'?number(v):typeof v==='boolean'?(v?'Yes':'No'):
 function facts(rows){const d=el('dl','','facts');for(const [k,v] of rows){const b=el('div'),dd=el('dd');dd.append(v);b.append(el('dt',k),dd);d.append(b)}return d}
 function fold(title,...body){const d=el('details');d.append(el('summary',title),...body);return d}
 
-// The Ethereum check has no public route, so it appears only when the site runs on this computer.
+// The older two-node Ethereum check has no public route. It appears only on this computer, and only until the wallet miner is there.
 const ether=g=>{const [a,b='']=g.split('.'),w=(BigInt(a)*10n**9n+BigInt(b.padEnd(9,'0'))).toString().padStart(19,'0');return w.slice(0,-18).replace(/\B(?=(\d{3})+$)/g,',')+('.'+w.slice(-18)).replace(/\.?0+$/,'')}
 const local={slug:'ethereum',name:'Ethereum balance',summary:'Asks two public nodes for the same finalized block and shows a balance only if they agree.',sources:[{name:'Two public Ethereum nodes'}],limitations:['Both nodes receive the address you enter.'],
   intents:[{intent:'ETHEREUM_BALANCE',answer:['balance'],example:{address:'0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2'},params:[{name:'address',type:'string',required:true,description:'A public address. The example is the wrapped ether contract.'},{name:'block',type:'integer',min:0,description:'Leave empty for the latest finalized block'}]}],
@@ -27,7 +27,7 @@ export function catalogue(){
   return list??=fetch('/v1/miners').then(async r=>{
     if(!r.ok)throw Error()
     const {miners}=await r.json()
-    return ['localhost','127.0.0.1'].includes(location.hostname)?[...miners,local]:miners
+    return ['localhost','127.0.0.1'].includes(location.hostname)&&!miners.some(m=>m.slug==='wallet')?[...miners,local]:miners
   }).catch(e=>{list=null;throw e})
 }
 export async function ask(question){
@@ -60,6 +60,8 @@ const heads={
   MINING_HASHPRICE_VERIFY_GENERAL:r=>[number(r.hashprice_sats_per_ph_day)+' sats','per PH/s per day at block '+r.block_height],
   TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL:r=>[number(r.total_supply)+' '+r.token,'on '+words(r.chain)+' at block '+r.block],
   REGULATORY_FILING_MONITOR_GENERAL:r=>[r.filing_count+(r.filing_count===1?' filing':' filings'),r.entity+', '+r.period],
+  WALLET_BALANCE_CHECK_GENERAL:r=>[number(r.balance)+' '+r.token_symbol,'held by '+(r.name||r.address)+' on '+cap(r.chain)],
+  WEATHER_FORECAST_VERIFY_GENERAL:r=>[r.forecast_held===true?'The forecast held':r.forecast_held===false?'The forecast did not hold':r.temp_max_c===null?cap(r.condition||'No reading'):number(r.temp_min_c)+' to '+number(r.temp_max_c)+' °C',r.location+' on '+r.date+(r.condition?', '+r.condition:'')],
   TRAVEL_DISRUPTION_GENERAL:r=>[r.disrupted?'Disrupted':'No disruption reported',cap(r.status)],
   ACADEMIC_SEARCH_GENERAL:r=>[r.papers.length+(r.papers.length===1?' paper':' papers'),'closest of '+number(r.total_matches)+' records']
 }
@@ -69,11 +71,12 @@ const rows={
   papers:x=>[out(x.title,'https://doi.org/'+x.doi.split('/').map(encodeURIComponent).join('/')),[x.venue,x.year,'found in '+x.indexes.join(' and ')].filter(Boolean).join(', ')],
   filings:x=>[out(x.form+(x.report_period?' for the period to '+x.report_period:''),x.url),'Filed '+x.filed],
   events:x=>[x.airport+', '+x.kind,[x.reason,x.from&&'from '+x.from,x.until&&'until '+x.until].filter(Boolean).join(' ')],
+  verdicts:x=>[cap(x.what)+': forecast '+number(x.forecast)+', observed '+show(x.observed),'Counts as held if '+x.rule,x.held===null?'Not known yet':x.held?'Held':'Missed'],
   drivers:x=>[cap(x.reason),'risk '+number(x.risk)],
   official_alerts:x=>[x.event,x.headline],
   other_candidates:x=>[x.legal_name,'Number '+x.registration_id+', '+x.jurisdiction+', name match '+Math.round(x.match_score*100)+'%']
 }
-const listTitles={ranking:'In order of urgency',papers:'',filings:'',events:'Notices',drivers:'What drives the risk',official_alerts:'Official alerts',other_candidates:'Similar names'}
+const listTitles={verdicts:'Forecast against observation',ranking:'In order of urgency',papers:'',filings:'',events:'Notices',drivers:'What drives the risk',official_alerts:'Official alerts',other_candidates:'Similar names'}
 function items(key,values){
   const s=el('section'),ol=el('ol','','found'),head=listTitles[key]??words(key)
   if(head)s.append(el('h3',head))
@@ -257,17 +260,27 @@ export async function readiness(){
   const box=$('#readiness')
   try{
     const r=await fetch('/evidence.json');if(!r.ok)throw Error()
-    const d=await r.json(),day=t=>new Date(t).toLocaleDateString(undefined,{dateStyle:'long',timeZone:'UTC'}),m=d.market
+    const d=await r.json(),day=t=>new Date(t).toLocaleDateString(undefined,{dateStyle:'long',timeZone:'UTC'})
     const table=(names,rows)=>{const wrap=el('div','','scroll'),t=el('table'),h=el('tr');wrap.tabIndex=0;wrap.setAttribute('role','region');wrap.setAttribute('aria-label',names[0]+' table');h.append(...names.map(n=>{const x=el('th',n);x.scope='col';return x}));t.append(h)
       for(const row of rows){const tr=el('tr');row.forEach((c,i)=>{const x=el(i?'td':'th');if(!i)x.scope='row';x.append(c);tr.append(x)});t.append(tr)}wrap.append(t);return wrap}
-    const a=el('section'),b=el('section')
-    a.append(el('h2','Telegraph readiness'),el('p','No question has been routed to IntelMesh through Telegraph yet. On '+day(d.at)+' the official Telegraph MCP server returned these published contracts, and IntelMesh’s sample answers matched their fields.'),
-      el('p','The providers and leaders below are a snapshot of testnet epoch '+m.epoch+', read on '+when(m.at)+'. They change with each epoch.'),
-      table(['Contract','Providers','Leader and score','Local response'],d.contracts.map(c=>[breakable(c.name),String(c.miners),c.leader?c.leader+', '+c.score:'Not on the leaderboard',c.p50_ms.toFixed(2)+' ms'])),
+    const paid=el('section'),a=el('section'),b=el('section'),q=d.receipts,ul=el('ul','','receipts'),money=n=>'$'+n.toFixed(2)
+    paid.append(el('h2','Real questions through Telegraph'),el('p','On '+day(q.at)+' IntelMesh sent '+q.asks.length+' questions through the Telegraph testnet, where other providers answered them. We compared each answer with a source outside Telegraph, and '+q.asks.filter(x=>x.agrees).length+' of '+q.asks.length+' agreed. They were paid for with free test money.'))
+    for(const x of q.asks){
+      const li=el('li'),proof=facts([['Receipt',x.receipt],['Signal',x.signal],['Epoch',String(x.epoch)]]),head=verdict({status:x.agrees?'corroborated':'conflict',checks:[]})
+      head.querySelector('strong').textContent=x.agrees?'Agrees':'Does not agree';head.querySelector('p').lastChild.nodeType===3&&head.querySelector('p').lastChild.remove()
+      li.append(head,el('h3',x.question),facts([['Answer',x.answer],['Reference',x.reference],['Provider',x.miner],['Took',(x.ms/1000).toFixed(1)+' seconds']]),fold('Payment receipt',proof));ul.append(li)
+    }
+    const named=[...new Set(q.named.map(x=>x.about))]
+    paid.append(ul,el('h3','The same question to two providers'),el('p','A high rank did not guarantee an answer. These replies were not checked against another source.'),
+      table(['Question','First provider','Second provider'],named.map(k=>[k,...q.named.filter(x=>x.about===k).map(x=>{const s=el('span',x.said??'No usable answer');s.append(el('small',x.miner));return s})])),
+      el('p','The test balance fell from '+money(q.before)+' to '+money(q.after)+' for the whole run. Telegraph did not state whether any answer was complete.','hint'))
+    const seen=el('p','','links');seen.append(out('Telegraph run with every answer and receipt',q.run));paid.append(seen)
+    a.append(el('h2','Readiness to answer on Telegraph'),el('p','No question has been routed to IntelMesh yet, because it is not registered. On '+day(d.at)+' the official Telegraph server returned these published contracts, and IntelMesh’s sample answers matched their fields.'),
+      table(['Contract','Local response'],d.contracts.map(c=>[breakable(c.name),c.p50_ms.toFixed(2)+' ms'])),
       el('p','Local response is the median of '+d.contracts[0].n+' requests on one machine with synthetic source data. It excludes internet time.','hint'))
     b.append(el('h2','Exchange rates against a second source'),el('p','Four European Central Bank rates for 18 December 2026, compared with Bank of Canada rates. A basis point is one hundredth of a percent, and our limit is 50.'),
       table(['Pair','Basis points apart','Limit used'],d.pairs.map(p=>{const used=Math.round(p.bps/p.limit*100)+'%',x=el('meter'),s=el('span','','share');x.max=p.limit;x.value=p.bps;x.setAttribute('aria-label',p.key+' limit used');s.append(x,used);return [p.key+' / USD',p.bps.toFixed(2),s]})))
-    const src=el('p');src.append(out('Measurement run','https://github.com/pawansatoshi/IntelMesh/actions/runs/'+d.run),' ',out('Telegraph snapshot run',m.run));src.className='links'
-    b.append(src);box.replaceChildren(a,b)
+    const src=el('p');src.append(out('Measurement run','https://github.com/pawansatoshi/IntelMesh/actions/runs/'+d.run));src.className='links'
+    b.append(src);box.replaceChildren(paid,a,b)
   }catch{loaded=false;box.replaceChildren(el('p','Network evidence did not load. Reopen this page to retry.','bad'))}
 }
