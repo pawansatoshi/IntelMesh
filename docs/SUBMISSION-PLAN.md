@@ -30,19 +30,13 @@ The prize-payment terms that govern eligibility, identity checks and tax were no
 | 3 | Contract security | Separate award that needs no Miner or MCP evidence | A verified in-scope finding |
 | 4 | Evaluator adapter | Three awards, but the existing adapter tied its baseline at 82/144 and failed the 65% gate | A measured improvement and a hosted runnable endpoint |
 
-### Miner order
+### Miner services
 
-The miners workstream set this order. Services count only once they are built, callable and independently tested, so this list is a plan and not an inventory.
+The miners workstream has built 13 services answering 18 Intents on `claude/project-thread-fkj1qp`. Its own list lives in `docs/MINERS.md` there. For the entry:
 
-1. **First wave:** papers, weather (current temperature and forecast in one Miner), CVE lookup, company registry, FX.
-2. **Second wave:** macro indicators, vendor checks, sanctions, grid power, hashprice, filings, airport, URL checks, reconciliation.
-3. **Held:** crypto price (Coinbase restricts redistribution) and on-chain metrics (exact values are lost in the numeric mapping).
-
-Check these before counting a service:
-
-- The FX_NOW children are marked ready on-chain in the pinned catalogue, while CURRENCY_EXCHANGE_CONVERT is not. A daily reference rate may not satisfy "now". Count the three currency children as one capability.
-- One Miner can serve several Intents. List each Miner–Intent pair and its own evidence, because each pair is tested separately.
-- Record the data licence and serving terms for every source, including sanctions and registry data.
+- List all 18 Miner–Intent pairs, each with its own evidence. Claim 13 distinct capabilities. The four FX Intents are one capability.
+- Crypto price and on-chain metrics stay out. Coinbase restricts redistribution, and the numeric field loses exact values.
+- The pinned catalogue marks CURRENCY_EXCHANGE_CONVERT and TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL as not ready on-chain, but the live network listed 35 and 37 miners for them on 23 December. The flag is therefore not treated as a blocker. Dry-run each registration before the owner signs it.
 
 ## What each entry must contain
 
@@ -60,13 +54,15 @@ All entries: entrant details, track, mission references, contribution inventory,
 - The network uses material for an Intent only when at least three contributors have supplied it. Synthetic or model-generated rows are always classed as unverified.
 - Adapters are LoRA packages for judgment or hybrid families. Comparator modules are refused and a rejection is final.
 
-## Status
+## Status at 23 December 2026, 18:20 UTC
+
+Drafts are in [SUBMISSION-ENTRIES.md](SUBMISSION-ENTRIES.md). Nothing has been registered, uploaded or submitted.
 
 | Track | State | Next evidence |
 |---|---|---|
-| Miners | Locally verified. Not public, registered or submitted. | Public endpoint, then MCP request and result |
-| Material | Draft. No independent review. | Sourced rows, then a reviewer |
-| Adapter | Research only. Not competitive. | Improvement over baseline |
-| Security | Review not reported here. | Private report if a finding is verified |
+| Miners | Built and checked against live sources on a branch. The latest live run has a failing case. Not public. | Green live run, public endpoint, routed MCP result |
+| Material | 23 truth sources agreed with comparison values in 36 of 36 checks. 360 private pairs checked against source records by the evaluator workstream. Not uploaded. | Independent review, upload, routed MCP result |
+| Adapter | Three adapters in training. No measured result. | Gain over the foundation model, official engine check, runnable endpoint |
+| Security | One review pass with no new in-scope finding ([PR 3](https://github.com/pawansatoshi/IntelMesh/pull/3)). | No entry unless a finding is verified |
 
-Owner inputs are pending: Part 2 registration, test USDC, an API key stored as a repository secret, wallet signatures, entrant contact details and showcase consent. Nothing has been submitted.
+Owner inputs are pending: Part 2 registration, test USDC, the `TELEGRAPH_API_KEY` repository secret, wallet signatures, entrant contact details and showcase consent.
