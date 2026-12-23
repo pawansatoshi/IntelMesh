@@ -30,22 +30,19 @@ The prize-payment terms that govern eligibility, identity checks and tax were no
 | 3 | Contract security | Separate award that needs no Miner or MCP evidence | A verified in-scope finding |
 | 4 | Evaluator adapter | Three awards, but the existing adapter tied its baseline at 82/144 and failed the 65% gate | A measured improvement and a hosted runnable endpoint |
 
-### Miner candidates
+### Miner order
 
-Class and readiness come from the pinned catalogue. Data terms still need confirming for public serving.
+The miners workstream set this order. Services count only once they are built, callable and independently tested, so this list is a plan and not an inventory.
 
-| Intent | Class | Basis | Decision |
-|---|---|---|---|
-| ACADEMIC_SEARCH_GENERAL | judgment | Crossref, existing code | First. Measure relevance and DOI resolution. |
-| WEATHER_CHECK_TEMPERATURE | deterministic | NWS, existing code | Second. Coverage is limited to supported US stations. |
-| WEATHER_FORECAST_GENERAL | judgment | NWS, existing code | Third. Backtest before claiming accuracy. |
-| TASK_EXECUTION_QUALITY_GENERAL | judgment | Local deterministic checker | Fourth. Narrow numerical scope must be stated. |
-| CVE_LOOKUP_CVSS | hybrid | New, public vulnerability data | Add if time allows. |
-| SSL_VERIFICATION_CERT | deterministic | New, direct certificate check | Add if time allows. Needs protection against requests to private hosts. |
-| FX_NOW_CAD, FX_NOW_EUR, FX_NOW_SEK | deterministic | ECB conversion code | Count as one capability. A daily reference rate may not satisfy "now". |
-| ONCHAIN_METRIC_VERIFY_GENERAL | judgment | Existing code | Hold until the contract keeps exact values. |
-| CURRENCY_EXCHANGE_CONVERT | deterministic | ECB, existing code | Hold. The catalogue marks it not ready on-chain. |
-| CRYPTO_PRICE_USD | deterministic | Coinbase, existing code | Hold. Redistribution is restricted. |
+1. **First wave:** papers, weather (current temperature and forecast in one Miner), CVE lookup, company registry, FX.
+2. **Second wave:** macro indicators, vendor checks, sanctions, grid power, hashprice, filings, airport, URL checks, reconciliation.
+3. **Held:** crypto price (Coinbase restricts redistribution) and on-chain metrics (exact values are lost in the numeric mapping).
+
+Check these before counting a service:
+
+- The FX_NOW children are marked ready on-chain in the pinned catalogue, while CURRENCY_EXCHANGE_CONVERT is not. A daily reference rate may not satisfy "now". Count the three currency children as one capability.
+- One Miner can serve several Intents. List each Miner–Intent pair and its own evidence, because each pair is tested separately.
+- Record the data licence and serving terms for every source, including sanctions and registry data.
 
 ## What each entry must contain
 
