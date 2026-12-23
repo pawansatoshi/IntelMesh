@@ -40,7 +40,8 @@ const indexes={
   // Preprints only, so it is skipped when the question asks for peer-reviewed work.
   [AX]:async(s,q)=>{
     if(q.reviewed)return null
-    const terms=q.terms.map(t=>'all:'+t).join(' AND ')+(q.from?' AND submittedDate:['+q.from+'01010000 TO 300012312359]':'')
+    const phrase=q.raw.replace(/[^\p{L}\p{N} -]+/gu,' ').trim()
+    const terms='(ti:"'+phrase+'" OR ('+q.terms.map(t=>'all:'+t).join(' AND ')+'))'+(q.from?' AND submittedDate:['+q.from+'01010000 TO 300012312359]':'')
     const xml=await s.get(AX,'https://export.arxiv.org/api/query?'+new URLSearchParams({search_query:terms,max_results:'20',sortBy:'relevance'}),{ttl:24*hour,stale:72*hour,timeout:8000,gap:3000,parse:t=>t,accept:'application/atom+xml',license:'CC0 1.0 metadata'})
     const pick=(x,tag)=>x.match(new RegExp('<'+tag+'(?:\\s[^>]*)?>([\\s\\S]*?)</'+tag+'>'))?.[1]
     return {total:+(pick(xml,'opensearch:totalResults')??0),items:[...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].map(([,e])=>{
@@ -57,7 +58,7 @@ export const papers={
   intents:{ACADEMIC_SEARCH_GENERAL:{params:{query:{type:'string',required:true,minLength:3,maxLength:300,description:'What to search for. Phrases such as "since 2023" or "last two years" limit the dates.'}},
     answer:['answer','paper_titles','dois','total_matches','brief'],example:{query:'peer-reviewed papers on perovskite solar cell stability since 2023'}}},
   async run(s,q){
-    const want=readQuery(q.query,s.now())
+    const want={...readQuery(q.query,s.now()),raw:q.query}
     if(!want.terms.length)throw invalid('Add a subject to search for')
     if(want.terms.length>16)want.terms=want.terms.slice(0,16)
     const {answers,failures}=await s.consult(Object.entries(indexes).map(([source,read])=>({source,read:()=>read(s,want)})),{patience:4000,quorum:2})
