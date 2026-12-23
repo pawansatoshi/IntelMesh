@@ -14,7 +14,7 @@ import {matches} from './web/evaluate.mjs'
 
 const safe={'Content-Security-Policy':"default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'",'X-Content-Type-Options':'nosniff'}
 const types={html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',mjs:'text/javascript; charset=utf-8',json:'application/json; charset=utf-8',jsonl:'application/x-ndjson; charset=utf-8',svg:'image/svg+xml; charset=utf-8',woff2:'font/woff2'}
-const assets=new Map(['index.html','app.mjs','live.mjs','find.mjs','plots.mjs','core.mjs','evaluate.mjs','style.css','icon.svg','instrument-sans.woff2','evidence.json','references.jsonl'].map(name=>{
+const assets=new Map(['index.html','app.mjs','live.mjs','network.mjs','find.mjs','plots.mjs','core.mjs','evaluate.mjs','style.css','icon.svg','instrument-sans.woff2','evidence.json','network.json','references.jsonl'].map(name=>{
   const raw=readFileSync(new URL('./web/'+name,import.meta.url)),packed=!name.endsWith('woff2')
   return ['/'+name,{raw,type:types[name.split('.').pop()],br:packed&&brotliCompressSync(raw),gzip:packed&&gzipSync(raw),tag:createHash('sha256').update(raw).digest('hex').slice(0,20)}]
 }))
