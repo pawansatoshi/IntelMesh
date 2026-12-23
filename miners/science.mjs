@@ -9,13 +9,19 @@ const numbers={one:1,two:2,three:3,four:4,five:5,ten:10}
 // Turn a request in plain words into search terms and a date range.
 export function readQuery(text,now){
   const year=new Date(now).getUTCFullYear()
-  let from=null,rest=text
+  // Drop instructions about the reply, such as "Give the title and DOI." They are not part of the subject.
+  const subject=text.replace(/(^|[.?!]\s+)(?:please\s+)?(?:give|return|list|provide|include|state|show)\s+(?:me\s+)?(?:the|its|their|only|all)\b[^.?!]*\b(?:dois?|titles?|authors?|links?|citations?)\b[^.?!]*[.?!]?/gi,'$1').trim()||text
+  let from=null,rest=subject,held=null
+  // "EMNLP 2025" names where a paper appeared. Titles rarely contain it, so it narrows the date instead.
+  const venue=subject.match(/[,(]?\s*\b(?:(?:at|in|proceedings of)\s+)?(?!COVID|SARS|MERS|HIV|WHO|US|UK|EU)([A-Z][A-Za-z]*[A-Z]{2,}[A-Za-z]*)[ '-]*((?:19|20)\d\d)\b\)?/)
+  if(venue){held=+venue[2];rest=rest.replace(venue[0],' ')}
+  const title=rest.replace(/[\s.,;:?!]+$/,'').trim()
   const span=text.match(/\b(?:in|within|over|from)?\s*(?:the\s+)?(?:last|past)\s+(\d{1,2}|one|two|three|four|five|ten)?\s*years?\b/i)
   const since=text.match(/\b(?:since|after|from)\s+((?:19|20)\d\d)\b/i)
   if(span){from=year-(numbers[span[1]?.toLowerCase()]??+(span[1]??1));rest=rest.replace(span[0],' ')}
   else if(since){from=+since[1]+(/after/i.test(since[0])?1:0);rest=rest.replace(since[0],' ')}
-  const terms=words(rest).filter(w=>!stop.has(w))
-  return {terms,from,reviewed:/peer[- ]?reviewed|journal/i.test(text)}
+  const terms=[...new Set(words(rest).filter(w=>!stop.has(w)))]
+  return {terms,from,reviewed:/peer[- ]?reviewed|journal/i.test(text),title,held}
 }
 const doi=v=>typeof v==='string'?v.replace(/^https?:\/\/(dx\.)?doi\.org\//i,'').trim().toLowerCase():''
 const plain=v=>String(v??'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/<\/?(?:sub|sup|i|b|em|strong|scp|mml:[\w-]+|jats:[\w-]+|span|p)\b[^>]*>/gi,'').replace(/\s+/g,' ').trim().replace(/\.$/,'')
@@ -40,7 +46,7 @@ const indexes={
   // Preprints only, so it is skipped when the question asks for peer-reviewed work.
   [AX]:async(s,q)=>{
     if(q.reviewed)return null
-    const phrase=q.raw.replace(/[^\p{L}\p{N} -]+/gu,' ').trim()
+    const phrase=q.title.replace(/[^\p{L}\p{N} -]+/gu,' ').trim()
     const terms='(ti:"'+phrase+'" OR ('+q.terms.map(t=>'all:'+t).join(' AND ')+'))'+(q.from?' AND submittedDate:['+q.from+'01010000 TO 300012312359]':'')
     const xml=await s.get(AX,'https://export.arxiv.org/api/query?'+new URLSearchParams({search_query:terms,max_results:'100',sortBy:'relevance'}),{ttl:24*hour,stale:72*hour,timeout:8000,limit:3000000,gap:3000,parse:t=>t,accept:'application/atom+xml',license:'CC0 1.0 metadata'})
     const pick=(x,tag)=>x.match(new RegExp('<'+tag+'(?:\\s[^>]*)?>([\\s\\S]*?)</'+tag+'>'))?.[1]
@@ -58,7 +64,7 @@ export const papers={
   intents:{ACADEMIC_SEARCH_GENERAL:{params:{query:{type:'string',required:true,minLength:3,maxLength:300,description:'What to search for. Phrases such as "since 2023" or "last two years" limit the dates.'}},
     answer:['answer','paper_titles','dois','total_matches','brief'],example:{query:'peer-reviewed papers on perovskite solar cell stability since 2023'}}},
   async run(s,q){
-    const want={...readQuery(q.query,s.now()),raw:q.query}
+    const want=readQuery(q.query,s.now())
     if(!want.terms.length)throw invalid('Add a subject to search for')
     if(want.terms.length>16)want.terms=want.terms.slice(0,16)
     const {answers,failures}=await s.consult(Object.entries(indexes).map(([source,read])=>({source,read:()=>read(s,want)})),{patience:4000,quorum:2})
@@ -70,13 +76,13 @@ export const papers={
       m.indexes.push(source);m.titles.push(item.title);m.rank+=1/(20+i);m.retracted||=item.retracted;m.venue??=item.venue;m.year??=item.year;m.cited=Math.max(m.cited??0,item.cited??0)
       merged.set(item.doi,m)
     })
-    const asked=words(q.query).join(' ')
+    const asked=words(want.title).join(' ')
     for(const m of merged.values()){
       m.words=words(m.title);m.key=m.words.join(' ')
       const title=new Set(m.words),hits=want.terms.filter(t=>title.has(t)||[...title].some(w=>w.length>4&&t.length>4&&w.slice(0,5)===t.slice(0,5))).length
       m.match=hits/want.terms.length
       m.titles_agree=m.titles.every(t=>t===m.title||nameScore(words(t),m.words)>=0.9)
-      m.rank+=0.12*m.match+(m.key===asked?1:0)
+      m.rank+=0.12*m.match+(m.key===asked?1:0)+(want.held&&m.match>0.8&&Math.abs(m.year-want.held)<=1?0.1:0)
     }
     const found=[...merged.values()]
     let removed=found.filter(m=>m.retracted).length

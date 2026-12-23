@@ -126,7 +126,11 @@ test('papers merges indexes, drops retractions and off-topic hits',async()=>{
   assert.deepEqual(r.result.dois,['10.1000/a']);assert.equal(r.result.retracted_removed,1);assert.equal(r.verification.status,'corroborated')
 })
 test('reads dates out of a question',()=>{
-  assert.deepEqual(readQuery('peer-reviewed papers on CRISPR published in the last two years',T),{terms:['crispr'],from:2024,reviewed:true})
+  const read=q=>{const {terms,from,reviewed,held}=readQuery(q,T);return {terms,from,reviewed,held}}
+  assert.deepEqual(read('peer-reviewed papers on CRISPR published in the last two years'),{terms:['crispr'],from:2024,reviewed:true,held:null})
+  assert.equal(readQuery('Effects of COVID 2019 on sleep',T).held,null)
+  const named=readQuery('Reversible multi-agent reasoning for multi-hop QA, EMNLP 2025. Give the title and DOI.',T)
+  assert.equal(named.title,'Reversible multi-agent reasoning for multi-hop QA');assert.equal(named.held,2025);assert.ok(!named.terms.some(t=>/emnlp|2025|give|title|doi/.test(t)))
   assert.equal(readQuery('graphene since 2019',T).from,2019)
 })
 test('weather uses the middle of stations and model, and says when they conflict',async()=>{

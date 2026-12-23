@@ -10,6 +10,7 @@ const near=(v,x,t)=>Math.abs(v-x)<=t
 const cases=[
   ['papers',{query:'peer-reviewed papers on perovskite solar cell stability since 2023'},r=>r.dois.length>=5&&r.papers.every(p=>p.year>=2023)&&r.paper_titles.filter(t=>/perovskite/i.test(t)).length>=5],
   ['papers',{query:'CRISPR base editing sickle cell disease'},r=>r.dois.length>=5&&r.paper_titles.some(t=>/sickle/i.test(t))],
+  ['papers',{query:'Reversible multi-agent reasoning for knowledge-enhanced multi-hop QA, EMNLP 2025. Give the title and DOI.'},r=>/reversible.*multi-agent|multi-agent.*reversible/i.test(r.paper_titles[0])&&/^10\.18653\/v1\/2025/.test(r.dois[0])],
   ['papers',{query:'Attention is all you need'},r=>/^attention is all you need$/i.test(r.paper_titles[0])],
   ['papers',{query:'zzqxv blorptang wuggletron'},r=>r.dois.length===0],
   ['papers',{query:'the of and'},{error:400}],
