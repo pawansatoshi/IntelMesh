@@ -155,7 +155,7 @@ export function service(options={}){
       if(request.method==='OPTIONS')return new Response(null,{status:204,headers:{'Access-Control-Allow-Origin':'*','Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type','Access-Control-Max-Age':'86400'}})
       if(!['GET','POST'].includes(request.method))throw new MinerError(405,'method_not_allowed','Use GET or POST')
       if(request.method==='GET'&&(name===''||name==='miners'))return reply(200,{version,miners:miners.map(describe)})
-      if(request.method==='GET'&&name==='health')return reply(200,{status:'ok',version,miners:miners.length,sources:core.report(),note:'Counts cover this process since it started.'})
+      if(request.method==='GET'&&name==='health')return reply(200,{status:'ok',version,commit:options.commit??null,miners:miners.length,sources:core.report(),note:'Counts cover this process since it started.'})
       if(name==='route'){
         const plan=route(request.method==='POST'?(await body(request))?.question:url.searchParams.get('question'))
         if(!plan.routed||url.searchParams.get('run')!=='true')return reply(200,plan)

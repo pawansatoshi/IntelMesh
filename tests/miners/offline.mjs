@@ -1,5 +1,6 @@
 // Deterministic tests with fixed upstream replies. No network.
 import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
 import {test} from 'node:test'
 import {deflateRawSync} from 'node:zlib'
 import {agree,kernel,MinerError} from '../../miners/kernel.mjs'
@@ -23,6 +24,7 @@ function network(table){
   let now=T
   return {calls,options:{request,clock:()=>now,sleep:async ms=>{now+=ms}},advance:ms=>{now+=ms}}
 }
+const rpc=answer=>init=>JSON.parse(init.body).map(({id,method,params})=>({id,result:answer(method,params)}))
 const post=(app,slug,input)=>app.handle(new Request('http://x/v1/'+slug,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input)}))
 const ecb=(usd,cad,date='2026-12-23')=>`<gesmes:Envelope><Cube time='${date}'><Cube currency='USD' rate='${usd}'/><Cube currency='CAD' rate='${cad}'/></Cube></gesmes:Envelope>`
 const boc=(usd,eur,d='2026-12-22')=>({observations:[{d,FXUSDCAD:{v:String(usd)},FXEURCAD:{v:String(eur)}}]})
@@ -125,7 +127,11 @@ test('papers merges indexes, drops retractions and off-topic hits',async()=>{
   assert.deepEqual(r.result.dois,['10.1000/a']);assert.equal(r.result.retracted_removed,1);assert.equal(r.verification.status,'corroborated')
 })
 test('reads dates out of a question',()=>{
-  assert.deepEqual(readQuery('peer-reviewed papers on CRISPR published in the last two years',T),{terms:['crispr'],from:2024,reviewed:true})
+  const read=q=>{const {terms,from,reviewed,held}=readQuery(q,T);return {terms,from,reviewed,held}}
+  assert.deepEqual(read('peer-reviewed papers on CRISPR published in the last two years'),{terms:['crispr'],from:2024,reviewed:true,held:null})
+  assert.equal(readQuery('Effects of COVID 2019 on sleep',T).held,null)
+  const named=readQuery('Reversible multi-agent reasoning for multi-hop QA, EMNLP 2025. Give the title and DOI.',T)
+  assert.equal(named.title,'Reversible multi-agent reasoning for multi-hop QA');assert.equal(named.held,2025);assert.ok(!named.terms.some(t=>/emnlp|2025|give|title|doi/.test(t)))
   assert.equal(readQuery('graphene since 2019',T).from,2019)
 })
 test('weather uses the middle of stations and model, and says when they conflict',async()=>{
@@ -164,9 +170,16 @@ test('airport reads FAA programmes and ignores partial closures',()=>{
   const s=readStatus('<X><Update_Time>now</Update_Time><Ground_Delay><ARPT>JFK</ARPT><Reason>wind</Reason><Avg>1 hour and 5 minutes</Avg><Max>2 hours</Max></Ground_Delay><Airport_Closure_List><Airport><ARPT>LAS</ARPT><Reason>closed to NON-SKED traffic</Reason></Airport></Airport_Closure_List></X>')
   assert.equal(s.events[0].delay,65);assert.equal(s.events.length,2)
 })
+test('a firm "not found" beats a busy source',async()=>{
+  const gone=(table,...a)=>assert.rejects(service(network(table).options).run(...a),e=>e.status===404)
+  await gone([['nvd.nist.gov',json('',429)],['cveawg',json('',404)]],'cve',{cve_id:'CVE-1999-99999'})
+  await assert.rejects(service(network([['nvd.nist.gov',{vulnerabilities:[]}],['cveawg',json('',503)]]).options).run('cve',{cve_id:'CVE-1999-99999'}),e=>e.status===503)
+  const node=code=>rpc(method=>method==='eth_chainId'?'0x1':method==='eth_getBlockByNumber'?{number:'0x10'}:code)
+  await gone([['flashbots',node(null)],['publicnode',node('0x')]],'supply',{token:'0x'+'de'.repeat(20)})
+})
 test('supply needs both nodes to agree and checks the symbol',async()=>{
   const word=n=>'0x'+BigInt(n).toString(16).padStart(64,'0'),text='0x'+Buffer.from('UNI'.padEnd(32,'\0')).toString('hex')
-  const node=total=>init=>{const {method,params}=JSON.parse(init.body);return {result:method==='eth_chainId'?'0x1':method==='eth_getBlockByNumber'?{number:'0x10'}:params[0].data==='0x18160ddd'?word(total):params[0].data==='0x313ce567'?word(18):text}}
+  const node=total=>rpc((method,params)=>method==='eth_chainId'?'0x1':method==='eth_getBlockByNumber'?{number:'0x10'}:params[0].data==='0x18160ddd'?word(total):params[0].data==='0x313ce567'?word(18):text)
   const go=(a,b)=>service(network([['publicnode',node(a)],['drpc',node(b)]]).options).run('supply',{token:'UNI'}),one=10n**27n
   const r=await go(one,one);assert.equal(r.result.total_supply,1e9);assert.equal(r.verification.status,'corroborated');assert.equal((await go(one,one+1n)).verification.status,'conflict')
 })
@@ -178,10 +191,10 @@ test('keccak and name hashes match the published vectors',()=>{
 })
 test('wallet balance needs both nodes, resolves names and never answers about a disputed address',async()=>{
   const word=n=>'0x'+BigInt(n).toString(16).padStart(64,'0'),who='0x'+'ab'.repeat(20)
-  const node=({balance=1500000000000000000n,owner=who,resolver='0x'+'cd'.repeat(20)}={})=>init=>{
-    const {method,params}=JSON.parse(init.body),data=params[0]?.data
-    return {result:method==='eth_chainId'?'0x1':method==='eth_getBlockByNumber'?{number:'0x10',timestamp:'0x6769a000'}:method==='eth_getBalance'?'0x'+balance.toString(16):data.startsWith('0x0178b8bf')?word(resolver):word(owner)}
-  }
+  const node=({balance=1500000000000000000n,owner=who,resolver='0x'+'cd'.repeat(20)}={})=>rpc((method,params)=>{
+    const data=params[0]?.data
+    return method==='eth_chainId'?'0x1':method==='eth_getBlockByNumber'?{number:'0x10',timestamp:'0x6769a000'}:method==='eth_getBalance'?'0x'+balance.toString(16):data.startsWith('0x0178b8bf')?word(resolver):word(owner)
+  })
   const go=(a,b,input)=>service(network([['publicnode',node(a)],...(b?[['drpc',node(b)]]:[])]).options).run('wallet',{address:'foo.eth',chain:'Ethereum',...input})
   const r=await go({},{});assert.equal(r.result.balance,1.5);assert.equal(r.result.address,who);assert.equal(r.result.token_symbol,'ETH');assert.equal(r.verification.status,'corroborated')
   assert.equal((await go({},{balance:1n})).verification.status,'conflict');assert.equal((await go({},null)).verification.status,'single_source')
@@ -257,14 +270,16 @@ test('routes plain questions and abstains when unsure',()=>{
   for(const q of ['Tell me a joke','Who will win the election?','What is the meaning of life?'])assert.equal(route(q).routed,false,q)
 })
 test('miner files use only keys the Telegraph schema allows',async()=>{
-  const {manifest,bundles,yaml}=await import('../../miners/manifest.mjs'),all=[]
+  const {manifest,bundles,held,yaml}=await import('../../miners/manifest.mjs'),all=[]
   for(const slug of Object.keys(bundles)){
     const m=manifest(slug,'https://miners.example.com');all.push(...m.semantics.supported_intents);assert.ok(m.semantics.supported_intents.length<=9)
     for(const e of m.endpoints){assert.deepEqual(Object.keys(e),['path','external_path','method','description','intents','params']);for(const p of Object.values(e.params.query).flat())assert.ok(['string','integer','number','boolean'].includes(p.type)&&p.description)}
     for(const [intent,x] of Object.entries(m.intent_mapping)){const e=m.endpoints.find(e=>e.path===x.endpoint);assert.ok(e.intents.includes(intent));const names=Object.values(e.params.query).flat().map(p=>p.name);assert.ok(Object.keys(x.input).every(k=>names.includes(k)))}
     assert.ok(yaml(m).startsWith('version: "1"\nkind: "miner"\nslug: '))
   }
-  assert.equal(new Set(all).size,20);assert.throws(()=>manifest('intelmesh-records','http://x'))
+  // The files the owner signs must be exactly what the code generates, because their bytes are hashed on-chain.
+  for(const slug of Object.keys(bundles))assert.equal(readFileSync(new URL('../../docs/registration/'+slug+'.yaml',import.meta.url),'utf8'),yaml(manifest(slug,'https://intelmesh.pawansatoshi.workers.dev'))+'\n',slug)
+  assert.equal(new Set(all).size,17);assert.deepEqual([...Object.values(bundles).flatMap(b=>b[2]),...Object.keys(held)].sort(),miners.map(m=>m.slug).sort());assert.throws(()=>manifest('intelmesh-records','http://x'))
 })
 test('an intent name works as an endpoint',async()=>{
   const app=service(network([['ecb.europa',json(ecb(1.1,1.5))]]).options),r=await app.handle(new Request('http://x/v1/FX_NOW_CAD')),b=await r.json()
