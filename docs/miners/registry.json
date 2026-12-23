@@ -43,44 +43,36 @@
   }
  ],
  "evidence": {
-  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51462386987",
-  "commit": "c0291de9e0b422511f9dbee5ccae46279a6b03df",
-  "at": "2026-12-23T23:21:49.812Z",
+  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51465813084",
+  "commit": "07214192fd338d17f8ea94bf87ecf10fd27172a7",
+  "at": "2026-12-23T23:42:40.583Z",
   "cases": 5,
   "passed": 5,
   "valid_requests": 4,
   "answered": 4,
   "latency_ms": {
    "samples": 4,
-   "p50": 368,
-   "p95": 1424,
-   "max": 1424,
+   "p50": 465,
+   "p95": 1054,
+   "max": 1054,
    "note": "Small sample from one GitHub runner. Includes cached answers. Not an uptime measurement."
   },
   "sources": {
    "GLEIF": {
-    "requests": 6,
-    "succeeded": 6,
+    "requests": 5,
+    "succeeded": 5,
     "success_rate": 1,
-    "latency_ms": 245,
-    "paused": false,
-    "last_error": null
-   },
-   "Brønnøysund Register Centre": {
-    "requests": 1,
-    "succeeded": 1,
-    "success_rate": 1,
-    "latency_ms": 719,
+    "latency_ms": 419,
     "paused": false,
     "last_error": null
    },
    "Annuaire des Entreprises": {
     "requests": 1,
-    "succeeded": 0,
-    "success_rate": 0,
-    "latency_ms": null,
+    "succeeded": 1,
+    "success_rate": 1,
+    "latency_ms": 703,
     "paused": false,
-    "last_error": "source_http_429"
+    "last_error": null
    }
   }
  },
@@ -91,7 +83,7 @@
     "jurisdiction": "Norway"
    },
    "intent": "CORPORATE_REGISTRY_LOOKUP_GENERAL",
-   "ms": 926,
+   "ms": 1054,
    "result": {
     "legal_name": "EQUINOR ASA",
     "registration_id": "923609016",
@@ -122,7 +114,7 @@
     "jurisdiction": "United States"
    },
    "intent": "CORPORATE_REGISTRY_LOOKUP_GENERAL",
-   "ms": 327,
+   "ms": 465,
    "result": {
     "legal_name": "Apple Inc.",
     "registration_id": "806592",
@@ -147,28 +139,28 @@
     "jurisdiction": "France"
    },
    "intent": "CORPORATE_REGISTRY_LOOKUP_GENERAL",
-   "ms": 1424,
+   "ms": 881,
    "result": {
     "legal_name": "DANONE",
     "registration_id": "552032534",
     "active": true,
     "jurisdiction": "FR",
-    "registered_address": "59 RUE LA FAYETTE, PARIS, 75009, FR",
-    "incorporated": "1954-12-31"
+    "registered_address": "59-61 RUE LA FAYETTE 75009 PARIS",
+    "incorporated": "1955-01-01"
    },
-   "verification": "single_source",
+   "verification": "corroborated",
    "sources": [
+    {
+     "source": "Annuaire des Entreprises",
+     "url": "https://recherche-entreprises.api.gouv.fr/search?per_page=10&q=Danone",
+     "ok": true,
+     "sha256": "b1d8c167b5266670447fdd5076abbf7db66f60ad5ce0f988d14ac61ee163b3d1"
+    },
     {
      "source": "GLEIF",
      "url": "https://api.gleif.org/api/v1/lei-records?page%5Bsize%5D=15&filter%5Bentity.legalName%5D=Danone&filter%5Bentity.legalAddress.country%5D=FR",
      "ok": true,
      "sha256": "ad234b4486a78c6df1ca94b10c94f4b6a57f8389184b8181623246247bb6f7c5"
-    },
-    {
-     "source": "Annuaire des Entreprises",
-     "url": "https://recherche-entreprises.api.gouv.fr/search?per_page=10&q=Danone",
-     "ok": false,
-     "sha256": null
     }
    ]
   },
@@ -178,7 +170,7 @@
     "jurisdiction": "UK"
    },
    "intent": "CORPORATE_REGISTRY_LOOKUP_GENERAL",
-   "ms": 368,
+   "ms": 321,
    "result": {
     "legal_name": "TESCO PLC",
     "registration_id": "00445790",

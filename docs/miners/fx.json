@@ -99,18 +99,18 @@
   }
  ],
  "evidence": {
-  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51462386987",
-  "commit": "c0291de9e0b422511f9dbee5ccae46279a6b03df",
-  "at": "2026-12-23T23:21:49.812Z",
+  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51465813084",
+  "commit": "07214192fd338d17f8ea94bf87ecf10fd27172a7",
+  "at": "2026-12-23T23:42:40.583Z",
   "cases": 5,
   "passed": 5,
   "valid_requests": 4,
   "answered": 4,
   "latency_ms": {
    "samples": 4,
-   "p50": 52,
-   "p95": 797,
-   "max": 797,
+   "p50": 35,
+   "p95": 839,
+   "max": 839,
    "note": "Small sample from one GitHub runner. Includes cached answers. Not an uptime measurement."
   },
   "sources": {}
@@ -121,7 +121,7 @@
     "currency": "EUR"
    },
    "intent": "FX_NOW_EUR",
-   "ms": 797,
+   "ms": 839,
    "result": {
     "rate": 0.9365082353
    },
@@ -152,7 +152,7 @@
     "currency": "CAD"
    },
    "intent": "FX_NOW_CAD",
-   "ms": 52,
+   "ms": 35,
    "result": {
     "rate": 1.438097022
    },
@@ -183,7 +183,7 @@
     "currency": "SEK"
    },
    "intent": "FX_NOW_SEK",
-   "ms": 58,
+   "ms": 41,
    "result": {
     "rate": 10.51086346
    },
@@ -216,7 +216,7 @@
     "amount": 250
    },
    "intent": "CURRENCY_EXCHANGE_CONVERT",
-   "ms": 28,
+   "ms": 29,
    "result": {
     "converted_amount": 23212.44615
    },
@@ -252,7 +252,7 @@
    "status": 404,
    "error": {
     "code": "not_found",
-    "message": "No central bank source publishes this currency pair",
+    "message": "XXX is not a currency that any central bank here publishes",
     "retryable": false
    }
   }

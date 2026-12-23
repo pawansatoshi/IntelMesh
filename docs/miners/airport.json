@@ -32,18 +32,18 @@
   }
  ],
  "evidence": {
-  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51462386987",
-  "commit": "c0291de9e0b422511f9dbee5ccae46279a6b03df",
-  "at": "2026-12-23T23:21:49.812Z",
+  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51465813084",
+  "commit": "07214192fd338d17f8ea94bf87ecf10fd27172a7",
+  "at": "2026-12-23T23:42:40.583Z",
   "cases": 2,
   "passed": 2,
   "valid_requests": 1,
   "answered": 1,
   "latency_ms": {
    "samples": 1,
-   "p50": 340,
-   "p95": 340,
-   "max": 340,
+   "p50": 384,
+   "p95": 384,
+   "max": 384,
    "note": "Small sample from one GitHub runner. Includes cached answers. Not an uptime measurement."
   },
   "sources": {}
@@ -54,7 +54,7 @@
     "route_or_flight": "JFK-LAX"
    },
    "intent": "TRAVEL_DISRUPTION_GENERAL",
-   "ms": 340,
+   "ms": 384,
    "result": {
     "route_or_flight": "JFK-LAX",
     "disrupted": true,
@@ -68,7 +68,7 @@
      "source": "FAA National Airspace System Status",
      "url": "https://nasstatus.faa.gov/api/airport-status-information",
      "ok": true,
-     "sha256": "e8847f0941c34b5131dd70d4ef9bbe3c035c77e9edaed5994a5960530f761018"
+     "sha256": "83119bcdf129b7ccc829907a8b71f27e223deb4bd5832456a362028d0782e52f"
     }
    ]
   }
