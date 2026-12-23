@@ -22,6 +22,7 @@ Resume from here. Nothing has been submitted, registered, hosted or paid for. Of
 - No existing deployment can serve the miners. The testing workstream recommends one separate free Cloudflare Worker. The miners workstream decides, and the owner approves.
 - A registered miner's address cannot be edited, so choose the final address first. Two unreachable epochs disqualify it.
 - AXIOM can run repository backups, web status checks and short AI prompts in the background. It cannot run this code or Telegraph questions. Its backup covers only the `main` branch, which has none of the current work. Its run time (90 minutes a day) and AI allowance are shared with other projects.
+- Backups, scheduled work and restore steps are in [RECOVERY.md](RECOVERY.md).
 
 ## Pending
 
@@ -32,11 +33,12 @@ Resume from here. Nothing has been submitted, registered, hosted or paid for. Of
 | Entrant name, contact email, Discord name and showcase consent | Owner | |
 | Wallet with Sepolia test ETH, to sign miner registrations | Owner | |
 | Approve hosting once the miners workstream proposes it | Owner | |
-| Five routed paid questions, at most $0.25 of test USDC, from an approved total of $2 | Telegraph workstream | The key |
+| Five routed paid questions and three evaluator questions to two miners each, at most $0.55 of test USDC, from an approved total of $2 | Telegraph workstream | The key |
 | Fix the 2 failed live miner cases and open a pull request | Miners workstream | |
 | Storm alerts, link verdicts, forecast checks and code patch checks | Miners workstream | Order in OPPORTUNITIES.md |
 | Finish and measure the adapters, check them with the official engine, build the private pool and open a pull request | Evaluator workstream | |
 | Review PRs 1, 3 and 4 together and retest on phone and desktop | Testing workstream | Owner approval to merge |
+| Put `background.yml` on `main`, so GitHub starts its 6-hour schedule | Telegraph workstream | Owner approval |
 | Demo of 2 to 5 minutes, then the website entry form | Rules workstream | Everything above |
 
 ## Resume
