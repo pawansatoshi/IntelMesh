@@ -2,7 +2,7 @@
  "miner": "cve",
  "name": "CVE severity",
  "version": "1.0.0",
- "status": "tested against live sources, not registered and not deployed",
+ "status": "tested at https://intelmesh.pawansatoshi.workers.dev, not registered",
  "missions": [
   "web3-defi",
   "model-economy"
@@ -33,38 +33,21 @@
   }
  ],
  "evidence": {
-  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51405840136",
-  "commit": "ae456a8101791685a676079fd2fbea0f0307d5ed",
-  "at": "2026-12-23T18:23:43.406Z",
+  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51460952332",
+  "commit": "d62f2db53fef9537c7f5b8166bfafef9fb1ec56b",
+  "at": "2026-12-23T23:13:03.015Z",
   "cases": 5,
   "passed": 5,
   "valid_requests": 3,
   "answered": 3,
   "latency_ms": {
    "samples": 3,
-   "p50": 1020,
-   "p95": 1424,
-   "max": 1424,
+   "p50": 261,
+   "p95": 427,
+   "max": 427,
    "note": "Small sample from one GitHub runner. Includes cached answers. Not an uptime measurement."
   },
-  "sources": {
-   "NIST National Vulnerability Database": {
-    "requests": 5,
-    "succeeded": 5,
-    "success_rate": 1,
-    "latency_ms": 564,
-    "paused": false,
-    "last_error": null
-   },
-   "CVE Program": {
-    "requests": 5,
-    "succeeded": 5,
-    "success_rate": 1,
-    "latency_ms": 879,
-    "paused": false,
-    "last_error": null
-   }
-  }
+  "sources": {}
  },
  "results": [
   {
@@ -72,7 +55,7 @@
     "cve_id": "CVE-2021-44228"
    },
    "intent": "CVE_LOOKUP_CVSS",
-   "ms": 1424,
+   "ms": 427,
    "result": {
     "cve_id": "CVE-2021-44228",
     "cvss_score": 10,
@@ -98,7 +81,7 @@
      "source": "NIST National Vulnerability Database",
      "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2021-44228",
      "ok": true,
-     "sha256": "8538eb3ed3723990a2ecd58d32b4977a22f5780dfd99156eb514e3c088c19daf"
+     "sha256": "67b8688a27b19a531b79e5f6cfb7afbf9cea92e9dfc4a5b24676bf691d8fb806"
     },
     {
      "source": "CVE Program",
@@ -113,7 +96,7 @@
     "cve_id": "cve-2014-0160"
    },
    "intent": "CVE_LOOKUP_CVSS",
-   "ms": 1020,
+   "ms": 261,
    "result": {
     "cve_id": "CVE-2014-0160",
     "cvss_score": 7.5,
@@ -139,7 +122,7 @@
      "source": "NIST National Vulnerability Database",
      "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2014-0160",
      "ok": true,
-     "sha256": "d7ecdfb4ca5eb8a26767ed0a489cfb85a41aa458dee5182850876a59939c4c5f"
+     "sha256": "e67a4dd98e56035caa96d297f98a4cbe5d106d97ccd9d225451f2fbaadb9ed72"
     },
     {
      "source": "CVE Program",
@@ -154,7 +137,7 @@
     "cve_id": "CVE-2024-3094"
    },
    "intent": "CVE_LOOKUP_CVSS",
-   "ms": 1,
+   "ms": 104,
    "result": {
     "cve_id": "CVE-2024-3094",
     "cvss_score": 10,
@@ -177,16 +160,16 @@
    "verification": "corroborated",
    "sources": [
     {
-     "source": "NIST National Vulnerability Database",
-     "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2024-3094",
-     "ok": true,
-     "sha256": "80f4434858ee6abedccf98dc71f1f7a8f6ea6efa53690394c90baa5fd4055842"
-    },
-    {
      "source": "CVE Program",
      "url": "https://cveawg.mitre.org/api/cve/CVE-2024-3094",
      "ok": true,
      "sha256": "5d6863d3441b05d79590259fd4fd2a4ab229eb58b9be806a3dd40ea90ec29e31"
+    },
+    {
+     "source": "NIST National Vulnerability Database",
+     "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2024-3094",
+     "ok": true,
+     "sha256": "55713da9451bd6ee6e28620ab67744f99e73c657512b8ccca88f6acdff68c7cf"
     }
    ]
   }
@@ -230,5 +213,5 @@
   "This product uses data from the NVD API but is not endorsed or certified by the NVD.",
   "New CVEs may not have a score yet."
  ],
- "serving_cost": "No paid upstream. Hosting cost depends on the host chosen by the owner."
+ "serving_cost": "No paid upstream. Hosted on the free Cloudflare Workers plan."
 }

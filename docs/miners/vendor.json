@@ -2,7 +2,7 @@
  "miner": "vendor",
  "name": "EU supplier check",
  "version": "1.0.0",
- "status": "tested against live sources, not registered and not deployed",
+ "status": "tested at https://intelmesh.pawansatoshi.workers.dev, not registered",
  "missions": [
   "business-commerce"
  ],
@@ -39,38 +39,21 @@
   }
  ],
  "evidence": {
-  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51405840136",
-  "commit": "ae456a8101791685a676079fd2fbea0f0307d5ed",
-  "at": "2026-12-23T18:23:43.406Z",
+  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51460952332",
+  "commit": "d62f2db53fef9537c7f5b8166bfafef9fb1ec56b",
+  "at": "2026-12-23T23:13:03.015Z",
   "cases": 3,
   "passed": 3,
   "valid_requests": 3,
   "answered": 3,
   "latency_ms": {
    "samples": 3,
-   "p50": 2832,
-   "p95": 6677,
-   "max": 6677,
+   "p50": 901,
+   "p95": 1107,
+   "max": 1107,
    "note": "Small sample from one GitHub runner. Includes cached answers. Not an uptime measurement."
   },
-  "sources": {
-   "GLEIF": {
-    "requests": 7,
-    "succeeded": 7,
-    "success_rate": 1,
-    "latency_ms": 408,
-    "paused": false,
-    "last_error": null
-   },
-   "European Commission VIES": {
-    "requests": 2,
-    "succeeded": 2,
-    "success_rate": 1,
-    "latency_ms": 3340,
-    "paused": false,
-    "last_error": null
-   }
-  }
+  "sources": {}
  },
  "results": [
   {
@@ -79,7 +62,7 @@
     "vat_number": "IE6388047V"
    },
    "intent": "VENDOR_VERIFY_GENERAL",
-   "ms": 2832,
+   "ms": 901,
    "result": {
     "vendor": "Google Ireland Limited",
     "vat_number": "IE6388047V",
@@ -93,13 +76,13 @@
      "source": "European Commission VIES",
      "url": "https://ec.europa.eu/taxation_customs/vies/rest-api/check-vat-number",
      "ok": true,
-     "sha256": "1c23b385842d42f46ea16336e5eeaaa1e659a7f989ba026326bec4d7605dc1ff"
+     "sha256": "16dae544ba196aeb60c923d348c84141abe84b7ebd9f13966f8ad8134c59a3e9"
     },
     {
      "source": "GLEIF",
      "url": "https://api.gleif.org/api/v1/lei-records?page%5Bsize%5D=15&filter%5Bentity.legalName%5D=GOOGLE+IRELAND+LIMITED&filter%5Bentity.legalAddress.country%5D=IE",
      "ok": true,
-     "sha256": "58f14151bf7960552a0425cd5bdd5a935b3b8909108dcd44d6d7013f25e29bd3"
+     "sha256": "d76cb47f9e8530f2b4534ab782d6fd4e171e61ed32070092d3f921fe0372664a"
     }
    ]
   },
@@ -109,7 +92,7 @@
     "vat_number": "IE6388047V"
    },
    "intent": "VENDOR_VERIFY_GENERAL",
-   "ms": 1,
+   "ms": 1107,
    "result": {
     "vendor": "Acme Widgets",
     "vat_number": "IE6388047V",
@@ -123,13 +106,13 @@
      "source": "European Commission VIES",
      "url": "https://ec.europa.eu/taxation_customs/vies/rest-api/check-vat-number",
      "ok": true,
-     "sha256": "1c23b385842d42f46ea16336e5eeaaa1e659a7f989ba026326bec4d7605dc1ff"
+     "sha256": "859ed22c81c68aeb964a0b3d6a28a66ca72715c859acfd945995dc4bbb7df6f9"
     },
     {
      "source": "GLEIF",
      "url": "https://api.gleif.org/api/v1/lei-records?page%5Bsize%5D=15&filter%5Bentity.legalName%5D=GOOGLE+IRELAND+LIMITED&filter%5Bentity.legalAddress.country%5D=IE",
      "ok": true,
-     "sha256": "58f14151bf7960552a0425cd5bdd5a935b3b8909108dcd44d6d7013f25e29bd3"
+     "sha256": "d76cb47f9e8530f2b4534ab782d6fd4e171e61ed32070092d3f921fe0372664a"
     }
    ]
   },
@@ -139,7 +122,7 @@
     "vat_number": "IE0000000A"
    },
    "intent": "VENDOR_VERIFY_GENERAL",
-   "ms": 6677,
+   "ms": 180,
    "result": {
     "vendor": "Nobody",
     "vat_number": "IE0000000A",
@@ -153,7 +136,7 @@
      "source": "European Commission VIES",
      "url": "https://ec.europa.eu/taxation_customs/vies/rest-api/check-vat-number",
      "ok": true,
-     "sha256": "97084180c2dc13f0144683d5f6f57bf4238acce839acbe4d5cb4807f1c4f218e"
+     "sha256": "cc554e3ff53505da66ebda2b7d306fbaaff47360ab68cd58ec90ce17f8d0b8b7"
     }
    ]
   }
@@ -175,5 +158,5 @@
   "Some countries do not disclose the trader’s name, so the name cannot be compared.",
   "Does not check bank accounts, certifications or sanctions."
  ],
- "serving_cost": "No paid upstream. Hosting cost depends on the host chosen by the owner."
+ "serving_cost": "No paid upstream. Hosted on the free Cloudflare Workers plan."
 }

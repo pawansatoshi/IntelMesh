@@ -2,7 +2,7 @@
  "miner": "hashprice",
  "name": "Bitcoin hashprice",
  "version": "1.0.0",
- "status": "tested against live sources, not registered and not deployed",
+ "status": "tested at https://intelmesh.pawansatoshi.workers.dev, not registered",
  "missions": [
   "mining-power"
  ],
@@ -30,38 +30,21 @@
   }
  ],
  "evidence": {
-  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51405840136",
-  "commit": "ae456a8101791685a676079fd2fbea0f0307d5ed",
-  "at": "2026-12-23T18:23:43.406Z",
+  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51460952332",
+  "commit": "d62f2db53fef9537c7f5b8166bfafef9fb1ec56b",
+  "at": "2026-12-23T23:13:03.015Z",
   "cases": 4,
   "passed": 4,
   "valid_requests": 3,
   "answered": 3,
   "latency_ms": {
    "samples": 3,
-   "p50": 922,
-   "p95": 2262,
-   "max": 2262,
+   "p50": 1065,
+   "p95": 1631,
+   "max": 1631,
    "note": "Small sample from one GitHub runner. Includes cached answers. Not an uptime measurement."
   },
-  "sources": {
-   "mempool.space": {
-    "requests": 5,
-    "succeeded": 5,
-    "success_rate": 1,
-    "latency_ms": 583,
-    "paused": false,
-    "last_error": null
-   },
-   "Blockstream Explorer": {
-    "requests": 4,
-    "succeeded": 4,
-    "success_rate": 1,
-    "latency_ms": 645,
-    "paused": false,
-    "last_error": null
-   }
-  }
+  "sources": {}
  },
  "results": [
   {
@@ -69,7 +52,7 @@
     "block_height": 840000
    },
    "intent": "MINING_HASHPRICE_VERIFY_GENERAL",
-   "ms": 2262,
+   "ms": 1065,
    "result": {
     "hashprice_sats_per_ph_day": 153439.378,
     "block_height": 840000,
@@ -96,7 +79,7 @@
     "block_height": 900000
    },
    "intent": "MINING_HASHPRICE_VERIFY_GENERAL",
-   "ms": 96,
+   "ms": 938,
    "result": {
     "hashprice_sats_per_ph_day": 49851.677,
     "block_height": 900000,
@@ -114,17 +97,17 @@
      "source": "mempool.space",
      "url": "https://mempool.space/api/v1/blocks/900000",
      "ok": true,
-     "sha256": "f906d32a1fe7dddd7793d113500e7b4b44eb422980e5f8124a252573dcfada37"
+     "sha256": "e97f6f8c53bb63770405372e148f4192892b451d54d1342bf3bca9d7d78de845"
     }
    ]
   },
   {
    "input": {},
    "intent": "MINING_HASHPRICE_VERIFY_GENERAL",
-   "ms": 922,
+   "ms": 1631,
    "result": {
-    "hashprice_sats_per_ph_day": 47111.745,
-    "block_height": 981334,
+    "hashprice_sats_per_ph_day": 47106.597,
+    "block_height": 981357,
     "hashrate_eh_s": 964.05
    },
    "verification": "corroborated",
@@ -133,19 +116,19 @@
      "source": "mempool.space",
      "url": "https://mempool.space/api/blocks/tip/height",
      "ok": true,
-     "sha256": "f45a92511699c8ef6556f5d22aa4a7f4afeaadda3bb6d3f8c620ef5bb5f57f70"
+     "sha256": "5a9efe28372a6e2dd61a739275763f0ec69bf12378e9460c9ef6d4b9d329b942"
     },
     {
      "source": "Blockstream Explorer",
-     "url": "https://blockstream.info/api/blocks/981334",
+     "url": "https://blockstream.info/api/blocks/981357",
      "ok": true,
-     "sha256": "1b820555fda5b7b3aaaebfe303ad35c57961bb7b4b6b7864693736cde43ee3c5"
+     "sha256": "785cb01c0f84e95083e841ec4ac73620be9734d6a794e977f25cf52b522aa97f"
     },
     {
      "source": "mempool.space",
-     "url": "https://mempool.space/api/v1/blocks/981334",
+     "url": "https://mempool.space/api/v1/blocks/981357",
      "ok": true,
-     "sha256": "9d025c524ddb5ad6cb3bb662283e5c016fa559013904abf3f30529f47c8c7352"
+     "sha256": "0e87a3e4f45f6cce900839846067e2124e4b50dc8c282632d20a7f109e3a778c"
     }
    ]
   }
@@ -177,5 +160,5 @@
   "Fees are averaged over the 15 blocks ending at the chosen height. Services that average a full day will differ slightly.",
   "Gross revenue in satoshis. Pool fees, power and price are excluded."
  ],
- "serving_cost": "No paid upstream. Hosting cost depends on the host chosen by the owner."
+ "serving_cost": "No paid upstream. Hosted on the free Cloudflare Workers plan."
 }

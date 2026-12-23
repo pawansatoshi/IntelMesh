@@ -34,7 +34,8 @@ async function record(s,id){
   const {answers,failures}=await s.consult([{source:NVD,read:()=>nvd(s,id)},{source:CVE,read:()=>program(s,id)}])
   const a=answers.find(x=>x.source===NVD)?.value,b=answers.find(x=>x.source===CVE)?.value
   if(!a&&!b){
-    if(failures.length)throw unavailable('Vulnerability sources are unavailable for '+id)
+    // The CVE Program assigns the identifiers, so its "not found" is final even when NVD does not reply.
+    if(failures.some(f=>f.source===CVE))throw unavailable('Vulnerability sources are unavailable for '+id)
     throw missing(id+' is not in either vulnerability database')
   }
   if(b?.state==='REJECTED'||a?.status==='Rejected')return {id,rejected:true,description:b?.description??a?.description,checks:[]}
@@ -86,7 +87,7 @@ export const triage={
   limitations:['Up to 10 CVEs per request.','The order follows a published rule. It does not know your compensating controls.'],
   intents:{VULNERABILITY_TRIAGE_GENERAL:{params:{cve_id:{...param,description:'One or more CVE identifiers, separated by commas'},
     internet_facing:{type:'boolean',default:false,description:'Whether the affected asset is reachable from the internet'}},
-    answer:['cvss_base_score'],example:{cve_id:'CVE-2021-44228, CVE-2024-3094, CVE-2019-0708',internet_facing:true}}},
+    answer:['cvss_base_score'],example:{cve_id:'CVE-2021-44228'}}},
   async run(s,q){
     const ids=single(q.cve_id)
     if(ids.length>10)throw invalid('Send at most 10 CVEs')

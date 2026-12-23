@@ -2,7 +2,7 @@
  "miner": "macro",
  "name": "Country economic indicators",
  "version": "1.0.0",
- "status": "tested against live sources, not registered and not deployed",
+ "status": "tested at https://intelmesh.pawansatoshi.workers.dev, not registered",
  "missions": [
   "institutional-markets",
   "conflict-intelligence",
@@ -44,43 +44,54 @@
    "answer_fields": [
     "rate_pct"
    ],
-   "live_cases": 2
+   "live_cases": 3
   }
  ],
  "evidence": {
-  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51405840136",
-  "commit": "ae456a8101791685a676079fd2fbea0f0307d5ed",
-  "at": "2026-12-23T18:23:43.406Z",
-  "cases": 3,
-  "passed": 3,
-  "valid_requests": 2,
-  "answered": 2,
+  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51460952332",
+  "commit": "d62f2db53fef9537c7f5b8166bfafef9fb1ec56b",
+  "at": "2026-12-23T23:13:03.015Z",
+  "cases": 4,
+  "passed": 4,
+  "valid_requests": 3,
+  "answered": 3,
   "latency_ms": {
-   "samples": 2,
-   "p50": 51,
-   "p95": 641,
-   "max": 641,
+   "samples": 3,
+   "p50": 135,
+   "p95": 197,
+   "max": 197,
    "note": "Small sample from one GitHub runner. Includes cached answers. Not an uptime measurement."
   },
-  "sources": {
-   "World Bank": {
-    "requests": 2,
-    "succeeded": 2,
-    "success_rate": 1,
-    "latency_ms": 191,
-    "paused": false,
-    "last_error": null
-   }
-  }
+  "sources": {}
  },
  "results": [
+  {
+   "input": {
+    "indicator": "unemployment rate",
+    "country": "Kenya"
+   },
+   "intent": "MACRO_ECONOMIC_INDICATOR_GENERAL",
+   "ms": 197,
+   "result": {
+    "rate_pct": 5.449
+   },
+   "verification": "single_source",
+   "sources": [
+    {
+     "source": "World Bank",
+     "url": "https://api.worldbank.org/v2/country/KE/indicator/SL.UEM.TOTL.ZS?format=json&mrnev=1",
+     "ok": true,
+     "sha256": "7c51bd1034b65251fd6f6a836a15036571e3b926654f5869137a3381cbe450ae"
+    }
+   ]
+  },
   {
    "input": {
     "country": "India",
     "year": 2020
    },
    "intent": "MACRO_ECONOMIC_INDICATOR_GENERAL",
-   "ms": 641,
+   "ms": 135,
    "result": {
     "rate_pct": 7.859
    },
@@ -101,7 +112,7 @@
     "year": 2022
    },
    "intent": "MACRO_ECONOMIC_INDICATOR_GENERAL",
-   "ms": 51,
+   "ms": 121,
    "result": {
     "rate_pct": 8.0028
    },
@@ -141,5 +152,5 @@
   "Annual figures. The latest year can trail the current year by one or two.",
   "One official source, so results are marked single_source."
  ],
- "serving_cost": "No paid upstream. Hosting cost depends on the host chosen by the owner."
+ "serving_cost": "No paid upstream. Hosted on the free Cloudflare Workers plan."
 }

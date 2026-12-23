@@ -2,7 +2,7 @@
  "miner": "power",
  "name": "Day-ahead power prices",
  "version": "1.0.0",
- "status": "tested against live sources, not registered and not deployed",
+ "status": "tested at https://intelmesh.pawansatoshi.workers.dev, not registered",
  "missions": [
   "resources-agriculture",
   "autonomous-systems",
@@ -42,70 +42,21 @@
   }
  ],
  "evidence": {
-  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51405840136",
-  "commit": "ae456a8101791685a676079fd2fbea0f0307d5ed",
-  "at": "2026-12-23T18:23:43.406Z",
+  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51460952332",
+  "commit": "d62f2db53fef9537c7f5b8166bfafef9fb1ec56b",
+  "at": "2026-12-23T23:13:03.015Z",
   "cases": 4,
   "passed": 4,
   "valid_requests": 3,
   "answered": 3,
   "latency_ms": {
    "samples": 3,
-   "p50": 1299,
-   "p95": 6592,
-   "max": 6592,
+   "p50": 1131,
+   "p95": 5829,
+   "max": 5829,
    "note": "Small sample from one GitHub runner. Includes cached answers. Not an uptime measurement."
   },
-  "sources": {
-   "European Central Bank": {
-    "requests": 1,
-    "succeeded": 1,
-    "success_rate": 1,
-    "latency_ms": 1572,
-    "paused": false,
-    "last_error": null
-   },
-   "Bank of Canada": {
-    "requests": 1,
-    "succeeded": 1,
-    "success_rate": 1,
-    "latency_ms": 1397,
-    "paused": false,
-    "last_error": null
-   },
-   "Norges Bank": {
-    "requests": 1,
-    "succeeded": 1,
-    "success_rate": 1,
-    "latency_ms": 1819,
-    "paused": false,
-    "last_error": null
-   },
-   "California ISO": {
-    "requests": 1,
-    "succeeded": 1,
-    "success_rate": 1,
-    "latency_ms": 630,
-    "paused": false,
-    "last_error": null
-   },
-   "SMARD, Bundesnetzagentur": {
-    "requests": 4,
-    "succeeded": 4,
-    "success_rate": 1,
-    "latency_ms": 1055,
-    "paused": false,
-    "last_error": null
-   },
-   "Energy-Charts": {
-    "requests": 1,
-    "succeeded": 0,
-    "success_rate": 0,
-    "latency_ms": null,
-    "paused": false,
-    "last_error": "source_timeout"
-   }
-  }
+  "sources": {}
  },
  "results": [
   {
@@ -114,7 +65,7 @@
     "interval_start": "2026-12-21T20:00:00Z"
    },
    "intent": "GRID_POWER_PRICE_GENERAL",
-   "ms": 1023,
+   "ms": 770,
    "result": {
     "lmp_usd_per_mwh": 6.97048,
     "node_or_zone": "TH_SP15_GEN-APND",
@@ -128,7 +79,7 @@
      "source": "California ISO",
      "url": "https://oasis.caiso.com/oasisapi/SingleZip?queryname=PRC_LMP&market_run_id=DAM&version=12&resultformat=6&node=TH_SP15_GEN-APND&startdatetime=20261221T20%3A00-0000&enddatetime=20261221T21%3A00-0000",
      "ok": true,
-     "sha256": "48902ec762219744ae5ef72d4e06771149e5720479accb556abd9bd486035643"
+     "sha256": "2ff97ec64dc6d7add9963c428b053a323cb49ad88257ea43268a317d34a5aa5d"
     }
    ]
   },
@@ -138,9 +89,9 @@
     "interval_start": "2026-12-21T12:00:00Z"
    },
    "intent": "GRID_POWER_PRICE_GENERAL",
-   "ms": 6592,
+   "ms": 5829,
    "result": {
-    "lmp_usd_per_mwh": 238.59949,
+    "lmp_usd_per_mwh": 238.59908,
     "node_or_zone": "DE-LU",
     "market": "day-ahead",
     "interval_start": "2026-12-21T12:00:00.000Z",
@@ -167,16 +118,16 @@
      "sha256": null
     },
     {
+     "source": "Bank of Canada",
+     "url": "https://www.bankofcanada.ca/valet/observations/group/FX_RATES_DAILY/json?recent=3",
+     "ok": true,
+     "sha256": "5001c48ef436d95a8536850f3154ac47e5a72e37c8a0491692b8f4665e50dd38"
+    },
+    {
      "source": "European Central Bank",
      "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml",
      "ok": true,
      "sha256": "8b717ebe98c4860ddb22df848a0d08d0ef6189651c896cd489479fe3baaae748"
-    },
-    {
-     "source": "Bank of Canada",
-     "url": "https://www.bankofcanada.ca/valet/observations/group/FX_RATES_DAILY/json?recent=3",
-     "ok": true,
-     "sha256": "309a39ddf74b4e486c1f3f681abfa1fdbe925c1f4ebc40a49d9b6f1198a4af9b"
     },
     {
      "source": "Norges Bank",
@@ -192,9 +143,9 @@
     "interval_start": "2026-12-21T12:00:00Z"
    },
    "intent": "GRID_POWER_PRICE_GENERAL",
-   "ms": 1299,
+   "ms": 1131,
    "result": {
-    "lmp_usd_per_mwh": 219.81692,
+    "lmp_usd_per_mwh": 219.81654,
     "node_or_zone": "FR",
     "market": "day-ahead",
     "interval_start": "2026-12-21T12:00:00.000Z",
@@ -215,16 +166,16 @@
      "sha256": "f2cd7f0d01aea1f2995de1499a10a31f2fbf059c77faebdb998597b1452cc023"
     },
     {
+     "source": "Bank of Canada",
+     "url": "https://www.bankofcanada.ca/valet/observations/group/FX_RATES_DAILY/json?recent=3",
+     "ok": true,
+     "sha256": "5001c48ef436d95a8536850f3154ac47e5a72e37c8a0491692b8f4665e50dd38"
+    },
+    {
      "source": "European Central Bank",
      "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml",
      "ok": true,
      "sha256": "8b717ebe98c4860ddb22df848a0d08d0ef6189651c896cd489479fe3baaae748"
-    },
-    {
-     "source": "Bank of Canada",
-     "url": "https://www.bankofcanada.ca/valet/observations/group/FX_RATES_DAILY/json?recent=3",
-     "ok": true,
-     "sha256": "309a39ddf74b4e486c1f3f681abfa1fdbe925c1f4ebc40a49d9b6f1198a4af9b"
     },
     {
      "source": "Norges Bank",
@@ -268,5 +219,5 @@
   "Day-ahead market only, not real-time prices.",
   "European prices are converted from euros at a central bank reference rate."
  ],
- "serving_cost": "No paid upstream. Hosting cost depends on the host chosen by the owner."
+ "serving_cost": "No paid upstream. Hosted on the free Cloudflare Workers plan."
 }
