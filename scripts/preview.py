@@ -19,12 +19,12 @@ def swap(text, old, new, count=1):
 
 html = (src / "index.html").read_text()
 html, removed = re.subn(r'<!-- live -->.*?<!-- /live -->\n?', '', html, flags=re.S)
-if removed != 3:
+if removed != 5:
     raise ValueError("Unexpected live sections")
 html = re.sub(r'<!-- footer -->.*?<!-- /footer -->', 'Synthetic examples. Calculations stay in your browser.', html)
-html = re.sub(r'<link rel="(?:icon|preload)"[^>]*>\n', '', html)
+html = re.sub(r'<link rel="(?:icon|preload|modulepreload)"[^>]*>\n', '', html)
 html = swap(html, 'Ask for a calculation or a public fact.', 'Ask for a calculation.')
-html = swap(html, ', or read five public sources', '')
+html = swap(html, ', or ask public sources and see whether they agree', '')
 html = swap(html, 'app.mjs', 'app.js')
 html = swap(html, '<title>', """<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'">
 <title>""")
@@ -33,7 +33,8 @@ if len(refs.strip().splitlines()) != 300:
     raise ValueError("Unexpected case count")
 app = (src / 'app.mjs').read_text()
 app = swap(app, "await fetch('./references.jsonl')", "new Response(" + json.dumps(refs) + ")")
-app = swap(app, "import('./live.mjs')", "Promise.reject()", 2)
+app = swap(app, "import('./live.mjs')", "Promise.reject()")
+app = swap(app, "import('./network.mjs')", "Promise.reject()")
 css = re.sub(r'@font-face\{.*?\}\n', '', (src / 'style.css').read_text())
 files = {'index.html': html, 'style.css': css, 'app.js': app.replace('.mjs', '.js')}
 for name in ('core', 'evaluate', 'find', 'plots'):

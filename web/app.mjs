@@ -1,6 +1,6 @@
 import {catalog,run} from './core.mjs'
 import {matches} from './evaluate.mjs'
-import {understand,sources} from './find.mjs'
+import {understand} from './find.mjs'
 import {plot} from './plots.mjs'
 const $=q=>document.querySelector(q)
 const el=(tag,text='',cls='')=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}
@@ -8,7 +8,7 @@ const link=(text,href)=>{const a=el('a',text);a.href=href;return a}
 const say=k=>({rmse:'RMSE',sd:'Standard deviation',mae:'MAE',tx_count:'Account nonce',balance_gwei:'Balance in gwei',failing_tests:'New failures',regression_found:'Regression found',within_bounds:'Within bounds'}[k]||(k.length===1?k:k[0].toUpperCase()+k.slice(1).replaceAll('_',' ')))
 const show=v=>typeof v==='number'?String(+v.toPrecision(8)):typeof v==='boolean'?(v?'Yes':'No'):Array.isArray(v)?(v.length?v.map(show).join(typeof v[0]==='object'?'; ':', '):'None'):
   v&&typeof v==='object'?Object.entries(v).map(([k,x])=>k.replaceAll('_',' ')+' '+show(x)).join(', '):String(v)
-const hasLive=!!$('#live')
+const hasLive=!!$('#live'),online=()=>import('./live.mjs')
 let active=catalog[0],edited=false,record=null
 
 // Tools
@@ -23,7 +23,7 @@ function groups(match=()=>true){
 }
 function menu(){
   const words=$('#search').value.trim().toLowerCase(),nav=$('#toolnav')
-  const near=words.length>2?understand(words,catalog).filter(r=>r.kind==='tool').map(r=>r.id):[]
+  const near=words.length>2?understand(words,catalog).map(r=>r.id):[]
   nav.replaceChildren()
   for(const [name,list] of groups(t=>(t.title+' '+t.group).toLowerCase().includes(words)||near.includes(t.id))){
     nav.append(el('h2',name))
@@ -112,23 +112,36 @@ $('#share').onclick=async()=>{
 let resizing
 addEventListener('resize',()=>{cancelAnimationFrame(resizing);resizing=requestAnimationFrame(paint)})
 
-// Ask
-const hrefFor=r=>r.kind==='tool'?toolHref(r.id,r.input):'#/live/'+r.id+(r.input?'?'+new URLSearchParams(r.input):'')
-function answerable(){return understand($('#question').value,catalog).filter(r=>r.kind==='tool'||hasLive)}
+// Ask. Local tools match as you type. Anything else goes to the server's router, which follows fixed rules too.
+let routed={},asking=null,timer=0,go=false
+const hrefFor=r=>r.kind==='tool'?toolHref(r.id,r.input):'#/live/'+r.id+'?'+new URLSearchParams(r.input)
+const question=()=>$('#question').value.trim()
+function answerable(){
+  const local=understand(question(),catalog),far=routed.question===question()&&routed.found
+  return far?local.some(r=>r.input)?[...local,far]:[far,...local]:local
+}
+function seek(){
+  const q=question()
+  clearTimeout(timer)
+  if(!hasLive||q.length<4||routed.question===q||understand(q,catalog).some(r=>r.input))return asking=null
+  return asking=online().then(m=>m.ask(q)).then(found=>({question:q,found}),()=>({question:q,failed:true})).then(r=>{if(q===question()){routed=r;asking=null;hear()}})
+}
 function hear(){
-  const list=$('#routes'),asked=$('#question').value.trim(),found=answerable()
+  const list=$('#routes'),asked=question(),found=answerable()
   list.replaceChildren()
   if(!asked){
     $('#heard').textContent='Or start with one of these.'
-    const tries=['32 F to C','3x + 2y = 12 and x - y = -1','trend 12, 18, 15, 24, 28',...(hasLive?['100 USD to INR','rain in Boston next 12 hours','papers on perovskite solar cells']:['angle between 2, 3 and 4, 1'])]
-    for(const t of tries){const b=el('button',t,'try');b.type='button';b.onclick=()=>{$('#question').value=t;hear();$('#question').focus()};const li=el('li');li.append(b);list.append(li)}
+    const tries=hasLive?['250 USD to INR','temperature in London','is CVE-2021-44228 exploited','mean of 11, 18, 15, 19, 24','unemployment in India','3x + 2y = 12 and x - y = -1']:['32 F to C','3x + 2y = 12 and x - y = -1','trend 12, 18, 15, 24, 28','angle between 2, 3 and 4, 1']
+    for(const t of tries){const b=el('button',t,'try');b.type='button';b.onclick=()=>{$('#question').value=t;seek();hear();$('#question').focus()};const li=el('li');li.append(b);list.append(li)}
     list.className='tries';return
   }
   list.className=''
-  $('#heard').textContent=found.length?(found.length===1?'One match':found.length+' matches, best first'):'Nothing fits that yet. Name a calculation, or browse Tools.'
+  const more=hasLive&&asked.length>3&&routed.question!==asked&&!found.some(r=>r.input)
+  $('#heard').textContent=found.length?(found.length===1?'One match':found.length+' matches, best first'):more?'Looking for a source…':routed.failed&&routed.question===asked?'No calculation fits, and live sources can’t be reached right now.':'Nothing fits that yet. Add a detail such as a place or a currency pair, or browse '+(hasLive?'Tools and Live.':'Tools.')
   for(const r of found){
     const a=link('',hrefFor(r)),li=el('li')
     a.append(el('strong',r.title),el('small',r.kind==='tool'?'On this device':'Asks '+r.from),el('span',r.using||'Opens with an example'))
+    if(r.kind==='live')a.onclick=()=>{go=true}
     if(r.kind==='tool'&&r.input){
       try{a.append(el('b',Object.entries(run(r.id,r.input)).map(([k,v])=>k==='unit'?v:(k==='value'?'':say(k)+' ')+show(v)).join(r.id==='temperature'?' ':', ')))}
       catch(e){a.append(el('b',e.message))}
@@ -136,13 +149,26 @@ function hear(){
     li.append(a);list.append(li)
   }
 }
-$('#question').oninput=hear
-$('#ask').onsubmit=e=>{e.preventDefault();const [best]=answerable();if(best)location.hash=hrefFor(best);else{hear();$('#question').focus()}}
+$('#question').oninput=()=>{hear();clearTimeout(timer);timer=setTimeout(seek,300)}
+$('#ask').onsubmit=async e=>{
+  e.preventDefault()
+  const q=question();if(!q)return $('#question').focus()
+  if(!understand(q,catalog).some(r=>r.input))await (asking||seek())
+  if(q!==question())return
+  const [best]=answerable()
+  if(best){go=best.kind==='live';location.hash=hrefFor(best)}else{hear();$('#question').focus()}
+}
 function directory(){
   const box=$('#directory')
-  const add=(name,rows)=>{const s=el('section');s.append(el('h2',name));const ul=el('ul');for(const [t,h] of rows){const li=el('li');li.append(link(t,h));ul.append(li)}s.append(ul);box.append(s)}
+  const add=(name,rows)=>{const s=el('section'),ul=el('ul');s.append(el('h2',name));for(const [t,h] of rows){const li=el('li');li.append(link(t,h));ul.append(li)}s.append(ul);box.append(s)}
   for(const [name,list] of groups())add(name,list.map(t=>[t.title,toolHref(t.id)]))
-  if(hasLive)add('Live sources',sources.map(s=>[s.title,'#/live/'+s.id]))
+}
+if(hasLive){
+  const guide=on=>{$('#how').hidden=!on;$('#howagain').hidden=on}
+  let read=false;try{read=localStorage.getItem('guide')==='read'}catch{}
+  guide(!read)
+  $('#gotit').onclick=()=>{guide(false);try{localStorage.setItem('guide','read')}catch{}$('#question').focus()}
+  $('#howagain button').onclick=()=>{guide(true);$('#how').scrollIntoView({block:'start'});$('#gotit').focus({preventScroll:true})}
 }
 
 // Reference checks. Cells fill as each batch really finishes.
@@ -172,6 +198,8 @@ function check300(){
     return rows
   })().catch(e=>{checking=null;$('#proof-note').textContent='The reference file did not load. Open Evidence to retry.';throw e})
 }
+// Ask for a page's files together instead of one after another. Each step costs a full round trip on a slow phone.
+const hint=(...files)=>{for(const f of files){const l=el('link');if(f.endsWith('.mjs'))l.rel='modulepreload';else{l.rel='preload';l.as='fetch';l.crossOrigin='anonymous'}l.href=f;document.head.append(l)}}
 const settle=()=>document.body.classList.remove('loading')
 async function evidence(){
   if($('#case').length)return
@@ -207,19 +235,19 @@ function inspect(c){
 
 // Views follow the address, so the phone's back button works.
 const kept=new Map()
-let shown=null,openLive=null
+let shown=null,liveReady=false,networkReady=false
 async function route(){
   const [path,query='']=location.hash.slice(1).split(/\?(.*)/s)
   let [,view='',id='']=path.split('/')
   const params=new URLSearchParams(query)
   view=view||'home'
-  if(!['home','tools','evidence',...(hasLive?['live']:[])].includes(view))view='home'
+  if(!['home','tools','evidence',...(hasLive?['live','network']:[])].includes(view))view='home'
   if(shown)kept.set(shown,scrollY)
   const first=!shown,key=view+'/'+id
   for(const s of document.querySelectorAll('[data-view]'))s.hidden=s.id!==view
   for(const a of document.querySelectorAll('[data-nav]')){if(a.dataset.nav===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
   $('#tip').hidden=true
-  document.body.classList.toggle('loading',view==='live'&&!openLive||view==='evidence'&&!$('#case').length)
+  document.body.classList.toggle('loading',view==='live'&&!liveReady||view==='network'&&!networkReady||view==='evidence'&&!$('#case').length)
   let title='',heading=$('#'+view+' h1')
   if(view==='tools'){
     const tool=catalog.find(t=>t.id===id)
@@ -229,15 +257,31 @@ async function route(){
     select(tool||active,given)
     title=tool?tool.title:'Tools'
     if(tool)heading=$('#bench h2')
+    // The open tool is the page's main heading. On its own, the list is.
+    $('#bench h2').setAttribute('aria-level',tool?1:2)
   }else if(view==='live'){
-    $('#live').classList.toggle('open',sources.some(s=>s.id===id))
-    try{if(!openLive)({openLive}=await import('./live.mjs'));openLive(id,params)}
-    catch{$('#livenav').replaceChildren(el('p','Live sources did not load. Reload the page to retry.','bad'))}
-    settle();const s=sources.find(x=>x.id===id)
-    title=s?s.title:'Live sources';if(s)heading=$('#'+id+' h2')
+    title='Live sources';$('#live').classList.toggle('open',!!id)
+    const auto=go;go=false
+    if(first)hint('live.mjs','/v1/miners')
+    if(!liveReady)$('#source').replaceChildren(el('p','Loading the source…'))
+    if(!$('#livenav').children.length)$('#livenav').replaceChildren(el('p','Loading sources…'))
+    try{
+      const page=await (await online()).openLive(id,params,auto)
+      if(location.hash.slice(1).split('?')[0]!==path)return
+      liveReady=true;if(page)({title,heading}=page)
+    }catch{
+      const again=el('button','Try again');again.type='button';again.onclick=()=>route()
+      $('#live').classList.remove('open')
+      $('#livenav').replaceChildren(el('p','Live sources can’t be reached right now. Tools still work on this device.','bad'),again)
+    }
+    settle()
+  }else if(view==='network'){
+    title='Provider network'
+    if(!networkReady)hint('network.mjs','/network.json',...(first?['live.mjs','/v1/miners']:[]))
+    online().then(()=>import('./network.mjs')).then(m=>m.openNetwork()).then(()=>{networkReady=true},()=>{$('#netlead').textContent='The saved network readings did not load. Reload the page to retry.'}).then(settle)
   }else if(view==='evidence'){
     title='Evidence';evidence()
-    if(hasLive)import('./live.mjs').then(m=>m.network()).catch(()=>{$('#network').replaceChildren(el('p','Network evidence did not load. Reload the page to retry.','bad'))})
+    if(hasLive)online().then(m=>m.readiness()).catch(()=>{$('#readiness').replaceChildren(el('p','Network evidence did not load. Reload the page to retry.','bad'))})
   }
   document.title=title?title+' · IntelMesh':'IntelMesh'
   shown=key
@@ -264,4 +308,4 @@ document.addEventListener('pointerover',e=>{
 })
 addEventListener('scroll',()=>{tip.hidden=true},{passive:true})
 directory();hear();route()
-if($('#home').hidden===false)(window.requestIdleCallback||setTimeout)(()=>check300().catch(()=>{}))
+if($('#home').hidden===false)(window.requestIdleCallback||setTimeout)(()=>check300().catch(()=>{}).then(()=>{if(hasLive&&!navigator.connection?.saveData)online().catch(()=>{})}))
