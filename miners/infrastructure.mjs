@@ -135,18 +135,18 @@ export const airport={
   }
 }
 
-// Free public nodes limit how often one address may ask, so each chain has a spare. Any two that agree are enough.
-const PN='PublicNode',DR='dRPC',RPC1='1RPC'
+// Free public nodes limit how often one address may ask, so most chains have a spare. Any two that agree are enough.
+const PN='PublicNode',DR='dRPC',FB='Flashbots',MK='Merkle'
 const chains={
-  ethereum:{id:1,nodes:{[PN]:'ethereum-rpc.publicnode.com',[DR]:'eth.drpc.org',[RPC1]:'1rpc.io/eth'}},
+  ethereum:{id:1,nodes:{[PN]:'ethereum-rpc.publicnode.com',[DR]:'eth.drpc.org',[FB]:'rpc.flashbots.net',[MK]:'eth.merkle.io'}},
   base:{id:8453,nodes:{[PN]:'base-rpc.publicnode.com',[DR]:'base.drpc.org','Base':'mainnet.base.org'}},
   arbitrum:{id:42161,nodes:{[PN]:'arbitrum-one-rpc.publicnode.com',[DR]:'arbitrum.drpc.org','Arbitrum':'arb1.arbitrum.io/rpc'}},
   optimism:{id:10,nodes:{[PN]:'optimism-rpc.publicnode.com',[DR]:'optimism.drpc.org','Optimism':'mainnet.optimism.io'}},
-  polygon:{id:137,nodes:{[PN]:'polygon-bor-rpc.publicnode.com',[DR]:'polygon.drpc.org',[RPC1]:'1rpc.io/matic'}}}
+  polygon:{id:137,nodes:{[PN]:'polygon-bor-rpc.publicnode.com',[DR]:'polygon.drpc.org'}}}
 const tokens={ethereum:{USDC:'0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48',USDT:'0xdAC17F958D2ee523a2206206994597C13D831ec7',DAI:'0x6B175474E89094C44Da98b954EedeAC495271d0F',WETH:'0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2',WBTC:'0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599',
   LINK:'0x514910771AF9Ca656af840dff83E8264EcF986CA',UNI:'0x1f9840a85d5aF5bf1D1762F925BDADdC4201F984',AAVE:'0x7Fc66500c84A76Ad7e9c93437bFc5Ac33E2DDaE9',SHIB:'0x95aD61b0a150d79219dCF64E1E6Cc01f0B64C4cE',PEPE:'0x6982508145454Ce325dDbE47a25d4ec3d2311933'},
   base:{USDC:'0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913'},arbitrum:{USDC:'0xaf88d065e77c8cC2239327C5EDb3A432268e5831'},optimism:{USDC:'0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85'},polygon:{USDC:'0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359'}}
-const nodeSources=[{name:PN,terms:'https://www.publicnode.com/terms-of-service'},{name:DR,terms:'https://drpc.org/terms'},{name:RPC1,terms:'https://www.1rpc.io/tou'},{name:'Base, Arbitrum and Optimism public nodes',terms:'https://docs.base.org/'}]
+const nodeSources=[{name:PN,terms:'https://www.publicnode.com/terms-of-service'},{name:DR,terms:'https://drpc.org/terms'},{name:FB,terms:'https://docs.flashbots.net/flashbots-protect/overview'},{name:MK,terms:'https://merkle.io'},{name:'Base, Arbitrum and Optimism public nodes',terms:'https://docs.base.org/'}]
 const pairUp={quorum:2,grace:250}
 function decodeText(hex){
   const b=Buffer.from(hex.slice(2),'hex')
@@ -176,7 +176,7 @@ async function finalized(s,chain){
   }})),pairUp)
   if(!heads.answers.length)throw heads.failures[0].error
   const oldest=heads.answers.map(h=>h.value).reduce((x,y)=>y.number<x.number?y:x)
-  return {block:oldest.number,time:oldest.time,tag:'0x'+oldest.number.toString(16),nodes:heads.answers.map(h=>h.value.n)}
+  return {missed:heads.failures,block:oldest.number,time:oldest.time,tag:'0x'+oldest.number.toString(16),nodes:heads.answers.map(h=>h.value.n)}
 }
 const decimal=(raw,places)=>{const d=String(raw).padStart(places+1,'0');return places?d.slice(0,-places)+'.'+d.slice(-places):d}
 export const supply={
@@ -193,7 +193,7 @@ export const supply={
       if(!symbol)throw missing('Unknown symbol on '+chain+'. Send the contract address.')
       address=tokens[chain][symbol]
     }
-    const {block,tag,nodes}=await finalized(s,chain)
+    const {block,tag,nodes,missed}=await finalized(s,chain)
     const reads=await s.consult(nodes.map(n=>({source:n.source,read:async()=>{
       const [raw,dec,sym]=await n.calls(['0x18160ddd','0x313ce567','0x95d89b41'].map(data=>['eth_call',[{to:address,data},tag]]),24*hour)
       if(raw==='0x'||dec==='0x')throw missing('That address is not a token contract on '+chain)
@@ -204,9 +204,9 @@ export const supply={
     expect(first.decimals<=36)
     if(symbol)expect(first.symbol.toUpperCase()===symbol||(symbol==='USDT'&&/USD.?T/i.test(first.symbol)),'Contract symbol does not match')
     const exact=decimal(first.raw,first.decimals)
-    const checks=reads.answers.map(r=>({source:r.source,value:r.value.raw,agrees:r.value.raw===first.raw&&r.value.decimals===first.decimals}))
+    const checks=reads.answers.map(r=>({source:r.source,value:r.value.raw,agrees:r.value.raw===first.raw&&r.value.decimals===first.decimals})),unanswered=[...missed,...reads.failures].map(f=>({source:f.source,reason:f.error.message}))
     return {result:{total_supply:Number(exact),total_supply_exact:exact,token:first.symbol,address,chain,block,decimals:first.decimals},
-      verification:{status:checks.length<2?'single_source':checks.every(c=>c.agrees)?'corroborated':'conflict',method:'same contract call at one finalized block on two providers',checks}}
+      verification:{status:checks.length<2?'single_source':checks.every(c=>c.agrees)?'corroborated':'conflict',method:'same contract call at one finalized block on two providers',checks,unanswered}}
   }
 }
 
@@ -247,7 +247,7 @@ export const wallet={
     const token=coin?null:/^0x[0-9a-f]{40}$/i.test(symbol)?q.token.trim():Object.hasOwn(tokens[chain],symbol)?tokens[chain][symbol]:null
     if(!coin&&!token)throw missing('Unknown token on '+chain+'. Send its contract address.')
     const name=named?await resolveName(s,given.toLowerCase()):null,address=name?.address??given.toLowerCase()
-    const {block,time,tag,nodes}=await finalized(s,chain)
+    const {block,time,tag,nodes,missed}=await finalized(s,chain)
     const reads=await s.consult(nodes.map(n=>({source:n.source,read:async()=>{
       if(coin)return {raw:BigInt((await n.calls([['eth_getBalance',[address,tag]]],24*hour))[0]).toString(),decimals:18,symbol:native[chain]}
       const [raw,dec,sym]=await n.calls(['0x70a08231'+address.slice(2).padStart(64,'0'),'0x313ce567','0x95d89b41'].map(data=>['eth_call',[{to:token,data},tag]]),24*hour)
@@ -258,10 +258,10 @@ export const wallet={
     const first=reads.answers[0].value
     expect(first.decimals<=36)
     if(token&&!/^0X/.test(symbol))expect(first.symbol.toUpperCase()===symbol||(symbol==='USDT'&&/USD.?T/i.test(first.symbol)),'Contract symbol does not match')
-    const checks=reads.answers.map(r=>({check:'balance at block '+block,source:r.source,value:r.value.raw,agrees:r.value.raw===first.raw&&r.value.decimals===first.decimals}))
+    const checks=reads.answers.map(r=>({check:'balance at block '+block,source:r.source,value:r.value.raw,agrees:r.value.raw===first.raw&&r.value.decimals===first.decimals})),unanswered=[...missed,...reads.failures].map(f=>({source:f.source,reason:f.error.message}))
     if(name)checks.push({check:given+' resolves to one address',value:address,agrees:name.providers>1})
     const exact=decimal(first.raw,first.decimals)
     return {result:{address,chain,balance:Number(exact),token_symbol:first.symbol,balance_exact:exact,...(name?{name:given.toLowerCase()}:{}),...(token?{token_address:token}:{}),block,block_time:new Date(time*1000).toISOString()},
-      verification:{status:reads.answers.length<2||(name&&name.providers<2)?'single_source':checks.every(c=>c.agrees)?'corroborated':'conflict',method:'same read at one finalized block on two providers',checks}}
+      verification:{status:reads.answers.length<2||(name&&name.providers<2)?'single_source':checks.every(c=>c.agrees)?'corroborated':'conflict',method:'same read at one finalized block on two providers',checks,unanswered}}
   }
 }

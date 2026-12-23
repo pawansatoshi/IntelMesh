@@ -6,7 +6,7 @@ export default {
     const {pathname}=new URL(request.url)
     if(pathname==='/v1'||pathname.startsWith('/v1/')){
       // Edge hosts do not let one request use another request's connections.
-      app??=service({shared:false})
+      app??=service({shared:false,commit:env.COMMIT})
       return app.handle(request)
     }
     return env.ASSETS?env.ASSETS.fetch(request):new Response('Not found',{status:404})

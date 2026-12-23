@@ -33,7 +33,7 @@ jobs:
           echo "CF_API_TOKEN, CLOUDFLARE_TOKEN or CLOUDFLARE_KEY present: $ALTERNATE"
           test "$TOKEN" = true
       - run: node --test tests/miners/offline.mjs
-      - run: npx --yes wrangler@4.177.0 deploy --message "$GITHUB_SHA"
+      - run: npx --yes wrangler@4.177.0 deploy --message "$GITHUB_SHA" --var "COMMIT:$GITHUB_SHA"
         env:
           # A token limited to this one Worker, so it cannot touch the owner's other projects.
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

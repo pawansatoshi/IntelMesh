@@ -82,8 +82,16 @@ async function call(slug,input){
   // A host can answer with its own error page, which is a failed case and must be recorded as one.
   try{return {status:r.status,body:JSON.parse(text)}}catch{return {status:r.status,body:{error:{code:'not_json',message:(text.match(/Error \d{4}|error code: \d+|<title>[^<]*/i)?.[0]??text.slice(0,120)).replace('<title>','').trim()}}}}
 }
-// A new deployment takes a few seconds to reach every location.
-for(let i=0;base&&i<30&&!await fetch(base+'/v1/health').then(r=>r.ok&&r.json(),()=>false).catch(()=>false);i++)await new Promise(r=>setTimeout(r,2000))
+// Old and new code can both answer for a while after a deployment. Start only when ten replies in a row name this commit.
+if(base&&process.env.GITHUB_SHA){
+  let same=0
+  for(let i=0;i<90&&same<10;i++){
+    const health=await fetch(base+'/v1/health').then(r=>r.json()).catch(()=>null)
+    same=health?.commit===process.env.GITHUB_SHA?same+1:0
+    await new Promise(r=>setTimeout(r,same?300:1000))
+  }
+  if(same<10){console.log('FAIL the address does not serve commit',process.env.GITHUB_SHA);process.exit(1)}
+}
 const results=[]
 // Different miners run side by side. Cases for one miner stay in order, so each source sees normal traffic.
 async function work([miner,input,expected]){
