@@ -1,6 +1,6 @@
 name: Telegraph MCP
 # Local tests run when this package changes. Live steps need a marker in the commit message:
-# [telegraph-free] reads public metadata. [telegraph-paid] spends test USDC and needs the owner's approval.
+# [telegraph-free] and [telegraph-schemas] read public metadata. [telegraph-paid] spends test USDC and needs the owner's approval.
 on:
   push:
     paths: ['packages/telegraph/**', '.github/workflows/telegraph.yml']
@@ -10,7 +10,7 @@ concurrency: telegraph-live
 jobs:
   telegraph:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: packages/telegraph
@@ -26,11 +26,16 @@ jobs:
       - name: Free live discovery
         if: contains(github.event.head_commit.message, '[telegraph-free]')
         run: node live.mjs free "$RUNNER_TEMP/free.json"
+      - name: Free live schemas of open intents
+        if: contains(github.event.head_commit.message, '[telegraph-schemas]')
+        run: node live.mjs schemas "$RUNNER_TEMP/schemas.json"
       - name: Paid live asks (test USDC)
         if: contains(github.event.head_commit.message, '[telegraph-paid]')
         env:
           TELEGRAPH_API_KEY: ${{ secrets.TELEGRAPH_API_KEY }}
-        run: node live.mjs paid "$RUNNER_TEMP/paid.json"
+        run: |
+          if [ -z "$TELEGRAPH_API_KEY" ]; then echo '::error::TELEGRAPH_API_KEY is not set, so no paid ask was sent'; exit 1; fi
+          node live.mjs paid "$RUNNER_TEMP/paid.json"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
