@@ -1,0 +1,167 @@
+version: "1"
+kind: "miner"
+slug: "intelmesh-checks"
+protocol: "generic"
+name: "IntelMesh Independent Checks"
+description: "Wallet balances, DNS records and past forecasts, each checked against at least two independent readings where they exist."
+base_url: "https://intelmesh.pawansatoshi.workers.dev"
+docs:
+  repository: "https://github.com/pawansatoshi/IntelMesh"
+auth:
+  type: "none"
+rate_limit_per_sec: 5
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+errors:
+  message_path: "error.message"
+  code_path: "error.code"
+endpoints:
+  - path: "/v1/WALLET_BALANCE_CHECK_GENERAL"
+    external_path: "/v1/WALLET_BALANCE_CHECK_GENERAL"
+    method: "GET"
+    description: "The coin or token balance of one address or ENS name, read at one finalized block by at least two node providers. The balance is as of the newest finalized block, which can be several minutes old."
+    intents:
+      - "WALLET_BALANCE_CHECK_GENERAL"
+    params:
+      query:
+        required:
+          - name: "address"
+            type: "string"
+            intents:
+              - "*"
+            description: "Wallet address (0x and 40 hex digits) or ENS name such as vitalik.eth."
+          - name: "chain"
+            type: "string"
+            intents:
+              - "*"
+            description: "One of: ethereum, base, arbitrum, optimism, polygon."
+        optional:
+          - name: "token"
+            type: "string"
+            intents:
+              - "*"
+            description: "Token symbol or contract address. Leave empty for the chain’s own coin."
+  - path: "/v1/DNS_RECORD_LOOKUP_GENERAL"
+    external_path: "/v1/DNS_RECORD_LOOKUP_GENERAL"
+    method: "GET"
+    description: "Whether a domain has a DNS record of one type, and its values, compared across two independent resolvers. Large sites give different addresses to different resolvers, so differing addresses are listed and not treated as an error."
+    intents:
+      - "DNS_RECORD_LOOKUP_GENERAL"
+    params:
+      query:
+        required:
+          - name: "name"
+            type: "string"
+            intents:
+              - "*"
+            description: "Domain name, for example example.com or _dmarc.example.com"
+          - name: "record_type"
+            type: "string"
+            intents:
+              - "*"
+            description: "One of: A, NS, CNAME, MX, TXT, AAAA, CAA"
+        optional:
+          - name: "expected"
+            type: "string"
+            intents:
+              - "*"
+            description: "Optional. A value the record should contain. Send it to get a verdict."
+  - path: "/v1/WEATHER_FORECAST_VERIFY_GENERAL"
+    external_path: "/v1/WEATHER_FORECAST_VERIFY_GENERAL"
+    method: "GET"
+    description: "What was actually observed at a place on a past day, and whether a given forecast held. Station readings go back about two weeks. Older days use NASA’s satellite and model analysis only."
+    intents:
+      - "WEATHER_FORECAST_VERIFY_GENERAL"
+    params:
+      query:
+        required:
+          - name: "location"
+            type: "string"
+            intents:
+              - "*"
+            description: "City, \"City, Country\", or latitude,longitude"
+          - name: "date"
+            type: "string"
+            intents:
+              - "*"
+            description: "The past day to check, as YYYY-MM-DD"
+        optional:
+          - name: "forecast_temp_max_c"
+            type: "number"
+            intents:
+              - "*"
+            description: "Optional. The high that was forecast, in °C. Send it to get a verdict."
+          - name: "forecast_temp_min_c"
+            type: "number"
+            intents:
+              - "*"
+            description: "Optional. The low that was forecast, in °C. Send it to get a verdict."
+          - name: "forecast_precipitation_mm"
+            type: "number"
+            intents:
+              - "*"
+            description: "Optional. The rainfall that was forecast, in mm. Send it to get a verdict."
+semantics:
+  supported_intents:
+    - "WALLET_BALANCE_CHECK_GENERAL"
+    - "DNS_RECORD_LOOKUP_GENERAL"
+    - "WEATHER_FORECAST_VERIFY_GENERAL"
+intent_mapping:
+  WALLET_BALANCE_CHECK_GENERAL:
+    endpoint: "/v1/WALLET_BALANCE_CHECK_GENERAL"
+    input:
+      address:
+        from: "address"
+        how: "Wallet address (0x and 40 hex digits) or ENS name such as vitalik.eth."
+      chain:
+        from: "chain"
+        how: "One of: ethereum, base, arbitrum, optimism, polygon."
+      token:
+        from: "token"
+        how: "Token symbol or contract address. Leave empty for the chain’s own coin."
+    output:
+      address:
+        path: "result.address"
+      chain:
+        path: "result.chain"
+      balance:
+        path: "result.balance"
+      token_symbol:
+        path: "result.token_symbol"
+  DNS_RECORD_LOOKUP_GENERAL:
+    endpoint: "/v1/DNS_RECORD_LOOKUP_GENERAL"
+    input:
+      name:
+        from: "name"
+        how: "Domain name, for example example.com or _dmarc.example.com"
+      record_type:
+        from: "record_type"
+        how: "One of: A, NS, CNAME, MX, TXT, AAAA, CAA"
+      expected:
+        from: "expected"
+        how: "Optional. A value the record should contain. Send it to get a verdict."
+    output:
+      has_record:
+        path: "result.has_record"
+  WEATHER_FORECAST_VERIFY_GENERAL:
+    endpoint: "/v1/WEATHER_FORECAST_VERIFY_GENERAL"
+    input:
+      location:
+        from: "location"
+        how: "City, \"City, Country\", or latitude,longitude"
+      date:
+        from: "date"
+        how: "The past day to check, as YYYY-MM-DD"
+    output:
+      location:
+        path: "result.location"
+      date:
+        path: "result.date"
+      temp_max_c:
+        path: "result.temp_max_c"
+      temp_min_c:
+        path: "result.temp_min_c"
+      precipitation_mm:
+        path: "result.precipitation_mm"
+      condition:
+        path: "result.condition"

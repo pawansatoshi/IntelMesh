@@ -29,6 +29,7 @@ The interface is in `GET /v1/miners`. Each file in [docs/miners](miners) holds o
 | wallet | WALLET_BALANCE_CHECK_GENERAL | PublicNode, dRPC and one spare per chain | One address or ENS name, read at one finalized block |
 | observed | WEATHER_FORECAST_VERIFY_GENERAL | NOAA station reports, NASA POWER | Whether a past forecast held |
 | airport | TRAVEL_DISRUPTION_GENERAL | FAA | Travel and delivery replanning |
+| dns | DNS_RECORD_LOOKUP_GENERAL | Cloudflare and Google public resolvers | Checking mail, domain and certificate set-up |
 
 ## The 18 missions
 
@@ -76,6 +77,9 @@ The live check reads public sources, so CI runs it only for commits marked `[liv
 
 ## Entered and held back
 
-`docs/registration/` holds the two files the owner signs: 12 miners and 17 question types at `https://intelmesh.pawansatoshi.workers.dev`. Their exact bytes are hashed on-chain, so a test fails if the code and the files differ.
+`docs/registration/` holds the files the owner signs, all at `https://intelmesh.pawansatoshi.workers.dev`. Their exact bytes are hashed on-chain, so a test fails if the code and the files differ.
 
-Held back until they pass at the public address: company filings (the SEC refuses requests without a contact), wallet balance and the past-forecast check. The deployment job tests the entered miners first, and the run fails if any of them fails. Held-back miners are tested in a separate job that may fail.
+- `intelmesh-records` and `intelmesh-measures`: the first entry, 12 miners and 17 question types. Don't change these files.
+- `intelmesh-checks`: the second entry, with wallet balance, DNS records and the past-forecast check.
+
+Held back until it passes at the public address: company filings, because the SEC refuses requests without a contact. The deployment job tests the entered miners first, and the run fails if any of them fails. Held-back miners are tested in a separate job that may fail.

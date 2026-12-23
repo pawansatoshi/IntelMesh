@@ -5,9 +5,10 @@ import {cve,triage} from './security.mjs'
 import {registry,vendor,filings} from './companies.mjs'
 import {findPlace,papers,weather} from './science.mjs'
 import {observed} from './observed.mjs'
+import {dns} from './names.mjs'
 import {hashprice,power,airport,supply,wallet} from './infrastructure.mjs'
 export const version='1.0.0'
-export const miners=[papers,weather,cve,triage,registry,fx,macro,vendor,power,hashprice,supply,wallet,observed,filings,airport]
+export const miners=[papers,weather,cve,triage,registry,fx,macro,vendor,power,hashprice,supply,wallet,observed,filings,airport,dns]
 const bySlug=new Map(miners.map(m=>[m.slug,m])),byIntent=new Map(miners.flatMap(m=>Object.keys(m.intents).map(i=>[i,m])))
 
 function check(spec,input){
@@ -102,6 +103,9 @@ const rules=[
   ['macro statistic',t=>{const i=t.match(/unemployment|inflation|GDP growth/i),c=t.match(/\b(?:in|for|of)\s+(?!the last|\d)(?:the\s+)?([A-Z][\p{L}.' -]*?)(?=\s+(?:in|for|during|last|this)\b|\s+\d|[?,.]|$)/u)?.[1]??t.match(/\b(?:the\s+)?(US|UK|EU|[A-Z][a-z]+)(?:'s)?\s+(?:unemployment|inflation|GDP)/)?.[1],y=t.match(/\b(19[6-9]\d|20\d\d)\b/);return i&&c&&['MACRO_ECONOMIC_INDICATOR_GENERAL',{indicator:i[0].toLowerCase().replace(/^unemployment$/,'unemployment rate'),country:c,...(y?{year:+y[0]}:{})}]}],
   ['airport disruption',t=>{const a=t.match(/\b[A-Z]{3}\b/g)?.filter(c=>!['FAA','USA','NAS'].includes(c));return a?.length&&/delay|disrupt|ground stop|airport|cancel/i.test(t)&&['TRAVEL_DISRUPTION_GENERAL',{route_or_flight:a.slice(0,3).join('-')}]}],
   ['SEC filing',t=>{const f=t.match(/\b(10-K|10-Q|8-K|20-F|6-K|S-1|DEF 14A)\b/i),e=t.match(/\b(?:[Hh]as|[Dd]id|[Ff]or|[Bb]y|[Ff]rom)\s+([A-Z][\w.&' -]*?)(?=\s+(?:filed|file|submit\w*|its|in|on|with|since)\b|[?,]|$)/)?.[1];return f&&e&&['REGULATORY_FILING_MONITOR_GENERAL',{entity:e.replace(/'s.*$/,''),form:f[0].toUpperCase()}]}],
+  ['DNS record',t=>{
+    const d=t.match(/\b(?:[a-z0-9_](?:[a-z0-9_-]*[a-z0-9])?\.)+[a-z]{2,24}\b/i)?.[0],k=t.match(/\b(AAAA|CNAME|MX|TXT|NS|CAA)\b/)?.[1]??(/\b(SPF|DMARC)\b/i.test(t)?'TXT':/\bA records?\b/.test(t)?'A':null)
+    return d&&k&&/\b(records?|DNS|SPF|DMARC|resolves?)\b/i.test(t)&&['DNS_RECORD_LOOKUP_GENERAL',{name:(/\bDMARC\b/i.test(t)&&!/^_dmarc\./i.test(d)?'_dmarc.':'')+d.toLowerCase(),record_type:k}]}],
   ['papers',t=>/\b(papers?|studies|literature|journal articles|peer[- ]reviewed)\b/i.test(t)&&['ACADEMIC_SEARCH_GENERAL',{query:t.slice(0,300)}]],
   ['past forecast',t=>{
     if(!/\b(forecast|predicted|called for)\b/i.test(t)||!/\b(verif\w*|held|hold up|accurate|actually|observed|recorded?|come true|came true)\b/i.test(t))return
