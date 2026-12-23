@@ -165,6 +165,7 @@ const severity={Extreme:0.95,Severe:0.75,Moderate:0.5,Minor:0.25}
 const stormy=/hurricane|tropical|typhoon|tornado|storm|wind|gale|squall|blizzard|snow|ice |winter|flood|surge|hail/i
 async function storm(s,p,hours){
   const start=Math.floor(s.now()/hour)*hour,end=start+hours*hour,o={ttl:5*minute,stale:30*minute,limit:5000000,accept:'application/geo+json',license:'US public domain'}
+  // Official US warnings matter more than a fast reply, so they get longer to arrive.
   const {answers,failures}=await s.consult([{source:MET,read:async()=>{
     const {series}=await met(s,p),rows=series.filter(x=>x.at>=start&&x.at<end)
     expect(rows.length&&series.at(-1).at>=end-6*hour,'Forecast does not reach that far')
@@ -184,7 +185,7 @@ async function storm(s,p,hours){
     const [alerts,raw]=await Promise.all([s.get(NWS,'https://api.weather.gov/alerts/active?point='+p.lat.toFixed(4)+','+p.lon.toFixed(4),{...o,ttl:minute,stale:0}),s.get(NWS,info.forecastGridData,o).catch(()=>null)])
     const g=raw?.properties?.windGust,gusts=g?.uom==='wmoUnit:km_h-1'?g.values.filter(v=>{const [from,span]=v.validTime.split('/'),t=Date.parse(from),h=+(span.match(/T(\d+)H/)?.[1]??0)+24*+(span.match(/P(\d+)D/)?.[1]??0);return t<end&&t+h*hour>start}).map(v=>v.value).filter(Number.isFinite):[]
     return {gust:gusts.length?Math.max(...gusts):null,alerts:alerts.features.map(f=>f.properties).filter(a=>a.status==='Actual'&&(!a.onset||Date.parse(a.onset)<end)).map(a=>({event:a.event,severity:a.severity,headline:a.headline,starts:a.onset,ends:a.ends??a.expires,storm_related:stormy.test(a.event)}))}
-  }}]:[])])
+  }}]:[])],{patience:usa(p)?12000:4000})
   const model=answers.find(a=>a.source===MET)?.value,us=answers.find(a=>a.source===NWS)?.value
   // Without the official feed, a US answer could miss a warning, so it must not look complete.
   const officialMissing=p.country==='US'&&!us
