@@ -223,7 +223,7 @@ const label=code=>code?.replace(/_(day|night|polartwilight)$/,'').replace('light
 const place={type:'string',required:true,minLength:2,maxLength:120,description:'City, "City, Country", or latitude,longitude'}
 export const weather={
   slug:'weather',name:'Weather and storm risk',summary:'Current temperature from nearby stations checked against a model, forecasts for up to 10 days, and storm risk with official US alerts.',
-  missions:['resources-agriculture','commodities','autonomous-systems','mining-power','conflict-intelligence'],
+  missions:[],
   sources:[{name:MET,license:'CC BY 4.0',terms:'https://api.met.no/doc/License'},{name:AWC,license:'US public domain',terms:'https://aviationweather.gov/data/api/'},{name:NWS,license:'US public domain',terms:'https://www.weather.gov/disclaimer'},{name:'GeoNames',license:'CC BY 4.0',terms:'https://www.geonames.org/about.html'}],
   limitations:['Not for safety-critical decisions. Follow official warnings.','Official storm alerts are read for US places only.','Station readings are taken at airports, which can differ from a city centre.'],
   intents:{

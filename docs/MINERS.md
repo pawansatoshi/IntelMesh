@@ -37,17 +37,17 @@ The interface is in `GET /v1/miners`. Each file in [docs/miners](miners) holds o
 
 | Mission | Covered by | Gap left open |
 |---|---|---|
-| 01 Exchange | supply, wallet | Wash trading and bot detection need private trade data |
+| 01 Exchange | supply | Wash trading and bot detection need private trade data |
 | 02 Stablecoin | fx | Reserve attestations have no free, reusable feed |
 | 03 Institutional Markets | registry, macro, fx | Sanctions screening |
 | 04 Legal | registry, filings | Contract review needs legal judgment |
 | 05 Conflict Intelligence | macro | Media forensics and vessel tracking need paid feeds |
-| 06 Resources & Agriculture | power, weather | Satellite imagery analysis |
+| 06 Resources & Agriculture | power, observed | Satellite imagery analysis |
 | 07 Consumer Platform | none | Shop prices and stock need retailer feeds |
-| 08 Commodities | fx, macro, weather | Port and vessel data are paid |
+| 08 Commodities | fx, macro, observed | Port and vessel data are paid |
 | 09 Personal Agent | fx | General question answering needs a paid model |
 | 10 Model Economy | triage | Code review needs a paid model |
-| 11 Autonomous Systems | power, weather | Sensor feeds belong to customers |
+| 11 Autonomous Systems | power, observed | Sensor feeds belong to customers |
 | 12 Mining & Power | power, hashprice, macro | Data centre telemetry belongs to customers |
 | 13 Asset Management | registry, filings, macro | Stock and crypto prices restrict sharing |
 | 14 Web3 Native & DeFi | triage | Contract audits are a separate workstream |
@@ -56,7 +56,7 @@ The interface is in `GET /v1/miners`. Each file in [docs/miners](miners) holds o
 | 17 Healthcare & Life Sciences | papers | Clinical advice is out of scope |
 | 18 Science & Engineering | papers, power | Code generation needs a paid model |
 
-Weather intents are not on the official core list for missions 06, 08 and 11, which name WEATHER_FORECAST_VERIFY. They are listed because the need is the same.
+The map links no mission to CVE lookup, wallet balance, DNS records, currency conversion, current weather, weather forecasts or storm alerts. The cve, wallet, dns and weather miners are valid entries, but they add no mission coverage. The fx miner counts only for its FX_NOW question types.
 
 ## Built, then dropped
 

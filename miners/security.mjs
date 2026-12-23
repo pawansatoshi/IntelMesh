@@ -65,7 +65,7 @@ function single(text){
 const param={type:'string',required:true,maxLength:1000}
 export const cve={
   slug:'cve',name:'CVE severity',summary:'CVSS score, severity and references for one CVE, compared across NVD and the CVE Program.',
-  missions:['web3-defi','model-economy'],sources,
+  missions:[],sources,
   limitations:['This product uses data from the NVD API but is not endorsed or certified by the NVD.','New CVEs may not have a score yet.'],
   intents:{CVE_LOOKUP_CVSS:{params:{cve_id:{...param,description:'One CVE identifier, for example CVE-2021-44228'}},
     answer:['cve_id','cvss_score','severity','description','published','references'],example:{cve_id:'CVE-2021-44228'}}},
