@@ -58,6 +58,12 @@ const cases=[
   ['supply',{token:'UNI'},r=>r.total_supply===1e9],
   ['supply',{token:'USDC on base'},r=>r.token==='USDC'&&r.total_supply>1e8],
   ['supply',{token:'0x000000000000000000000000000000000000dEaD on ethereum'},{error:404}],
+  ['wallet',{address:'vitalik.eth',chain:'ethereum'},r=>r.address==='0xd8da6bf26964af9d7eed9e03e53415d37aa96045'&&r.token_symbol==='ETH'&&r.balance>0],
+  ['wallet',{address:'0x00000000219ab540356cBB839Cbe05303d7705Fa',chain:'ethereum'},r=>r.balance>3e7&&r.balance<1.3e8],
+  ['wallet',{address:'0x4200000000000000000000000000000000000006',chain:'base'},r=>r.balance>1000&&r.token_symbol==='ETH'],
+  ['wallet',{address:'0xBA12222222228d8Ba445958a75a0704d566BF2C8',chain:'ethereum',token:'USDC'},r=>r.token_symbol==='USDC'&&r.balance>=0],
+  ['wallet',{address:'zzqxv-blorptang-wuggletron.eth',chain:'ethereum'},{error:404}],
+  ['wallet',{address:'vitalik.eth',chain:'solana'},{error:400}],
   ['filings',{entity:'TSLA',period:'365 days',form:'10-Q'},r=>r.filing_count>=2&&r.filings.every(f=>/^10-Q/.test(f.form))],
   ['airport',{route_or_flight:'JFK-LAX'},r=>typeof r.disrupted==='boolean'&&r.airports.length===2],
   ['airport',{route_or_flight:'UA328'},{error:400}]

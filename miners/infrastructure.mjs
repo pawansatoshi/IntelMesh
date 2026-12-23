@@ -1,5 +1,6 @@
 import {inflateRawSync} from 'node:zlib'
-import {expect,invalid,missing} from './kernel.mjs'
+import {expect,invalid,missing,unavailable} from './kernel.mjs'
+import {namehash} from './keccak.mjs'
 import {dollarRate} from './money.mjs'
 const minute=60000,hour=3600000
 
@@ -146,6 +147,29 @@ function decodeText(hex){
   const n=Number(BigInt('0x'+b.subarray(32,64).toString('hex')))
   return b.subarray(64,64+Math.min(n,64)).toString()
 }
+// The chain a text names, or Ethereum when it names none.
+function chainIn(text){
+  const chain=[...Object.keys(chains),'solana','bsc','bnb','avalanche','tron','bitcoin'].find(c=>new RegExp('\\b'+c+'\\b','i').test(text))??'ethereum'
+  if(!chains[chain])throw invalid('Supported chains: '+Object.keys(chains).join(', '))
+  return chain
+}
+// The newest block that both providers call final, and a reader for each provider that is on the right chain.
+async function finalized(s,chain){
+  const [a,b,id]=chains[chain]
+  const nodes=[a,b].map((host,i)=>({source:rpcNames[i],call:async(method,params,ttl)=>{
+    const r=await s.get(rpcNames[i],'https://'+host,{body:{jsonrpc:'2.0',id:1,method,params},ttl,gap:60,license:'Public blockchain facts'})
+    return expect(!r.error&&r.result,'Node returned an error')
+  }}))
+  const heads=await s.consult(nodes.map(n=>({source:n.source,read:async()=>{
+    const [net,head]=await Promise.all([n.call('eth_chainId',[],24*hour),n.call('eth_getBlockByNumber',['finalized',false],10000)])
+    expect(Number(net)===id,'Wrong chain')
+    return {n,number:Number(head.number),time:Number(head.timestamp)}
+  }})))
+  if(!heads.answers.length)throw heads.failures[0].error
+  const oldest=heads.answers.map(h=>h.value).reduce((x,y)=>y.number<x.number?y:x)
+  return {block:oldest.number,time:oldest.time,tag:'0x'+oldest.number.toString(16),nodes:heads.answers.map(h=>h.value.n)}
+}
+const decimal=(raw,places)=>{const d=String(raw).padStart(places+1,'0');return places?d.slice(0,-places)+'.'+d.slice(-places):d}
 export const supply={
   slug:'supply',name:'Token total supply',summary:'A token’s total supply read from its contract at one finalized block by two node providers.',
   missions:['exchange'],sources:[{name:rpcNames[0],terms:'https://www.publicnode.com/terms-of-service'},{name:rpcNames[1],terms:'https://drpc.org/terms'}],
@@ -153,28 +177,16 @@ export const supply={
   intents:{TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL:{params:{token:{type:'string',required:true,minLength:2,maxLength:120,description:'Token symbol or contract address, with its chain. For example "USDC on base". The chain defaults to Ethereum.'}},
     answer:['total_supply'],example:{token:'USDC on ethereum'}}},
   async run(s,q){
-    const text=q.token.toLowerCase(),named=[...Object.keys(chains),'solana','bsc','bnb','avalanche','tron'].find(c=>new RegExp('\\b'+c+'\\b').test(text)),chain=named??'ethereum'
-    if(!chains[chain])throw invalid('Supported chains: '+Object.keys(chains).join(', '))
+    const chain=chainIn(q.token)
     let address=q.token.match(/0x[0-9a-fA-F]{40}\b/)?.[0],symbol=null
     if(!address){
       symbol=q.token.toUpperCase().match(/[A-Z0-9]+/g)?.find(w=>tokens[chain][w])
       if(!symbol)throw missing('Unknown symbol on '+chain+'. Send the contract address.')
       address=tokens[chain][symbol]
     }
-    const [a,b,id]=chains[chain]
-    const nodes=[a,b].map((host,i)=>({source:rpcNames[i],call:async(method,params,ttl)=>{
-      const r=await s.get(rpcNames[i],'https://'+host,{body:{jsonrpc:'2.0',id:1,method,params},ttl,gap:60,license:'Public blockchain facts'})
-      return expect(!r.error&&r.result,'Node returned an error')
-    }}))
-    const heads=await s.consult(nodes.map(n=>({source:n.source,read:async()=>{
-      const [net,head]=await Promise.all([n.call('eth_chainId',[],24*hour),n.call('eth_getBlockByNumber',['finalized',false],10000)])
-      expect(Number(net)===id,'Wrong chain')
-      return {n,number:Number(head.number)}
-    }})))
-    if(!heads.answers.length)throw heads.failures[0].error
-    const block=Math.min(...heads.answers.map(h=>h.value.number)),tag='0x'+block.toString(16)
-    const reads=await s.consult(heads.answers.map(h=>({source:h.source,read:async()=>{
-      const call=data=>h.value.n.call('eth_call',[{to:address,data},tag],24*hour)
+    const {block,tag,nodes}=await finalized(s,chain)
+    const reads=await s.consult(nodes.map(n=>({source:n.source,read:async()=>{
+      const call=data=>n.call('eth_call',[{to:address,data},tag],24*hour)
       const [raw,dec,sym]=await Promise.all([call('0x18160ddd'),call('0x313ce567'),call('0x95d89b41')])
       if(raw==='0x'||dec==='0x')throw missing('That address is not a token contract on '+chain)
       return {raw:BigInt(raw).toString(),decimals:Number(dec),symbol:decodeText(sym)}
@@ -183,9 +195,66 @@ export const supply={
     const first=reads.answers[0].value
     expect(first.decimals<=36)
     if(symbol)expect(first.symbol.toUpperCase()===symbol||(symbol==='USDT'&&/USD.?T/i.test(first.symbol)),'Contract symbol does not match')
-    const digits=first.raw.padStart(first.decimals+1,'0'),exact=first.decimals?digits.slice(0,-first.decimals)+'.'+digits.slice(-first.decimals):digits
+    const exact=decimal(first.raw,first.decimals)
     const checks=reads.answers.map(r=>({source:r.source,value:r.value.raw,agrees:r.value.raw===first.raw&&r.value.decimals===first.decimals}))
     return {result:{total_supply:Number(exact),total_supply_exact:exact,token:first.symbol,address,chain,block,decimals:first.decimals},
       verification:{status:checks.length<2?'single_source':checks.every(c=>c.agrees)?'corroborated':'conflict',method:'same contract call at one finalized block on two providers',checks}}
+  }
+}
+
+const native={ethereum:'ETH',base:'ETH',arbitrum:'ETH',optimism:'ETH',polygon:'POL'}
+const registryAddress='0x00000000000C2E074eC69A0dFb2997BA6C7d2e1e',nobody='0x'+'0'.repeat(40)
+// Both providers must resolve a name to the same address, because a wrong one would answer about someone else's wallet.
+async function resolveName(s,name){
+  const {tag,block,nodes}=await finalized(s,'ethereum'),node=namehash(name).slice(2)
+  const word=v=>{expect(/^0x[0-9a-f]{64}$/i.test(v),'Unexpected name record');return '0x'+v.slice(26).toLowerCase()}
+  const found=await s.consult(nodes.map(n=>({source:n.source,read:async()=>{
+    const resolver=word(await n.call('eth_call',[{to:registryAddress,data:'0x0178b8bf'+node},tag],24*hour))
+    if(resolver===nobody)return nobody
+    const raw=await n.call('eth_call',[{to:resolver,data:'0x3b3b57de'+node},tag],24*hour)
+    return raw==='0x'?nobody:word(raw)
+  }})),{quorum:2})
+  if(!found.answers.length)throw found.failures[0].error
+  const all=[...new Set(found.answers.map(a=>a.value))]
+  if(all.length>1)throw unavailable('The two providers resolve '+name+' differently, so no balance is given')
+  if(all[0]===nobody)throw missing('No address is set for '+name+' on Ethereum')
+  return {address:all[0],block,providers:found.answers.length}
+}
+export const wallet={
+  slug:'wallet',name:'Wallet balance',summary:'The coin or token balance of one address or ENS name, read at one finalized block by two node providers.',
+  missions:['exchange'],sources:supply.sources,
+  limitations:['The balance is as of the newest finalized block, which can be several minutes old.','One chain and one asset at a time. It does not list every token a wallet holds.','ENS names that depend on an off-chain lookup are not supported.'],
+  intents:{WALLET_BALANCE_CHECK_GENERAL:{params:{
+    address:{type:'string',required:true,minLength:4,maxLength:120,description:'Wallet address (0x and 40 hex digits) or ENS name such as vitalik.eth.'},
+    chain:{type:'string',required:true,minLength:2,maxLength:40,description:'One of: '+Object.keys(chains).join(', ')+'.'},
+    token:{type:'string',maxLength:120,description:'Token symbol or contract address. Leave empty for the chain’s own coin.'}},
+    answer:['address','chain','balance','token_symbol'],example:{address:'vitalik.eth',chain:'ethereum'}}},
+  async run(s,q){
+    const chain=q.chain.trim().toLowerCase().replace(/^(eth|mainnet|ethereum mainnet)$/,'ethereum').replace(/ (mainnet|one)$/,'')
+    if(!Object.hasOwn(chains,chain))throw invalid('Supported chains: '+Object.keys(chains).join(', '))
+    const given=q.address.trim(),named=!/^0x/i.test(given)
+    if(!named&&!/^0x[0-9a-f]{40}$/i.test(given))throw invalid('An address is 0x followed by 40 hex digits')
+    if(named&&!/^(?:[a-z0-9_-]{1,63}\.)+[a-z]{2,20}$/i.test(given))throw invalid('Send a 0x address or an ENS name such as vitalik.eth')
+    const symbol=q.token?.trim().toUpperCase(),coin=!symbol||symbol===native[chain]
+    const token=coin?null:/^0x[0-9a-f]{40}$/i.test(symbol)?q.token.trim():Object.hasOwn(tokens[chain],symbol)?tokens[chain][symbol]:null
+    if(!coin&&!token)throw missing('Unknown token on '+chain+'. Send its contract address.')
+    const name=named?await resolveName(s,given.toLowerCase()):null,address=name?.address??given.toLowerCase()
+    const {block,time,tag,nodes}=await finalized(s,chain)
+    const reads=await s.consult(nodes.map(n=>({source:n.source,read:async()=>{
+      if(coin)return {raw:BigInt(await n.call('eth_getBalance',[address,tag],24*hour)).toString(),decimals:18,symbol:native[chain]}
+      const call=data=>n.call('eth_call',[{to:token,data},tag],24*hour)
+      const [raw,dec,sym]=await Promise.all([call('0x70a08231'+address.slice(2).padStart(64,'0')),call('0x313ce567'),call('0x95d89b41')])
+      if(raw==='0x'||dec==='0x')throw missing('That address is not a token contract on '+chain)
+      return {raw:BigInt(raw).toString(),decimals:Number(dec),symbol:decodeText(sym)}
+    }})),{quorum:2})
+    if(!reads.answers.length)throw reads.failures[0].error
+    const first=reads.answers[0].value
+    expect(first.decimals<=36)
+    if(token&&!/^0X/.test(symbol))expect(first.symbol.toUpperCase()===symbol||(symbol==='USDT'&&/USD.?T/i.test(first.symbol)),'Contract symbol does not match')
+    const checks=reads.answers.map(r=>({check:'balance at block '+block,source:r.source,value:r.value.raw,agrees:r.value.raw===first.raw&&r.value.decimals===first.decimals}))
+    if(name)checks.push({check:given+' resolves to one address',value:address,agrees:name.providers>1})
+    const exact=decimal(first.raw,first.decimals)
+    return {result:{address,chain,balance:Number(exact),token_symbol:first.symbol,balance_exact:exact,...(name?{name:given.toLowerCase()}:{}),...(token?{token_address:token}:{}),block,block_time:new Date(time*1000).toISOString()},
+      verification:{status:reads.answers.length<2||(name&&name.providers<2)?'single_source':checks.every(c=>c.agrees)?'corroborated':'conflict',method:'same read at one finalized block on two providers',checks}}
   }
 }

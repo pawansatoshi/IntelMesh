@@ -7,6 +7,7 @@ import {service,miners,route,describe} from '../../miners/index.mjs'
 import {readQuery,findPlace} from '../../miners/science.mjs'
 import {countryCode,companyWords,nameScore} from '../../miners/text.mjs'
 import {unzip,readStatus} from '../../miners/infrastructure.mjs'
+import {keccak256,namehash} from '../../miners/keccak.mjs'
 const T=Date.parse('2026-12-23T12:00:00Z')
 const json=(v,status=200,headers={})=>new Response(typeof v==='string'?v:JSON.stringify(v),{status,headers})
 // A fake network. Each entry is [substring, reply or function]. Unlisted hosts fail like a dead host.
@@ -169,6 +170,26 @@ test('supply needs both nodes to agree and checks the symbol',async()=>{
   const go=(a,b)=>service(network([['publicnode',node(a)],['drpc',node(b)]]).options).run('supply',{token:'UNI'}),one=10n**27n
   const r=await go(one,one);assert.equal(r.result.total_supply,1e9);assert.equal(r.verification.status,'corroborated');assert.equal((await go(one,one+1n)).verification.status,'conflict')
 })
+test('keccak and name hashes match the published vectors',()=>{
+  const hex=t=>keccak256(Buffer.from(t)).toString('hex')
+  assert.equal(hex(''),'c5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470');assert.equal(hex('abc'),'4e03657aea45a94fc7d47ba826c8d667c0d1e6e33a64a036ec44f58fa12d6c45')
+  assert.equal(hex('transfer(address,uint256)').slice(0,8),'a9059cbb')
+  assert.equal(namehash('eth'),'0x93cdeb708b7545dc668eb9280176169d1c33cfd8ed6f04690a0bcc88a93fc4ae');assert.equal(namehash('foo.eth'),'0xde9b09fd7c5f901e23a3f19fecc54828e9c848539801e86591bd9801b019f84f')
+})
+test('wallet balance needs both nodes, resolves names and never answers about a disputed address',async()=>{
+  const word=n=>'0x'+BigInt(n).toString(16).padStart(64,'0'),who='0x'+'ab'.repeat(20)
+  const node=({balance=1500000000000000000n,owner=who,resolver='0x'+'cd'.repeat(20)}={})=>init=>{
+    const {method,params}=JSON.parse(init.body),data=params[0]?.data
+    return {result:method==='eth_chainId'?'0x1':method==='eth_getBlockByNumber'?{number:'0x10',timestamp:'0x6769a000'}:method==='eth_getBalance'?'0x'+balance.toString(16):data.startsWith('0x0178b8bf')?word(resolver):word(owner)}
+  }
+  const go=(a,b,input)=>service(network([['publicnode',node(a)],...(b?[['drpc',node(b)]]:[])]).options).run('wallet',{address:'foo.eth',chain:'Ethereum',...input})
+  const r=await go({},{});assert.equal(r.result.balance,1.5);assert.equal(r.result.address,who);assert.equal(r.result.token_symbol,'ETH');assert.equal(r.verification.status,'corroborated')
+  assert.equal((await go({},{balance:1n})).verification.status,'conflict');assert.equal((await go({},null)).verification.status,'single_source')
+  await assert.rejects(go({},{owner:'0x'+'11'.repeat(20)}),/differently/);await assert.rejects(go({resolver:'0x0'},{resolver:'0x0'}),e=>e.status===404)
+  for(const input of [{address:'0x123'},{address:'vitalik'},{chain:'solana'},{chain:'constructor'}])await assert.rejects(go({},{},input),e=>e.status===400,JSON.stringify(input))
+  assert.deepEqual(route('How much USDC does vitalik.eth hold on base?').input,{address:'vitalik.eth',chain:'base',token:'USDC'})
+  assert.equal(route('How many holders does USDC have on ethereum?').routed,false)
+})
 test('storm risk follows the published thresholds and official alerts',async()=>{
   const met=(wind,mm)=>({properties:{meta:{units:{air_temperature:'celsius'}},timeseries:Array.from({length:30},(_,h)=>({time:new Date(T+h*3600000).toISOString(),data:{instant:{details:{air_temperature:5,wind_speed:wind}},next_1_hours:{summary:{symbol_code:'rain'},details:{precipitation_amount:mm}}}}))}})
   const go=(location,...extra)=>service(network(extra).options).handle(new Request('http://x/v1/STORM_ALERT_GENERAL?location='+encodeURIComponent(location))).then(r=>r.json())
@@ -198,7 +219,7 @@ test('every example passes its own checks, and the catalogue is complete',()=>{
     const d=describe(m);assert.ok(d.sources.every(s=>s.terms.startsWith('https://')&&s.name));assert.ok(m.limitations.length&&m.missions.length)
     for(const i of d.intents){assert.ok(!seen.has(i.intent));seen.add(i.intent);assert.ok(i.params.filter(p=>p.required).every(p=>p.name in i.example));assert.ok(Object.keys(i.example).every(k=>i.params.some(p=>p.name===k)))}
   }
-  assert.equal(seen.size,18)
+  assert.equal(seen.size,19)
 })
 test('bad inputs are refused as the caller\'s mistake, never a server error',async()=>{
   const net=network([]),app=service(net.options)
@@ -224,12 +245,12 @@ test('routes plain questions and abstains when unsure',()=>{
 test('miner files use only keys the Telegraph schema allows',async()=>{
   const {manifest,bundles,yaml}=await import('../../miners/manifest.mjs'),all=[]
   for(const slug of Object.keys(bundles)){
-    const m=manifest(slug,'https://miners.example.com');all.push(...m.semantics.supported_intents);assert.equal(m.semantics.supported_intents.length,9)
+    const m=manifest(slug,'https://miners.example.com');all.push(...m.semantics.supported_intents);assert.ok(m.semantics.supported_intents.length<=9)
     for(const e of m.endpoints){assert.deepEqual(Object.keys(e),['path','external_path','method','description','intents','params']);for(const p of Object.values(e.params.query).flat())assert.ok(['string','integer','number','boolean'].includes(p.type)&&p.description)}
     for(const [intent,x] of Object.entries(m.intent_mapping)){const e=m.endpoints.find(e=>e.path===x.endpoint);assert.ok(e.intents.includes(intent));const names=Object.values(e.params.query).flat().map(p=>p.name);assert.ok(Object.keys(x.input).every(k=>names.includes(k)))}
     assert.ok(yaml(m).startsWith('version: "1"\nkind: "miner"\nslug: '))
   }
-  assert.equal(new Set(all).size,18);assert.throws(()=>manifest('intelmesh-records','http://x'))
+  assert.equal(new Set(all).size,19);assert.throws(()=>manifest('intelmesh-records','http://x'))
 })
 test('an intent name works as an endpoint',async()=>{
   const app=service(network([['ecb.europa',json(ecb(1.1,1.5))]]).options),r=await app.handle(new Request('http://x/v1/FX_NOW_CAD')),b=await r.json()
