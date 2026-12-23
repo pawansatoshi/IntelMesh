@@ -23,6 +23,7 @@ function network(table){
   let now=T
   return {calls,options:{request,clock:()=>now,sleep:async ms=>{now+=ms}},advance:ms=>{now+=ms}}
 }
+const rpc=answer=>init=>JSON.parse(init.body).map(({id,method,params})=>({id,result:answer(method,params)}))
 const post=(app,slug,input)=>app.handle(new Request('http://x/v1/'+slug,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input)}))
 const ecb=(usd,cad,date='2026-12-23')=>`<gesmes:Envelope><Cube time='${date}'><Cube currency='USD' rate='${usd}'/><Cube currency='CAD' rate='${cad}'/></Cube></gesmes:Envelope>`
 const boc=(usd,eur,d='2026-12-22')=>({observations:[{d,FXUSDCAD:{v:String(usd)},FXEURCAD:{v:String(eur)}}]})
@@ -166,7 +167,7 @@ test('airport reads FAA programmes and ignores partial closures',()=>{
 })
 test('supply needs both nodes to agree and checks the symbol',async()=>{
   const word=n=>'0x'+BigInt(n).toString(16).padStart(64,'0'),text='0x'+Buffer.from('UNI'.padEnd(32,'\0')).toString('hex')
-  const node=total=>init=>{const {method,params}=JSON.parse(init.body);return {result:method==='eth_chainId'?'0x1':method==='eth_getBlockByNumber'?{number:'0x10'}:params[0].data==='0x18160ddd'?word(total):params[0].data==='0x313ce567'?word(18):text}}
+  const node=total=>rpc((method,params)=>method==='eth_chainId'?'0x1':method==='eth_getBlockByNumber'?{number:'0x10'}:params[0].data==='0x18160ddd'?word(total):params[0].data==='0x313ce567'?word(18):text)
   const go=(a,b)=>service(network([['publicnode',node(a)],['drpc',node(b)]]).options).run('supply',{token:'UNI'}),one=10n**27n
   const r=await go(one,one);assert.equal(r.result.total_supply,1e9);assert.equal(r.verification.status,'corroborated');assert.equal((await go(one,one+1n)).verification.status,'conflict')
 })
@@ -178,10 +179,10 @@ test('keccak and name hashes match the published vectors',()=>{
 })
 test('wallet balance needs both nodes, resolves names and never answers about a disputed address',async()=>{
   const word=n=>'0x'+BigInt(n).toString(16).padStart(64,'0'),who='0x'+'ab'.repeat(20)
-  const node=({balance=1500000000000000000n,owner=who,resolver='0x'+'cd'.repeat(20)}={})=>init=>{
-    const {method,params}=JSON.parse(init.body),data=params[0]?.data
-    return {result:method==='eth_chainId'?'0x1':method==='eth_getBlockByNumber'?{number:'0x10',timestamp:'0x6769a000'}:method==='eth_getBalance'?'0x'+balance.toString(16):data.startsWith('0x0178b8bf')?word(resolver):word(owner)}
-  }
+  const node=({balance=1500000000000000000n,owner=who,resolver='0x'+'cd'.repeat(20)}={})=>rpc((method,params)=>{
+    const data=params[0]?.data
+    return method==='eth_chainId'?'0x1':method==='eth_getBlockByNumber'?{number:'0x10',timestamp:'0x6769a000'}:method==='eth_getBalance'?'0x'+balance.toString(16):data.startsWith('0x0178b8bf')?word(resolver):word(owner)
+  })
   const go=(a,b,input)=>service(network([['publicnode',node(a)],...(b?[['drpc',node(b)]]:[])]).options).run('wallet',{address:'foo.eth',chain:'Ethereum',...input})
   const r=await go({},{});assert.equal(r.result.balance,1.5);assert.equal(r.result.address,who);assert.equal(r.result.token_symbol,'ETH');assert.equal(r.verification.status,'corroborated')
   assert.equal((await go({},{balance:1n})).verification.status,'conflict');assert.equal((await go({},null)).verification.status,'single_source')

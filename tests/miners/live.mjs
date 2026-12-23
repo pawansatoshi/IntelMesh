@@ -93,7 +93,7 @@ async function work([miner,input,expected]){
   try{pass=typeof expected==='function'?status===200&&!!expected(body.result):status===expected.error}catch{}
   results.push({miner,input,expected:typeof expected==='function'?expected.toString().slice(3):'HTTP '+expected.error,pass,status,ms,intent:body.intent,
     result:body.result,verification:body.verification,error:body.error,provenance:body.provenance})
-  console.log(pass?'PASS':'FAIL',miner,JSON.stringify(input),status,ms+'ms',body.verification?.status??body.error?.message??'',pass?'':JSON.stringify(body.result??body.provenance).slice(0,900))
+  console.log(pass?'PASS':'FAIL',miner,JSON.stringify(input),status,ms+'ms',body.verification?.status??body.error?.message??'',pass?'':String(JSON.stringify(body.result??body.provenance??body.error)).slice(0,900))
 }
 const groups=Map.groupBy(cases,c=>c[0])
 await Promise.all([...groups.values()].map(async group=>{for(const c of group)await work(c)}))

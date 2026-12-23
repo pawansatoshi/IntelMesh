@@ -25,8 +25,8 @@ The interface is in `GET /v1/miners`. Each file in [docs/miners](miners) holds o
 | fx | FX_NOW_EUR, FX_NOW_CAD, FX_NOW_SEK, CURRENCY_EXCHANGE_CONVERT | ECB, Bank of Canada, Norges Bank | Invoicing and accounting rates |
 | power | GRID_POWER_PRICE_GENERAL | California ISO, SMARD, Energy-Charts | Scheduling mining, charging and compute |
 | hashprice | MINING_HASHPRICE_VERIFY_GENERAL | mempool.space, Blockstream | Mining revenue at any block |
-| supply | TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL | PublicNode, dRPC | Supply at one finalized block |
-| wallet | WALLET_BALANCE_CHECK_GENERAL | PublicNode, dRPC | One address or ENS name, read at one finalized block |
+| supply | TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL | PublicNode, dRPC and one spare per chain | Supply at one finalized block |
+| wallet | WALLET_BALANCE_CHECK_GENERAL | PublicNode, dRPC and one spare per chain | One address or ENS name, read at one finalized block |
 | observed | WEATHER_FORECAST_VERIFY_GENERAL | NOAA station reports, NASA POWER | Whether a past forecast held |
 | airport | TRAVEL_DISRUPTION_GENERAL | FAA | Travel and delivery replanning |
 
