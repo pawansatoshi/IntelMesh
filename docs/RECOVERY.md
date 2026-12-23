@@ -1,0 +1,56 @@
+# Backup and recovery
+
+GitHub is the source of truth for code. The copies below are for losing the repository, a branch or this workspace.
+
+## What runs without anyone present
+
+| What | Where | How often | Covers | Checked |
+|---|---|---|---|---|
+| Restore-tested backup and ranking check | [`background.yml`](../.github/workflows/background.yml) in GitHub Actions | On a push that changes it. Every 6 hours from `main` | Every branch and tag, kept 30 days. Telegraph ranking, kept 90 days | [First run](https://github.com/pawansatoshi/IntelMesh/actions/runs/51405310086) passed: 9 branches restored identically. The schedule was added to `main` on 23 December. Its first scheduled run is not confirmed yet |
+| Copy to Google Drive | Scheduled task in the Claude project | Daily at 12:13 AM IST until 2 January 2027 | Every branch and tag | See the dated files in the Drive folder `Backups` |
+| AXIOM repository backup | Owner's Google Apps Script | Daily, only when changed | `main` only | Copy of commit `a8811d1` is intact. A test asking for the working branch still returned `main` |
+
+GitHub runs schedules only from the default branch. `main` holds three documents, this workflow and none of the current work, so until the working branch reaches `main`, AXIOM's copy cannot restore the project.
+
+AXIOM shares 90 minutes a day with other projects, so IntelMesh adds no schedule there. It cannot run this code.
+
+## What no backup holds
+
+- **Unpushed work.** Push often.
+- **Secrets**, such as `TELEGRAPH_API_KEY`. Create a new key and save it again under the same name in the repository's Actions secrets. `backup.sh` stops if it finds a key-shaped value anywhere in the history.
+- **Private evaluation rows.** They are kept out of GitHub and out of these backups on purpose. They live only in the project's private files.
+- **Pull request text, issues and run logs.** They exist only on GitHub.
+
+## Restore
+
+1. Download the newest `.bundle`, `.refs` and `.sha256` with the same name from the Drive folder `Backups`, or the `intelmesh-backup` artifact from a [background run](https://github.com/pawansatoshi/IntelMesh/actions/workflows/background.yml), into one folder.
+2. With this repository's script:
+
+   ```sh
+   scripts/backup.sh restore IntelMesh-<time>.bundle restored
+   ```
+
+   It checks the SHA-256, the history and every branch, then opens `feat/science-workbench`.
+
+   With only git:
+
+   ```sh
+   sha256sum -c IntelMesh-<time>.sha256
+   git clone -b feat/science-workbench IntelMesh-<time>.bundle restored
+   ```
+3. Test it: `cd restored && node tests/check.mjs`, then `cd packages/telegraph && npm ci --ignore-scripts && npm test`. Node 24 is needed.
+4. To refill an empty GitHub repository, from `restored`: `git push <repository address> --all && git push <repository address> --tags`. A `git clone` restore has only one local branch, so use the script's restore for this step.
+5. Add the secrets again, and turn Actions on.
+
+To undo one bad change on a branch, revert the commit on GitHub instead of restoring.
+
+## Make a backup by hand
+
+```sh
+git fetch origin '+refs/heads/*:refs/remotes/origin/*' --prune --tags
+scripts/backup.sh create ~/backup
+```
+
+## Resume the work
+
+Read the newest checkpoint in this folder first. It lists each workstream's branch, state and pending tasks.
