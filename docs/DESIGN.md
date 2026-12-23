@@ -61,6 +61,8 @@ No third-party code runs on the site. The font is the only third-party file ([li
 
 ## Measurements
 
+### Local server
+
 23 December 2026, on one cloud machine against the local server, one run per page. Timings are lab results, not field data. INP needs real visitors, so only a typing delay is given.
 
 | | Before the redesign | Now |
@@ -82,6 +84,15 @@ Low-end phone profile (`tests/perf.py`): 360 × 800 at 2x, processor slowed six 
 The slowest response while typing on Ask was 128 ms.
 
 Slow 3G here means two seconds of delay on every request, so it is dominated by round trips. Files are requested together to keep that to two or three. The check fails above 90 KB for a page or 0.1 layout shift.
+
+### Public address
+
+23 December 2026, 23:24 UTC, `https://intelmesh.pawansatoshi.workers.dev` at commit `c0291de`, from GitHub Actions ([run](https://github.com/pawansatoshi/IntelMesh/actions/runs/51462780304)), one run per page.
+
+- Lighthouse on Ask, Live, Network and Evidence: performance 99 on phone and 99 to 100 on desktop. Accessibility, best practices and SEO 100 everywhere.
+- Phone, tablet and desktop layouts passed. A live currency question was answered by three agreeing central banks on each.
+- 15 of 16 miners answered their example. `filings` did not, because the SEC returned HTTP 403.
+- The size check failed. The reference file arrived uncompressed, so Ask weighed 142 KB and Evidence 145 KB. `web/_headers` now gives it a type Cloudflare compresses. This has to be measured again after the next release.
 
 ## Lessons
 

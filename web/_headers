@@ -3,3 +3,7 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
   Cache-Control: no-cache
+
+# Cloudflare compresses text/plain but not the .jsonl type.
+/references.jsonl
+  Content-Type: text/plain; charset=utf-8

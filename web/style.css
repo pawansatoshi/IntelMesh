@@ -138,6 +138,8 @@ circle.one{fill:var(--one)}circle.two{fill:var(--two)}
 .found a{display:block;font-weight:550}
 .found span{color:var(--muted);font-size:.875rem;overflow-wrap:anywhere}
 .loading :is(footer,.legend,.inspect,#readiness){display:none}
+/* Until the script fills the first page, nothing below it may show and then jump. */
+body:has(#directory:empty) :is(footer,#directory){visibility:hidden}
 .good{color:var(--good);font-weight:550}.bad{color:var(--bad);font-weight:550}.wait{color:var(--muted)}
 
 /* Agreement mark: the logo's two diamonds, overlapping, apart or alone */
