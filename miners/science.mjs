@@ -67,7 +67,8 @@ export const papers={
     const want=readQuery(q.query,s.now())
     if(!want.terms.length)throw invalid('Add a subject to search for')
     if(want.terms.length>16)want.terms=want.terms.slice(0,16)
-    const {answers,failures}=await s.consult(Object.entries(indexes).map(([source,read])=>({source,read:()=>read(s,want)})),{patience:4000,quorum:2})
+    const {answers,failures}=await s.consult(Object.entries(indexes).map(([source,read])=>({source,read:()=>read(s,want)})),// Only Crossref holds the DOI of most published versions. When a venue is named, a preprint is not the answer, so wait for it.
+      {patience:want.held?9000:4000,quorum:2})
     if(!answers.length)throw failures[0].error
     const merged=new Map()
     for(const {source,value} of answers)value.items.forEach((item,i)=>{
