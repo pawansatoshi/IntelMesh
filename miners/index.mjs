@@ -3,7 +3,7 @@ import {kernel,MinerError,invalid,missing} from './kernel.mjs'
 import {fx,macro} from './money.mjs'
 import {cve,triage} from './security.mjs'
 import {registry,vendor,filings} from './companies.mjs'
-import {papers,weather} from './science.mjs'
+import {findPlace,papers,weather} from './science.mjs'
 import {hashprice,power,airport,supply} from './infrastructure.mjs'
 export const version='1.0.0'
 export const miners=[papers,weather,cve,triage,registry,fx,macro,vendor,power,hashprice,supply,filings,airport]
@@ -42,13 +42,15 @@ function check(spec,input){
 // Several intents can share a miner. Pick by name, or by which inputs were sent.
 function choose(miner,intent,input){
   const all=Object.keys(miner.intents)
-  if(intent){
-    if(!miner.intents[intent])throw invalid(miner.slug+' does not serve '+String(intent).slice(0,60))
+  if(intent!==undefined){
+    if(typeof intent!=='string'||!Object.hasOwn(miner.intents,intent))throw invalid(miner.slug+' does not serve that intent. Expected: '+all.join(', '))
     return intent
   }
+  if(!input||typeof input!=='object')return all[0]
   if(miner===fx){
     if(input.from_currency||input.to_currency)return 'CURRENCY_EXCHANGE_CONVERT'
-    return 'FX_NOW_'+String(input.currency??'').toUpperCase() in miner.intents?'FX_NOW_'+input.currency.toUpperCase():'FX_NOW_EUR'
+    const named='FX_NOW_'+(typeof input.currency==='string'?input.currency.trim().toUpperCase():'')
+    return Object.hasOwn(miner.intents,named)?named:'FX_NOW_EUR'
   }
   if(miner===weather)return input.window_hours!==undefined?'WEATHER_FORECAST_GENERAL':'WEATHER_CHECK_TEMPERATURE'
   return all[0]
@@ -58,12 +60,37 @@ export const describe=m=>({slug:m.slug,name:m.name,summary:m.summary,missions:m.
 
 // Deterministic question routing. It abstains instead of guessing.
 const codes='EUR|USD|GBP|CAD|SEK|INR|JPY|CHF|AUD|NOK|DKK|CNY|NZD|SGD|HKD|ZAR|BRL|MXN|PLN|KRW|TRY'
+const named=[[/canadian dollars?/gi,'CAD'],[/australian dollars?/gi,'AUD'],[/new zealand dollars?/gi,'NZD'],[/singapore dollars?/gi,'SGD'],[/hong kong dollars?/gi,'HKD'],[/swiss francs?/gi,'CHF'],[/swedish kron(?:a|or)/gi,'SEK'],[/norwegian kron(?:e|er)/gi,'NOK'],[/danish kron(?:e|er)/gi,'DKK'],
+  [/mexican pesos?/gi,'MXN'],[/brazilian rea(?:l|is)/gi,'BRL'],[/korean won/gi,'KRW'],[/turkish liras?/gi,'TRY'],[/(?:south african )?rand\b/gi,'ZAR'],[/(?:polish )?zlot(?:y|ys|ych)\b/gi,'PLN'],[/(?:chinese )?(?:yuan|renminbi)/gi,'CNY'],[/(?:japanese )?yen\b/gi,'JPY'],[/euros?\b/gi,'EUR'],
+  [/(?:british )?pounds?(?: sterling)?\b/gi,'GBP'],[/(?:indian )rupees?\b/gi,'INR'],[/(?<!(?:pakistani|lankan|nepali|nepalese|mauritian) )rupees?\b/gi,'INR'],[/(?:US |american )dollars?\b/gi,'USD'],[/(?<!(?:taiwan|jamaican|fijian|bermudian|liberian|namibian|barbadian|bahamian) )dollars?\b/gi,'USD']]
+// Write amounts and currency names as codes: "$100 to rupees" becomes "100 USD to INR".
+function spellCodes(t){
+  let out=t.replace(/(?<=\d),(?=\d{3})/g,'').replace(/(?<![A-Za-z])([$€£₹¥])\s?(\d+(?:\.\d+)?)/g,(_,sign,n)=>n+' '+{'$':'USD','€':'EUR','£':'GBP','₹':'INR','¥':'JPY'}[sign])
+  for(const [pattern,code] of named)out=out.replace(new RegExp('(?<![\\p{L}])(?:'+pattern.source+')','giu'),code)
+  if(!/\d|\b(convert|exchange|rate)\b/i.test(out))return out
+  return out.replace(new RegExp('\\b('+codes+')\\b','gi'),c=>c==='try'?c:c.toUpperCase()).replace(/\b([A-Z]{3}) (to|in) try\b/,'$1 $2 TRY')
+}
+// A place written with a capital, or any words that are a listed place when typed without one.
+const after=String.raw`(?=\s+(?:right|now|today|tonight|tomorrow|over|in|for|on|this|next|currently)\b|[?.!]|$)`
+const placed=words=>new RegExp(String.raw`\b(?:${words})\s+([A-Z][\p{L}.' -]+?(?:,\s*[A-Z][\p{L}. ]+?)?)`+after,'u')
+const typed=words=>new RegExp(String.raw`\b(?:${words})\s+([\p{L}.' -]+?(?:,\s*[\p{L}. ]+?)?)`+after,'giu')
+function placeIn(t,words){
+  const exact=t.match(placed(words))?.[1]
+  if(exact)return exact
+  for(const [,name] of t.matchAll(typed(words)))try{findPlace(name);return name}catch{}
+}
 const rules=[
   ['cve and triage',t=>{const ids=[...new Set(t.match(/CVE-\d{4}-\d{4,}/gi)??[])];return ids.length&&(ids.length>1||/\b(rank|triage|priorit|patch first|exploit)/i.test(t)?['VULNERABILITY_TRIAGE_GENERAL',{cve_id:ids.join(', '),...(/internet[- ]facing|public[- ]facing/i.test(t)?{internet_facing:true}:{})}]:['CVE_LOOKUP_CVSS',{cve_id:ids[0]}])}],
   ['EU VAT number',t=>{const n=t.match(/\b(?:AT|BE|BG|CY|CZ|DE|DK|EE|EL|ES|FI|FR|HR|HU|IE|IT|LT|LU|LV|MT|NL|PL|PT|RO|SE|SI|SK|XI)[A-Z0-9]{8,12}\b/),v=t.match(/(?:vendor|supplier|company)\s+(.+?)(?:\s+(?:with|using|VAT|has|before|\()|,|\?|$)/i);return n&&/\d{5}/.test(n[0])&&v&&['VENDOR_VERIFY_GENERAL',{vendor:v[1].trim(),vat_number:n[0]}]}],
-  ['two currencies',t=>{const c=t.toUpperCase().match(new RegExp('\\b('+codes+')\\b','g')),pair=[...new Set(c??[])];if(pair.length!==2)return
-    const n=t.replace(/,(?=\d{3})/g,'').match(/\b\d+(?:\.\d+)?\b/);if(n)return ['CURRENCY_EXCHANGE_CONVERT',{from_currency:pair[0],to_currency:pair[1],amount:+n[0]}]
-    const other=pair.find(x=>x!=='USD');return pair.includes('USD')&&['EUR','CAD','SEK'].includes(other)?['FX_NOW_'+other,{currency:other}]:['CURRENCY_EXCHANGE_CONVERT',{from_currency:pair[0],to_currency:pair[1],amount:1}]}],
+  ['two currencies',t=>{
+    const text=spellCodes(t),pair=[...new Set(text.match(new RegExp('\\b('+codes+')\\b','g'))??[])]
+    if(pair.length!==2)return
+    // The amount belongs to the currency it touches: "how many EUR is 100 USD" converts from USD.
+    const n=text.match(new RegExp('(\\d+(?:\\.\\d+)?)\\s*('+codes+')\\b'))
+    if(n)return ['CURRENCY_EXCHANGE_CONVERT',{from_currency:n[2],to_currency:pair.find(c=>c!==n[2]),amount:+n[1]}]
+    // Codes such as TRY are also words, so without an amount the question has to be about exchange.
+    if(!/\b(convert|exchange|rates?|worth|forex|fx|currenc(y|ies))\b/i.test(t)&&!new RegExp('^\\W*('+codes+')\\W*(?:to|in|vs|per)?\\W*('+codes+')\\W*$').test(text))return
+    const other=pair[1];return pair[0]==='USD'&&['EUR','CAD','SEK'].includes(other)?['FX_NOW_'+other,{currency:other}]:['CURRENCY_EXCHANGE_CONVERT',{from_currency:pair[0],to_currency:other,amount:1}]}],
   ['hashprice',t=>/hash\s?price|(earn|revenue|pay).*(PH|TH)\/s|PH\/s.*(earn|revenue|pay)/i.test(t)&&['MINING_HASHPRICE_VERIFY_GENERAL',t.replace(/[,_]/g,'').match(/\b\d{5,7}\b/)?{block_height:+t.replace(/[,_]/g,'').match(/\b\d{5,7}\b/)[0]}:{}]],
   ['token supply',t=>{const a=t.match(/0x[0-9a-f]{40}/i)?.[0]??t.match(/\b(USDC|USDT|DAI|WETH|WBTC|LINK|UNI|AAVE|SHIB|PEPE)\b/i)?.[0],c=t.match(/\b(ethereum|base|arbitrum|optimism|polygon)\b/i)?.[0];return a&&/\bsupply\b/i.test(t)&&['TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL',{token:a+(c?' on '+c.toLowerCase():'')}]}],
   ['power price',t=>{const z=t.match(/\b(NP15|SP15|ZP26|DE-LU|germany|france|netherlands|belgium|austria|poland|hungary|slovenia|switzerland)\b/i)??t.match(/\b[A-Z0-9]+_[A-Z0-9_-]{3,}\b/);return z&&/power|electric|LMP|day-ahead|MWh/i.test(t)&&['GRID_POWER_PRICE_GENERAL',{node_or_zone:z[0],...(t.match(/\d{4}-\d\d-\d\dT\d\d(:\d\d)*Z?/)?{interval_start:t.match(/\d{4}-\d\d-\d\dT\d\d(:\d\d)*Z?/)[0]}:{})}]}],
@@ -71,8 +98,8 @@ const rules=[
   ['airport disruption',t=>{const a=t.match(/\b[A-Z]{3}\b/g)?.filter(c=>!['FAA','USA','NAS'].includes(c));return a?.length&&/delay|disrupt|ground stop|airport|cancel/i.test(t)&&['TRAVEL_DISRUPTION_GENERAL',{route_or_flight:a.slice(0,3).join('-')}]}],
   ['SEC filing',t=>{const f=t.match(/\b(10-K|10-Q|8-K|20-F|6-K|S-1|DEF 14A)\b/i),e=t.match(/\b(?:[Hh]as|[Dd]id|[Ff]or|[Bb]y|[Ff]rom)\s+([A-Z][\w.&' -]*?)(?=\s+(?:filed|file|submit\w*|its|in|on|with|since)\b|[?,]|$)/)?.[1];return f&&e&&['REGULATORY_FILING_MONITOR_GENERAL',{entity:e.replace(/'s.*$/,''),form:f[0].toUpperCase()}]}],
   ['papers',t=>/\b(papers?|studies|literature|journal articles|peer[- ]reviewed)\b/i.test(t)&&['ACADEMIC_SEARCH_GENERAL',{query:t.slice(0,300)}]],
-  ['storm risk',t=>{const p=t.match(/\b(?:in|for|at|near|hit|threaten\w*)\s+([A-Z][\p{L}.' -]+?(?:,\s*[A-Z][\p{L}. ]+?)?)(?=\s+(?:right|now|today|tomorrow|over|in|for|on|this|next|currently)\b|[?.!]|$)/u)?.[1];return p&&/\b(storm|hurricane|tornado|cyclone|typhoon|blizzard|high winds?|severe weather|gale)/i.test(t)&&['STORM_ALERT_GENERAL',{location:p}]}],
-  ['weather',t=>{const p=t.match(/\b(?:in|for|at)\s+([A-Z][\p{L}.' -]+?(?:,\s*[A-Z][\p{L}. ]+?)?)(?=\s+(?:right|now|today|tomorrow|over|in|for|on|this|next|currently)\b|[?.!]|$)/u)?.[1];if(!p||!/weather|temperature|forecast|rain|snow|hot|cold|warm|umbrella/i.test(t))return
+  ['storm risk',t=>{const p=placeIn(t,'in|for|at|near|hit|threaten\\w*');return p&&/\b(storm|hurricane|tornado|cyclone|typhoon|blizzard|high winds?|severe weather|gale)/i.test(t)&&['STORM_ALERT_GENERAL',{location:p}]}],
+  ['weather',t=>{const p=placeIn(t,'in|for|at');if(!p||!/weather|temperature|forecast|rain|snow|hot|cold|warm|umbrella/i.test(t))return
     const h=t.match(/(\d{1,3})\s*hours?/i),d=t.match(/(\d{1,2})\s*days?/i);return /forecast|will|tomorrow|next|over the/i.test(t)?['WEATHER_FORECAST_GENERAL',{location:p,window_hours:Math.min(240,h?+h[1]:d?+d[1]*24:/tomorrow/i.test(t)?48:24)}]:['WEATHER_CHECK_TEMPERATURE',{location:p}]}],
   ['company register',t=>{const c=t.match(/\b(?:company|register(?:ed)?|incorporat\w+|registration)\b.*?\b(?:of|for|is)\s+([A-Z0-9][\p{L}\p{N}.&' -]+?)(?=\s+(?:in|registered|active|still)\b|[?,]|$)/iu)?.[1],j=t.match(/\bin\s+([A-Z][\p{L} ]+?)[?.]?$/u)?.[1];return c&&['CORPORATE_REGISTRY_LOOKUP_GENERAL',{company:c,...(j?{jurisdiction:j}:{})}]}]
 ]
@@ -89,7 +116,7 @@ export function service(options={}){
   async function run(slug,input={},intent){
     const miner=bySlug.get(slug)??byIntent.get(slug)
     if(!miner)throw missing('No miner called '+String(slug).slice(0,40))
-    const chosen=choose(miner,intent??(byIntent.has(slug)?slug:undefined),input??{}),q=check(miner.intents[chosen].params,input),session=core.session(),began=clock()
+    const chosen=choose(miner,intent??(byIntent.has(slug)?slug:undefined),input),q=check(miner.intents[chosen].params,input),session=core.session(),began=clock()
     try{
       const {result,verification}=await miner.run(session,q,chosen)
       return {miner:miner.slug,intent:chosen,version,result,verification,provenance:session.close(),limitations:miner.limitations,served_at:new Date(clock()).toISOString(),ms:clock()-began}
@@ -126,7 +153,8 @@ export function service(options={}){
         return reply(200,{...plan,answer:await run(plan.miner,plan.input,plan.intent)})
       }
       const raw=request.method==='POST'?await body(request):Object.fromEntries(url.searchParams)
-      const {intent,...input}=raw&&typeof raw==='object'&&!Array.isArray(raw)?raw:{}
+      if(!raw||typeof raw!=='object'||Array.isArray(raw))throw invalid('Send the inputs as a JSON object')
+      const {intent,...input}=raw
       return reply(200,await run(name,input,intent))
     }catch(error){
       const e=error instanceof MinerError?error:new MinerError(500,'internal_error','The request could not be completed',{retryable:false})

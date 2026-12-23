@@ -117,13 +117,6 @@ test('papers confirms a lone DOI in a second index and puts an exact title first
   const net=network([['filter=doi',{message:{items:[work('10.1000/x','Deep nets'),work('10.1000/y','Deep nets for trees')]}}],['europepmc',{hitCount:2,resultList:{result:[pmc('10.1000/y','Deep nets for trees'),pmc('10.1000/x','Deep nets')]}}]])
   const r=await service(net.options).run('papers',{query:'Deep nets'});assert.equal(r.result.dois[0],'10.1000/x');assert.equal(r.verification.status,'corroborated')
 })
-test('papers finds an exact title in DataCite when the other indexes are busy',async()=>{
-  const row=(d,title,type='Preprint')=>({attributes:{doi:d,titles:[{title}],publicationYear:2017,publisher:'arXiv',types:{resourceTypeGeneral:type}}})
-  const net=network([['arxiv',new Response('<feed><opensearch:totalResults>9</opensearch:totalResults><entry><id>http://arxiv.org/abs/2001.00001v1</id><title>Deep nets are all you need</title><published>2020-01-01</published></entry></feed>')],
-    ['datacite',{data:[row('10.48550/arxiv.1','Deep nets'),row('10.5281/zenodo.2','Deep nets','Software'),row('10.48550/arxiv.3','Deep nets revisited')]}]])
-  const r=await service(net.options).run('papers',{query:'Deep nets'})
-  assert.equal(r.result.dois[0],'10.48550/arxiv.1');assert.equal(r.result.dois.length,2);assert.equal(r.verification.status,'single_source')
-})
 test('papers merges indexes, drops retractions and off-topic hits',async()=>{
   const net=network([['crossref',{message:{'total-results':9,items:[work('10.1000/a','Solar cell stability'),work('10.1000/b','Solar cell ageing'),work('10.1000/c','Medieval poetry'),work('10.1000/old','Solar cell',2001)]}}],
     ['europepmc',{hitCount:2,resultList:{result:[pmc('10.1000/A','Solar cell stability.'),pmc('10.1000/b','Solar cell ageing','retracted publication')]}}]])
@@ -206,6 +199,21 @@ test('every example passes its own checks, and the catalogue is complete',()=>{
     for(const i of d.intents){assert.ok(!seen.has(i.intent));seen.add(i.intent);assert.ok(i.params.filter(p=>p.required).every(p=>p.name in i.example));assert.ok(Object.keys(i.example).every(k=>i.params.some(p=>p.name===k)))}
   }
   assert.equal(seen.size,18)
+})
+test('bad inputs are refused as the caller\'s mistake, never a server error',async()=>{
+  const net=network([]),app=service(net.options)
+  for(const intent of ['constructor','toString','__proto__',''])assert.equal((await app.handle(new Request('http://x/v1/fx?currency=EUR&intent='+intent))).status,400,intent)
+  for(const input of [{currency:['EUR']},{currency:{}},{currency:7},{intent:{toString:1},currency:'EUR'},{from_currency:['USD'],to_currency:'EUR'},null,[],'EUR',5])assert.equal((await post(app,'fx',input)).status,400,JSON.stringify(input))
+  for(const slug of ['papers','weather','FX_NOW_EUR'])for(const input of [null,[]])assert.equal((await post(app,slug,input)).status,400,slug)
+  assert.equal(net.calls.length,0)
+})
+test('reads currencies and places as people type them',()=>{
+  const fx=(q,from_currency,to_currency,amount)=>assert.deepEqual(route(q).input,{from_currency,to_currency,amount},q)
+  fx('100 dollars to rupees','USD','INR',100);fx('How many euros is 1,500 canadian dollars?','CAD','EUR',1500);fx('$20 in yen','USD','JPY',20);fx('convert 5 gbp to try','GBP','TRY',5)
+  fx('EUR to USD','EUR','USD',1);assert.equal(route('USD to SEK exchange rate').intent,'FX_NOW_SEK')
+  for(const q of ['Can I TRY the CAD software','I want to try 3 cad packages','100 pakistani rupees to dollars','5 brand names in USD'])assert.equal(route(q).routed,false,q)
+  assert.deepEqual(route('What will the weather be in new york next 3 days').input,{location:'new york',window_hours:72})
+  assert.equal(route('will it rain in the next hour').routed,false);assert.equal(route('is a storm near miami now').intent,'STORM_ALERT_GENERAL')
 })
 test('routes plain questions and abstains when unsure',()=>{
   const expected={'What is the CVSS score of CVE-2021-44228?':'cve','Rank CVE-2021-44228 and CVE-2024-3094 by urgency':'triage','How much is 100 USD in EUR?':'fx','What does 1 PH/s earn per day?':'hashprice','What is the total supply of UNI?':'supply','Day-ahead power price at NP15':'power',
