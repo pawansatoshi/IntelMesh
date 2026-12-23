@@ -1,58 +1,138 @@
 <!doctype html>
 <html lang="en">
+<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>IntelMesh · Scientific workspace</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>IntelMesh</title>
+<meta name="description" content="Run 15 scientific and verification tools on your device, or read six public sources. Every result keeps its inputs, method and time.">
+<meta name="theme-color" content="#f4f6f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1216" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
-<header><div><strong><i></i>IntelMesh</strong><span>Local workspace</span><button id="theme">Dark mode</button></div></header>
-<main>
-<section class="hero"><canvas aria-hidden="true" id="mesh"></canvas><div><h1>Analysis studio</h1><p>Explore calculations and inspect the evidence behind each result.</p></div></section>
-<div class="tabs"><button id="studio" aria-pressed="true">Workspace</button><button id="checks" aria-pressed="false">Checks</button><button id="weather" aria-pressed="false">Weather</button><button id="eth" aria-pressed="false">Ethereum</button><button id="markets" aria-pressed="false">Markets</button><button id="research" aria-pressed="false">Research</button></div>
-<article id="lab" hidden>
-<small>Research desk</small><h2>Public sources</h2>
-<div class="quote-grid">
-<section id="papers"><h3>Find papers</h3><p>Crossref receives your search terms. Use public topics only.</p>
-<label>Topic<input maxlength="180" id="topic" value="solar cell efficiency"></label>
-<button>Search Crossref</button><div role="status"></div></section>
-<section id="forecast"><h3>Hourly outlook</h3><p>US National Weather Service forecast from the next full hour.</p>
-<div class="pair"><label>City<select id="place"><option>Boston</option><option>Chicago</option><option>Seattle</option></select></label>
-<label>Hours<select id="window"><option>6</option><option>12</option><option selected>24</option></select></label></div>
-<button>Get forecast</button><div role="status"></div></section>
-</div></article>
-<article id="quotes" hidden>
-<small>Public market data</small>
-<h2>Market reference</h2>
-<div class="quote-grid">
-<section id="spot">
-<h3>Crypto in USD</h3><p>Last Coinbase trade within two minutes.</p>
-<label>Asset<select id="asset"><option>BTC</option><option>ETH</option><option>SOL</option><option>XRP</option><option>BNB</option></select></label>
-<button id="refresh">Get price</button><div role="status"></div>
-</section>
-<section id="fx">
-<h3>Currency conversion</h3><p>ECB daily reference rates may lag on holidays and weekends.</p>
-<label>Amount<input id="amount" value="100" inputmode="decimal"></label>
-<div class="pair"><label>From<select id="from"></select></label><button id="swap" aria-label="Swap currencies">⇄</button><label>To<select id="to"></select></label></div>
-<button id="convert">Convert</button><div role="status"></div>
-</section>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar"><div class="wrap">
+<a class="brand" href="#/"><svg viewBox="0 0 32 24" aria-hidden="true"><path d="M11.5 4 19 12l-7.5 8L4 12z"/><path d="M20.5 4 28 12l-7.5 8L13 12z"/></svg>IntelMesh</a>
+<nav id="primary" aria-label="Main">
+<a href="#/" data-nav="home"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>Ask</a>
+<a href="#/tools" data-nav="tools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5h16M5 15l4.5-5 4 3L19 5.5"/></svg>Tools</a>
+<!-- live -->
+<a href="#/live" data-nav="live"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c5 5 5 11 0 16M12 4c-5 5-5 11 0 16"/></svg>Live</a>
+<!-- /live -->
+<a href="#/evidence" data-nav="evidence"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11"/></svg>Evidence</a>
+</nav>
+<button id="theme" type="button" aria-label="Switch to dark theme"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path class="fill" d="M12 4a8 8 0 0 1 0 16z"/></svg></button>
+</div></header>
+<main id="main" class="wrap" tabindex="-1">
+
+<section id="home" data-view>
+<!-- guide -->
+<div class="opening">
+<div>
+<h1 tabindex="-1">Answers you can check</h1>
+<p class="lead">Ask for a calculation or a public fact. Every result keeps its inputs, method and time.</p>
+<form id="ask" role="search">
+<label for="question">What do you want to work out?</label>
+<div class="askrow"><input id="question" type="search" autocomplete="off" enterkeyhint="go" maxlength="400" placeholder="mean of 11, 18, 15, 19, 24"><button class="primary">Go</button></div>
+</form>
+<p id="heard" role="status"></p>
+<ul id="routes"></ul>
 </div>
-</article>
-<article id="ethereum" hidden><small>Ethereum mainnet</small><h2>Cross-check a balance</h2><p>Two public providers from PublicNode, dRPC and LlamaRPC receive the public address and block when you run this check. Enter public addresses only. The example is the WETH contract.</p><label>Public address<input id="account" spellcheck="false" value="0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"></label><label>Block number<input id="height" inputmode="numeric" placeholder="Latest common finalized block"></label><button id="lookup">Compare sources</button><div id="proof" role="status"></div></article>
-<article id="station" hidden><small>US National Weather Service</small><h2>Station temperature</h2><p>Request the latest reading from a nearby station. Observations older than 90 minutes are excluded.</p><label>City<select id="city"><option>Boston</option><option>Chicago</option><option>Denver</option><option>New York</option><option>San Francisco</option><option>Seattle</option></select></label><button id="read">Get observation</button><div id="reading" role="status"></div></article>
-<article id="review" hidden><h2>Reference checks</h2><p>Compare local tools with synthetic Python references. Independent human review is pending for every case.</p><p id="count" role="status"></p><div id="coverage"></div><label>Inspect a case<select id="case"></select></label><pre id="detail"></pre></article>
-<div class="layout">
-<aside><label for="search">Tools</label><input type="search" id="search" placeholder="Find a tool"><select id="mobile" aria-label="Choose tool"></select><nav aria-label="Tools"></nav></aside>
-<article>
-<div class="row"><small id="group"></small><button id="reset">Reset example</button></div>
-<h2></h2><p id="method"></p>
-<form><div id="fields"></div>
-<div class="row"><span id="status"></span><button id="run">Run analysis ↗</button></div></form>
-<div role="alert"></div>
-<section id="result" aria-live="polite" hidden>
-<h3>Result</h3><div id="numbers"></div>
-<canvas id="plot" role="img" aria-label="Measured points and fitted line. Exact inputs are listed above."></canvas>
-<details><summary>Calculation record</summary><pre></pre><button id="save">Save JSON</button></details>
+<a class="proof" href="#/evidence" aria-describedby="proof-note">
+<span class="cells" aria-hidden="true"></span>
+<strong id="proof-title">300 reference cases</strong>
+<span id="proof-note">Checking each one on this device.</span>
+</a>
+</div>
+<div class="directory" id="directory"></div>
 </section>
-</article></div>
-<footer>IntelMesh · Local workspace · Live tools contact public sources on request · Telegraph disconnected</footer>
+
+<section id="tools" data-view hidden>
+<div class="split">
+<aside>
+<h1 tabindex="-1">Tools</h1>
+<label for="search" class="quiet">Find a tool</label>
+<input type="search" id="search" autocomplete="off" placeholder="Try “schedule”">
+<nav id="toolnav" aria-label="Tools"></nav>
+</aside>
+<article id="bench">
+<a class="back" href="#/tools">All tools</a>
+<h2 tabindex="-1"></h2><p id="method"></p>
+<form id="inputs"><div id="fields"></div>
+<div class="row"><button class="primary" id="run">Run analysis</button><button type="button" id="reset">Reset example</button><span id="status" role="status"></span></div></form>
+<div id="problem" role="alert"></div>
+<section id="result" aria-label="Result" hidden>
+<dl id="numbers"></dl>
+<figure id="plot"></figure>
+<details><summary>Calculation record</summary><pre tabindex="0" aria-label="Calculation record"></pre></details>
+<div class="row"><button type="button" id="save">Save JSON</button><button type="button" id="share">Copy link</button><span id="saved" role="status"></span></div>
+</section>
+</article>
+</div>
+</section>
+
+<!-- live -->
+<section id="live" data-view hidden>
+<div class="split">
+<aside>
+<h1 tabindex="-1">Live sources</h1>
+<p>Nothing is sent until you press the button.</p>
+<nav id="livenav" aria-label="Live sources"></nav>
+</aside>
+<div id="panels">
+<article id="papers" hidden><a class="back" href="#/live">All sources</a>
+<h2 tabindex="-1">Find papers</h2><p>Searches Crossref for titles and DOIs. Crossref receives your words, so use public topics only.</p>
+<form><label>Topic<input name="query" maxlength="180" required value="solar cell efficiency"></label>
+<button class="primary">Search papers</button></form><div class="answer" role="status"></div></article>
+<article id="temperature" hidden><a class="back" href="#/live">All sources</a>
+<h2 tabindex="-1">Temperature now</h2><p>The latest US National Weather Service station reading. Readings older than 90 minutes are rejected.</p>
+<form><label>City<select name="location"><option>Boston</option><option>Chicago</option><option>Denver</option><option>New York</option><option>San Francisco</option><option>Seattle</option></select></label>
+<button class="primary">Get reading</button></form><div class="answer" role="status"></div></article>
+<article id="forecast" hidden><a class="back" href="#/live">All sources</a>
+<h2 tabindex="-1">Hourly outlook</h2><p>US National Weather Service forecast from the next full hour. Do not use it for safety decisions.</p>
+<form><div class="pair"><label>City<select name="location"><option>Boston</option><option>Chicago</option><option>Seattle</option></select></label>
+<label>Hours ahead<select name="window_hours"><option>6</option><option>12</option><option selected>24</option><option>48</option></select></label></div>
+<button class="primary">Get forecast</button></form><div class="answer" role="status"></div></article>
+<article id="convert" hidden><a class="back" href="#/live">All sources</a>
+<h2 tabindex="-1">Currency conversion</h2><p>Uses European Central Bank daily reference rates. These can lag on weekends and holidays.</p>
+<form><label>Amount<input name="amount" value="100" inputmode="decimal" required></label>
+<div class="pair swap"><label>From<select name="from_currency"></select></label><button type="button" id="swap" aria-label="Swap currencies"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h12l-3.5-3.5M17 16H5l3.5 3.5"/></svg></button><label>To<select name="to_currency"></select></label></div>
+<button class="primary">Convert</button></form><div class="answer" role="status"></div></article>
+<article id="price" hidden><a class="back" href="#/live">All sources</a>
+<h2 tabindex="-1">Crypto price</h2><p>The last Coinbase trade in US dollars. Trades older than two minutes are rejected.</p>
+<form><label>Asset<select name="symbol"><option value="BTC">Bitcoin (BTC)</option><option value="ETH">Ether (ETH)</option><option value="SOL">Solana (SOL)</option><option value="XRP">XRP</option><option value="BNB">BNB</option></select></label>
+<button class="primary">Get price</button></form><div class="answer" role="status"></div></article>
+<article id="ethereum" hidden><a class="back" href="#/live">All sources</a>
+<h2 tabindex="-1">Ethereum balance</h2><p>Asks two public nodes for the same finalized block and shows a balance only if they agree. Both nodes receive the address.</p>
+<form><label>Public address<input name="address" spellcheck="false" autocomplete="off" autocapitalize="off" required value="0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"></label>
+<p class="hint">The example is the wrapped ether contract.</p>
+<label>Block number<input name="block" inputmode="numeric" placeholder="Latest finalized block"></label>
+<button class="primary">Compare nodes</button></form><div class="answer" role="status"></div></article>
+</div>
+</div>
+</section>
+<!-- /live -->
+
+<section id="evidence" data-view hidden>
+<h1 tabindex="-1">Evidence</h1>
+<section aria-labelledby="refs">
+<h2 id="refs">Calculations against Python</h2>
+<p>Five tools are replayed here against answers computed separately in Python. Inputs are synthetic, and no outside reviewer has checked the cases yet.</p>
+<p id="count" role="status"></p>
+<div id="coverage"></div>
+<p class="legend"><span><i class="same"></i>Identical digits</span><span><i class="near"></i>Within tolerance</span><span><i class="miss"></i>Mismatch</span></p>
+<div class="inspect"><label>Inspect a case<select id="case"></select></label>
+<div class="scroll" id="compare" tabindex="0" role="region" aria-label="Expected and calculated values"></div>
+<details><summary>Full case</summary><pre id="detail" tabindex="0" aria-label="Full case"></pre></details></div>
+</section>
+<!-- live -->
+<div id="network"></div>
+<!-- /live -->
+</section>
+<footer><!-- footer -->Tools run in your browser. Live sources are contacted only when you ask. IntelMesh is not yet a registered Telegraph provider.<!-- /footer --></footer>
 </main>
-<script type="module" src="app.mjs"></script></html>
+<div id="tip" hidden></div>
+<script type="module" src="app.mjs"></script>
+</body></html>

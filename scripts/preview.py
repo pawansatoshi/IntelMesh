@@ -1,29 +1,45 @@
 """Build the private static studio from an explicit allowlist. No provider code."""
 from pathlib import Path
-import sys, re, json
+import json
+import re
+import sys
 
 src = Path(__file__).resolve().parents[1] / "web"
 dest = Path(sys.argv[1])
 dest.mkdir(parents=True, exist_ok=True)
 if any(dest.iterdir()):
     raise ValueError("Expected an empty output directory")
+
+
+def swap(text, old, new, count=1):
+    if text.count(old) != count:
+        raise ValueError(f"Expected {count} of {old!r}, found {text.count(old)}")
+    return text.replace(old, new)
+
+
 html = (src / "index.html").read_text()
-html = html[:html.index('<button id="weather"')] + '</div>\n' + html[html.index('<article id="review"'):]
-html = re.sub('<footer>.*?</footer>', '<footer>IntelMesh · Synthetic examples · Calculations stay in your browser</footer>', html)
-html = html.replace('Run analysis ↗','Run analysis').replace('Local workspace','Private preview').replace('Explore calculations and inspect the evidence behind each result.', 'Try 15 tools on synthetic examples. Compare results with 300 reference cases.')
-html = html.replace('app.mjs','app.js').replace('<title>', """<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'">
+html, removed = re.subn(r'<!-- live -->.*?<!-- /live -->\n?', '', html, flags=re.S)
+if removed != 3:
+    raise ValueError("Unexpected live sections")
+html = re.sub(r'<!-- footer -->.*?<!-- /footer -->', 'Synthetic examples. Calculations stay in your browser.', html)
+html = re.sub(r'<link rel="(?:icon|preload)"[^>]*>\n', '', html)
+html = swap(html, 'Ask for a calculation or a public fact.', 'Ask for a calculation.')
+html = swap(html, ', or read six public sources', '')
+html = swap(html, 'app.mjs', 'app.js')
+html = swap(html, '<title>', """<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'">
 <title>""")
-app = (src / 'app.mjs').read_text()
-app = app[:app.index('const city=')]
-app = re.sub(r'^  \$\("#(quotes|ethereum|station)"\).*$', '', app, flags=re.M)
 refs = (src / 'references.jsonl').read_text()
 if len(refs.strip().splitlines()) != 300:
     raise ValueError("Unexpected case count")
-app = app.replace("await fetch('./references.jsonl')", "new Response(" + json.dumps(refs) + ")")
-files = {'index.html': html, 'style.css': (src/'style.css').read_text(), 'app.js': app.replace('.mjs', '.js')}
-for name in ('core','evaluate'):
-    files[name+'.js'] = (src/(name+'.mjs')).read_text()
+app = (src / 'app.mjs').read_text()
+app = swap(app, "await fetch('./references.jsonl')", "new Response(" + json.dumps(refs) + ")")
+app = swap(app, "import('./live.mjs')", "Promise.reject()", 2)
+css = re.sub(r'@font-face\{.*?\}\n', '', (src / 'style.css').read_text())
+files = {'index.html': html, 'style.css': css, 'app.js': app.replace('.mjs', '.js')}
+for name in ('core', 'evaluate', 'find', 'plots'):
+    files[name + '.js'] = (src / (name + '.mjs')).read_text()
 for path, data in files.items():
-    if re.search(r'/api/|\bfetch\s*\(|https?://|XMLHttpRequest|WebSocket|sendBeacon',data):
+    # The SVG namespace is an identifier. Browsers never request it.
+    if re.search(r'/api/|\bfetch\s*\(|https?://|XMLHttpRequest|WebSocket|sendBeacon|url\(', data.replace("'http://www.w3.org/2000/svg'", '')):
         raise ValueError("Network reference in " + path)
-    (dest/path).write_text(data)
+    (dest / path).write_text(data)
