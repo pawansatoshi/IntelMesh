@@ -42,8 +42,8 @@ Checked 23 December 2026, 23:20 UTC. The Miner entry is otherwise ready.
 | Service | Canonical Intents | Main mission |
 |---|---|---|
 | papers | ACADEMIC_SEARCH_GENERAL | 18 Science & Engineering |
-| weather | WEATHER_CHECK_TEMPERATURE, WEATHER_FORECAST_GENERAL, STORM_ALERT_GENERAL | 06 Resources & Agriculture |
-| cve | CVE_LOOKUP_CVSS | 10 Model Economy |
+| weather | WEATHER_CHECK_TEMPERATURE, WEATHER_FORECAST_GENERAL, STORM_ALERT_GENERAL | None listed |
+| cve | CVE_LOOKUP_CVSS | None listed |
 | triage | VULNERABILITY_TRIAGE_GENERAL | 10 Model Economy |
 | registry | CORPORATE_REGISTRY_LOOKUP_GENERAL | 16 Business & Commerce |
 | vendor | VENDOR_VERIFY_GENERAL | 16 Business & Commerce |
@@ -53,9 +53,11 @@ Checked 23 December 2026, 23:20 UTC. The Miner entry is otherwise ready.
 | hashprice | MINING_HASHPRICE_VERIFY_GENERAL | 12 Mining & Power |
 | supply | TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL | 01 Exchange |
 | airport | TRAVEL_DISRUPTION_GENERAL | 15 Consumer Automation |
-| wallet | WALLET_BALANCE_CHECK_GENERAL | 14 Web3 Native & DeFi |
-| dns | DNS_RECORD_LOOKUP_GENERAL | 10 Model Economy |
+| wallet | WALLET_BALANCE_CHECK_GENERAL | None listed |
+| dns | DNS_RECORD_LOOKUP_GENERAL | None listed |
 | observed | WEATHER_FORECAST_VERIFY_GENERAL | 06 Resources & Agriculture |
+
+"None listed" means that Telegraph's official Intent catalogue links the Intent to no commercial mission. The weather, cve, wallet and dns services are valid Miners for published Intents, but do not present them as mission coverage. The other 11 services are each linked to the mission shown.
 
 **Access.** https://intelmesh.pawansatoshi.workers.dev, on a free Cloudflare Worker. No key is needed. `GET /v1/miners` lists the services and their inputs, `GET /v1/<INTENT>` answers, and `GET /v1/health` shows the deployed commit.
 
