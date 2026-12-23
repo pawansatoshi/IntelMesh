@@ -1,0 +1,10 @@
+{
+  "name": "@intelmesh/telegraph",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "exports": "./client.mjs",
+  "engines": {"node": ">=22"},
+  "scripts": {"test": "node --test"},
+  "dependencies": {"@telegraphprotocol/telegraph-protocol-mcp": "2.4.4"}
+}

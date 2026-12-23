@@ -1,0 +1,103 @@
+// Live checks against the Telegraph test network. Writes one JSON evidence file.
+//   node live.mjs free out.json   discovery only, no key
+//   node live.mjs paid out.json   five routed asks, at most $0.05 each, compared with sources outside Telegraph
+import assert from 'node:assert/strict'
+import {mkdtempSync,writeFileSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
+import {telegraph} from './client.mjs'
+import {markets} from '../../markets.mjs'
+import {weather} from '../../weather.mjs'
+import {ethereum} from '../../ethereum.mjs'
+
+const [mode,out]=process.argv.slice(2)
+assert(['free','paid'].includes(mode)&&out,'Usage: node live.mjs free|paid out.json')
+const NODE='https://devnode.telegraphprotocol.com'
+const get=async url=>{
+  const r=await fetch(url,{signal:AbortSignal.timeout(30_000)})
+  assert(r.ok,`HTTP ${r.status} from ${new URL(url).hostname}`)
+  return r.json()
+}
+const evidence={level:'network',mode,network:'Telegraph testnet, Ethereum Sepolia',started_at:new Date().toISOString(),
+  commit:process.env.GITHUB_SHA??null,
+  run:process.env.GITHUB_RUN_ID?`https://github.com/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`:null}
+
+async function free(client){
+  const names=(await client.findIntents()).data
+  // Same node, but read without the MCP server: checks our client and the package, not the network's own claims.
+  const direct=(await get(`${NODE}/engine/v1/intents`)).intents
+  const board=(await client.ranking(undefined,3)).data
+  const raw=await get(`${NODE}/leaderboard/miners?limit=3`)
+  const same=board.epoch===raw.epoch
+  const leaders=rows=>(rows??[]).map(r=>r.miner??r.miner_slug)
+  const ranked=typeof board.intents==='object'?board.intents:{}
+  const mismatches=same?Object.keys({...ranked,...raw.intents}).filter(k=>leaders(ranked[k]).join()!==leaders(raw.intents[k]).join()):null
+  const samples=[]
+  for(const name of ['WEATHER_CHECK_TEMPERATURE','CRYPTO_PRICE_USD','CURRENCY_EXCHANGE_CONVERT','ONCHAIN_METRIC_VERIFY_GENERAL','ACADEMIC_SEARCH_GENERAL','WEATHER_FORECAST_GENERAL']){
+    const {data,meta}=await client.intent(name)
+    samples.push({intent:name,kind:data.kind,miners:data.miners,params:data.params,answer_fields:data.answer_fields,at:meta.at,latency_ms:meta.latencyMs})
+  }
+  Object.assign(evidence,{
+    checks:{intents_match_direct_read:names.count===direct.length,same_epoch:same,ranking_mismatches:mismatches},
+    epoch:board.epoch,next_ranking_in:board.next_ranking_in,samples,
+    intents:direct.map(i=>({intent:i.intent_name,kind:i.class??null,miners:i.miner_count,top:ranked[i.intent_name]??[]}))
+  })
+  assert(evidence.checks.intents_match_direct_read,'Intent count differs from the direct read')
+  assert(!mismatches?.length,`Ranking differs from the direct read: ${mismatches}`)
+}
+
+const near=(value,reference,tolerance)=>({value,reference,tolerance,difference:Math.abs(value-reference),within:Number.isFinite(value)&&Math.abs(value-reference)<=tolerance})
+const price=markets(),observe=weather(),chain=ethereum()
+const WETH='0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+async function plan(){
+  // The block is fixed first, so the network and the reference read the same state.
+  const state=await chain({chain:1,address:WETH,block:'finalized',metric:'balance'}).catch(()=>null)
+  return [
+    {intent:'CRYPTO_PRICE_USD',params:{symbol:'BTC'},check:async a=>{
+      const r=await price('/api/price',new URLSearchParams({symbol:'BTC'}))
+      return {source:r.source,...near(Number(a.price_usd),r.price_usd,r.price_usd*.01)}}},
+    {intent:'CURRENCY_EXCHANGE_CONVERT',params:{from_currency:'USD',to_currency:'EUR',amount:100},check:async a=>{
+      const r=await price('/api/convert',new URLSearchParams({from_currency:'USD',to_currency:'EUR',amount:'100'}))
+      return {source:r.source,reference_date:r.reference_date,...near(Number(a.converted_amount),r.converted_amount,r.converted_amount*.01)}}},
+    {intent:'WEATHER_CHECK_TEMPERATURE',params:{location:'Boston'},check:async a=>{
+      const r=await observe('Boston')
+      return {source:r.source,observed_at:r.observed_at,...near(Number(a.temperature_c),r.temperature_c,2)}}},
+    ...(state?[{intent:'ONCHAIN_METRIC_VERIFY_GENERAL',params:{address:WETH,block:state.block,chain:'ethereum',metric:'balance'},check:async a=>
+      ({source:state.sources,...near(Number(a.balance_gwei),Number(state.balance_gwei),1)})}]:[]),
+    {intent:'ACADEMIC_SEARCH_GENERAL',params:{query:'CRISPR base editing off-target effects'},check:async a=>{
+      const dois=(Array.isArray(a.dois)?a.dois:[]).slice(0,5)
+      const found=await Promise.all(dois.map(d=>fetch('https://api.crossref.org/works/'+encodeURIComponent(d),{signal:AbortSignal.timeout(15_000)}).then(r=>r.ok,()=>null)))
+      return {source:'https://api.crossref.org',dois,registered:found,within:dois.length>0&&found.every(x=>x===true),note:'Checks that the DOIs exist, not that they are relevant'}}}
+  ]
+}
+async function paid(client){
+  evidence.asks=[]
+  const before=(await client.account()).data
+  for(const {intent,params,check} of await plan()){
+    const row={intent,params}
+    evidence.asks.push(row)
+    try{
+      const {meta,...result}=await client.ask({intent,params})
+      Object.assign(row,result,{at:meta.at,latency_ms:meta.latencyMs})
+      try{row.comparison=await check(result.answer&&typeof result.answer==='object'?result.answer:{})}
+      catch(error){row.comparison={unavailable:error.message}}
+    }catch(error){row.error={code:error.code,message:error.message,may_be_billed:!!error.mayBeBilled}}
+  }
+  const after=(await client.account()).data
+  const answered=evidence.asks.filter(a=>!a.error)
+  evidence.spend={before_usd:before.balance.spendable_usd,after_usd:after.balance.spendable_usd,reported_cost_usd:answered.reduce((s,a)=>s+(a.costUsd??0),0)}
+  evidence.summary={asked:evidence.asks.length,answered:answered.length,complete:answered.filter(a=>a.complete).length,
+    agreed:answered.filter(a=>a.comparison?.within).length,compared:answered.filter(a=>a.comparison&&!a.comparison.unavailable).length}
+  assert(answered.length,'No ask returned an answer')
+}
+
+const client=await telegraph(mode==='paid'?{paid:true,apiKey:process.env.TELEGRAPH_API_KEY,home:mkdtempSync(join(tmpdir(),'telegraph-live-')),maxAskUsd:.05,dailyLimitUsd:.25}:{})
+evidence.server=client.server
+try{await (mode==='paid'?paid:free)(client)}
+catch(error){evidence.failure=error.message;process.exitCode=1}
+finally{
+  client.close()
+  evidence.finished_at=new Date().toISOString()
+  writeFileSync(out,JSON.stringify(evidence,null,1)+'\n')
+  console.log(JSON.stringify({checks:evidence.checks,epoch:evidence.epoch,summary:evidence.summary,spend:evidence.spend,failure:evidence.failure}))
+}
