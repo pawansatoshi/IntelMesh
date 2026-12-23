@@ -32,7 +32,7 @@ The prize-payment terms that govern eligibility, identity checks and tax were no
 
 ### Miner services
 
-The miners workstream has built 15 services answering 20 Intents, listed in [MINERS.md](MINERS.md). For the entry:
+The miners workstream has built 16 services. The entry covers 15 of them, answering 20 Intents. They are listed in [MINERS.md](MINERS.md). For the entry:
 
 - List each Miner–Intent pair that passes at the public address, with its own evidence. The four FX Intents are one capability.
 - Crypto price and on-chain metrics stay out. Coinbase restricts redistribution, and the numeric field loses exact values.
