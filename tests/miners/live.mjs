@@ -133,6 +133,14 @@ if(!base&&process.env.CHECK_ZONES==='yes'){
     console.log('ZONE',zone,near(mine,other,0.02)?'match':'MISMATCH',mine,other.toFixed(3))
   }catch(e){console.log('ZONE',zone,'unchecked',e.message)}
 }
+if(!base){
+  // The path used when mempool.space is down has to give the same number from the other explorer.
+  const real=fetch,spare=service({request:(url,init)=>url.includes('mempool.space')?Promise.reject(new TypeError('blocked for this check')):real(url,init)})
+  const [a,b]=await Promise.all([app,spare].map(x=>x.run('hashprice',{block_height:900000}).catch(e=>({error:e.message}))))
+  const same=!!a.result&&near(a.result.hashprice_sats_per_ph_day,b.result?.hashprice_sats_per_ph_day,0.01)
+  console.log(same?'PASS':'FAIL','hashprice without mempool.space',a.result?.hashprice_sats_per_ph_day??a.error,b.result?.hashprice_sats_per_ph_day??b.error)
+  results.push({miner:'hashprice',input:{block_height:900000,mempool_blocked:true},expected:'the same number as with mempool.space',pass:same,status:0,ms:0})
+}
 const by={}
 for(const r of results){const b=by[r.miner]??={cases:0,passed:0,ms:[]};b.cases++;b.passed+=r.pass;if(r.status===200)b.ms.push(r.ms)}
 for(const b of Object.values(by))b.ms.sort((x,y)=>x-y)

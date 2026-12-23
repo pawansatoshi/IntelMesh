@@ -309,3 +309,21 @@ test('a miner the host cannot serve is left out everywhere, not offered and then
   const plan=(await get('route?run=true&question='+encodeURIComponent('Has Tesla filed its latest 10-Q?')))[1];assert.equal(plan.routed,false);assert.match(plan.reason,/not available/)
   assert.equal(service().route('Has Tesla filed its latest 10-Q?').miner,'filings')
 })
+
+test('hashprice survives the loss of either explorer, and gives the same number',async()=>{
+  const h=900000,ids=[...Array(20)].map((_,i)=>h-i),basic=n=>({height:n,id:'h'+n,difficulty:86388558925171,timestamp:T/1000}),fee=n=>1000000+(h-n)*1000
+  const mempool=(_,url)=>url.endsWith('/tip/height')?h+1:ids.slice(0,15).map(n=>({...basic(n),extras:{reward:312500000+fee(n),totalFees:fee(n)}}))
+  const blockstream=(_,url)=>{
+    if(url.endsWith('/tip/height'))return h
+    const b=url.match(/block\/h(\d+)\/txs\/0$/)
+    if(b)return [{vin:[{is_coinbase:true}],vout:[{value:312500000},{value:fee(+b[1])},{value:0}]}]
+    const top=+url.split('/').at(-1);return ids.filter(n=>n<=top&&n>top-10).map(basic)
+  }
+  const go=(table,q={})=>service(network(table).options).run('hashprice',q)
+  const both=await go([['mempool',mempool],['blockstream',blockstream]]),spare=await go([['blockstream',blockstream]]),alone=await go([['mempool',mempool]],{block_height:h})
+  assert.equal(both.result.block_height,h);assert.equal(both.verification.status,'corroborated')
+  assert.deepEqual(spare.result,both.result);assert.equal(spare.verification.status,'single_source')
+  assert.deepEqual(alone.result,both.result);assert.equal(alone.verification.status,'single_source')
+  await assert.rejects(go([['mempool',json('',404)],['blockstream',json('',404)]],{block_height:9999999}),{status:404})
+  await assert.rejects(go([]),{status:503})
+})
