@@ -19,7 +19,7 @@ function read(type,d){
 }
 export const dns={
   slug:'dns',name:'DNS record check',summary:'Whether a domain has a DNS record of one type, and its values, compared across two independent resolvers.',
-  missions:['consumer-automation'],
+  missions:[],
   sources:[{name:CF,terms:'https://developers.cloudflare.com/1.1.1.1/terms-of-use/'},{name:GOOGLE,terms:'https://developers.google.com/speed/public-dns/terms'}],
   limitations:['Large sites give different addresses to different resolvers, so differing addresses are listed and not treated as an error.','A resolver may hold an old answer until its time to live runs out.','When a domain’s setup is broken, resolvers answer SERVFAIL. That counts as no usable record.'],
   intents:{DNS_RECORD_LOOKUP_GENERAL:{params:{
