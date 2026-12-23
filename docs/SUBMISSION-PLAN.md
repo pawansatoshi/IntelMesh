@@ -17,7 +17,7 @@ Official facts were read on 23 December 2026 from the [rules page](https://anjom
 | Award count | Rules: 13. Bounties README and REWARDS.md: 8. Same $3,000 total. | Follow the rules page. |
 | Security scope | Rules: `a1c5af2`. SECURITY.md: `908b030`. AUDIT_GUIDE.md: `b2c8bae`. `contracts/evm` is identical in the last two and differs from the first in 18 files. | Reproduce a finding on `a1c5af2` and `908b030`. |
 | Missions | Rules: 18. The signed submission API guide, in a copy dated 7 December, lists 15 slugs and omits 16 to 18. | Use the website form. |
-| Repository docs | `RELEASE.md` tested MCP 2.4.2. Source is now 2.4.4. | Record the version actually used. |
+| Repository docs | `RELEASE.md` tested MCP 2.4.2. Source is now 2.4.4. | Record the version actually used. The 23 December paid run used 2.4.4. |
 
 The prize-payment terms that govern eligibility, identity checks and tax were not found.
 
@@ -25,16 +25,16 @@ The prize-payment terms that govern eligibility, identity checks and tax were no
 
 | Order | Entry | Why | Blocking gap |
 |---:|---|---|---|
-| 1 | Miners | Six awards, working code exists, and breadth of distinct services counts | Public endpoints, MCP result, independent tests |
+| 1 | Miners | Six awards, working code exists, and breadth of distinct services counts | Passing run at the public address, independent tests |
 | 2 | Evaluation material | Three awards, no fee, and public reference data can be checked by anyone | Independently sourced rows and review evidence |
 | 3 | Contract security | Separate award that needs no Miner or MCP evidence | A verified in-scope finding |
 | 4 | Evaluator adapter | Three awards, but the existing adapter tied its baseline at 82/144 and failed the 65% gate | A measured improvement and a hosted runnable endpoint |
 
 ### Miner services
 
-The miners workstream has built 13 services answering 18 Intents on `claude/project-thread-fkj1qp`. Its own list lives in `docs/MINERS.md` there. For the entry:
+The miners workstream has built 15 services answering 20 Intents, listed in [MINERS.md](MINERS.md). For the entry:
 
-- List all 18 Miner–Intent pairs, each with its own evidence. Claim 13 distinct capabilities. The four FX Intents are one capability.
+- List each Miner–Intent pair that passes at the public address, with its own evidence. The four FX Intents are one capability.
 - Crypto price and on-chain metrics stay out. Coinbase restricts redistribution, and the numeric field loses exact values.
 - The pinned catalogue marks CURRENCY_EXCHANGE_CONVERT and TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL as not ready on-chain, but the live network listed 35 and 37 miners for them on 23 December. The flag is therefore not treated as a blocker. Dry-run each registration before the owner signs it.
 
@@ -54,15 +54,6 @@ All entries: entrant details, track, mission references, contribution inventory,
 - The network uses material for an Intent only when at least three contributors have supplied it. Synthetic or model-generated rows are always classed as unverified.
 - Adapters are LoRA packages for judgment or hybrid families. Comparator modules are refused and a rejection is final.
 
-## Status at 23 December 2026, 18:20 UTC
+## Status
 
-Drafts are in [SUBMISSION-ENTRIES.md](SUBMISSION-ENTRIES.md). Nothing has been registered, uploaded or submitted.
-
-| Track | State | Next evidence |
-|---|---|---|
-| Miners | Built and checked against live sources on a branch. The latest live run has a failing case. Not public. | Green live run, public endpoint, routed MCP result |
-| Material | 23 truth sources agreed with comparison values in 36 of 36 checks. 360 private pairs checked against source records by the evaluator workstream. Not uploaded. | Independent review, upload, routed MCP result |
-| Adapter | Three adapters in training. No measured result. | Gain over the foundation model, official engine check, runnable endpoint |
-| Security | One review pass with no new in-scope finding ([PR 3](https://github.com/pawansatoshi/IntelMesh/pull/3)). | No entry unless a finding is verified |
-
-Owner inputs are pending: Part 2 registration, test USDC, the `TELEGRAPH_API_KEY` repository secret, wallet signatures, entrant contact details and showcase consent.
+The current status and the missing steps are at the top of [SUBMISSION-ENTRIES.md](SUBMISSION-ENTRIES.md). Nothing has been submitted.
