@@ -142,7 +142,9 @@ def judge_game(src, row, text):
     home, score, away, league = re.match(r'(.+?) (\d+-\d+) (.+?), (Premier League|Bundesliga|La Liga|Serie A|Ligue 1),', row['truth']).groups()
     d, month, y = DAY.search(row['prompt']).groups()
     assert home in row['prompt'] and away in row['prompt']
-    same = lambda a, b: difflib.SequenceMatcher(None, a.lower(), b.lower()).ratio()
+    # the second dataset shortens names (Ath Madrid, Espanol), so compare word by word
+    word = lambda a, b: difflib.SequenceMatcher(None, a, b).ratio()
+    same = lambda full, short: sum(max(word(x, y) for x in full.lower().split()) for y in short.lower().split()) / len(short.split())
     game = max(_GAMES[league, f'{y}-{MONTHS.index(month) + 1:02d}-{int(d):02d}'], key=lambda x: same(home, x['HomeTeam']) + same(away, x['AwayTeam']))
     a, b = int(float(game['FTHG'])), int(float(game['FTAG']))
     winner = 'draw' if a == b else home if a > b else away

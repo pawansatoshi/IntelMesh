@@ -60,20 +60,14 @@ HELD_OUT = {
     'ACL_SHORT': ['{short}: {doi}', '{{"title": "{title}", "doi": "{doi}"}}', '{lead} {year}, https://doi.org/{doi}'],
 }
 
-# Pool questions are assembled from three parts, so that no two read as the same question.
-OPENING = ['', 'I am preparing a briefing for a board meeting tomorrow.', 'Quick lookup for a spreadsheet I maintain.', 'This feeds an automated report, so precision matters.',
-           'My colleague quoted a figure I do not trust.', 'For a university assignment on public data:', 'We are auditing last quarter\'s memo.', 'A client asked and I need a sourced reply.',
-           'Working offline, cannot open the portal.', 'Double-checking before publication.']
-CLOSING = ['', 'Reply with the answer only.', 'One sentence is enough.', 'JSON is fine.', 'Please avoid estimates.', 'Say which source you relied on if you can.',
-           'No background explanation needed.', 'Keep it short, I will paste it into a table.', 'If two sources conflict, prefer the original publisher.']
+# Pool questions carry only what the question needs. Rows that still read alike are dropped, not reworded.
 POOL_CORE = {
     'MACRO_Q': ['{country} {year}: {label}?', 'What {label} did {country} have in {year}?', 'In {year}, what share of the labour force in {country} was out of work, going by the {label}?',
                 'I need the World Bank number for the {label}, country {country}, period {year}.', 'State {country}\'s {label} for {year} as a percentage.',
                 'Was the {label} high in {country} during {year}? Provide the actual rate.', 'Look up {year} in the World Development Indicators and read off the {label} for {country}.',
                 'How many percent of workers in {country} were jobless in {year} on the {label} measure?'],
-    'CVE_Q': ['{product}: what is the NVD CVSS v3.1 base score of {cve}?', 'Our triage board has a ticket for {cve}, affecting {product}. Which CVSS v3.1 base score does NVD publish?',
-              'Is {cve} urgent for a team running {product}? Give the NVD base score, CVSS v3.1.', 'Report the National Vulnerability Database score (v3.1 base) for {cve} in {product}.',
-              '{cve} / {product} / CVSS v3.1 base score per NVD?', 'We need the severity number NVD assigned to the {product} flaw {cve}, CVSS version 3.1.'],
+    'CVE_Q': ['{summary} This is {cve}. What CVSS v3.1 base score does NVD give it?', '{cve}: {summary} Which NVD base score (CVSS v3.1) applies?',
+              'How severe is {cve} by the NVD CVSS v3.1 base score? The record says: {summary}', 'NVD CVSS v3.1 base score wanted for {cve} in {product}. {summary}'],
     'GAME_Q': ['{home} v {away}, {day}: final score and winner?', 'Which side won when {home} hosted {away} on {day}?', 'Did {away} get anything from the trip to {home} on {day}? Give the full-time score.',
                'Need the {league} scoreline from {day}, {home} at home to {away}.', '{day}, {league}. {away} visited {home}. Who won and by how much?',
                'What did the scoreboard show at full time for {home} and {away} on {day}?'],
@@ -85,7 +79,7 @@ POOL_CORE = {
 def question(name, split, rng):
     if split != 'pool' or name not in POOL_CORE:
         return rng.choice(wording(name, split))
-    return ' '.join(filter(None, [rng.choice(OPENING), rng.choice(POOL_CORE[name]), rng.choice(CLOSING)]))
+    return rng.choice(POOL_CORE[name])
 
 
 def wording(name, split):
@@ -128,6 +122,10 @@ CVE_SPLIT = {'train': 'CVE-2025-*', 'validation': 'CVE-2025-*', 'test': 'CVE-202
 AV = {'N': 'over the network', 'A': 'only from an adjacent network', 'L': 'only with local access', 'P': 'only with physical access'}
 
 
+# a first sentence that only introduces the product says nothing about the flaw
+FLAW = re.compile(r'vulnerab|allow|inject|overflow|leak|expos|bypass|crash|denial|arbitrary|attacker|missing|improper|incorrect|free|bounds|deref|race|travers|scripting|flaw|unauthor', re.I)
+
+
 def cve_facts(root, split):
     """NVD's own v3.1 analysis, the value VULNERABILITY_TRIAGE asks for. A vendor score may differ."""
     out = []
@@ -144,9 +142,14 @@ def cve_facts(root, split):
         names = [x.split(':')[4] for c in d.get('configurations', []) for n in c['nodes'] for m in n['cpeMatch'] if m['vulnerable'] for x in [m['criteria']]]
         product = names[0].replace('\\', '').replace('_', ' ') if names else ''
         cve = d['id']
+        text = ' '.join(next((x['value'] for x in d.get('descriptions', []) if x['lang'] == 'en'), '').split())
+        summary = re.split(r'(?<=[a-z)]\.) (?=[A-Z])', text)[0]
+        if split == 'pool' and (not 40 <= len(summary) <= 260 or not summary.endswith('.') or re.search(r'CVE-|CVSS|sever|\*\*', summary)
+                                or not FLAW.search(summary)):
+            continue
         if not 3 <= len(product) <= 40 or (split in ('train', 'validation') and (bucket(cve, 8) == 0) != (split == 'validation')):
             continue
-        out.append(dict(key=cve, cve=cve, score=score, vector=vector, product=product, vendor=vendor[0] if vendor else None,
+        out.append(dict(key=cve, cve=cve, score=score, vector=vector, product=product, summary=summary, vendor=vendor[0] if vendor else None,
                         url=f'https://nvd.nist.gov/vuln/detail/{cve}'))
     return out
 
@@ -192,7 +195,7 @@ def cve_pair(f, facts, rng, split):
         av = f['vector'].split('/')[1][-1]
         other = [x['vector'].split('/')[1][-1] for x in facts if x['vector'].split('/')[1][-1] != av]
         c, r = (f'{fill(long, s)} The flaw is exploitable {AV[x]}.' for x in (av, rng.choice(other)))
-    return kind, question('CVE_Q', split, rng).format(cve=f['cve'], product=f['product']), truth, c, r
+    return kind, question('CVE_Q', split, rng).format(cve=f['cve'], product=f['product'], summary=f['summary']), truth, c, r
 
 
 # --- MACRO_ECONOMIC_INDICATOR --------------------------------------------------------------------
@@ -515,10 +518,16 @@ def build(family, source, split, count, unique_prompts=.8):
     rng = random.Random(f'{family}|{split}|{salt if split == "pool" else "public-v1"}')
     order = facts[:]
     rng.shuffle(order)
-    rows, seen, texts = [], [], set()
+    rows, seen, texts, years, products = [], [], set(), {}, {}
     for f in order:
         if len(rows) == count:
             break
+        # neighbouring years of one series are nearly the same fact, so pool rows stay at least four years apart
+        used = years.setdefault((f.get('code'), f['country']), []) if split == 'pool' and 'country' in f else []
+        if any(abs(f['year'] - y) < 4 for y in used):
+            continue
+        if split == 'pool' and 'product' in f and products.get(f['product'], 0) == 25:      # no product may dominate
+            continue
         made = make(f, facts, rng, split)
         if not made:
             continue
@@ -528,6 +537,8 @@ def build(family, source, split, count, unique_prompts=.8):
         if split == 'pool' and any(similar(old, q, unique_prompts) for old in seen):
             continue
         seen.append(q)
+        products[f.get('product')] = products.get(f.get('product'), 0) + 1
+        used += [f['year']] if 'country' in f else []
         texts |= {c, r}
         rows.append(dict(intent_id=INTENTS[family], label_kind='preference_pair', prompt=q, truth=truth, chosen=c, rejected=r,
                          provenance=dict(source_kind='generated', source_url=f['url']), _kind=kind, _key=f['key'], _licence=licence))

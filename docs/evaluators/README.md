@@ -11,7 +11,7 @@ Work for the Telegraph adapter and evaluation material tracks. **State: local ch
 | ACADEMIC_SEARCH | [ACL Anthology](https://github.com/acl-org/acl-anthology) | CC BY 4.0 |
 | FACT_CHECK | [World Bank indicators](https://github.com/datasets/world-development-indicators), 16 series | CC BY 4.0 |
 | MACRO_ECONOMIC_INDICATOR | World Bank unemployment rate, `SL.UEM.TOTL.ZS` | CC BY 4.0 |
-| VULNERABILITY_TRIAGE | NVD's own CVSS v3.1 score, through [nvd-json-data-feeds](https://github.com/fkie-cad/nvd-json-data-feeds) | US public domain |
+| VULNERABILITY_TRIAGE | NVD's own CVSS v3.1 score, through [nvd-json-data-feeds](https://github.com/fkie-cad/nvd-json-data-feeds) | US public domain. Upload questions quote one sentence of the CVE description under the [CVE terms of use](https://www.cve.org/Legal/TermsOfUse). |
 | GAME_RESULT | [openfootball](https://github.com/openfootball/football.json) | CC0 1.0 |
 
 [sources.sh](../../packages/evaluators/sources.sh) fetches the pinned revisions.
@@ -22,7 +22,9 @@ Work for the Telegraph adapter and evaluation material tracks. **State: local ch
 
 **Leakage.** Training, validation, test and upload rows use different CVEs, countries, conferences or seasons. Test and upload rows use question wording that training never sees. No record key or question is shared between them.
 
-**First upload batch.** 2,940 pairs: 800 each for academic search, fact check and football, 299 for vulnerabilities and 241 for unemployment. Every question passes a similarity limit of 0.80, stricter than Telegraph's 0.85. The rows stay out of this repository because published questions stop being a fair test. The batch waits for the owner's signature.
+**First upload batch.** 2,599 pairs: 800 for academic search, 718 for football, 670 for vulnerabilities, 380 for fact check and 31 for unemployment. Every question passes a similarity limit of 0.80, stricter than Telegraph's 0.85. Pairs on one country and series are at least four years apart, and one product has at most 25 vulnerability pairs. The rows stay out of this repository because published questions stop being a fair test. The batch waits for the owner's signature.
+
+**Correction.** The first version had 2,940 pairs, and 2,095 of its questions carried filler sentences that helped similar questions pass the limit. An internal check caught this. The filler is gone and rows that then read alike were dropped. That version was withdrawn before we had any report of an upload.
 
 ## Reference sources
 
