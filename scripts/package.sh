@@ -2,7 +2,7 @@
 set -euo pipefail
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-files=(server.mjs quality.mjs upstream.mjs research.mjs weather.mjs ethereum.mjs markets.mjs web/{app,core,evaluate,find,plots,live}.mjs web/{index.html,style.css,references.jsonl,evidence.json,icon.svg,instrument-sans.woff2,instrument-sans.LICENSE.txt})
+files=(server.mjs quality.mjs upstream.mjs research.mjs weather.mjs ethereum.mjs markets.mjs web/{app,core,evaluate,find,plots,live,network}.mjs web/{index.html,style.css,references.jsonl,evidence.json,network.json,icon.svg,instrument-sans.woff2,instrument-sans.LICENSE.txt})
 shopt -s nullglob
 files+=(miners/*.mjs)
 [[ -d miners/data ]] && files+=(miners/data)

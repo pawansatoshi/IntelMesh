@@ -2,6 +2,8 @@
   // One free Worker serves the miner API at /v1. Deployed only by .github/workflows/deploy.yml.
   "name": "intelmesh",
   "main": "miners/worker.mjs",
+  // The website. Files are served as they are, and everything else reaches the Worker.
+  "assets": {"directory": "./web", "binding": "ASSETS"},
   "compatibility_date": "2026-12-18",
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
