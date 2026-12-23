@@ -126,7 +126,36 @@ def judge_acl(src, row, text):
     return bool(doi) and doi[0] == topic and (title in text or title.split(': ')[0].strip() in text or authors[0] in text) and not says_other
 
 
-JUDGES = {'VULNERABILITY_TRIAGE_GENERAL': judge_cve, 'MACRO_ECONOMIC_INDICATOR_GENERAL': judge_macro, 'FACT_CHECK_GENERAL': judge_claim, 'ACADEMIC_SEARCH_GENERAL': judge_acl}
+_GAMES = {}
+FOLDERS = {'Premier League': 'premier-league', 'Bundesliga': 'bundesliga', 'La Liga': 'la-liga', 'Serie A': 'serie-a', 'Ligue 1': 'ligue-1'}
+MONTHS = 'January February March April May June July August September October November December'.split()
+DAY = re.compile(r'(\d{1,2}) (' + '|'.join(MONTHS) + r') (\d{4})')
+
+
+def judge_game(src, row, text):
+    """Take the score from a dataset the generator does not quote, matching the two teams by name and day."""
+    if not _GAMES:
+        for league, folder in FOLDERS.items():
+            for f in Path(f'{src}/football-second/datasets/{folder}').glob('season-*.csv'):
+                for x in csv.DictReader(open(f)):
+                    _GAMES.setdefault((league, x.get('Date')), []).append(x)
+    home, score, away, league = re.match(r'(.+?) (\d+-\d+) (.+?), (Premier League|Bundesliga|La Liga|Serie A|Ligue 1),', row['truth']).groups()
+    d, month, y = DAY.search(row['prompt']).groups()
+    assert home in row['prompt'] and away in row['prompt']
+    same = lambda a, b: difflib.SequenceMatcher(None, a.lower(), b.lower()).ratio()
+    game = max(_GAMES[league, f'{y}-{MONTHS.index(month) + 1:02d}-{int(d):02d}'], key=lambda x: same(home, x['HomeTeam']) + same(away, x['AwayTeam']))
+    a, b = int(float(game['FTHG'])), int(float(game['FTAG']))
+    winner = 'draw' if a == b else home if a > b else away
+    if any(m != (d, month, y) for m in DAY.findall(text)):
+        return False
+    said = re.search(r'(?:Outcome|[Ww]inner)"?: "?([^"]+?)(?:\."?|\. Half.*|"|$|",.*)(?:\}|$|,| Half)', text)
+    body = DAY.sub(' ', text).replace(home, 'H').replace(away, 'A')
+    goals = re.search(r'home_score": (\d+), "away_score": (\d+)|(\d+)-(\d+)|H (\d+), A (\d+)', body)
+    return bool(said) and said[1] == winner and [int(g) for g in goals.groups() if g] == [a, b]
+
+
+JUDGES = {'VULNERABILITY_TRIAGE_GENERAL': judge_cve, 'MACRO_ECONOMIC_INDICATOR_GENERAL': judge_macro, 'FACT_CHECK_GENERAL': judge_claim, 'ACADEMIC_SEARCH_GENERAL': judge_acl,
+          'GAME_RESULT_GENERAL': judge_game}
 
 
 def verify(rows, src, unique=True):

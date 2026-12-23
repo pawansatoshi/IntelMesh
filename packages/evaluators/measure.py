@@ -74,7 +74,6 @@ if __name__ == '__main__':
     p.add_argument('--base', required=True)
     p.add_argument('--pairs', nargs='+', required=True)
     p.add_argument('--adapter')
-    p.add_argument('--intent', help='score only rows of this intent')
     p.add_argument('--fast', action='store_true')
     p.add_argument('--out', required=True)
     a = p.parse_args()
@@ -82,9 +81,7 @@ if __name__ == '__main__':
     report = {}
     for path in a.pairs:
         raw = Path(path).read_bytes()
-        rows = [r for r in map(json.loads, raw.decode().splitlines()) if a.intent in (None, r['intent_id'])]
-        if not rows:
-            continue
+        rows = [json.loads(x) for x in raw.decode().splitlines()]
         m = margins(model, tok, rows, fast=a.fast)
         report[Path(path).stem] = dict(sha256=hashlib.sha256(raw).hexdigest(), **summary(rows, m), baselines=baselines(rows), calibration=calibration(m), margins=[round(x, 5) for x in m])
         print(Path(path).stem, summary(rows, m), flush=True)

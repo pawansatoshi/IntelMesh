@@ -13,6 +13,8 @@ get() { # name repository revision [sparse paths...]
   cd ..
 }
 get nvd https://github.com/fkie-cad/nvd-json-data-feeds 929161b7fc7a60440c3b5a3f1a142c76e31ababb \
-  $(printf 'CVE-2025/CVE-2025-%sxx ' {200..279} {300..309}) $(printf 'CVE-2026/CVE-2026-%sxx ' {10..19} {200..259})
+  $(printf 'CVE-2025/CVE-2025-%sxx ' {200..279} {300..309}) $(printf 'CVE-2026/CVE-2026-%sxx ' {10..19} {200..420})
 get wdi https://github.com/datasets/world-development-indicators 4ebec5a2273f531ba238a34dbe440394dc5a6c4b
 get acl https://github.com/acl-org/acl-anthology 52af33d12cd14ff3fb543df3fd6ff2b00953ffce data/xml
+get football https://github.com/openfootball/football.json d2e7f3a19cc33c927bc094a6206e6251475cfa20
+get football-second https://github.com/datasets/football-datasets 2163b2400c32ac6ac54f542a804727bdc97c480f

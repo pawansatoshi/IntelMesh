@@ -43,7 +43,20 @@ with tempfile.TemporaryDirectory() as tmp:
     papers = ''.join(f'<paper id="{n}"><title>Tool{n:03d}: Careful measurement of {words[n % 10]} across {words[n // 10]} corpora number {n}</title>'
                      f'<author><first>Given{n:03d}</first><last>Family{n:03d}</last></author><doi>10.18653/v1/2025.acl-long.{n}</doi></paper>' for n in range(1, 80))
     (xml / '2025.acl.xml').write_text(f'<collection id="2025.acl"><volume id="long">{papers}</volume></collection>')
-    for family, name in (('VULNERABILITY_TRIAGE', 'nvd'), ('MACRO_ECONOMIC_INDICATOR', 'wdi'), ('FACT_CHECK', 'wdi'), ('ACADEMIC_SEARCH', 'acl')):
+    teams = [f'Club {x}ville' for x in 'Amber Birch Cedar Dune Ember Fjord Grove Heath'.split()]
+    games, second = [], ['Date,HomeTeam,AwayTeam,FTHG,FTAG,HTHG,HTAG']
+    for i, home in enumerate(teams):
+        for j, away in enumerate(teams):
+            if i != j:
+                ht, day = [i % 2, j % 2], f'2024-{1 + i:02d}-{1 + j:02d}'
+                ft = [ht[0] + (i * j) % 3, ht[1] + (i + j) % 3]
+                games.append({'date': day, 'team1': home, 'team2': away, 'score': {'ft': ft, 'ht': ht}})
+                second.append(f'{day},{home[5:]},{away[5:]},{ft[0]},{ft[1]},{ht[0]},{ht[1]}')
+    (root / 'football/2023-24').mkdir(parents=True)
+    (root / 'football/2023-24/en.1.json').write_text(json.dumps({'matches': games}))
+    (root / 'football-second/datasets/premier-league').mkdir(parents=True)
+    (root / 'football-second/datasets/premier-league/season-2324.csv').write_text('\n'.join(second))
+    for family, name in (('VULNERABILITY_TRIAGE', 'nvd'), ('MACRO_ECONOMIC_INDICATOR', 'wdi'), ('FACT_CHECK', 'wdi'), ('ACADEMIC_SEARCH', 'acl'), ('GAME_RESULT', '.')):
         rows = pairs.build(family, root / name, 'test', 40)
         assert len(rows) >= 30 and rows == pairs.build(family, root / name, 'test', 40), family
         assert verify.verify(rows, root, unique=False) == [], (family, verify.verify(rows, root, unique=False)[:3])

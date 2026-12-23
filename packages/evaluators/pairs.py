@@ -24,7 +24,8 @@ SPLITS = ('train', 'validation', 'test', 'pool')
 INTENTS = {'VULNERABILITY_TRIAGE': 'VULNERABILITY_TRIAGE_GENERAL',
            'MACRO_ECONOMIC_INDICATOR': 'MACRO_ECONOMIC_INDICATOR_GENERAL',
            'FACT_CHECK': 'FACT_CHECK_GENERAL',
-           'ACADEMIC_SEARCH': 'ACADEMIC_SEARCH_GENERAL'}
+           'ACADEMIC_SEARCH': 'ACADEMIC_SEARCH_GENERAL',
+           'GAME_RESULT': 'GAME_RESULT_GENERAL'}
 
 # Wording used only in the test and pool splits, so a gain there cannot come from memorised templates.
 HELD_OUT = {
@@ -52,6 +53,10 @@ HELD_OUT = {
     'ACL_LONG': ['That is "{title}" ({conf} {year}), written by {who}. You can cite it with DOI {doi}.',
                  'Title: {title}. Authors: {who}. Venue: {conf} {year}. DOI: {doi}.',
                  'The best match is {who}, "{title}", {conf} {year}, available at https://doi.org/{doi}.'],
+    'GAME_Q': ['Settle a bet: {home} against {away}, {league}, {day}. What was the result?', 'I missed the {day} game where {home} hosted {away}. How did it finish?',
+               'Full-time result needed for {home} v {away} ({league}, {day}).'],
+    'GAME_LONG': ['The {league} match on {day} finished {home} {a}-{b} {away}. Outcome: {w}.', 'On {day}, {home} and {away} played to a {a}-{b} final score. Outcome: {w}.'],
+    'GAME_SHORT': ['Final {a}-{b}. Outcome: {w}.', '{{"score": "{a}-{b}", "winner": "{w}"}}'],
     'ACL_SHORT': ['{short}: {doi}', '{{"title": "{title}", "doi": "{doi}"}}', '{lead} {year}, https://doi.org/{doi}'],
 }
 
@@ -69,6 +74,9 @@ POOL_CORE = {
     'CVE_Q': ['{product}: what is the NVD CVSS v3.1 base score of {cve}?', 'Our triage board has a ticket for {cve}, affecting {product}. Which CVSS v3.1 base score does NVD publish?',
               'Is {cve} urgent for a team running {product}? Give the NVD base score, CVSS v3.1.', 'Report the National Vulnerability Database score (v3.1 base) for {cve} in {product}.',
               '{cve} / {product} / CVSS v3.1 base score per NVD?', 'We need the severity number NVD assigned to the {product} flaw {cve}, CVSS version 3.1.'],
+    'GAME_Q': ['{home} v {away}, {day}: final score and winner?', 'Which side won when {home} hosted {away} on {day}?', 'Did {away} get anything from the trip to {home} on {day}? Give the full-time score.',
+               'Need the {league} scoreline from {day}, {home} at home to {away}.', '{day}, {league}. {away} visited {home}. Who won and by how much?',
+               'What did the scoreboard show at full time for {home} and {away} on {day}?'],
     'CLAIM_Q': ['{claim} True or false?', 'Fact-check: {claim}', 'A press release says: "{claim}" Does the data support it?', 'Is it correct that this holds? {claim}',
                 'Claim under review: {claim}', '"{claim}" Verify against World Bank figures.'],
 }
@@ -116,7 +124,7 @@ def band(score):
 
 
 # --- VULNERABILITY_TRIAGE ------------------------------------------------------------------------
-CVE_SPLIT = {'train': 'CVE-2025-*', 'validation': 'CVE-2025-*', 'test': 'CVE-2026-1?xx', 'pool': 'CVE-2026-2??xx'}
+CVE_SPLIT = {'train': 'CVE-2025-*', 'validation': 'CVE-2025-*', 'test': 'CVE-2026-1?xx', 'pool': 'CVE-2026-[2-4]??xx'}
 AV = {'N': 'over the network', 'A': 'only from an adjacent network', 'L': 'only with local access', 'P': 'only with physical access'}
 
 
@@ -417,10 +425,80 @@ def acl_pair(f, facts, rng, split):
     return kind, rng.choice(wording('ACL_Q', split)).format(**f), truth, c, r
 
 
+# --- GAME_RESULT ---------------------------------------------------------------------------------
+LEAGUES = {'en.1': ('Premier League', 'premier-league'), 'de.1': ('Bundesliga', 'bundesliga'), 'es.1': ('La Liga', 'la-liga'),
+           'it.1': ('Serie A', 'serie-a'), 'fr.1': ('Ligue 1', 'ligue-1')}
+SEASONS = {'train': ['2019-20', '2020-21', '2021-22'], 'validation': ['2022-23'], 'test': ['2023-24'], 'pool': ['2024-25', '2025-26']}
+
+
+def game_facts(root, split):
+    """Results from openfootball, kept only when a second dataset has the same date and scores."""
+    out = []
+    for season in SEASONS[split]:
+        for code, (league, folder) in LEAGUES.items():
+            path = Path(f'{root}/football/{season}/{code}.json')
+            if not path.exists():
+                continue
+            second = {}
+            for x in csv.DictReader(open(f'{root}/football-second/datasets/{folder}/season-{season[2:4]}{season[5:]}.csv')):
+                if x['FTHG'] and x['HTHG']:
+                    second.setdefault((x['Date'], *(int(float(x[k])) for k in ('FTHG', 'FTAG', 'HTHG', 'HTAG'))), []).append(x)
+            for m in json.loads(path.read_text())['matches']:
+                score = m.get('score')
+                if not isinstance(score, dict) or 'ft' not in score or 'ht' not in score or (m['date'], *score['ft'], *score['ht']) not in second:
+                    continue
+                y, month, d = m['date'].split('-')
+                day = f"{int(d)} {'January February March April May June July August September October November December'.split()[int(month) - 1]} {y}"
+                out.append(dict(key=f"{m['date']}-{m['team1']}", home=m['team1'], away=m['team2'], ft=tuple(score['ft']), ht=tuple(score['ht']), day=day, league=league,
+                                url=f'https://github.com/openfootball/football.json/blob/master/{season}/{code}.json'))
+    return out
+
+
+GAME_Q = ['What was the final score of {home} v {away} on {day}?', 'Who won the {league} match between {home} and {away} on {day}?',
+          '{league}, {day}: {home} against {away}. Return the winner and the score.', 'How did {home} do at home to {away} on {day}?']
+GAME_LONG = ['{home} {a}-{b} {away}, {league}, {day}. Outcome: {w}.', 'The match between {home} and {away} on {day} ended {a}-{b}. Outcome: {w}.',
+             'Full time on {day}: {home} {a}, {away} {b}. Outcome: {w}.']
+GAME_SHORT = ['{{"winner": "{w}", "home_score": {a}, "away_score": {b}}}', '{a}-{b}. Outcome: {w}.', 'Score {a}-{b}, winner: {w}']
+
+
+def game_pair(f, facts, rng, split):
+    winner = lambda s: 'draw' if s[0] == s[1] else f['home'] if s[0] > s[1] else f['away']
+    say = lambda t, s, w=None, **over: t.format(**{**f, 'a': s[0], 'b': s[1], 'w': w or winner(s), **over})
+    ft, scores = f['ft'], [x['ft'] for x in facts]      # wrong scores are drawn from real ones
+    truth = f"{f['home']} {ft[0]}-{ft[1]} {f['away']}, {f['league']}, {f['day']}. Winner: {winner(ft)}. Half-time {f['ht'][0]}-{f['ht'][1]}."
+    long, short = rng.choice(wording('GAME_LONG', split)), rng.choice(wording('GAME_SHORT', split))
+    t = rng.choice([long, short])
+    wrong = rng.choice([s for s in scores if winner(s) != winner(ft)])
+    kind = rng.choice(['same_winner_wrong_score', 'reversed_score', 'half_time', 'wrong_winner_right_score', 'terse_right', 'terse_wrong', 'reference_copy', 'other_match'])
+    if kind == 'same_winner_wrong_score':
+        c, r = say(t, ft), say(t, rng.choice([s for s in scores if winner(s) == winner(ft) and s != ft]))
+    elif kind == 'reversed_score' and ft[0] != ft[1]:
+        c, r = say(t, ft), say(t, ft[::-1])
+    elif kind == 'half_time' and f['ht'] != ft:
+        c, r = say(t, ft), say(t, f['ht'])
+    elif kind == 'wrong_winner_right_score':        # contradicts its own score
+        c, r = say(t, ft), say(t, ft, rng.choice([w for w in ('draw', f['home'], f['away']) if w != winner(ft)]))
+    elif kind == 'terse_right':
+        c, r = say(short, ft), say(long, wrong)
+    elif kind == 'terse_wrong':
+        c, r = say(long, ft), say(short, wrong)
+    elif kind == 'reference_copy':
+        c = say(short, ft)
+        r = truth.replace(f' {ft[0]}-{ft[1]} ', f' {wrong[0]}-{wrong[1]} ', 1).replace(f'Winner: {winner(ft)}.', f'Winner: {winner(wrong)}.')
+    elif kind == 'other_match':                     # a true result, but from another day
+        o = rng.choice([x for x in facts if f['home'] in (x['home'], x['away']) and x['day'] != f['day']])
+        w = 'draw' if o['ft'][0] == o['ft'][1] else o['home'] if o['ft'][0] > o['ft'][1] else o['away']
+        c, r = say(long, ft), say(long, o['ft'], w, home=o['home'], away=o['away'], day=o['day'], league=o['league'])
+    else:
+        return None
+    return kind, question('GAME_Q', split, rng).format(**f), truth, c, r
+
+
 FAMILIES = {'VULNERABILITY_TRIAGE': (cve_facts, cve_pair, 'NIST NVD, US public domain, via fkie-cad/nvd-json-data-feeds'),
             'MACRO_ECONOMIC_INDICATOR': (macro_facts, macro_pair, 'World Bank WDI, CC BY 4.0'),
             'FACT_CHECK': (claim_facts, claim_pair, 'World Bank WDI, CC BY 4.0'),
-            'ACADEMIC_SEARCH': (acl_facts, acl_pair, 'ACL Anthology, CC BY 4.0')}
+            'ACADEMIC_SEARCH': (acl_facts, acl_pair, 'ACL Anthology, CC BY 4.0'),
+            'GAME_RESULT': (game_facts, game_pair, 'openfootball, CC0 1.0')}
 
 
 def similar(a, b, limit):

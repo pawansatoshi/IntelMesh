@@ -29,6 +29,8 @@ LICENCE = {
     'nvd': ('NIST National Vulnerability Database, US public domain', 'https://nvd.nist.gov/developers/terms-of-use'),
     'red-hat': ('Red Hat Security Data API, CC BY 4.0', 'https://access.redhat.com/security/data'),
 }
+# Exchanges whose terms may restrict redistribution. `build` leaves them out until the owner has read the terms.
+HELD = {'coinbase', 'kraken', 'bitfinex', 'crypto-com'}
 TOLERANCE = {'rate': .01, 'converted_amount': .01, 'price_usd': .01, 'cvss_score': 1.5}
 
 
@@ -184,6 +186,8 @@ def build(folder):
     Path(folder).mkdir(parents=True, exist_ok=True)
     uploads = {}
     for doc in documents():
+        if any(doc['slug'].startswith(f'truth-{name}-') for name in HELD):
+            continue
         text = json.dumps(doc)
         assert len(text) <= 32768 and doc['base_url'].startswith('https://') and doc['auth'] == {'type': 'none'}
         uploads.setdefault(doc['semantics']['supported_intents'][0], []).append(json.dumps(dict(label_kind='truth_source', source=text)))
