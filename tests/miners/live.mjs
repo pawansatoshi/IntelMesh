@@ -102,9 +102,14 @@ if(base&&process.env.GITHUB_SHA){
   if(same<10){console.log('FAIL the address does not serve commit',process.env.GITHUB_SHA);process.exit(1)}
 }
 const results=[]
-// MINERS=entered runs the miners in the registration files. MINERS=held runs the others. Neither changes a case.
+// MINERS=entered runs the miners in the registration files. MINERS=held runs the others. Neither changes a case,
+// except that a held miner the address does not list must answer 404 instead.
 const only=process.env.MINERS,slugOf=name=>miners.find(m=>m.slug===name||m.intents[name]).slug
 const chosen=only?cases.filter(([name])=>(slugOf(name) in held)===(only==='held')):cases
+if(base&&only==='held'){
+  const listed=(await(await fetch(base+'/v1/miners')).json()).miners.map(m=>m.slug)
+  for(const c of chosen)if(!listed.includes(slugOf(c[0]))){console.log('NOT SERVED',c[0],held[slugOf(c[0])]);c[2]={error:404}}
+}
 if(only)console.log('SCOPE',only,[...new Set(chosen.map(c=>slugOf(c[0])))].join(', '))
 // Different miners run side by side. Cases for one miner stay in order, so each source sees normal traffic.
 async function work([miner,input,expected]){

@@ -82,4 +82,4 @@ The live check reads public sources, so CI runs it only for commits marked `[liv
 - `intelmesh-records` and `intelmesh-measures`: the first entry, 12 miners and 17 question types. Don't change these files.
 - `intelmesh-checks`: the second entry, with wallet balance, DNS records and the past-forecast check.
 
-Held back until it passes at the public address: company filings, because the SEC refuses requests without a contact. The deployment job tests the entered miners first, and the run fails if any of them fails. Held-back miners are tested in a separate job that may fail.
+Held back until it passes at the public address: company filings, because the SEC refuses requests without a contact. Until `MINER_USER_AGENT` is set there, the public address doesn't list that miner and answers 404 for it. The deployment job tests the entered miners first, and the run fails if any of them fails. Held-back miners are tested in a separate job that may fail.

@@ -116,19 +116,24 @@ const rules=[
     const h=t.match(/(\d{1,3})\s*hours?/i),d=t.match(/(\d{1,2})\s*days?/i);return /forecast|will|tomorrow|next|over the/i.test(t)?['WEATHER_FORECAST_GENERAL',{location:p,window_hours:Math.min(240,h?+h[1]:d?+d[1]*24:/tomorrow/i.test(t)?48:24)}]:['WEATHER_CHECK_TEMPERATURE',{location:p}]}],
   ['company register',t=>{const c=t.match(/\b(?:company|register(?:ed)?|incorporat\w+|registration)\b.*?\b(?:of|for|is)\s+([A-Z0-9][\p{L}\p{N}.&' -]+?)(?=\s+(?:in|registered|active|still)\b|[?,]|$)/iu)?.[1],j=t.match(/\bin\s+([A-Z][\p{L} ]+?)[?.]?$/u)?.[1];return c&&['CORPORATE_REGISTRY_LOOKUP_GENERAL',{company:c,...(j?{jurisdiction:j}:{})}]}]
 ]
-export function route(question){
+const paused=m=>m.name+' is not available here yet.'
+export function route(question,without=[]){
   if(typeof question!=='string'||question.trim().length<3||question.length>1000)throw invalid('Send a question of 3 to 1,000 characters')
   const found=rules.map(([reason,match])=>({reason,hit:match(question)})).filter(r=>r.hit)
   if(!found.length)return {routed:false,reason:'No miner clearly fits this question. Pick one from the list, or add detail such as a place, currency pair or identifier.'}
   const {reason,hit:[intent,input]}=found[0]
-  return {routed:true,miner:byIntent.get(intent).slug,intent,input,reason:'Matched: '+reason,alternatives:found.slice(1).map(f=>f.hit[0])}
+  if(without.includes(byIntent.get(intent).slug))return {routed:false,reason:paused(byIntent.get(intent))}
+  return {routed:true,miner:byIntent.get(intent).slug,intent,input,reason:'Matched: '+reason,alternatives:found.slice(1).map(f=>f.hit[0]).filter(i=>!without.includes(byIntent.get(i).slug))}
 }
 
 export function service(options={}){
   const core=kernel(options),clock=options.clock??Date.now
+  // Miners this host cannot serve are left out of the catalogue instead of failing when used.
+  const without=options.without??[],served=miners.filter(m=>!without.includes(m.slug))
   async function run(slug,input={},intent){
     const miner=bySlug.get(slug)??byIntent.get(slug)
     if(!miner)throw missing('No miner called '+String(slug).slice(0,40))
+    if(!served.includes(miner))throw missing(paused(miner))
     const chosen=choose(miner,intent??(byIntent.has(slug)?slug:undefined),input),q=check(miner.intents[chosen].params,input),session=core.session(),began=clock()
     try{
       const {result,verification}=await miner.run(session,q,chosen)
@@ -158,10 +163,10 @@ export function service(options={}){
       const url=new URL(request.url),name=url.pathname.replace(/^\/v1\/?/,'').replace(/\/$/,'')
       if(request.method==='OPTIONS')return new Response(null,{status:204,headers:{'Access-Control-Allow-Origin':'*','Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type','Access-Control-Max-Age':'86400'}})
       if(!['GET','POST'].includes(request.method))throw new MinerError(405,'method_not_allowed','Use GET or POST')
-      if(request.method==='GET'&&(name===''||name==='miners'))return reply(200,{version,miners:miners.map(describe)})
-      if(request.method==='GET'&&name==='health')return reply(200,{status:'ok',version,commit:options.commit??null,miners:miners.length,sources:core.report(),note:'Counts cover this process since it started.'})
+      if(request.method==='GET'&&(name===''||name==='miners'))return reply(200,{version,miners:served.map(describe)})
+      if(request.method==='GET'&&name==='health')return reply(200,{status:'ok',version,commit:options.commit??null,miners:served.length,sources:core.report(),note:'Counts cover this process since it started.'})
       if(name==='route'){
-        const plan=route(request.method==='POST'?(await body(request))?.question:url.searchParams.get('question'))
+        const plan=route(request.method==='POST'?(await body(request))?.question:url.searchParams.get('question'),without)
         if(!plan.routed||url.searchParams.get('run')!=='true')return reply(200,plan)
         return reply(200,{...plan,answer:await run(plan.miner,plan.input,plan.intent)})
       }
@@ -175,5 +180,5 @@ export function service(options={}){
       return reply(e.status,{error:{code:e.code,message:e.message,retryable:e.retryable},...(e.provenance?{provenance:e.provenance}:{})},e.status===429?{'Retry-After':'10'}:{})
     }
   }
-  return {run,handle,route,report:core.report}
+  return {run,handle,route:q=>route(q,without),report:core.report}
 }

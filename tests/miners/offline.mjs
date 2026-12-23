@@ -300,3 +300,12 @@ test('DNS answers ignore notation, keep a definite answer over a fault, and refu
   assert.deepEqual(route('Does example.com have a DMARC record?').input,{name:'_dmarc.example.com',record_type:'TXT'})
   assert.equal(route('What are the MX records of gmail.com?').miner,'dns')
 })
+
+test('a miner the host cannot serve is left out everywhere, not offered and then failed',async()=>{
+  const app=service({...network([]).options,without:['filings']}),get=async p=>{const r=await app.handle(new Request('http://x/v1/'+p));return [r.status,await r.json()]}
+  const [,list]=await get('miners');assert.equal(list.miners.length,miners.length-1);assert.ok(!list.miners.some(m=>m.slug==='filings'))
+  assert.equal((await get('health'))[1].miners,miners.length-1)
+  for(const p of ['filings?entity=AAPL','REGULATORY_FILING_MONITOR_GENERAL?entity=AAPL'])assert.equal((await get(p))[0],404)
+  const plan=(await get('route?run=true&question='+encodeURIComponent('Has Tesla filed its latest 10-Q?')))[1];assert.equal(plan.routed,false);assert.match(plan.reason,/not available/)
+  assert.equal(service().route('Has Tesla filed its latest 10-Q?').miner,'filings')
+})
