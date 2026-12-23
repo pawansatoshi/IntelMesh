@@ -1,0 +1,450 @@
+{
+ "miner": "weather",
+ "name": "Weather and storm risk",
+ "version": "1.0.0",
+ "status": "tested against live sources, not registered and not deployed",
+ "missions": [
+  "resources-agriculture",
+  "commodities",
+  "autonomous-systems",
+  "mining-power",
+  "conflict-intelligence"
+ ],
+ "pairs": [
+  {
+   "intent": "WEATHER_CHECK_TEMPERATURE",
+   "endpoint": "/v1/WEATHER_CHECK_TEMPERATURE",
+   "method": "GET or POST",
+   "params": [
+    {
+     "name": "location",
+     "required": true,
+     "type": "string",
+     "minLength": 2,
+     "maxLength": 120,
+     "description": "City, \"City, Country\", or latitude,longitude"
+    }
+   ],
+   "answer_fields": [
+    "temperature_c"
+   ],
+   "live_cases": 4
+  },
+  {
+   "intent": "WEATHER_FORECAST_GENERAL",
+   "endpoint": "/v1/WEATHER_FORECAST_GENERAL",
+   "method": "GET or POST",
+   "params": [
+    {
+     "name": "location",
+     "required": true,
+     "type": "string",
+     "minLength": 2,
+     "maxLength": 120,
+     "description": "City, \"City, Country\", or latitude,longitude"
+    },
+    {
+     "name": "window_hours",
+     "required": false,
+     "type": "integer",
+     "min": 1,
+     "max": 240,
+     "default": 24,
+     "description": "Hours ahead, up to 240"
+    }
+   ],
+   "answer_fields": [
+    "location",
+    "when",
+    "temp_max_c",
+    "temp_min_c",
+    "precipitation_probability_pct",
+    "condition"
+   ],
+   "live_cases": 2
+  },
+  {
+   "intent": "STORM_ALERT_GENERAL",
+   "endpoint": "/v1/STORM_ALERT_GENERAL",
+   "method": "GET or POST",
+   "params": [
+    {
+     "name": "location",
+     "required": true,
+     "type": "string",
+     "minLength": 2,
+     "maxLength": 120,
+     "description": "City, \"City, Country\", or latitude,longitude"
+    },
+    {
+     "name": "window_hours",
+     "required": false,
+     "type": "integer",
+     "min": 1,
+     "max": 216,
+     "default": 24,
+     "description": "Hours ahead to assess, up to 216"
+    }
+   ],
+   "answer_fields": [
+    "location",
+    "risk_score",
+    "risk_level",
+    "peak_gust_kmh",
+    "precipitation_mm",
+    "window"
+   ],
+   "live_cases": 3
+  }
+ ],
+ "evidence": {
+  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51405840136",
+  "commit": "ae456a8101791685a676079fd2fbea0f0307d5ed",
+  "at": "2026-12-23T18:23:43.406Z",
+  "cases": 11,
+  "passed": 11,
+  "valid_requests": 9,
+  "answered": 9,
+  "latency_ms": {
+   "samples": 9,
+   "p50": 2260,
+   "p95": 5435,
+   "max": 5435,
+   "note": "Small sample from one GitHub runner. Includes cached answers. Not an uptime measurement."
+  },
+  "sources": {
+   "NOAA Aviation Weather Center": {
+    "requests": 3,
+    "succeeded": 3,
+    "success_rate": 1,
+    "latency_ms": 1235,
+    "paused": false,
+    "last_error": null
+   },
+   "MET Norway": {
+    "requests": 9,
+    "succeeded": 9,
+    "success_rate": 1,
+    "latency_ms": 370,
+    "paused": false,
+    "last_error": null
+   },
+   "US National Weather Service": {
+    "requests": 5,
+    "succeeded": 5,
+    "success_rate": 1,
+    "latency_ms": 230,
+    "paused": false,
+    "last_error": null
+   }
+  }
+ },
+ "results": [
+  {
+   "input": {
+    "location": "Miami, Florida"
+   },
+   "intent": "STORM_ALERT_GENERAL",
+   "ms": 2260,
+   "result": {
+    "location": "Miami, FL, US",
+    "risk_score": 0.212,
+    "risk_level": "LOW",
+    "peak_gust_kmh": 38.9,
+    "precipitation_mm": 5,
+    "window": "2026-12-23T18:00:00.000Z to 2026-12-24T18:00:00.000Z"
+   },
+   "verification": "corroborated",
+   "sources": [
+    {
+     "source": "US National Weather Service",
+     "url": "https://api.weather.gov/points/25.774,-80.194",
+     "ok": true,
+     "sha256": "538c07018886c2ee0017a8d6be4a1d50834162ea4f56ebde3425e6d99dd03d20"
+    },
+    {
+     "source": "US National Weather Service",
+     "url": "https://api.weather.gov/alerts/active?point=25.7740,-80.1940",
+     "ok": true,
+     "sha256": "ef7273485389e202a1a6571a7583cc409cba9abf28fca45e8c51335945eb748f"
+    },
+    {
+     "source": "US National Weather Service",
+     "url": "https://api.weather.gov/gridpoints/MFL/110,51",
+     "ok": true,
+     "sha256": "8fcb5abde5e564fd1921fe2ae95f953f37230b24f7c6dda865dd840553caa119"
+    },
+    {
+     "source": "MET Norway",
+     "url": "https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=25.774&lon=-80.194",
+     "ok": true,
+     "sha256": "5b9f56acca52bc1d60aefefdb73751f668e795b85c0154c99183b92677e81aaf"
+    }
+   ]
+  },
+  {
+   "input": {
+    "location": "Bergen, Norway",
+    "window_hours": 48
+   },
+   "intent": "STORM_ALERT_GENERAL",
+   "ms": 109,
+   "result": {
+    "location": "Bergen, NO",
+    "risk_score": 0.221,
+    "risk_level": "LOW",
+    "peak_gust_kmh": 54.7,
+    "precipitation_mm": 12.8,
+    "window": "2026-12-23T18:00:00.000Z to 2026-12-25T18:00:00.000Z"
+   },
+   "verification": "single_source",
+   "sources": [
+    {
+     "source": "MET Norway",
+     "url": "https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=60.393&lon=5.324",
+     "ok": true,
+     "sha256": "3a55571af71e4eec2bb0d863505f95f2c6a7c38a19688fd727764e7a6e05960c"
+    }
+   ]
+  },
+  {
+   "input": {
+    "location": "Manila"
+   },
+   "intent": "STORM_ALERT_GENERAL",
+   "ms": 251,
+   "result": {
+    "location": "Manila, PH",
+    "risk_score": 0.113,
+    "risk_level": "LOW",
+    "peak_gust_kmh": null,
+    "precipitation_mm": 0,
+    "window": "2026-12-23T18:00:00.000Z to 2026-12-24T18:00:00.000Z"
+   },
+   "verification": "single_source",
+   "sources": [
+    {
+     "source": "MET Norway",
+     "url": "https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=14.604&lon=120.982",
+     "ok": true,
+     "sha256": "2e9fdd0ff016cc0cfbc5cce2c13ea2e0e639ad1e2c1e80dbfc436cbf87e2ecb3"
+    }
+   ]
+  },
+  {
+   "input": {
+    "location": "London"
+   },
+   "intent": "WEATHER_CHECK_TEMPERATURE",
+   "ms": 5435,
+   "result": {
+    "temperature_c": 11.1
+   },
+   "verification": "single_source",
+   "sources": [
+    {
+     "source": "MET Norway",
+     "url": "https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=51.509&lon=-0.126",
+     "ok": true,
+     "sha256": "9d6ac92e4c6e6fb105fbac2ceeff2cb2b0baa5b9f1bbd0528765b45f22106d0a"
+    },
+    {
+     "source": "NOAA Aviation Weather Center",
+     "url": null,
+     "ok": false,
+     "sha256": null
+    }
+   ]
+  },
+  {
+   "input": {
+    "location": "Tokyo"
+   },
+   "intent": "WEATHER_CHECK_TEMPERATURE",
+   "ms": 4111,
+   "result": {
+    "temperature_c": 5.2
+   },
+   "verification": "single_source",
+   "sources": [
+    {
+     "source": "MET Norway",
+     "url": "https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=35.690&lon=139.692",
+     "ok": true,
+     "sha256": "2f1094da144c81150c7be92233339795aad87d4338c06476864c4182409f3a7d"
+    },
+    {
+     "source": "NOAA Aviation Weather Center",
+     "url": null,
+     "ok": false,
+     "sha256": null
+    }
+   ]
+  },
+  {
+   "input": {
+    "location": "Karachi"
+   },
+   "intent": "WEATHER_CHECK_TEMPERATURE",
+   "ms": 4955,
+   "result": {
+    "temperature_c": 16.6
+   },
+   "verification": "single_source",
+   "sources": [
+    {
+     "source": "MET Norway",
+     "url": "https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=24.861&lon=67.010",
+     "ok": true,
+     "sha256": "61245f663dc38feca9af3b2baa7b351631c24c2c78ede7a8d442176fd006ad9c"
+    },
+    {
+     "source": "NOAA Aviation Weather Center",
+     "url": null,
+     "ok": false,
+     "sha256": null
+    }
+   ]
+  },
+  {
+   "input": {
+    "location": "Portland, Maine"
+   },
+   "intent": "WEATHER_CHECK_TEMPERATURE",
+   "ms": 4332,
+   "result": {
+    "temperature_c": 7.3
+   },
+   "verification": "single_source",
+   "sources": [
+    {
+     "source": "MET Norway",
+     "url": "https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=43.657&lon=-70.259",
+     "ok": true,
+     "sha256": "4404065b4c5a6e294dbb89206178da8b497cd48870c01fb495ebc8fea9d62dcd"
+    },
+    {
+     "source": "NOAA Aviation Weather Center",
+     "url": null,
+     "ok": false,
+     "sha256": null
+    }
+   ]
+  },
+  {
+   "input": {
+    "location": "Boston, US",
+    "window_hours": 24
+   },
+   "intent": "WEATHER_FORECAST_GENERAL",
+   "ms": 327,
+   "result": {
+    "location": "Boston, MA, US",
+    "when": "2026-12-23T18:00:00.000Z to 2026-12-24T18:00:00.000Z",
+    "temp_max_c": 14.5,
+    "temp_min_c": 8.8,
+    "precipitation_probability_pct": 85,
+    "condition": "cloudy"
+   },
+   "verification": "corroborated",
+   "sources": [
+    {
+     "source": "US National Weather Service",
+     "url": "https://api.weather.gov/points/42.358,-71.06",
+     "ok": true,
+     "sha256": "9ea364ac4dd3a458e6747b7731a69cd52736497e86fc63f2f8144461c2882e48"
+    },
+    {
+     "source": "US National Weather Service",
+     "url": "https://api.weather.gov/gridpoints/BOX/71,101/forecast/hourly",
+     "ok": true,
+     "sha256": "39910ccaafb639746ea2b28acbbbc9dd873ecc8431118d0cc3f63236533641d9"
+    },
+    {
+     "source": "MET Norway",
+     "url": "https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=42.358&lon=-71.060",
+     "ok": true,
+     "sha256": "fc45fd6109e9ec79020db7957f06cdf81a12c31573d0d7993f47e497346df6a8"
+    }
+   ]
+  },
+  {
+   "input": {
+    "location": "Sydney, Australia",
+    "window_hours": 120
+   },
+   "intent": "WEATHER_FORECAST_GENERAL",
+   "ms": 113,
+   "result": {
+    "location": "Sydney, AU",
+    "when": "2026-12-23T18:00:00.000Z to 2026-12-28T18:00:00.000Z",
+    "temp_max_c": 25.7,
+    "temp_min_c": 15.6,
+    "precipitation_probability_pct": null,
+    "condition": "heavy rain"
+   },
+   "verification": "single_source",
+   "sources": [
+    {
+     "source": "MET Norway",
+     "url": "https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=-33.868&lon=151.207",
+     "ok": true,
+     "sha256": "0ef72293514afd57ecb9ee82e3356358e446ae55ca8180cf9a9f3d1dfdb7ee2c"
+    }
+   ]
+  }
+ ],
+ "refusals": [
+  {
+   "input": {
+    "location": "Qwzxville"
+   },
+   "status": 404,
+   "error": {
+    "code": "not_found",
+    "message": "Place not found. Try \"City, Country\" or latitude,longitude.",
+    "retryable": false
+   }
+  },
+  {
+   "input": {
+    "location": "London",
+    "window_hours": 900
+   },
+   "status": 400,
+   "error": {
+    "code": "invalid_input",
+    "message": "window_hours must be from 1 to 240",
+    "retryable": false
+   }
+  }
+ ],
+ "data_licences": [
+  {
+   "name": "MET Norway",
+   "license": "CC BY 4.0",
+   "terms": "https://api.met.no/doc/License"
+  },
+  {
+   "name": "NOAA Aviation Weather Center",
+   "license": "US public domain",
+   "terms": "https://aviationweather.gov/data/api/"
+  },
+  {
+   "name": "US National Weather Service",
+   "license": "US public domain",
+   "terms": "https://www.weather.gov/disclaimer"
+  },
+  {
+   "name": "GeoNames",
+   "license": "CC BY 4.0",
+   "terms": "https://www.geonames.org/about.html"
+  }
+ ],
+ "limitations": [
+  "Not for safety-critical decisions. Follow official warnings.",
+  "Official storm alerts are read for US places only.",
+  "Station readings are taken at airports, which can differ from a city centre."
+ ],
+ "serving_cost": "No paid upstream. Hosting cost depends on the host chosen by the owner."
+}

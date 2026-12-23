@@ -1,0 +1,392 @@
+{
+ "miner": "papers",
+ "name": "Academic search",
+ "version": "1.0.0",
+ "status": "tested against live sources, not registered and not deployed",
+ "missions": [
+  "healthcare-life-sciences",
+  "science-engineering"
+ ],
+ "pairs": [
+  {
+   "intent": "ACADEMIC_SEARCH_GENERAL",
+   "endpoint": "/v1/ACADEMIC_SEARCH_GENERAL",
+   "method": "GET or POST",
+   "params": [
+    {
+     "name": "query",
+     "required": true,
+     "type": "string",
+     "minLength": 3,
+     "maxLength": 300,
+     "description": "What to search for. Phrases such as \"since 2023\" or \"last two years\" limit the dates."
+    }
+   ],
+   "answer_fields": [
+    "answer",
+    "paper_titles",
+    "dois",
+    "total_matches",
+    "brief"
+   ],
+   "live_cases": 4
+  }
+ ],
+ "evidence": {
+  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51405840136",
+  "commit": "ae456a8101791685a676079fd2fbea0f0307d5ed",
+  "at": "2026-12-23T18:23:43.406Z",
+  "cases": 5,
+  "passed": 5,
+  "valid_requests": 4,
+  "answered": 4,
+  "latency_ms": {
+   "samples": 4,
+   "p50": 5013,
+   "p95": 9172,
+   "max": 9172,
+   "note": "Small sample from one GitHub runner. Includes cached answers. Not an uptime measurement."
+  },
+  "sources": {
+   "Crossref": {
+    "requests": 6,
+    "succeeded": 4,
+    "success_rate": 0.6667,
+    "latency_ms": 4555,
+    "paused": false,
+    "last_error": "source_http_429"
+   },
+   "Europe PMC": {
+    "requests": 4,
+    "succeeded": 4,
+    "success_rate": 1,
+    "latency_ms": 1217,
+    "paused": false,
+    "last_error": null
+   },
+   "OpenAlex": {
+    "requests": 7,
+    "succeeded": 6,
+    "success_rate": 0.8571,
+    "latency_ms": 335,
+    "paused": false,
+    "last_error": "source_http_429"
+   },
+   "arXiv": {
+    "requests": 3,
+    "succeeded": 3,
+    "success_rate": 1,
+    "latency_ms": 103,
+    "paused": false,
+    "last_error": null
+   }
+  }
+ },
+ "results": [
+  {
+   "input": {
+    "query": "peer-reviewed papers on perovskite solar cell stability since 2023"
+   },
+   "intent": "ACADEMIC_SEARCH_GENERAL",
+   "ms": 9172,
+   "result": {
+    "answer": "1. Standardised process descriptors for interpretable regression of perovskite solar-cell stability (2026). https://doi.org/10.1039/d6ya00168h\n2. Addendum: Big data driven perovskite solar cell stability analysis (2024). https://doi.org/10.1038/s41467-024-48894-x\n3. Enhancing Perovskite Solar Cell Stability by TCO Layer Presence Beneath MACl-Doped Perovskites (2025). https://doi.org/10.3390/cryst1",
+    "paper_titles": [
+     "Standardised process descriptors for interpretable regression of perovskite solar-cell stability",
+     "Addendum: Big data driven perovskite solar cell stability analysis",
+     "Enhancing Perovskite Solar Cell Stability by TCO Layer Presence Beneath MACl-Doped Perovskites",
+     "Advancing perovskite solar cell performance: Enhanced efficiency and stability through superimposed PbS QDs",
+     "Barrier reinforcement for enhanced perovskite solar cell stability under reverse bias",
+     "Critical analysis of recent advancements in incorporating Cs in hybrid perovskite solar cell to boost its stability and efficiency",
+     "Impedance Spectroscopy Analysis of Perovskite Solar Cell Stability",
+     "Stability Challenges for a Highly Efficient Perovskite/Silicon Tandem Solar Cell: A Review",
+     "Separation of Hoke and Schottky effects for improvement of mixed halide perovskite solar cell stability",
+     "Investigating the stability of flexible perovskite solar cell modules in heat and damp-heat environments"
+    ],
+    "dois": [
+     "10.1039/d6ya00168h",
+     "10.1038/s41467-024-48894-x",
+     "10.3390/cryst15020152",
+     "10.1016/j.solener.2023.112152",
+     "10.1038/s41560-024-01579-7",
+     "10.1016/j.solener.2026.114780",
+     "10.3390/en16134951",
+     "10.1002/solr.202300967",
+     "10.1016/j.solmat.2026.114626",
+     "10.1016/j.solmat.2025.113410"
+    ],
+    "total_matches": 41975,
+    "brief": "10 papers from Crossref, Europe PMC, OpenAlex, published since 2023. 10 appear in more than one index."
+   },
+   "verification": "corroborated",
+   "sources": [
+    {
+     "source": "OpenAlex",
+     "url": "https://api.openalex.org/works?search=perovskite+solar+cell+stability&per-page=20&select=doi%2Cdisplay_name%2Cpublication_year%2Ccited_by_count%2Cis_retracted%2Cprimary_location&filter=from_publication_date%3A2023-01-01%2Ctype%3Aarticle",
+     "ok": true,
+     "sha256": "f4eb8d51074d96f57ac9ef45c6c38166d378550a4e1bac5657f6af821fd2fcfd"
+    },
+    {
+     "source": "Europe PMC",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=perovskite+AND+solar+AND+cell+AND+stability+AND+FIRST_PDATE%3A%5B2023-01-01+TO+3000-12-31%5D+NOT+SRC%3APPR&format=json&pageSize=20&resultType=lite",
+     "ok": true,
+     "sha256": "3d331aea22f831c43526c38aeca1f2cbd52fedae3c87a650c31572430e8cdf46"
+    },
+    {
+     "source": "Crossref",
+     "url": "https://api.crossref.org/works?rows=20&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Ctype%2Cis-referenced-by-count&query.bibliographic=perovskite+solar+cell+stability&filter=from-pub-date%3A2023%2Ctype%3Ajournal-article",
+     "ok": true,
+     "sha256": "a7bd2e3a245cd69cb30c6da35ef6ce3a438d523628064d51fa07c02ef22a006f"
+    },
+    {
+     "source": "Crossref",
+     "url": "https://api.crossref.org/works?rows=20&select=DOI%2Ctitle&filter=doi%3A10.1038%2Fs41560-024-01579-7%2Cdoi%3A10.3390%2Fen16134951",
+     "ok": true,
+     "sha256": "b4f8e8271f1c8455650502be81622e2326075e821fbf6b1153748cf929507923"
+    },
+    {
+     "source": "OpenAlex",
+     "url": "https://api.openalex.org/works?filter=doi%3A10.1016%2Fj.solener.2023.112152%7C10.1016%2Fj.solener.2026.114780%7C10.1002%2Fsolr.202300967%7C10.1016%2Fj.solmat.2026.114626%7C10.1016%2Fj.solmat.2025.113410&per-page=20&select=doi%2Cdisplay_name%2Cis_retracted",
+     "ok": true,
+     "sha256": "83e6040811343c8b19971578e1f73b5566341c9acee5bcbca96da1402c662ddd"
+    }
+   ]
+  },
+  {
+   "input": {
+    "query": "CRISPR base editing sickle cell disease"
+   },
+   "intent": "ACADEMIC_SEARCH_GENERAL",
+   "ms": 8354,
+   "result": {
+    "answer": "1. Teknologi Pengeditan Gen pada Anemia Sel Sabit (Sickle Cell Disease) : CRISPR-Cas9, Base Editing, dan Prime Editing (2026). https://doi.org/10.36312/biocaster.v6i1.861\n2. CRISPR/Cas9-based gene-editing technology for sickle cell disease (2023). https://doi.org/10.1016/j.gene.2023.147480\n3. Progress in CRISPR Gene Editing for Sickle Cell Disease Treatment (2026). https://doi.org/10.5220/00151707",
+    "paper_titles": [
+     "Teknologi Pengeditan Gen pada Anemia Sel Sabit (Sickle Cell Disease) : CRISPR-Cas9, Base Editing, dan Prime Editing",
+     "CRISPR/Cas9-based gene-editing technology for sickle cell disease",
+     "Progress in CRISPR Gene Editing for Sickle Cell Disease Treatment",
+     "Comparative analysis of CRISPR-Cas9, lentiviral transduction, and base editing for sickle cell disease in a murine model",
+     "CRISPR/Cas9 gene editing for curing sickle cell disease",
+     "CRISPR Base Editing in Sickle Cell Disease: Single-Nucleotide Surgery Without Double-Strand Breaks",
+     "Comparative Analysis of CRISPR-Cas9, Lentiviral Transduction, and Base Editing for Sickle Cell Disease Therapy in a Murine Model",
+     "Therapeutic Crispr/Cas9 Genome Editing for Treating Sickle Cell Disease",
+     "Efficacy of CRISPR-Based Gene Editing in a Sickle Cell Disease Patient as Measured through the Eye",
+     "CRISPR Cas9 Gene Editing for Sickle Cell Disease"
+    ],
+    "dois": [
+     "10.36312/biocaster.v6i1.861",
+     "10.1016/j.gene.2023.147480",
+     "10.5220/0015170700005245",
+     "10.1182/bloodadvances.2025017321",
+     "10.1016/j.transci.2021.103060",
+     "10.5281/zenodo.25105126",
+     "10.1016/j.jtct.2025.01.007",
+     "10.1182/blood.v128.22.4703.4703",
+     "10.1155/2022/6079631",
+     "10.51219/urforum.2026.jennifer-a-domm"
+    ],
+    "total_matches": 8926,
+    "brief": "10 papers from Crossref, Europe PMC, OpenAlex, arXiv. 6 appear in more than one index."
+   },
+   "verification": "corroborated",
+   "sources": [
+    {
+     "source": "arXiv",
+     "url": "https://export.arxiv.org/api/query?search_query=%28ti%3A%22CRISPR+base+editing+sickle+cell+disease%22+OR+%28all%3Acrispr+AND+all%3Abase+AND+all%3Aediting+AND+all%3Asickle+AND+all%3Acell+AND+all%3Adisease%29%29&max_results=100&sortBy=relevance",
+     "ok": true,
+     "sha256": "100730b76403d8b1d0829b41cd842f205fbe78d0ebe2566e4d89dbd76ffa9832"
+    },
+    {
+     "source": "OpenAlex",
+     "url": "https://api.openalex.org/works?search=crispr+base+editing+sickle+cell+disease&per-page=20&select=doi%2Cdisplay_name%2Cpublication_year%2Ccited_by_count%2Cis_retracted%2Cprimary_location",
+     "ok": true,
+     "sha256": "1383f9e601103a051b751caef38486aeb2e1f4dfbf5cd7791013c1bd2eef5981"
+    },
+    {
+     "source": "Europe PMC",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=crispr+AND+base+AND+editing+AND+sickle+AND+cell+AND+disease&format=json&pageSize=20&resultType=lite",
+     "ok": true,
+     "sha256": "f910ca83ac2e40d4047de7ee13a75660732ef99a4eb758e5c4c310deb6e29e08"
+    },
+    {
+     "source": "Crossref",
+     "url": "https://api.crossref.org/works?rows=20&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Ctype%2Cis-referenced-by-count&query.bibliographic=crispr+base+editing+sickle+cell+disease",
+     "ok": true,
+     "sha256": "b354f2b841c7c1fb5ab102d54e54bc3040adac5d3abff6b97440d6f5c29c8eea"
+    },
+    {
+     "source": "Crossref",
+     "url": "https://api.crossref.org/works?rows=20&select=DOI%2Ctitle&filter=doi%3A10.1182%2Fbloodadvances.2025017321%2Cdoi%3A10.5281%2Fzenodo.25105126%2Cdoi%3A10.1016%2Fj.jtct.2025.01.007%2Cdoi%3A10.1155%2F2022%2F6079631",
+     "ok": false,
+     "sha256": null
+    },
+    {
+     "source": "OpenAlex",
+     "url": "https://api.openalex.org/works?filter=doi%3A10.51219%2Furforum.2026.jennifer-a-domm&per-page=20&select=doi%2Cdisplay_name%2Cis_retracted",
+     "ok": true,
+     "sha256": "89904926a0d8726b1859eeac434667bf4f9116d765d68db457e2f14aa7187326"
+    }
+   ]
+  },
+  {
+   "input": {
+    "query": "Attention is all you need"
+   },
+   "intent": "ACADEMIC_SEARCH_GENERAL",
+   "ms": 5013,
+   "result": {
+    "answer": "1. Attention Is All You Need (2017). https://doi.org/10.48550/arxiv.1706.03762\n2. Is Attention all You Need in Medical Image Analysis? A Review (2024). https://doi.org/10.1109/jbhi.2023.3348436\n3. Hydrogen bonds meet self-attention: all you need for general-purpose protein structure embedding (2021). https://doi.org/10.1101/2021.01.31.428935\n4. Tool Attention Is All You Need: Dynamic Tool Gating a",
+    "paper_titles": [
+     "Attention Is All You Need",
+     "Is Attention all You Need in Medical Image Analysis? A Review",
+     "Hydrogen bonds meet self-attention: all you need for general-purpose protein structure embedding",
+     "Tool Attention Is All You Need: Dynamic Tool Gating and Lazy Schema Loading for Eliminating the MCP/Tools Tax in Scalable Agentic Workflows",
+     "Element-wise Attention Is All You Need",
+     "RITA: Group Attention is All You Need for Timeseries Analytics",
+     "Attention Is All You Need for Chinese Word Segmentation",
+     "Attention Is (not) All You Need for Commonsense Reasoning",
+     "All the attention you need: Global-local, spatial-channel attention for image retrieval",
+     "A Little Bit Attention Is All You Need for Person Re-Identification"
+    ],
+    "dois": [
+     "10.48550/arxiv.1706.03762",
+     "10.1109/jbhi.2023.3348436",
+     "10.1101/2021.01.31.428935",
+     "10.48550/arxiv.2604.21816",
+     "10.48550/arxiv.2501.05730",
+     "10.48550/arxiv.2306.01926",
+     "10.48550/arxiv.1910.14537",
+     "10.48550/arxiv.1905.13497",
+     "10.48550/arxiv.2107.08000",
+     "10.48550/arxiv.2302.14574"
+    ],
+    "total_matches": 404307,
+    "brief": "10 papers from Europe PMC, arXiv. 5 appear in more than one index."
+   },
+   "verification": "corroborated",
+   "sources": [
+    {
+     "source": "arXiv",
+     "url": "https://export.arxiv.org/api/query?search_query=%28ti%3A%22Attention+is+all+you+need%22+OR+%28all%3Aattention+AND+all%3Aall+AND+all%3Ayou+AND+all%3Aneed%29%29&max_results=100&sortBy=relevance",
+     "ok": true,
+     "sha256": "2d138c3e69747bb77e436bedca78c43de7fb697622b62363847ed152964d4530"
+    },
+    {
+     "source": "OpenAlex",
+     "url": "https://api.openalex.org/works?search=attention+all+you+need&per-page=20&select=doi%2Cdisplay_name%2Cpublication_year%2Ccited_by_count%2Cis_retracted%2Cprimary_location",
+     "ok": false,
+     "sha256": null
+    },
+    {
+     "source": "Europe PMC",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=attention+AND+all+AND+you+AND+need&format=json&pageSize=20&resultType=lite",
+     "ok": true,
+     "sha256": "10e98122282dc96a245f58d4a4fd8d652b501f3b11f4c22dd310058b7fc58b6e"
+    },
+    {
+     "source": "Crossref",
+     "url": null,
+     "ok": false,
+     "sha256": null
+    },
+    {
+     "source": "Crossref",
+     "url": "https://api.crossref.org/works?rows=20&select=DOI%2Ctitle&filter=doi%3A10.48550%2Farxiv.1706.03762%2Cdoi%3A10.1101%2F2021.01.31.428935%2Cdoi%3A10.48550%2Farxiv.2604.21816%2Cdoi%3A10.48550%2Farxiv.2501.05730%2Cdoi%3A10.48550%2Farxiv.2306.01926%2Cdoi%3A10.48550%2Farxiv.1910.14537%2Cdoi%3A10.48550%2Farxiv.1905.13497%2Cdoi%3A10.48550%2Farxiv.2107.08000%2Cdoi%3A10.48550%2Farxiv.2302.14574",
+     "ok": false,
+     "sha256": null
+    },
+    {
+     "source": "Crossref",
+     "url": "https://api.crossref.org/works?rows=20&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Ctype%2Cis-referenced-by-count&query.bibliographic=attention+all+you+need",
+     "ok": true,
+     "sha256": "8a2ae6e64ee1ad1028c7759170ec0dfcef7819300980c896b2633194de70167a"
+    },
+    {
+     "source": "OpenAlex",
+     "url": "https://api.openalex.org/works?filter=doi%3A10.48550%2Farxiv.1706.03762%7C10.1101%2F2021.01.31.428935%7C10.48550%2Farxiv.2604.21816%7C10.48550%2Farxiv.2501.05730%7C10.48550%2Farxiv.2306.01926%7C10.48550%2Farxiv.1910.14537%7C10.48550%2Farxiv.1905.13497%7C10.48550%2Farxiv.2107.08000%7C10.48550%2Farxiv.2302.14574&per-page=20&select=doi%2Cdisplay_name%2Cis_retracted",
+     "ok": true,
+     "sha256": "7d44fd3abec1aa4ab043d980fa3b1b6f9c007e7afd1a2a2c7a011d089aa4739b"
+    }
+   ]
+  },
+  {
+   "input": {
+    "query": "zzqxv blorptang wuggletron"
+   },
+   "intent": "ACADEMIC_SEARCH_GENERAL",
+   "ms": 4286,
+   "result": {
+    "answer": "No matching papers found.",
+    "paper_titles": [],
+    "dois": [],
+    "total_matches": 0,
+    "brief": "0 papers from Europe PMC, OpenAlex, arXiv. 0 appear in more than one index."
+   },
+   "verification": "single_source",
+   "sources": [
+    {
+     "source": "arXiv",
+     "url": "https://export.arxiv.org/api/query?search_query=%28ti%3A%22zzqxv+blorptang+wuggletron%22+OR+%28all%3Azzqxv+AND+all%3Ablorptang+AND+all%3Awuggletron%29%29&max_results=100&sortBy=relevance",
+     "ok": true,
+     "sha256": "5fec48627e9dac6bce7e5230d5937947658246ed783ffdc31032362605fcb2d7"
+    },
+    {
+     "source": "OpenAlex",
+     "url": "https://api.openalex.org/works?search=zzqxv+blorptang+wuggletron&per-page=20&select=doi%2Cdisplay_name%2Cpublication_year%2Ccited_by_count%2Cis_retracted%2Cprimary_location",
+     "ok": true,
+     "sha256": "dccede2199d67bdfdcbb28eb81d686c2c87c58938f663fc8ce5685b315ac3090"
+    },
+    {
+     "source": "Europe PMC",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=zzqxv+AND+blorptang+AND+wuggletron&format=json&pageSize=20&resultType=lite",
+     "ok": true,
+     "sha256": "58e8f0449e7f4444756eaa1eadca83818f2201f2445d37d5c14dc44e6d2ce9d2"
+    },
+    {
+     "source": "Crossref",
+     "url": null,
+     "ok": false,
+     "sha256": null
+    }
+   ]
+  }
+ ],
+ "refusals": [
+  {
+   "input": {
+    "query": "the of and"
+   },
+   "status": 400,
+   "error": {
+    "code": "invalid_input",
+    "message": "Add a subject to search for",
+    "retryable": false
+   }
+  }
+ ],
+ "data_licences": [
+  {
+   "name": "Crossref",
+   "terms": "https://www.crossref.org/documentation/retrieve-metadata/rest-api/"
+  },
+  {
+   "name": "Europe PMC",
+   "terms": "https://www.ebi.ac.uk/about/terms-of-use/"
+  },
+  {
+   "name": "OpenAlex",
+   "license": "CC0 1.0",
+   "terms": "https://docs.openalex.org/"
+  },
+  {
+   "name": "arXiv",
+   "license": "CC0 1.0 metadata",
+   "terms": "https://info.arxiv.org/help/api/tou.html"
+  }
+ ],
+ "limitations": [
+  "Titles and identifiers only, no abstracts.",
+  "Retractions are removed only when an index has recorded them.",
+  "Being indexed does not prove that a finding is correct."
+ ],
+ "serving_cost": "No paid upstream. Hosting cost depends on the host chosen by the owner."
+}
