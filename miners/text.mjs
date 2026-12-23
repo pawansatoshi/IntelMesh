@@ -48,7 +48,7 @@ export function countryCode(text){
     names=new Map()
     for(let i=65;i<91;i++)for(let j=65;j<91;j++){
       const code=String.fromCharCode(i,j),name=regions.of(code)
-      if(name!==code&&!['EU','EZ','UN','UK','XA','XB','ZZ','QO'].includes(code)&&!names.has(words(name).join(' ')))names.set(words(name).join(' '),code)
+      if(name!==code&&!['EU','EZ','UN','UK','XA','XB','ZZ','QO','DD','FX','SU','YU','CS','TP','ZR','BU','AN','NT','DY','HV','NH','RH','VD','YD'].includes(code)&&!names.has(words(name).join(' ')))names.set(words(name).join(' '),code)
     }
   }
   return names.get(plain)??(/^[a-z]{2}(-[a-z0-9]{1,3})?$/i.test(text.trim())?text.trim().slice(0,2).toUpperCase():null)

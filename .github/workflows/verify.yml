@@ -17,6 +17,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: node --check web/app.mjs && node tests/check.mjs && node tests/http.mjs
+      - run: node --test tests/miners/offline.mjs
       - run: node tests/quality.mjs
       - run: python tests/quality_stress.py
       - run: python tests/quality_metrics.py docs/quality-evidence.json

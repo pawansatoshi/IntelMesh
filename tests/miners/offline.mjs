@@ -1,0 +1,186 @@
+// Deterministic tests with fixed upstream replies. No network.
+import assert from 'node:assert/strict'
+import {test} from 'node:test'
+import {deflateRawSync} from 'node:zlib'
+import {agree,kernel,MinerError} from '../../miners/kernel.mjs'
+import {service,miners,route,describe} from '../../miners/index.mjs'
+import {readQuery,findPlace} from '../../miners/science.mjs'
+import {countryCode,companyWords,nameScore} from '../../miners/text.mjs'
+import {unzip,readStatus} from '../../miners/infrastructure.mjs'
+const T=Date.parse('2026-12-23T12:00:00Z')
+const json=(v,status=200,headers={})=>new Response(typeof v==='string'?v:JSON.stringify(v),{status,headers})
+// A fake network. Each entry is [substring, reply or function]. Unlisted hosts fail like a dead host.
+function network(table){
+  const calls=[]
+  const request=async(url,init)=>{
+    calls.push(url)
+    const hit=table.find(([part])=>url.includes(part))
+    if(!hit)throw new TypeError('fetch failed')
+    const r=typeof hit[1]==='function'?await hit[1](init,url):hit[1]
+    return r instanceof Response?r.clone():json(r)
+  }
+  let now=T
+  return {calls,options:{request,clock:()=>now,sleep:async ms=>{now+=ms}},advance:ms=>{now+=ms}}
+}
+const post=(app,slug,input)=>app.handle(new Request('http://x/v1/'+slug,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input)}))
+const ecb=(usd,cad,date='2026-12-23')=>`<gesmes:Envelope><Cube time='${date}'><Cube currency='USD' rate='${usd}'/><Cube currency='CAD' rate='${cad}'/></Cube></gesmes:Envelope>`
+const boc=(usd,eur,d='2026-12-22')=>({observations:[{d,FXUSDCAD:{v:String(usd)},FXEURCAD:{v:String(eur)}}]})
+const norges=(usd,eur,cad,d='2026-12-23')=>['BASE_CUR;UNIT_MULT;TIME_PERIOD;OBS_VALUE',`USD;0;${d};${usd}`,`EUR;0;${d};${eur}`,`CAD;0;${d};${cad}`,'JPY;2;'+d+';6.5','DEM;2;1998-12-30;450'].join('\n')
+
+test('retries a transient failure once, then answers',async()=>{
+  let n=0
+  const net=network([['a.test',()=>++n===1?json('',503):json({v:1})]]),s=kernel(net.options).session()
+  assert.deepEqual(await s.get('A','https://a.test/x'),{v:1});assert.equal(n,2);assert.equal(s.provenance[0].sha256.length,64)
+})
+test('does not retry a client error',async()=>{
+  const net=network([['a.test',json('',400)]])
+  await assert.rejects(kernel(net.options).session().get('A','https://a.test/x'),e=>e instanceof MinerError&&e.code==='source_http_400');assert.equal(net.calls.length,1)
+})
+test('never follows a redirect',async()=>{
+  const net=network([['a.test',()=>new Response(null,{status:302,headers:{location:'http://169.254.169.254/'}})]])
+  await assert.rejects(kernel(net.options).session().get('A','https://a.test/x'),e=>e.code==='source_http_302');assert.equal(net.calls.length,1)
+})
+test('caches, expires, then serves marked stale data while a source is down',async()=>{
+  let up=true
+  const net=network([['a.test',()=>up?json({v:1}):json('',500)]]),k=kernel(net.options),o={ttl:1000,stale:10000}
+  await k.session().get('A','https://a.test/x',o)
+  let s=k.session();await s.get('A','https://a.test/x',o);assert.equal(s.provenance[0].cache,'hit');assert.equal(net.calls.length,1)
+  up=false;net.advance(2000);s=k.session();assert.deepEqual(await s.get('A','https://a.test/x',o),{v:1});assert.equal(s.provenance[0].cache,'stale')
+  net.advance(60000);await assert.rejects(k.session().get('A','https://a.test/x',o))
+})
+test('pauses a source after three failures and recovers',async()=>{
+  let up=false
+  const net=network([['a.test',()=>up?json({v:1}):json('',500)]]),k=kernel(net.options),get=()=>k.session().get('A','https://a.test/x',{retries:0})
+  for(let i=0;i<3;i++)await assert.rejects(get())
+  const n=net.calls.length;await assert.rejects(get(),e=>e.code==='source_paused');assert.equal(net.calls.length,n);assert.equal(k.report().A.paused,true)
+  up=true;net.advance(31000);await get();assert.equal(k.report().A.paused,false)
+})
+test('merges identical concurrent requests',async()=>{
+  const net=network([['a.test',{v:1}]]),k=kernel(net.options)
+  await Promise.all([1,2,3].map(()=>k.session().get('A','https://a.test/x')));assert.equal(net.calls.length,1)
+})
+test('answers without a source that is too slow',async()=>{
+  const s=kernel({}).session(),r=await s.consult([{source:'fast',read:async()=>1},{source:'slow',read:()=>new Promise(r=>setTimeout(r,400,2))}],{patience:20})
+  assert.deepEqual(r.answers,[{source:'fast',value:1}]);assert.equal(r.failures[0].error.code,'source_slow');assert.equal(s.provenance[0].ok,false)
+})
+test('agreement keeps the middle value and reports conflict',()=>{
+  const v=(...x)=>agree(x.map((value,i)=>({source:'s'+i,value})),0.01)
+  assert.equal(v(1,1.001).verification.status,'corroborated');assert.equal(v(1,2).verification.status,'conflict');assert.equal(v(1).verification.status,'single_source')
+  const odd=v(1,1.001,9);assert.equal(odd.value,1.001);assert.equal(odd.verification.status,'corroborated');assert.equal(odd.verification.checks[2].agrees,false)
+})
+test('fx agrees across banks, survives an outage and flags disagreement',async()=>{
+  const full=[['ecb.europa',json(ecb(1.1,1.5))],['bankofcanada',boc(1.3636,1.5)],['norges-bank',json(norges(10,11,7.3333))]]
+  let app=service(network(full).options),r=await app.run('fx',{currency:'EUR'})
+  assert.ok(Math.abs(r.result.rate-1/1.1)<1e-6);assert.equal(r.verification.status,'corroborated');assert.equal(r.intent,'FX_NOW_EUR')
+  r=await app.run('fx',{from_currency:'usd',to_currency:'cad',amount:200});assert.ok(Math.abs(r.result.converted_amount-272.727)<0.01)
+  app=service(network(full.slice(0,1)).options);r=await app.run('fx',{currency:'EUR'})
+  assert.equal(r.verification.status,'single_source');assert.equal(r.provenance.filter(p=>!p.ok).length,2)
+  app=service(network([['ecb.europa',json(ecb(1.1,1.5))],['norges-bank',json(norges(10,14,7))]]).options);assert.equal((await app.run('fx',{currency:'EUR'})).verification.status,'conflict')
+  app=service(network([['ecb.europa',json(ecb(1.1,1.5,'2026-12-01'))]]).options);await assert.rejects(app.run('fx',{currency:'EUR'}),e=>e.status>=500)
+})
+const nvd=(id,score,by='nvd@nist.gov')=>({vulnerabilities:[{cve:{id,vulnStatus:'Analyzed',published:'2021-01-01',descriptions:[{lang:'en',value:'d'}],references:[],metrics:{cvssMetricV31:[{type:'Primary',source:by,cvssData:{version:'3.1',baseScore:score,baseSeverity:'HIGH',vectorString:'v'}}]}}}]})
+const cveRecord=(id,score,{kev,state='PUBLISHED'}={})=>({cveMetadata:{cveId:id,state,datePublished:'2021-01-01'},containers:{cna:{providerMetadata:{shortName:'acme'},descriptions:[{lang:'en',value:'d'}],metrics:[{cvssV3_1:{version:'3.1',baseScore:score,baseSeverity:'HIGH',vectorString:'v'}}]},adp:kev?[{metrics:[{other:{type:'kev',content:{dateAdded:kev}}}]}]:[]}})
+test('cve reports disagreement between assessors instead of hiding it',async()=>{
+  const id='CVE-2021-1234',make=(a,b)=>service(network([['nvd.nist',nvd(id,a)],['cveawg',cveRecord(id,b)]]).options).run('cve',{cve_id:id})
+  assert.equal((await make(8.1,8.1)).verification.status,'corroborated');const r=await make(8.1,6);assert.equal(r.verification.status,'conflict');assert.equal(r.result.cvss_score,8.1)
+  await assert.rejects(service(network([['nvd.nist',{vulnerabilities:[]}],['cveawg',cveRecord(id,5,{state:'REJECTED'})]]).options).run('cve',{cve_id:id}),e=>e.status===404)
+})
+test('triage puts known exploitation above a higher score',async()=>{
+  const net=network([['cveId=CVE-2020-0001',nvd('CVE-2020-0001',9.8)],['cveId=CVE-2020-0002',nvd('CVE-2020-0002',6.5)],['cve/CVE-2020-0001',cveRecord('CVE-2020-0001',9.8)],['cve/CVE-2020-0002',cveRecord('CVE-2020-0002',6.5,{kev:'2022-01-01'})],
+    ['first.org',{data:[{cve:'CVE-2020-0001',epss:'0.01',percentile:'0.5'},{cve:'CVE-2020-0002',epss:'0.3',percentile:'0.9'}]}]])
+  const r=(await service(net.options).run('triage',{cve_id:'CVE-2020-0001 CVE-2020-0002'})).result
+  assert.deepEqual(r.ranking.map(x=>x.cve_id),['CVE-2020-0002','CVE-2020-0001']);assert.equal(r.cvss_base_score,9.8);assert.equal(r.ranking[0].action,'Fix now')
+})
+const lei=(name,number,country='NO',status='ACTIVE')=>({attributes:{lei:'5493001KJTIIGC8Y1R12',entity:{legalName:{name},otherNames:[],registeredAs:number,status,jurisdiction:country,creationDate:'1972-01-01T00:00:00Z',legalAddress:{addressLines:['A 1'],city:'B',postalCode:'1',country}},registration:{}}})
+const brreg=(navn,organisasjonsnummer,konkurs=false)=>({_embedded:{enheter:[{navn,organisasjonsnummer,konkurs}]}})
+test('registry matches on number, prefers the national register and exposes a status conflict',async()=>{
+  const go=(b)=>service(network([['gleif',{data:[lei('EQUINOR ASA','923609016')]}],['brreg',b]]).options).run('registry',{company:'Equinor',jurisdiction:'Norway'})
+  let r=await go(brreg('EQUINOR ASA','923609016'));assert.equal(r.verification.status,'corroborated');assert.equal(r.result.registration_id,'923609016')
+  r=await go(brreg('EQUINOR ASA','923609016',true));assert.equal(r.verification.status,'conflict');assert.equal(r.result.active,false)
+  await assert.rejects(service(network([['gleif',{data:[lei('TOTALLY OTHER GMBH','1','DE')]}]]).options).run('registry',{company:'Equinor',jurisdiction:'DE'}),e=>e.status===404&&/does not prove/.test(e.message))
+})
+test('vendor treats a silent VAT register as unavailable, not invalid',async()=>{
+  const go=v=>service(network([['vies',v],['gleif',{data:[]}]]).options).run('vendor',{vendor:'Acme GmbH',vat_number:'DE 123456789'})
+  await assert.rejects(go({valid:false,userError:'MS_UNAVAILABLE'}),e=>e.status===503);assert.equal((await go({valid:false,userError:'INVALID',name:'---'})).result.decision,'reject')
+  assert.equal((await go({valid:true,userError:'VALID',name:'---',address:'---'})).result.decision,'review');assert.equal((await go({valid:true,userError:'VALID',name:'ACME GMBH'})).result.decision,'pass')
+})
+const work=(doi,title,year=2024)=>({DOI:doi,title:[title],issued:{'date-parts':[[year]]},type:'journal-article'}),pmc=(doi,title,pubType)=>({doi,title,pubYear:'2024',pubType})
+test('papers merges indexes, drops retractions and off-topic hits',async()=>{
+  const net=network([['crossref',{message:{'total-results':9,items:[work('10.1000/a','Solar cell stability'),work('10.1000/b','Solar cell ageing'),work('10.1000/c','Medieval poetry'),work('10.1000/old','Solar cell',2001)]}}],
+    ['europepmc',{hitCount:2,resultList:{result:[pmc('10.1000/A','Solar cell stability.'),pmc('10.1000/b','Solar cell ageing','retracted publication')]}}]])
+  const r=await service(net.options).run('papers',{query:'papers on solar cell stability since 2020'})
+  assert.deepEqual(r.result.dois,['10.1000/a']);assert.equal(r.result.retracted_removed,1);assert.equal(r.verification.status,'corroborated')
+})
+test('reads dates out of a question',()=>{
+  assert.deepEqual(readQuery('peer-reviewed papers on CRISPR published in the last two years',T),{terms:['crispr'],from:2024,reviewed:true})
+  assert.equal(readQuery('graphene since 2019',T).from,2019)
+})
+test('weather uses the middle of stations and model, and says when they conflict',async()=>{
+  const metar=t=>[{icaoId:'EGLC',lat:51.5,lon:0.05,temp:t,obsTime:T/1000-600},{icaoId:'OLD',lat:51.5,lon:0,temp:40,obsTime:T/1000-90000}]
+  const met=t=>({properties:{meta:{units:{air_temperature:'celsius'},updated_at:'x'},timeseries:[0,1,2].map(h=>({time:new Date(T+h*3600000).toISOString(),data:{instant:{details:{air_temperature:t}},next_1_hours:{summary:{symbol_code:'rain'},details:{probability_of_precipitation:60}}}}))}})
+  const go=(a,b,q={})=>service(network([['aviationweather',metar(a)],['met.no',met(b)]]).options).run('weather',{location:'London',...q})
+  let r=await go(8,9);assert.equal(r.result.temperature_c,8.5);assert.equal(r.verification.status,'corroborated');assert.equal(r.verification.checks.length,2)
+  assert.equal((await go(8,20)).verification.status,'conflict');r=await go(8,9,{window_hours:2});assert.equal(r.intent,'WEATHER_FORECAST_GENERAL');assert.equal(r.result.precipitation_probability_pct,60)
+})
+test('finds places without guessing',()=>{
+  assert.match(findPlace('New York').name,/New York City/);assert.match(findPlace('Portland, Maine').name,/ME, US/);assert.match(findPlace('London, Canada').name,/CA$/);assert.equal(findPlace('51.5, -0.1').lat,51.5)
+  assert.throws(()=>findPlace('Paris, Japan'),e=>e.status===404);assert.throws(()=>findPlace('95,10'),e=>e.status===400)
+})
+test('hashprice follows the published formula',async()=>{
+  const h=840000,blocks=Array.from({length:15},(_,i)=>({height:h-i,id:'h'+i,difficulty:86388558925171,timestamp:T/1000,extras:{totalFees:1e8,reward:312500000+1e8}}))
+  const r=await service(network([['mempool',blocks],['blockstream',[{height:h,id:'h0',difficulty:86388558925171}]]]).options).run('hashprice',{block_height:h})
+  assert.ok(Math.abs(r.result.hashprice_sats_per_ph_day-412500000*86400*1e15/(86388558925171*2**32))<0.01);assert.equal(r.verification.status,'corroborated')
+})
+function zip(text){
+  const data=deflateRawSync(Buffer.from(text)),name=Buffer.from('a.csv'),l=Buffer.alloc(30),c=Buffer.alloc(46),e=Buffer.alloc(22)
+  l.writeUInt32LE(0x04034b50);l.writeUInt16LE(8,8);l.writeUInt16LE(name.length,26);c.writeUInt32LE(0x02014b50);c.writeUInt16LE(8,10);c.writeUInt32LE(data.length,20);c.writeUInt16LE(name.length,28)
+  e.writeUInt32LE(0x06054b50);e.writeUInt32LE(30+name.length+data.length,16);return new Uint8Array(Buffer.concat([l,name,data,c,name,e]))
+}
+test('power reads the CAISO archive and refuses unlicensed zones',async()=>{
+  const csv='INTERVALSTARTTIME_GMT,NODE,LMP_TYPE,MW\n'+[['LMP',40.5],['MCE',38],['MCC',2],['MCL',0.5],['MGHG',0]].map(([t,v])=>'2026-12-22T20:00:00-00:00,TH_SP15_GEN-APND,'+t+','+v).join('\n')
+  assert.equal(unzip(zip('hi')),'hi')
+  const app=service(network([['oasis',()=>new Response(zip(csv))],['energy-charts',{license_info:'private use only',unit:'EUR / MWh',unix_seconds:[],price:[]}]]).options)
+  const r=await app.run('power',{node_or_zone:'sp15',interval_start:'2026-12-22T20:30:00Z'});assert.equal(r.result.lmp_usd_per_mwh,40.5);assert.equal(r.verification.checks[0].agrees,true)
+  await assert.rejects(app.run('power',{node_or_zone:'FR'}),e=>/licence/.test(e.message))
+})
+test('airport reads FAA programmes and ignores partial closures',()=>{
+  const s=readStatus('<X><Update_Time>now</Update_Time><Ground_Delay><ARPT>JFK</ARPT><Reason>wind</Reason><Avg>1 hour and 5 minutes</Avg><Max>2 hours</Max></Ground_Delay><Airport_Closure_List><Airport><ARPT>LAS</ARPT><Reason>closed to NON-SKED traffic</Reason></Airport></Airport_Closure_List></X>')
+  assert.equal(s.events[0].delay,65);assert.equal(s.events.length,2)
+})
+test('supply needs both nodes to agree and checks the symbol',async()=>{
+  const word=n=>'0x'+BigInt(n).toString(16).padStart(64,'0'),text='0x'+Buffer.from('UNI'.padEnd(32,'\0')).toString('hex')
+  const node=total=>init=>{const {method,params}=JSON.parse(init.body);return {result:method==='eth_chainId'?'0x1':method==='eth_getBlockByNumber'?{number:'0x10'}:params[0].data==='0x18160ddd'?word(total):params[0].data==='0x313ce567'?word(18):text}}
+  const go=(a,b)=>service(network([['publicnode',node(a)],['drpc',node(b)]]).options).run('supply',{token:'UNI'}),one=10n**27n
+  const r=await go(one,one);assert.equal(r.result.total_supply,1e9);assert.equal(r.verification.status,'corroborated');assert.equal((await go(one,one+1n)).verification.status,'conflict')
+})
+test('urlcheck distinguishes blocked, split and missing domains',async()=>{
+  const go=(q,c,g={Status:0,Answer:[{type:1,data:'1.2.3.4'}]})=>service(network([['quad9',q],['security.cloudflare',c],['dns.google',g]]).options).run('urlcheck',{url:'http://bad.example.org/x'})
+  const ok={Status:0,Answer:[{type:1,data:'1.2.3.4'}]},nx={Status:3},zero={Status:0,Answer:[{type:1,data:'0.0.0.0'}]}
+  assert.equal((await go(nx,zero)).result.verdict,'malicious');assert.equal((await go(ok,zero)).verification.status,'conflict');assert.equal((await go(ok,ok)).result.verdict,'not_listed');assert.equal((await go(nx,zero,{Status:3})).result.verdict,'unresolvable')
+})
+test('text helpers',()=>{
+  assert.equal(countryCode('Germany'),'DE');assert.equal(countryCode('UK'),'GB');assert.equal(countryCode('Narnia'),null)
+  assert.ok(nameScore(companyWords('Tesco PLC'),companyWords('TESCO PLC'))===1);assert.ok(nameScore(companyWords('Apple Inc'),companyWords('Applied Materials Inc'))<0.82)
+})
+test('the web handler rejects bad input and hides internals',async()=>{
+  const app=service(network([]).options),status=async(...a)=>(await post(app,...a)).status
+  assert.equal(await status('nope',{}),404);assert.equal(await status('cve',{}),400);assert.equal(await status('cve',{cve_id:'CVE-2021-1',x:1}),400);assert.equal(await status('weather',{location:'London',window_hours:'1e9'}),400);assert.equal(await status('cve',[1]),400)
+  assert.equal(await status('macro',{country:'x'.repeat(5000)}),400);assert.equal(await status('macro',{country:'x'.repeat(40000)}),413)
+  assert.equal((await app.handle(new Request('http://x/v1/cve',{method:'POST',body:'a=1'}))).status,415);assert.equal((await app.handle(new Request('http://x/v1/cve',{method:'DELETE'}))).status,405)
+  const down=await post(app,'macro',{country:'India'}),b=await down.json();assert.equal(down.status,503);assert.equal(b.error.retryable,true);assert.equal(b.provenance[0].ok,false)
+  assert.equal((await app.handle(new Request('http://x/v1/cve?cve_id=__proto__'))).status,400)
+})
+test('every example passes its own checks, and the catalogue is complete',()=>{
+  const seen=new Set()
+  for(const m of miners){
+    const d=describe(m);assert.ok(d.sources.every(s=>s.terms.startsWith('https://')&&s.name));assert.ok(m.limitations.length&&m.missions.length)
+    for(const i of d.intents){assert.ok(!seen.has(i.intent));seen.add(i.intent);assert.ok(i.params.filter(p=>p.required).every(p=>p.name in i.example));assert.ok(Object.keys(i.example).every(k=>i.params.some(p=>p.name===k)))}
+  }
+  assert.equal(seen.size,18)
+})
+test('routes plain questions and abstains when unsure',()=>{
+  const expected={'What is the CVSS score of CVE-2021-44228?':'cve','Rank CVE-2021-44228 and CVE-2024-3094 by urgency':'triage','How much is 100 USD in EUR?':'fx','What does 1 PH/s earn per day?':'hashprice','What is the total supply of UNI?':'supply','Day-ahead power price at NP15':'power',
+    'What was the inflation rate in Brazil in 2023?':'macro','Are there delays at SFO?':'airport','Is example.com a phishing site?':'urlcheck','Did Apple file a 10-K?':'filings','Find studies on sleep and memory':'papers','Will it rain in Paris tomorrow?':'weather','Is it cold in Oslo now?':'weather','What is the registration number of Tesco PLC?':'registry','Check supplier Acme GmbH with VAT DE123456789':'vendor'}
+  for(const [q,slug] of Object.entries(expected))assert.equal(route(q).miner,slug,q)
+  for(const q of ['Tell me a joke','Who will win the election?','What is the meaning of life?'])assert.equal(route(q).routed,false,q)
+})

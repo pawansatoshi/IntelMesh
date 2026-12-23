@@ -92,9 +92,9 @@ export function service(options={}){
     const chosen=choose(miner,intent??(byIntent.has(slug)?slug:undefined),input??{}),q=check(miner.intents[chosen].params,input),session=core.session(),began=clock()
     try{
       const {result,verification}=await miner.run(session,q,chosen)
-      return {miner:miner.slug,intent:chosen,version,result,verification,provenance:session.provenance,limitations:miner.limitations,served_at:new Date(clock()).toISOString(),ms:clock()-began}
+      return {miner:miner.slug,intent:chosen,version,result,verification,provenance:session.close(),limitations:miner.limitations,served_at:new Date(clock()).toISOString(),ms:clock()-began}
     }catch(error){
-      if(error instanceof MinerError)error.provenance=session.provenance
+      if(error instanceof MinerError)error.provenance=session.close()
       throw error
     }
   }

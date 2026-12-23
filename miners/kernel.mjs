@@ -50,7 +50,7 @@ export function kernel({request=fetch,clock=Date.now,sleep=ms=>new Promise(r=>se
       headers:{'User-Agent':agent(),Accept:o.accept??'application/json',...(o.body?{'Content-Type':'application/json'}:{}),...o.headers},
       ...(o.body?{body:JSON.stringify(o.body)}:{})})
     if(!response.ok){
-      await response.body?.cancel().catch(()=>{})
+      response.body?.cancel().catch(()=>{})
       if(o.absent?.includes(response.status))return null
       const error=new MinerError(response.status===429?429:503,'source_http_'+response.status,source+' returned HTTP '+response.status)
       error.transient=response.status===429||response.status>=500
@@ -97,11 +97,12 @@ export function kernel({request=fetch,clock=Date.now,sleep=ms=>new Promise(r=>se
   // One session per answer. It collects the evidence behind that answer.
   // Some hosts forbid sharing one request's I/O with another. Use shared:false there.
   function session(){
+    let closed=false
     const provenance=[],flights=shared?pending:new Map()
     async function get(source,url,options={}){
       const key=url+(options.body?'\n'+JSON.stringify(options.body):''),hit=cache.get(key)
       const note=(entry,state)=>{
-        provenance.push({source,url,license:options.license??null,retrieved_at:new Date(entry.fetched).toISOString(),
+        if(!closed)provenance.push({source,url,license:options.license??null,retrieved_at:new Date(entry.fetched).toISOString(),
           cache:state,ms:state==='miss'?entry.ms:0,sha256:entry.sha256,ok:true})
         return structuredClone(entry.value)
       }
@@ -111,7 +112,7 @@ export function kernel({request=fetch,clock=Date.now,sleep=ms=>new Promise(r=>se
         return note(await flights.get(key),'miss')
       }catch(error){
         if(hit?.keep>clock())return note(hit,'stale')
-        provenance.push({source,url,license:options.license??null,retrieved_at:new Date(clock()).toISOString(),
+        if(!closed)provenance.push({source,url,license:options.license??null,retrieved_at:new Date(clock()).toISOString(),
           cache:'miss',ms:0,sha256:null,ok:false,error:error.code})
         throw error
       }
@@ -123,19 +124,35 @@ export function kernel({request=fetch,clock=Date.now,sleep=ms=>new Promise(r=>se
         return {...option,rank:(h.openUntil>clock()?100:0)+(1-h.score)*10+Math.min((h.latency??0)/2000,2)+i*0.5}
       }).sort((a,b)=>a.rank-b.rank)
     }
-    // Ask enough sources to reach `want` answers, and replace failures with the next ranked source.
-    async function consult(options,want=options.length){
-      const queue=rank(options),answers=[],failures=[]
-      while(queue.length&&answers.length<want){
-        const batch=queue.splice(0,want-answers.length)
-        const settled=await Promise.allSettled(batch.map(o=>o.read()))
-        settled.forEach((s,i)=>s.status==='fulfilled'
-          ?s.value!=null&&answers.push({source:batch[i].source,value:s.value})
-          :failures.push({source:batch[i].source,error:s.reason instanceof MinerError?s.reason:unavailable('Source failed')}))
-      }
+    // Ask every source at once. Once one has answered, give the rest `patience` ms, then answer without them.
+    // A late source still finishes in the background and fills the cache for the next caller.
+    async function consult(options,{patience=4000}={}){
+      const answers=[],failures=[],waiting=new Set(options.map(o=>o.source))
+      await new Promise(done=>{
+        if(!waiting.size)return done()
+        let timer=null
+        for(const {source,read} of rank(options)){
+          Promise.resolve().then(read).then(value=>{
+            if(!waiting.delete(source))return
+            if(value!=null)answers.push({source,value})
+            if(value!=null&&waiting.size&&timer===null)timer=setTimeout(()=>{
+              for(const late of waiting){
+                failures.push({source:late,error:new MinerError(503,'source_slow',late+' was too slow to include')})
+                provenance.push({source:late,url:null,license:null,retrieved_at:new Date(clock()).toISOString(),cache:'miss',ms:patience,sha256:null,ok:false,error:'source_slow'})
+              }
+              waiting.clear();done()
+            },patience)
+          },error=>{
+            if(waiting.delete(source))failures.push({source,error:error instanceof MinerError?error:new MinerError(502,'bad_source_data',source+' returned unexpected data')})
+          }).finally(()=>{if(!waiting.size){clearTimeout(timer);done()}})
+        }
+      })
+      // Settle order depends on the network, so restore the declared order.
+      const order=options.map(o=>o.source)
+      answers.sort((x,y)=>order.indexOf(x.source)-order.indexOf(y.source))
       return {answers,failures}
     }
-    return {get,consult,provenance,now:clock}
+    return {get,consult,provenance,now:clock,close(){closed=true;return provenance}}
   }
   const report=()=>Object.fromEntries([...health].map(([source,h])=>[source,{requests:h.ok+h.failed,succeeded:h.ok,
     success_rate:h.ok+h.failed?+(h.ok/(h.ok+h.failed)).toFixed(4):null,latency_ms:h.latency,

@@ -1,6 +1,7 @@
 // Live acceptance run against the real public sources. Writes evidence and fails only if a required case fails.
 // Usage: node tests/miners/live.mjs <output.json> [base URL of a running service]
-import {writeFileSync} from 'node:fs'
+import {readFileSync,writeFileSync} from 'node:fs'
+import {gzipSync} from 'node:zlib'
 import {service} from '../../miners/index.mjs'
 const [out,base]=process.argv.slice(2),app=base?null:service()
 const day=n=>new Date(Date.now()+n*86400000).toISOString().slice(0,10)
@@ -18,7 +19,7 @@ const cases=[
   ['weather',{location:'Portland, Maine'},r=>near(r.latitude,43.66,0.1)],
   ['weather',{location:'Boston, US',window_hours:24},r=>r.temp_max_c>=r.temp_min_c&&r.condition],
   ['weather',{location:'Sydney, Australia',window_hours:120},r=>r.temp_max_c>=r.temp_min_c&&r.temp_max_c>10],
-  ['weather',{location:'Atlantis'},{error:404}],
+  ['weather',{location:'Qwzxville'},{error:404}],
   ['weather',{location:'London',window_hours:900},{error:400}],
   ['cve',{cve_id:'CVE-2021-44228'},r=>r.cvss_score===10&&r.severity==='CRITICAL'&&!!r.known_exploited_since],
   ['cve',{cve_id:'cve-2014-0160'},r=>r.cvss_score===7.5],
@@ -74,6 +75,7 @@ for(const [miner,input,expected] of cases){
     result:body.result,verification:body.verification,error:body.error,provenance:body.provenance})
   console.log(pass?'PASS':'FAIL',miner,JSON.stringify(input),status,ms+'ms',body.verification?.status??body.error?.message??'',pass?'':JSON.stringify(body.result??body.provenance).slice(0,900))
 }
+for(const r of results)for(const c of [...(r.provenance??[]).filter(p=>!p.ok),...(r.verification?.checks??[]).filter(c=>c.agrees===false)])console.log('NOTE',r.miner,JSON.stringify(r.input),JSON.stringify(c).slice(0,300))
 const by={}
 for(const r of results){const b=by[r.miner]??={cases:0,passed:0,ms:[]};b.cases++;b.passed+=r.pass;if(r.status===200)b.ms.push(r.ms)}
 for(const b of Object.values(by))b.ms.sort((x,y)=>x-y)
@@ -82,4 +84,6 @@ writeFileSync(out,JSON.stringify({kind:'live',at:new Date().toISOString(),commit
   passed:results.filter(r=>r.pass).length,total:results.length,miners:by,sources:health.sources,results},null,1))
 console.log('TOTAL',results.filter(r=>r.pass).length+'/'+results.length)
 console.log('SOURCES',JSON.stringify(health.sources))
+// Copy the evidence into the log, so it survives after the artifact expires.
+for(const part of gzipSync(readFileSync(out)).toString('base64').match(/.{1,8000}/g))console.log('EVIDENCE '+part)
 process.exitCode=results.every(r=>r.pass)?0:1

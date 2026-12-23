@@ -14,9 +14,9 @@ const readers={
     return {date,rates:new Map([...euro].map(([c,r])=>[c,r/usd]))}
   },
   'Bank of Canada':async s=>{
-    const data=await s.get('Bank of Canada','https://www.bankofcanada.ca/valet/observations/group/FX_RATES_DAILY/json?recent=1',
+    const data=await s.get('Bank of Canada','https://www.bankofcanada.ca/valet/observations/group/FX_RATES_DAILY/json?recent=3',
       {ttl:900000,stale:day,license:'Bank of Canada terms, source attribution'})
-    const row=expect(data.observations?.at(-1)),usd=positive(row.FXUSDCAD?.v),rates=new Map([['CAD',usd],['USD',1]])
+    const row=expect(data.observations?.findLast(o=>o.FXUSDCAD?.v),'No US dollar rate'),usd=positive(row.FXUSDCAD?.v),rates=new Map([['CAD',usd],['USD',1]])
     for(const [key,cell] of Object.entries(row)){
       const code=key.match(/^FX([A-Z]{3})CAD$/)?.[1]
       if(code&&code!=='USD'&&cell?.v)rates.set(code,usd/positive(cell.v))
@@ -36,25 +36,14 @@ const readers={
     return {date,rates:new Map([...nok].map(([c,r])=>[c,usd/r]))}
   }
 }
-async function perDollar(s,code){
-  const options=Object.keys(readers).map(source=>({source,read:async()=>{
-    const {date,rates}=await readers[source](s)
-    const age=s.now()-Date.parse(date)
-    expect(age>=-day&&age<6*day,'Reference rate is out of date')
-    return rates.has(code)?{date,rate:rates.get(code)}:null
-  }}))
-  return s.consult(options)
-}
 async function quote(s,from,to){
-  const [a,b]=await Promise.all([perDollar(s,from),perDollar(s,to)])
-  const readings=b.answers.flatMap(q=>{
-    const p=a.answers.find(x=>x.source===q.source)
-    return p?[{source:q.source,date:q.value.date,value:q.value.rate/p.value.rate}]:[]
-  })
-  if(!readings.length){
-    if(!a.failures.length&&!b.failures.length)throw missing('No central bank source publishes this currency pair')
-    throw b.failures[0]?.error??a.failures[0].error
-  }
+  const {answers,failures}=await s.consult(Object.keys(readers).map(source=>({source,read:async()=>{
+    const {date,rates}=await readers[source](s),age=s.now()-Date.parse(date)
+    expect(age>=-day&&age<6*day,'Reference rate is out of date')
+    return rates.has(from)&&rates.has(to)?{date,rate:rates.get(to)/rates.get(from)}:null
+  }})))
+  const readings=answers.map(a=>({source:a.source,date:a.value.date,value:a.value.rate}))
+  if(!readings.length)throw failures.length?failures[0].error:missing('No central bank source publishes this currency pair')
   const {verification}=agree(readings,0.005),newest=readings.map(r=>r.date).sort().at(-1)
   verification.checks.forEach((c,i)=>{c.reference_date=readings[i].date})
   verification.method='median of the newest central bank reference rates'

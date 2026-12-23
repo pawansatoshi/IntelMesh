@@ -82,7 +82,7 @@ export const cve={
 
 export const triage={
   slug:'triage',name:'Vulnerability triage',summary:'Ranks CVEs by confirmed exploitation, likelihood of exploitation and severity, with the reason for each place.',
-  missions:['model-economy','web3-defi'],sources:[...sources,{name:EPSS,terms:'https://www.first.org/epss/'},{name:'CISA KEV and SSVC, carried in CVE records',license:'US public domain'}],
+  missions:['model-economy','web3-defi'],sources:[...sources,{name:EPSS,terms:'https://www.first.org/epss/'},{name:'CISA KEV and SSVC, carried in CVE records',license:'CC0 1.0',terms:'https://www.cisa.gov/known-exploited-vulnerabilities-catalog'}],
   limitations:['Up to 10 CVEs per request.','The order follows a published rule. It does not know your compensating controls.'],
   intents:{VULNERABILITY_TRIAGE_GENERAL:{params:{cve_id:{...param,description:'One or more CVE identifiers, separated by commas'},
     internet_facing:{type:'boolean',default:false,description:'Whether the affected asset is reachable from the internet'}},
