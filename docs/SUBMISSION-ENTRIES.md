@@ -2,6 +2,27 @@
 
 Text for the [official form](https://anjoman.ai/dashboard/submit). **PENDING** marks evidence that does not exist yet. Do not submit a section that still contains it. The form's exact fields are behind sign-in, so match these to it once it is open. Contact details are given in the form only and never stored here.
 
+## What each entry still lacks
+
+In the order they can be finished. Submit each track once its rows are done, without waiting for the others.
+
+| Entry | Missing step | Who |
+|---|---|---|
+| All main tracks | Part 2 registration, test USDC, `TELEGRAPH_API_KEY` secret, contact details, showcase choice | Owner |
+| All main tracks | Routed MCP request with result and receipt, one per claimed mission where possible | Telegraph workstream, after the key |
+| Miners | Passing live run of the final revision, per-service latency and licences | Miners workstream |
+| Miners | Approve the public host | Owner, once the miners workstream proposes it |
+| Miners | Deploy, test from outside, dry-run registrations | Miners and testing workstreams |
+| Miners | Sign registrations | Owner |
+| Material | Repeat source check, freeze batches, prepare the upload message | Evaluator workstream |
+| Material | Sign the upload. It costs nothing and needs no test ETH. | Owner |
+| Material | Record eligible and rejected counts and review evidence | Evaluator workstream |
+| Adapters | Beat the foundation model on untouched pairs, pass the official builder, host the runnable endpoint | Evaluator workstream |
+| All main tracks | Demo of the submitted revision, final check, form text | Rules workstream |
+| All entries | Press Submit on the signed-in form, or approve another supported route | Owner |
+
+**Competition seen on GitHub.** In copies of the mission pages from 20 December, other entrants reported four or five live Miners each, and one reported 1,770 eligible evaluation rows. These are their own claims and we have not checked them. They suggest that 13 distinct Miner capabilities would be a strong count, while 360 pairs would be a small one.
+
 ## Shared answers
 
 - **Project:** IntelMesh, https://github.com/pawansatoshi/IntelMesh
