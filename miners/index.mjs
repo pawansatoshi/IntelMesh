@@ -4,9 +4,10 @@ import {fx,macro} from './money.mjs'
 import {cve,triage} from './security.mjs'
 import {registry,vendor,filings} from './companies.mjs'
 import {findPlace,papers,weather} from './science.mjs'
-import {hashprice,power,airport,supply} from './infrastructure.mjs'
+import {observed} from './observed.mjs'
+import {hashprice,power,airport,supply,wallet} from './infrastructure.mjs'
 export const version='1.0.0'
-export const miners=[papers,weather,cve,triage,registry,fx,macro,vendor,power,hashprice,supply,filings,airport]
+export const miners=[papers,weather,cve,triage,registry,fx,macro,vendor,power,hashprice,supply,wallet,observed,filings,airport]
 const bySlug=new Map(miners.map(m=>[m.slug,m])),byIntent=new Map(miners.flatMap(m=>Object.keys(m.intents).map(i=>[i,m])))
 
 function check(spec,input){
@@ -93,11 +94,19 @@ const rules=[
     const other=pair[1];return pair[0]==='USD'&&['EUR','CAD','SEK'].includes(other)?['FX_NOW_'+other,{currency:other}]:['CURRENCY_EXCHANGE_CONVERT',{from_currency:pair[0],to_currency:other,amount:1}]}],
   ['hashprice',t=>/hash\s?price|(earn|revenue|pay).*(PH|TH)\/s|PH\/s.*(earn|revenue|pay)/i.test(t)&&['MINING_HASHPRICE_VERIFY_GENERAL',t.replace(/[,_]/g,'').match(/\b\d{5,7}\b/)?{block_height:+t.replace(/[,_]/g,'').match(/\b\d{5,7}\b/)[0]}:{}]],
   ['token supply',t=>{const a=t.match(/0x[0-9a-f]{40}/i)?.[0]??t.match(/\b(USDC|USDT|DAI|WETH|WBTC|LINK|UNI|AAVE|SHIB|PEPE)\b/i)?.[0],c=t.match(/\b(ethereum|base|arbitrum|optimism|polygon)\b/i)?.[0];return a&&/\bsupply\b/i.test(t)&&['TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL',{token:a+(c?' on '+c.toLowerCase():'')}]}],
+  ['wallet balance',t=>{
+    if(!/\b(balance|hold|holds|holding|own|owns)\b/i.test(t)||/\bholders\b/i.test(t))return
+    const a=t.match(/\b(?:[a-z0-9_-]+\.)+eth\b/i)?.[0]??t.match(/0x[0-9a-f]{40}\b/i)?.[0],c=t.match(/\b(ethereum|base|arbitrum|optimism|polygon)\b/i)?.[0].toLowerCase()??'ethereum',k=t.match(/\b(USDC|USDT|DAI|WETH|WBTC|LINK|UNI|AAVE|SHIB|PEPE)\b/i)?.[0]
+    return a&&['WALLET_BALANCE_CHECK_GENERAL',{address:a,chain:c,...(k?{token:k.toUpperCase()}:{})}]}],
   ['power price',t=>{const z=t.match(/\b(NP15|SP15|ZP26|DE-LU|germany|france|netherlands|belgium|austria|poland|hungary|slovenia|switzerland)\b/i)??t.match(/\b[A-Z0-9]+_[A-Z0-9_-]{3,}\b/);return z&&/power|electric|LMP|day-ahead|MWh/i.test(t)&&['GRID_POWER_PRICE_GENERAL',{node_or_zone:z[0],...(t.match(/\d{4}-\d\d-\d\dT\d\d(:\d\d)*Z?/)?{interval_start:t.match(/\d{4}-\d\d-\d\dT\d\d(:\d\d)*Z?/)[0]}:{})}]}],
   ['macro statistic',t=>{const i=t.match(/unemployment|inflation|GDP growth/i),c=t.match(/\b(?:in|for|of)\s+(?!the last|\d)(?:the\s+)?([A-Z][\p{L}.' -]*?)(?=\s+(?:in|for|during|last|this)\b|\s+\d|[?,.]|$)/u)?.[1]??t.match(/\b(?:the\s+)?(US|UK|EU|[A-Z][a-z]+)(?:'s)?\s+(?:unemployment|inflation|GDP)/)?.[1],y=t.match(/\b(19[6-9]\d|20\d\d)\b/);return i&&c&&['MACRO_ECONOMIC_INDICATOR_GENERAL',{indicator:i[0].toLowerCase().replace(/^unemployment$/,'unemployment rate'),country:c,...(y?{year:+y[0]}:{})}]}],
   ['airport disruption',t=>{const a=t.match(/\b[A-Z]{3}\b/g)?.filter(c=>!['FAA','USA','NAS'].includes(c));return a?.length&&/delay|disrupt|ground stop|airport|cancel/i.test(t)&&['TRAVEL_DISRUPTION_GENERAL',{route_or_flight:a.slice(0,3).join('-')}]}],
   ['SEC filing',t=>{const f=t.match(/\b(10-K|10-Q|8-K|20-F|6-K|S-1|DEF 14A)\b/i),e=t.match(/\b(?:[Hh]as|[Dd]id|[Ff]or|[Bb]y|[Ff]rom)\s+([A-Z][\w.&' -]*?)(?=\s+(?:filed|file|submit\w*|its|in|on|with|since)\b|[?,]|$)/)?.[1];return f&&e&&['REGULATORY_FILING_MONITOR_GENERAL',{entity:e.replace(/'s.*$/,''),form:f[0].toUpperCase()}]}],
   ['papers',t=>/\b(papers?|studies|literature|journal articles|peer[- ]reviewed)\b/i.test(t)&&['ACADEMIC_SEARCH_GENERAL',{query:t.slice(0,300)}]],
+  ['past forecast',t=>{
+    if(!/\b(forecast|predicted|called for)\b/i.test(t)||!/\b(verif\w*|held|hold up|accurate|actually|observed|recorded?|come true|came true)\b/i.test(t))return
+    const date=t.match(/\b\d{4}-\d\d-\d\d\b/)?.[0]??(/\byesterday\b/i.test(t)?new Date(Date.now()-86400000).toISOString().slice(0,10):null),p=placeIn(t.replace(/:/g,'.').replace(/\bon \d{4}-\d\d-\d\d/g,'today'),'in|for|at'),mm=t.match(/(\d+(?:\.\d+)?)\s*mm\b/i)?.[1]
+    return date&&p&&['WEATHER_FORECAST_VERIFY_GENERAL',{location:p,date,...(mm?{forecast_precipitation_mm:+mm}:{})}]}],
   ['storm risk',t=>{const p=placeIn(t,'in|for|at|near|hit|threaten\\w*');return p&&/\b(storm|hurricane|tornado|cyclone|typhoon|blizzard|high winds?|severe weather|gale)/i.test(t)&&['STORM_ALERT_GENERAL',{location:p}]}],
   ['weather',t=>{const p=placeIn(t,'in|for|at');if(!p||!/weather|temperature|forecast|rain|snow|hot|cold|warm|umbrella/i.test(t))return
     const h=t.match(/(\d{1,3})\s*hours?/i),d=t.match(/(\d{1,2})\s*days?/i);return /forecast|will|tomorrow|next|over the/i.test(t)?['WEATHER_FORECAST_GENERAL',{location:p,window_hours:Math.min(240,h?+h[1]:d?+d[1]*24:/tomorrow/i.test(t)?48:24)}]:['WEATHER_CHECK_TEMPERATURE',{location:p}]}],

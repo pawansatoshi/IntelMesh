@@ -1,11 +1,12 @@
-// Builds the two public Telegraph miner files. Usage: node miners/manifest.mjs <https base URL> <output folder>
+// Builds the public Telegraph miner files. Usage: node miners/manifest.mjs <https base URL> <output folder>
 import {mkdirSync,writeFileSync} from 'node:fs'
 import {pathToFileURL} from 'node:url'
 import {miners} from './index.mjs'
-// Two registrations, so the owner signs twice and each stays within nine intents.
+// One signature per file. Each stays within nine intents. The third is for miners added later.
 export const bundles={
   'intelmesh-records':['IntelMesh Official Records','Company, filing, vulnerability, research, economic, airport and token supply answers, each checked against official records.',['papers','cve','triage','registry','vendor','filings','macro','airport','supply']],
-  'intelmesh-measures':['IntelMesh Verified Measures','Weather, storm risk, exchange rates, power prices, and hashprice, compared across independent sources.',['weather','fx','power','hashprice']]
+  'intelmesh-measures':['IntelMesh Verified Measures','Weather, storm risk, exchange rates, power prices, and hashprice, compared across independent sources.',['weather','fx','power','hashprice']],
+  'intelmesh-checks':['IntelMesh Cross-checks','Wallet balances read by two node providers, and past forecasts checked against what was observed.',['wallet','observed']]
 }
 export function manifest(slug,base){
   if(!/^https:\/\/[a-z0-9.-]+$/.test(base))throw new Error('Give an https base URL without a path')
@@ -19,7 +20,7 @@ export function manifest(slug,base){
     }),
     semantics:{supported_intents:pairs.map(p=>p.intent)},
     intent_mapping:Object.fromEntries(pairs.map(({intent,i})=>[intent,{endpoint:'/v1/'+intent,
-      input:Object.fromEntries(Object.entries(i.params).filter(([k])=>!['internet_facing','form'].includes(k)).map(([k,p])=>[k,{from:k,how:p.description??k}])),
+      input:Object.fromEntries(Object.entries(i.params).filter(([k])=>!['internet_facing','form'].includes(k)&&!k.startsWith('forecast_')).map(([k,p])=>[k,{from:k,how:p.description??k}])),
       output:Object.fromEntries(i.answer.map(f=>[f,{path:'result.'+f}]))}]))}
 }
 // Plain YAML with quoted strings, so no value can be misread as a number, date or boolean.

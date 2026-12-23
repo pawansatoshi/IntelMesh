@@ -26,6 +26,8 @@ The interface is in `GET /v1/miners`. Each file in [docs/miners](miners) holds o
 | power | GRID_POWER_PRICE_GENERAL | California ISO, SMARD, Energy-Charts | Scheduling mining, charging and compute |
 | hashprice | MINING_HASHPRICE_VERIFY_GENERAL | mempool.space, Blockstream | Mining revenue at any block |
 | supply | TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL | PublicNode, dRPC | Supply at one finalized block |
+| wallet | WALLET_BALANCE_CHECK_GENERAL | PublicNode, dRPC | One address or ENS name, read at one finalized block |
+| observed | WEATHER_FORECAST_VERIFY_GENERAL | NOAA station reports, NASA POWER | Whether a past forecast held |
 | airport | TRAVEL_DISRUPTION_GENERAL | FAA | Travel and delivery replanning |
 
 ## The 18 missions
@@ -34,7 +36,7 @@ The interface is in `GET /v1/miners`. Each file in [docs/miners](miners) holds o
 
 | Mission | Covered by | Gap left open |
 |---|---|---|
-| 01 Exchange | supply | Wash trading and bot detection need private trade data |
+| 01 Exchange | supply, wallet | Wash trading and bot detection need private trade data |
 | 02 Stablecoin | fx | Reserve attestations have no free, reusable feed |
 | 03 Institutional Markets | registry, macro, fx | Sanctions screening |
 | 04 Legal | registry, filings | Contract review needs legal judgment |
