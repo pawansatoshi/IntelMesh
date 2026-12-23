@@ -1,0 +1,40 @@
+name: Telegraph MCP
+# Local tests run when this package changes. Live steps need a marker in the commit message:
+# [telegraph-free] reads public metadata. [telegraph-paid] spends test USDC and needs the owner's approval.
+on:
+  push:
+    paths: ['packages/telegraph/**', '.github/workflows/telegraph.yml']
+permissions:
+  contents: read
+concurrency: telegraph-live
+jobs:
+  telegraph:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: packages/telegraph
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm test
+      - name: Free live discovery
+        if: contains(github.event.head_commit.message, '[telegraph-free]')
+        run: node live.mjs free "$RUNNER_TEMP/free.json"
+      - name: Paid live asks (test USDC)
+        if: contains(github.event.head_commit.message, '[telegraph-paid]')
+        env:
+          TELEGRAPH_API_KEY: ${{ secrets.TELEGRAPH_API_KEY }}
+        run: node live.mjs paid "$RUNNER_TEMP/paid.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: telegraph-live-evidence
+          path: ${{ runner.temp }}/*.json
+          if-no-files-found: ignore
+          retention-days: 30
