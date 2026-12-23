@@ -18,8 +18,6 @@ const panels={
     facts([['Covers',d.window_hours+' hours from '+when(d.when)],['Issued',when(d.issued_at)],['Retrieved',when(d.retrieved_at)],['Source',out('NWS forecast',d.source)]])]},
   convert:{url:'/api/convert',view:(d,f)=>[el('strong',d.converted_amount.toLocaleString('en-US',{maximumSignificantDigits:12})+' '+f.to_currency,'big'),
     facts([['From',f.amount+' '+f.from_currency],['Rate date',d.reference_date],['Retrieved',when(d.retrieved_at)],['Source',out('ECB reference rates',d.source)]])]},
-  price:{url:'/api/price',view:(d,f)=>[el('strong',d.price_usd.toLocaleString('en-US',{maximumSignificantDigits:12})+' USD','big'),
-    facts([['Asset',f.symbol],['Traded',when(d.observed_at)],['Retrieved',when(d.retrieved_at)],['Source',out('Coinbase ticker',d.source)]])]},
   ethereum:{url:'/api/ethereum',post:true,view:d=>[el('strong',ether(d.balance_gwei)+' ETH','big'),el('p','Both nodes returned the same balance, nonce and block hash.','good'),
     facts([['In gwei',d.balance_gwei],['Account nonce',String(d.tx_count)],['Block',out(String(d.block),'https://etherscan.io/block/'+d.block)],['Block hash',d.block_hash],['Nodes',d.sources.map(s=>s.replace('https://','')).join(' and ')],['Checked',when(d.checked_at)]])]}
 }
@@ -78,16 +76,17 @@ export async function network(){
   const box=$('#network')
   try{
     const r=await fetch('/evidence.json');if(!r.ok)throw Error()
-    const d=await r.json(),day=new Date(d.at).toLocaleDateString(undefined,{dateStyle:'long',timeZone:'UTC'})
+    const d=await r.json(),day=t=>new Date(t).toLocaleDateString(undefined,{dateStyle:'long',timeZone:'UTC'}),m=d.market
     const table=(names,rows)=>{const wrap=el('div','','scroll'),t=el('table'),h=el('tr');wrap.tabIndex=0;wrap.setAttribute('role','region');wrap.setAttribute('aria-label',names[0]+' table');h.append(...names.map(n=>{const x=el('th',n);x.scope='col';return x}));t.append(h)
       for(const row of rows){const tr=el('tr');row.forEach((c,i)=>{const x=el(i?'td':'th');if(!i)x.scope='row';x.append(c);tr.append(x)});t.append(tr)}wrap.append(t);return wrap}
     const a=el('section'),b=el('section')
-    a.append(el('h2','Telegraph readiness'),el('p','On '+day+' the official Telegraph MCP server ('+d.mcp+') returned these six published contracts, and IntelMesh’s sample answers matched their fields. No question has been routed to IntelMesh through Telegraph yet.'),
-      table(['Contract','Providers listed','Typical response','Slowest 5%'],d.contracts.map(c=>[c.name,String(c.miners),c.p50_ms.toFixed(2)+' ms',c.p95_ms.toFixed(2)+' ms'])),
-      el('p','Response times are '+d.contracts[0].n+' local requests per contract with synthetic source data. They exclude internet time.','hint'))
-    b.append(el('h2','Prices and rates against a second source'),el('p','Nine readings from 18 and 20 December 2026, compared with Bitstamp for crypto and the Bank of Canada for currencies. A basis point is one hundredth of a percent. Our limit is 100 for crypto and 50 for currencies.'),
-      table(['Pair','Difference','Limit used'],d.pairs.map(p=>{const used=p.bps/p.limit*100,text=used<1?'under 1%':Math.round(used)+'%',m=el('meter');m.max=p.limit;m.value=p.bps;m.setAttribute('aria-label',p.key+' limit used');const s=el('span','','share');s.append(m,text);return [p.key+' / USD',p.bps.toFixed(2)+' basis points',s]})))
-    const src=el('p');src.append(out('Run that measured this','https://github.com/pawansatoshi/IntelMesh/actions/runs/'+d.run),' ',out('Telegraph discovery run','https://github.com/pawansatoshi/IntelMesh/actions/runs/'+d.mcpRun));src.className='links'
+    a.append(el('h2','Telegraph readiness'),el('p','No question has been routed to IntelMesh through Telegraph yet. On '+day(d.at)+' the official Telegraph MCP server returned these published contracts, and IntelMesh’s sample answers matched their fields.'),
+      el('p','The providers and leaders below are a snapshot of testnet epoch '+m.epoch+', read on '+when(m.at)+'. They change with each epoch.'),
+      table(['Contract','Providers','Leader and score','Local response'],d.contracts.map(c=>[c.name,String(c.miners),c.leader?c.leader+', '+c.score:'Not on the leaderboard',c.p50_ms.toFixed(2)+' ms'])),
+      el('p','Local response is the median of '+d.contracts[0].n+' requests on one machine with synthetic source data. It excludes internet time.','hint'))
+    b.append(el('h2','Exchange rates against a second source'),el('p','Four European Central Bank rates for 18 December 2026, compared with Bank of Canada rates. A basis point is one hundredth of a percent, and our limit is 50.'),
+      table(['Pair','Difference','Limit used'],d.pairs.map(p=>{const used=Math.round(p.bps/p.limit*100)+'%',x=el('meter'),s=el('span','','share');x.max=p.limit;x.value=p.bps;x.setAttribute('aria-label',p.key+' limit used');s.append(x,used);return [p.key+' / USD',p.bps.toFixed(2)+' basis points',s]})))
+    const src=el('p');src.append(out('Measurement run','https://github.com/pawansatoshi/IntelMesh/actions/runs/'+d.run),' ',out('Telegraph snapshot run',m.run));src.className='links'
     b.append(src);box.replaceChildren(a,b)
   }catch{loaded=false;box.replaceChildren(el('p','Network evidence did not load. Reopen this page to retry.','bad'))}
 }

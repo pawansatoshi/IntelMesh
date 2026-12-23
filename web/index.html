@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>IntelMesh</title>
-<meta name="description" content="Run 15 scientific and verification tools on your device, or read six public sources. Every result keeps its inputs, method and time.">
+<meta name="description" content="Run 15 scientific and verification tools on your device, or read five public sources. Every result keeps its inputs, method and time.">
 <meta name="theme-color" content="#f4f6f8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1216" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -100,10 +100,6 @@
 <form><label>Amount<input name="amount" value="100" inputmode="decimal" required></label>
 <div class="pair swap"><label>From<select name="from_currency"></select></label><button type="button" id="swap" aria-label="Swap currencies"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h12l-3.5-3.5M17 16H5l3.5 3.5"/></svg></button><label>To<select name="to_currency"></select></label></div>
 <button class="primary">Convert</button></form><div class="answer" role="status"></div></article>
-<article id="price" hidden><a class="back" href="#/live">All sources</a>
-<h2 tabindex="-1">Crypto price</h2><p>The last Coinbase trade in US dollars. Trades older than two minutes are rejected.</p>
-<form><label>Asset<select name="symbol"><option value="BTC">Bitcoin (BTC)</option><option value="ETH">Ether (ETH)</option><option value="SOL">Solana (SOL)</option><option value="XRP">XRP</option><option value="BNB">BNB</option></select></label>
-<button class="primary">Get price</button></form><div class="answer" role="status"></div></article>
 <article id="ethereum" hidden><a class="back" href="#/live">All sources</a>
 <h2 tabindex="-1">Ethereum balance</h2><p>Asks two public nodes for the same finalized block and shows a balance only if they agree. Both nodes receive the address.</p>
 <form><label>Public address<input name="address" spellcheck="false" autocomplete="off" autocapitalize="off" required value="0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"></label>

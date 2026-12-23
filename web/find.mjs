@@ -5,7 +5,6 @@ export const sources=[
   {id:'temperature',title:'Temperature now',from:'US National Weather Service',words:'weather temperature station outside now'},
   {id:'forecast',title:'Hourly outlook',from:'US National Weather Service',words:'weather forecast rain tomorrow hours outlook precipitation'},
   {id:'convert',title:'Currency conversion',from:'European Central Bank',words:'currency exchange convert money rates forex'},
-  {id:'price',title:'Crypto price',from:'Coinbase',words:'crypto bitcoin ether solana coin price market'},
   {id:'ethereum',title:'Ethereum balance',from:'Two public Ethereum nodes',words:'ethereum wallet address balance nonce onchain block'}]
 const toolWords={trend:'regression slope line fit least squares',spread:'mean median average standard deviation statistics',
   area:'integral auc trapezoid exposure under curve',temperature:'convert celsius fahrenheit kelvin degrees',gaps:'missing samples skipped timestamps',
@@ -30,10 +29,6 @@ export function understand(text,tools){
   if(m=low.match(/(?:([\d,]+(?:\.\d+)?)\s*)?\b([a-z]{3,7})\s+(?:to|in|into|as)\s+([a-z]{3,7})\b/)){
     const from=money(m[2]),to=money(m[3]),amount=(m[1]||'1').replaceAll(',','')
     if(from&&to&&from!==to)live('convert',{amount,from_currency:from,to_currency:to},amount+' '+from+' to '+to)
-  }
-  if(m=low.match(/\b(btc|bitcoin|eth|ether|ethereum|sol|solana|xrp|bnb)\b/)){
-    const symbol={bitcoin:'BTC',ether:'ETH',ethereum:'ETH',solana:'SOL'}[m[1]]||m[1].toUpperCase()
-    if(/\b(price|worth|cost|quote|value|usd)\b/.test(low)||low===m[1])live('price',{symbol},symbol)
   }
   if(m=q.match(/\b(?:papers?|studies|articles?|literature|research)\b(?:\s+(?:on|about|for|into|regarding))?\s+(.{3,180})/i))live('papers',{query:m[1].replace(/\?$/,'')},m[1].replace(/\?$/,''))
   if(/\b(weather|temperature|forecast|rain|outlook|snow)\b/.test(low)){

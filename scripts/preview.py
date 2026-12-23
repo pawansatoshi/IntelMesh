@@ -24,7 +24,7 @@ if removed != 3:
 html = re.sub(r'<!-- footer -->.*?<!-- /footer -->', 'Synthetic examples. Calculations stay in your browser.', html)
 html = re.sub(r'<link rel="(?:icon|preload)"[^>]*>\n', '', html)
 html = swap(html, 'Ask for a calculation or a public fact.', 'Ask for a calculation.')
-html = swap(html, ', or read six public sources', '')
+html = swap(html, ', or read five public sources', '')
 html = swap(html, 'app.mjs', 'app.js')
 html = swap(html, '<title>', """<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'">
 <title>""")

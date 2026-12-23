@@ -143,6 +143,7 @@ circle.one{fill:var(--one)}circle.two{fill:var(--two)}
 #evidence{padding:16px 0 32px}
 #evidence section{margin-top:36px}
 #evidence section>h2+p{margin-top:10px;color:var(--muted)}
+#network section>p+p{margin-top:10px;color:var(--muted)}
 #count{margin-top:16px;font-weight:550}
 #coverage{display:grid;gap:22px;margin-top:20px}
 #coverage>div{display:grid;grid-template-columns:1fr auto;gap:8px}
