@@ -117,6 +117,13 @@ test('papers confirms a lone DOI in a second index and puts an exact title first
   const net=network([['filter=doi',{message:{items:[work('10.1000/x','Deep nets'),work('10.1000/y','Deep nets for trees')]}}],['europepmc',{hitCount:2,resultList:{result:[pmc('10.1000/y','Deep nets for trees'),pmc('10.1000/x','Deep nets')]}}]])
   const r=await service(net.options).run('papers',{query:'Deep nets'});assert.equal(r.result.dois[0],'10.1000/x');assert.equal(r.verification.status,'corroborated')
 })
+test('papers finds an exact title in DataCite when the other indexes are busy',async()=>{
+  const row=(d,title,type='Preprint')=>({attributes:{doi:d,titles:[{title}],publicationYear:2017,publisher:'arXiv',types:{resourceTypeGeneral:type}}})
+  const net=network([['arxiv',new Response('<feed><opensearch:totalResults>9</opensearch:totalResults><entry><id>http://arxiv.org/abs/2001.00001v1</id><title>Deep nets are all you need</title><published>2020-01-01</published></entry></feed>')],
+    ['datacite',{data:[row('10.48550/arxiv.1','Deep nets'),row('10.5281/zenodo.2','Deep nets','Software'),row('10.48550/arxiv.3','Deep nets revisited')]}]])
+  const r=await service(net.options).run('papers',{query:'Deep nets'})
+  assert.equal(r.result.dois[0],'10.48550/arxiv.1');assert.equal(r.result.dois.length,2);assert.equal(r.verification.status,'single_source')
+})
 test('papers merges indexes, drops retractions and off-topic hits',async()=>{
   const net=network([['crossref',{message:{'total-results':9,items:[work('10.1000/a','Solar cell stability'),work('10.1000/b','Solar cell ageing'),work('10.1000/c','Medieval poetry'),work('10.1000/old','Solar cell',2001)]}}],
     ['europepmc',{hitCount:2,resultList:{result:[pmc('10.1000/A','Solar cell stability.'),pmc('10.1000/b','Solar cell ageing','retracted publication')]}}]])

@@ -14,7 +14,7 @@ The interface is in `GET /v1/miners`. Each file in [docs/miners](miners) holds o
 
 | Miner | Intents | Sources | Why someone would pay |
 |---|---|---|---|
-| papers | ACADEMIC_SEARCH_GENERAL | Crossref, Europe PMC, OpenAlex, arXiv | Citations that exist, without retracted papers |
+| papers | ACADEMIC_SEARCH_GENERAL | Crossref, Europe PMC, OpenAlex, arXiv, DataCite | Citations that exist, without retracted papers |
 | weather | WEATHER_CHECK_TEMPERATURE, WEATHER_FORECAST_GENERAL, STORM_ALERT_GENERAL | MET Norway, NOAA, US National Weather Service | Farming, logistics and site safety planning |
 | cve | CVE_LOOKUP_CVSS | NVD, CVE Program | A severity score with any disagreement shown |
 | triage | VULNERABILITY_TRIAGE_GENERAL | NVD, CVE Program, FIRST EPSS, CISA | What to patch first, and why |
