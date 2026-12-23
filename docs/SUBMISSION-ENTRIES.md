@@ -11,7 +11,7 @@ Checked 23 December 2026, 23:20 UTC. The Miner entry is otherwise ready.
 | Entry | Missing step | Who |
 |---|---|---|
 | All main tracks | Part 2 registration, contact details, showcase choice | Owner |
-| Miners | Test and sign two registrations on the Earn page. About 3.50 test USDC of refundable bond, plus a little Sepolia test ETH. | Owner |
+| Miners | Test and sign two registrations on the Earn page. About 3.50 test USDC of refundable bond, plus a little Sepolia test ETH. A third file, about 1.20 more, is optional. | Owner |
 | Miners | Registration IDs, then one Telegraph request answered by an IntelMesh Miner | Telegraph workstream, after registration |
 | Material | Final batches that match the live Intent inputs, repeat source check, exact upload message | Evaluator workstream |
 | Material | Sign the upload. It costs nothing and needs no test ETH. | Owner |
@@ -37,13 +37,13 @@ Checked 23 December 2026, 23:20 UTC. The Miner entry is otherwise ready.
 
 **Summary.** IntelMesh answers business questions from official and openly available records. Where more than one source exists, it compares them and shows any conflict. Each answer lists its sources, times, licences and content hashes. When no source can answer, it returns an error instead of a guess.
 
-**Inventory.** 12 services with 17 Miner–Intent pairs, in two registrations. The four FX Intents are one capability, and so are the three weather Intents.
+**Inventory.** 15 services with 20 Miner–Intent pairs, all callable at the public address. The four FX Intents are one capability, and so are the first three weather Intents. The first two registration files cover 12 services and 17 pairs. A third, optional file covers wallet, dns and observed.
 
 | Service | Canonical Intents | Main mission |
 |---|---|---|
 | papers | ACADEMIC_SEARCH_GENERAL | 18 Science & Engineering |
-| weather | WEATHER_CHECK_TEMPERATURE, WEATHER_FORECAST_GENERAL, STORM_ALERT_GENERAL | 06 Resources & Agriculture |
-| cve | CVE_LOOKUP_CVSS | 10 Model Economy |
+| weather | WEATHER_CHECK_TEMPERATURE, WEATHER_FORECAST_GENERAL, STORM_ALERT_GENERAL | None listed |
+| cve | CVE_LOOKUP_CVSS | None listed |
 | triage | VULNERABILITY_TRIAGE_GENERAL | 10 Model Economy |
 | registry | CORPORATE_REGISTRY_LOOKUP_GENERAL | 16 Business & Commerce |
 | vendor | VENDOR_VERIFY_GENERAL | 16 Business & Commerce |
@@ -53,36 +53,44 @@ Checked 23 December 2026, 23:20 UTC. The Miner entry is otherwise ready.
 | hashprice | MINING_HASHPRICE_VERIFY_GENERAL | 12 Mining & Power |
 | supply | TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL | 01 Exchange |
 | airport | TRAVEL_DISRUPTION_GENERAL | 15 Consumer Automation |
+| wallet | WALLET_BALANCE_CHECK_GENERAL | None listed |
+| dns | DNS_RECORD_LOOKUP_GENERAL | None listed |
+| observed | WEATHER_FORECAST_VERIFY_GENERAL | 06 Resources & Agriculture |
+
+"None listed" means that Telegraph's official Intent catalogue links the Intent to no commercial mission. The weather, cve, wallet and dns services are valid Miners for published Intents, but do not present them as mission coverage. The other 11 services are each linked to the mission shown.
 
 **Access.** https://intelmesh.pawansatoshi.workers.dev, on a free Cloudflare Worker. No key is needed. `GET /v1/miners` lists the services and their inputs, `GET /v1/<INTENT>` answers, and `GET /v1/health` shows the deployed commit.
 
-**Version.** Commit [`d62f2db`](https://github.com/pawansatoshi/IntelMesh/commit/d62f2db53fef9537c7f5b8166bfafef9fb1ec56b). If a later commit is deployed, replace this and the run below before submitting.
+**Version.** Commit [`c0291de`](https://github.com/pawansatoshi/IntelMesh/commit/c0291de9e0b422511f9dbee5ccae46279a6b03df), which also serves the website. If a later commit is deployed, replace this and the run below before submitting.
 
-**Evidence.** The [run against the public address](https://github.com/pawansatoshi/IntelMesh/actions/runs/51460952332) passed 55 of 55 cases on 23 December 2026, 23:12 UTC. They include valid questions, unknown items and malformed inputs. The rules workstream also called five services from a separate client at 23:15 UTC. Each returned an answer consistent with its sources. Nobody outside the project has tested them yet. Earlier runs at the same address failed 2 and 3 of 65 cases, which led to fixes and to holding back three services.
+**Evidence.** The [run against the public address](https://github.com/pawansatoshi/IntelMesh/actions/runs/51462386987) passed 72 of 72 cases for the entered services on 23 December 2026, 23:20 UTC. They include valid questions, unknown items and malformed inputs. Company filings is not entered. It is tested separately and failed there because the SEC limited our requests. The rules workstream also called five services from a separate client on the previous commit, and each answer was consistent with its sources. Nobody outside the project has tested them yet.
 
-Seconds per answered request in that run. The samples are small and give no uptime guarantee.
+Seconds per answered request in that run. The samples are small, may include cached replies, and give no uptime guarantee.
 
 | Service | Answers | Median | Slowest |
 |---|---:|---:|---:|
-| fx | 4 | 0.03 | 0.69 |
-| macro | 3 | 0.14 | 0.20 |
-| airport | 1 | 0.23 | 0.23 |
-| cve | 3 | 0.26 | 0.43 |
-| weather, forecast and temperature | 6 | 0.33 | 2.23 |
-| weather, storm risk | 3 | 0.26 | 0.88 |
-| triage | 2 | 0.56 | 0.76 |
-| registry | 4 | 0.67 | 1.57 |
-| supply | 3 | 0.82 | 3.99 |
-| vendor | 3 | 0.90 | 1.11 |
-| hashprice | 3 | 1.07 | 1.63 |
-| power | 3 | 1.13 | 5.83 |
-| papers | 5 | 3.68 | 4.32 |
+| fx | 4 | 0.06 | 0.80 |
+| dns | 6 | 0.10 | 0.24 |
+| cve | 3 | 0.20 | 0.30 |
+| macro | 3 | 0.23 | 0.24 |
+| airport | 1 | 0.34 | 0.34 |
+| triage | 2 | 0.49 | 0.66 |
+| wallet | 4 | 0.61 | 6.79 |
+| hashprice | 3 | 0.63 | 2.03 |
+| registry | 4 | 0.65 | 1.42 |
+| weather, storm risk | 3 | 0.75 | 1.62 |
+| vendor | 3 | 0.77 | 1.44 |
+| supply | 3 | 0.84 | 9.99 |
+| observed | 3 | 0.88 | 2.28 |
+| power | 3 | 1.18 | 5.44 |
+| weather, forecast and temperature | 6 | 1.57 | 4.93 |
+| papers | 5 | 3.99 | 5.29 |
 
 **Cost and licences.** Serving costs nothing today on Cloudflare's free plan, which allows 100,000 requests a day across the whole account. Every answer names the licence of each source it used.
 
 **MCP evidence for this track.** Use the ACADEMIC_SEARCH_GENERAL request for mission 18. It shows a real gap: both top-listed Miners for that Intent searched only PubMed and missed a named computer science paper. Our papers service found that paper at the public address. This compares one question only and is not a ranking.
 
-**Known limits to disclose.** FX answers use daily central bank reference rates, which can lag a market rate. Airport status does not track single flights. Several services rest on one official source, and their answers say so. In the cited run every papers answer was marked single source, because OpenAlex was limiting requests. Public blockchain nodes can also limit requests, which failed two supply cases in an earlier run.
+**Known limits to disclose.** FX answers use daily central bank reference rates, which can lag a market rate. Airport status does not track single flights. Several services rest on one official source, and their answers say so. In the cited run every papers answer was marked single source, because OpenAlex was limiting requests. Public blockchain nodes can also limit or slow requests. In the cited run all three supply answers rested on one node, and one took 10 seconds.
 
 **Still needed**
 
