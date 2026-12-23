@@ -1,0 +1,107 @@
+name: Family adapters
+# Opt-in and CPU intensive. Trains, measures, packages and commits results to this branch. Never signs or registers.
+on:
+  push:
+    branches: [claude/project-thread-o246jk]
+permissions:
+  contents: read
+defaults:
+  run: {shell: bash}
+jobs:
+  adapter:
+    if: contains(github.event.head_commit.message, '[adapters')
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        # [adapters] trains every family, [adapters-games] only the football family
+        family: ${{ fromJSON(contains(github.event.head_commit.message, '[adapters]') && '["MACRO_ECONOMIC_INDICATOR", "VULNERABILITY_TRIAGE", "FACT_CHECK", "ACADEMIC_SEARCH", "GAME_RESULT"]' || '["GAME_RESULT"]') }}
+    env:
+      HF_HUB_OFFLINE: '1'
+      TOKENIZERS_PARALLELISM: 'false'
+      PYTHONPATH: '.'
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/checkout@v4
+        with:
+          repository: telegraphprotocol/telegraph-wasm-baseline
+          ref: 702b82c89e62d7811e9764179a8ab7d2333a083a
+          path: kit
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: telegraphprotocol/bounties
+          ref: 5c8a1ac5d4873844e20d857914013e1755dfb1ff
+          path: bounties
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/setup-go@v5
+        with: {go-version-file: kit/go.mod, cache: false}
+      - name: Build pairs from pinned sources
+        run: |
+          bash packages/evaluators/sources.sh "$RUNNER_TEMP/src"
+          mkdir pairs
+          case ${{ matrix.family }} in VULNERABILITY_TRIAGE) folder=nvd ;; ACADEMIC_SEARCH) folder=acl ;; GAME_RESULT) folder=. ;; *) folder=wdi ;; esac
+          for x in "train 600" "validation 90" "test 240"; do set -- $x
+            python packages/evaluators/pairs.py --family ${{ matrix.family }} --source "$RUNNER_TEMP/src/$folder" --split $1 --count $2 --out pairs/$1.jsonl
+            python packages/evaluation-material/verify.py pairs/$1.jsonl --source "$RUNNER_TEMP/src" --training
+          done
+          sha256sum pairs/*
+          grep -h ${{ matrix.family }}_GENERAL packages/evaluators/miner-answers.jsonl > pairs/miners.jsonl || rm pairs/miners.jsonl
+      - name: Dependencies and verified foundation
+        working-directory: kit
+        run: |
+          pip install -q torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q -r requirements.txt
+          bash scripts/download-foundation.sh foundation --training-base 2>&1 | grep -v '%'
+          grep -o -m1 -E 'amx_bf16|avx512_bf16' /proc/cpuinfo | sort -u || true
+      - name: Foundation on held-out wording and records
+        working-directory: kit
+        run: python ../packages/evaluators/measure.py --base foundation/training-base --pairs ../pairs/test.jsonl $(ls ../pairs/miners.jsonl 2>/dev/null) --out ../foundation.json
+      - name: Train
+        working-directory: kit
+        run: python ../packages/evaluators/train.py --base foundation/training-base --family ${{ matrix.family }} --train ../pairs/train.jsonl --validation ../pairs/validation.jsonl --out runs/x
+      - name: Adapter on the same pairs
+        working-directory: kit
+        run: python ../packages/evaluators/measure.py --base foundation/training-base --adapter runs/x/adapter --pairs ../pairs/test.jsonl $(ls ../pairs/miners.jsonl 2>/dev/null) --out ../adapter.json
+      - name: Export and score with the official engine
+        working-directory: kit
+        run: |
+          python tools/minicheck/export_adapter.py --peft runs/x/adapter --manifest foundation/foundation.json --class judgment --intent ${{ matrix.family }} --max-tokens 512 --out ../${{ matrix.family }}.safetensors
+          cp ../packages/evaluators/network_classes.go cmd/adapterbuild/
+          export NETWORK_CATALOG="$PWD/../bounties/catalog/intents.json"
+          go run ./cmd/adapterbuild lora --class judgment --intent ${{ matrix.family }} --package ../${{ matrix.family }}.safetensors --foundation foundation/foundation.json --score --engine foundation/foundation_engine.wasm --engine-hash 7927d9c857e575ac21b3f2a7b6d5b2fa0d1af8f2c8dd68ef75078ff56ef9a5e8 | tee ../package.json
+          cp runs/x/result.json ../training.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: adapter-${{ matrix.family }}
+          path: |
+            foundation.json
+            adapter.json
+            training.json
+            package.json
+            ${{ matrix.family }}.safetensors
+          retention-days: 30
+  record:
+    needs: adapter
+    if: always() && needs.adapter.result != 'skipped'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {pattern: adapter-*, path: packages/evaluators/adapters}
+      - name: Commit packages and results to this branch
+        run: |
+          cd packages/evaluators/adapters
+          for d in adapter-*; do rm -rf "${d#adapter-}"; mv "$d" "${d#adapter-}"; done
+          for d in */; do [ -s "$d/package.json" ] || { git checkout -q -- "$d" 2>/dev/null || rm -rf "$d"; }; done   # keep complete packages only
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add . && git commit -m "Record trained adapters and measurements from run ${{ github.run_id }}"
+          git pull --rebase && git push
