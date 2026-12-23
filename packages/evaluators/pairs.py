@@ -10,6 +10,7 @@ value, so the selected evaluation rows cannot be regenerated from this public fi
 """
 import argparse
 import csv
+import difflib
 import glob
 import hashlib
 import json
@@ -46,6 +47,28 @@ HELD_OUT = {
                  'The best match is {who}, "{title}", {conf} {year}, available at https://doi.org/{doi}.'],
     'ACL_SHORT': ['{short}: {doi}', '{{"title": "{title}", "doi": "{doi}"}}', '{lead} {year}, https://doi.org/{doi}'],
 }
+
+# Pool questions are assembled from three parts, so that no two read as the same question.
+OPENING = ['', 'I am preparing a briefing for a board meeting tomorrow.', 'Quick lookup for a spreadsheet I maintain.', 'This feeds an automated report, so precision matters.',
+           'My colleague quoted a figure I do not trust.', 'For a university assignment on public data:', 'We are auditing last quarter\'s memo.', 'A client asked and I need a sourced reply.',
+           'Working offline, cannot open the portal.', 'Double-checking before publication.']
+CLOSING = ['', 'Reply with the answer only.', 'One sentence is enough.', 'JSON is fine.', 'Please avoid estimates.', 'Say which source you relied on if you can.',
+           'No background explanation needed.', 'Keep it short, I will paste it into a table.', 'If two sources conflict, prefer the original publisher.', 'Plain text please.']
+POOL_CORE = {
+    'MACRO_Q': ['{country} {year}: {label}?', 'What rate of {label} did {country} experience in {year}?', 'Between January and December {year}, by how many percent did prices move in {country} on the {label} measure?',
+                'I need the World Bank number for {label}, country {country}, period {year}.', 'State {country}\'s {label} for {year} as an annual percentage.',
+                'Was {label} high in {country} during {year}? Provide the actual rate.', 'Look up {year} in the World Development Indicators and read off {label} for {country}.',
+                'How much did the price level of {country} change in {year}, using {label}?'],
+    'CVE_Q': ['Findings to rank by CVSS v3.1 base score: {items}.', 'Which goes first, second and so on if base severity (CVSS v3.1) decides between {items}?',
+              'Sort descending by published CVSS v3.1 base score: {items}.', '{items}. Put these {n} in remediation order using their CVSS v3.1 base scores.',
+              'Our patch board has {n} open tickets, namely {items}. Order them by CVSS v3.1 base severity.', 'Given only CVSS v3.1 base scores, what is the priority sequence for {items}?'],
+}
+
+
+def question(name, split, rng):
+    if split != 'pool' or name not in POOL_CORE:
+        return rng.choice(wording(name, split))
+    return ' '.join(filter(None, [rng.choice(OPENING), rng.choice(POOL_CORE[name]), rng.choice(CLOSING)]))
 
 
 def wording(name, split):
@@ -170,7 +193,7 @@ def cve_pair(f, facts, rng, split):
         c, r = ranking(t, right), ranking(t, right[1:])
     f['url'] = f"https://www.cve.org/CVERecord?id={right[0]['cve']}"
     f['sources'] = [f"https://www.cve.org/CVERecord?id={x['cve']}" for x in right]
-    return kind, rng.choice(wording('CVE_Q', split)).format(n=len(listed), items=items), truth, c, r
+    return kind, question('CVE_Q', split, rng).format(n=len(listed), items=items), truth, c, r
 
 
 # --- MACRO_ECONOMIC_INDICATOR --------------------------------------------------------------------
@@ -243,7 +266,7 @@ def macro_pair(f, facts, rng, split):
         c, r = long.format(v=fmt(v), **base), long.format(v=fmt(f['previous']), **{**base, 'year': f['year'] - 1})
     else:
         return None
-    return kind, rng.choice(wording('MACRO_Q', split)).format(**base), truth, c, r
+    return kind, question('MACRO_Q', split, rng).format(**base), truth, c, r
 
 
 # --- ACADEMIC_SEARCH -----------------------------------------------------------------------------
@@ -318,12 +341,12 @@ FAMILIES = {'VULNERABILITY_TRIAGE': (cve_facts, cve_pair, 'CVE List V5, CVE Prog
             'ACADEMIC_SEARCH': (acl_facts, acl_pair, 'ACL Anthology, CC BY 4.0')}
 
 
-def grams(text):
-    t = re.sub(r'\W+', ' ', text.lower())
-    return {t[i:i + 5] for i in range(max(1, len(t) - 4))}
+def similar(a, b, limit):
+    m = difflib.SequenceMatcher(None, a, b, autojunk=False)
+    return m.real_quick_ratio() >= limit and m.quick_ratio() >= limit and m.ratio() >= limit
 
 
-def build(family, source, split, count, unique_prompts=.85):
+def build(family, source, split, count, unique_prompts=.8):
     salt = os.environ.get('EVALPOOL_SALT', '')
     if split == 'pool' and len(salt) < 32:
         raise SystemExit('The pool split needs a private EVALPOOL_SALT of at least 32 characters')
@@ -342,10 +365,9 @@ def build(family, source, split, count, unique_prompts=.85):
         kind, q, truth, c, r = made
         if c == r or min(map(len, (c, r))) < 8 or len(q) > 400 or {c, r} & texts:
             continue
-        g = grams(q)
-        if split == 'pool' and any(len(g & h) / len(g | h) >= unique_prompts for h in seen):
+        if split == 'pool' and any(similar(old, q, unique_prompts) for old in seen):
             continue
-        seen.append(g)
+        seen.append(q)
         texts |= {c, r}
         rows.append(dict(intent_id=INTENTS[family], label_kind='preference_pair', prompt=q, truth=truth, chosen=c, rejected=r,
                          provenance=dict(source_kind='generated', source_url=f['url']), _kind=kind, _key=f['key'], _licence=licence, _sources=f.get('sources', [f['url']])))
