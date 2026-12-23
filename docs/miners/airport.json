@@ -1,0 +1,110 @@
+{
+ "miner": "airport",
+ "name": "US airport disruption",
+ "version": "1.0.0",
+ "status": "tested against live sources, not registered and not deployed",
+ "missions": [
+  "consumer-automation"
+ ],
+ "pairs": [
+  {
+   "intent": "TRAVEL_DISRUPTION_GENERAL",
+   "endpoint": "/v1/TRAVEL_DISRUPTION_GENERAL",
+   "method": "GET or POST",
+   "params": [
+    {
+     "name": "route_or_flight",
+     "required": true,
+     "type": "string",
+     "minLength": 3,
+     "maxLength": 120,
+     "description": "US airport code, or a route such as JFK-LAX"
+    }
+   ],
+   "answer_fields": [
+    "route_or_flight",
+    "disrupted",
+    "status",
+    "delay_minutes",
+    "reason"
+   ],
+   "live_cases": 1
+  }
+ ],
+ "evidence": {
+  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51405840136",
+  "commit": "ae456a8101791685a676079fd2fbea0f0307d5ed",
+  "at": "2026-12-23T18:23:43.406Z",
+  "cases": 2,
+  "passed": 2,
+  "valid_requests": 1,
+  "answered": 1,
+  "latency_ms": {
+   "samples": 1,
+   "p50": 649,
+   "p95": 649,
+   "max": 649,
+   "note": "Small sample from one GitHub runner. Includes cached answers. Not an uptime measurement."
+  },
+  "sources": {
+   "FAA National Airspace System Status": {
+    "requests": 1,
+    "succeeded": 1,
+    "success_rate": 1,
+    "latency_ms": 253,
+    "paused": false,
+    "last_error": null
+   }
+  }
+ },
+ "results": [
+  {
+   "input": {
+    "route_or_flight": "JFK-LAX"
+   },
+   "intent": "TRAVEL_DISRUPTION_GENERAL",
+   "ms": 649,
+   "result": {
+    "route_or_flight": "JFK-LAX",
+    "disrupted": false,
+    "status": "no FAA delay programme at JFK or LAX",
+    "delay_minutes": 0,
+    "reason": null
+   },
+   "verification": "single_source",
+   "sources": [
+    {
+     "source": "FAA National Airspace System Status",
+     "url": "https://nasstatus.faa.gov/api/airport-status-information",
+     "ok": true,
+     "sha256": "dd8daea4b3fd0cc6f114432cc16280e22c0ae9329cf7e7b25d22817c0c67690f"
+    }
+   ]
+  }
+ ],
+ "refusals": [
+  {
+   "input": {
+    "route_or_flight": "UA328"
+   },
+   "status": 400,
+   "error": {
+    "code": "invalid_input",
+    "message": "Single flights are not tracked. Send the airport codes on the route.",
+    "retryable": false
+   }
+  }
+ ],
+ "data_licences": [
+  {
+   "name": "FAA National Airspace System Status",
+   "license": "US public domain",
+   "terms": "https://nasstatus.faa.gov/"
+  }
+ ],
+ "limitations": [
+  "Airport-wide status only. It does not track single flights.",
+  "US airports only."
+ ],
+ "serving_cost": "No paid upstream. Hosting cost depends on the host chosen by the owner."
+}

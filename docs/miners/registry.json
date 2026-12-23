@@ -1,0 +1,237 @@
+{
+ "miner": "registry",
+ "name": "Company register lookup",
+ "version": "1.0.0",
+ "status": "tested against live sources, not registered and not deployed",
+ "missions": [
+  "institutional-markets",
+  "legal",
+  "asset-management",
+  "business-commerce"
+ ],
+ "pairs": [
+  {
+   "intent": "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+   "endpoint": "/v1/CORPORATE_REGISTRY_LOOKUP_GENERAL",
+   "method": "GET or POST",
+   "params": [
+    {
+     "name": "company",
+     "required": true,
+     "type": "string",
+     "minLength": 2,
+     "maxLength": 200,
+     "description": "Company name, company number or LEI"
+    },
+    {
+     "name": "jurisdiction",
+     "required": false,
+     "type": "string",
+     "maxLength": 80,
+     "description": "Country of registration, as a name or ISO code"
+    }
+   ],
+   "answer_fields": [
+    "legal_name",
+    "registration_id",
+    "active",
+    "jurisdiction",
+    "registered_address",
+    "incorporated"
+   ],
+   "live_cases": 4
+  }
+ ],
+ "evidence": {
+  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51405840136",
+  "commit": "ae456a8101791685a676079fd2fbea0f0307d5ed",
+  "at": "2026-12-23T18:23:43.406Z",
+  "cases": 5,
+  "passed": 5,
+  "valid_requests": 4,
+  "answered": 4,
+  "latency_ms": {
+   "samples": 4,
+   "p50": 311,
+   "p95": 2183,
+   "max": 2183,
+   "note": "Small sample from one GitHub runner. Includes cached answers. Not an uptime measurement."
+  },
+  "sources": {
+   "GLEIF": {
+    "requests": 7,
+    "succeeded": 7,
+    "success_rate": 1,
+    "latency_ms": 408,
+    "paused": false,
+    "last_error": null
+   },
+   "Brønnøysund Register Centre": {
+    "requests": 1,
+    "succeeded": 1,
+    "success_rate": 1,
+    "latency_ms": 1776,
+    "paused": false,
+    "last_error": null
+   },
+   "Annuaire des Entreprises": {
+    "requests": 1,
+    "succeeded": 1,
+    "success_rate": 1,
+    "latency_ms": 835,
+    "paused": false,
+    "last_error": null
+   }
+  }
+ },
+ "results": [
+  {
+   "input": {
+    "company": "Equinor ASA",
+    "jurisdiction": "Norway"
+   },
+   "intent": "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+   "ms": 2183,
+   "result": {
+    "legal_name": "EQUINOR ASA",
+    "registration_id": "923609016",
+    "active": true,
+    "jurisdiction": "NO",
+    "registered_address": "Forusbeen 50, 4035, STAVANGER, NO",
+    "incorporated": "1972-09-18"
+   },
+   "verification": "corroborated",
+   "sources": [
+    {
+     "source": "GLEIF",
+     "url": "https://api.gleif.org/api/v1/lei-records?page%5Bsize%5D=15&filter%5Bentity.legalName%5D=Equinor+ASA&filter%5Bentity.legalAddress.country%5D=NO",
+     "ok": true,
+     "sha256": "e12e6ba2f725462618d74028318a33f1aa54eb0f034324f11b7d3f319940cb38"
+    },
+    {
+     "source": "Brønnøysund Register Centre",
+     "url": "https://data.brreg.no/enhetsregisteret/api/enheter?size=10&navn=Equinor%20ASA",
+     "ok": true,
+     "sha256": "fba580458cd0d8c9018ac153e88cf84bb43555462ba6e2ca66aaf337006a1012"
+    }
+   ]
+  },
+  {
+   "input": {
+    "company": "Apple Inc.",
+    "jurisdiction": "United States"
+   },
+   "intent": "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+   "ms": 297,
+   "result": {
+    "legal_name": "Apple Inc.",
+    "registration_id": "806592",
+    "active": true,
+    "jurisdiction": "US-CA",
+    "registered_address": "C/O C T Corporation System, 330 N. Brand Blvd, Suite 700, Glendale, 91203, US",
+    "incorporated": "1977-01-03"
+   },
+   "verification": "single_source",
+   "sources": [
+    {
+     "source": "GLEIF",
+     "url": "https://api.gleif.org/api/v1/lei-records?page%5Bsize%5D=15&filter%5Bentity.legalName%5D=Apple+Inc.&filter%5Bentity.legalAddress.country%5D=US",
+     "ok": true,
+     "sha256": "a95713a696a7970aadaa55b67a5b87750b95d00571005b4cbcdd1fa3acf6bb22"
+    }
+   ]
+  },
+  {
+   "input": {
+    "company": "Danone",
+    "jurisdiction": "France"
+   },
+   "intent": "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+   "ms": 837,
+   "result": {
+    "legal_name": "DANONE",
+    "registration_id": "552032534",
+    "active": true,
+    "jurisdiction": "FR",
+    "registered_address": "59-61 RUE LA FAYETTE 75009 PARIS",
+    "incorporated": "1955-01-01"
+   },
+   "verification": "corroborated",
+   "sources": [
+    {
+     "source": "GLEIF",
+     "url": "https://api.gleif.org/api/v1/lei-records?page%5Bsize%5D=15&filter%5Bentity.legalName%5D=Danone&filter%5Bentity.legalAddress.country%5D=FR",
+     "ok": true,
+     "sha256": "844883c301708cfee6ce67dde16151ed0c647b6e94c98fc4c810851a4cb38126"
+    },
+    {
+     "source": "Annuaire des Entreprises",
+     "url": "https://recherche-entreprises.api.gouv.fr/search?per_page=10&q=Danone",
+     "ok": true,
+     "sha256": "b1d8c167b5266670447fdd5076abbf7db66f60ad5ce0f988d14ac61ee163b3d1"
+    }
+   ]
+  },
+  {
+   "input": {
+    "company": "Tesco PLC",
+    "jurisdiction": "UK"
+   },
+   "intent": "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+   "ms": 311,
+   "result": {
+    "legal_name": "TESCO PLC",
+    "registration_id": "00445790",
+    "active": true,
+    "jurisdiction": "GB",
+    "registered_address": "TESCO HOUSE, SHIRE PARK, KESTREL WAY, WELWYN GARDEN CITY, AL7 1GA, GB",
+    "incorporated": "1947-11-27"
+   },
+   "verification": "single_source",
+   "sources": [
+    {
+     "source": "GLEIF",
+     "url": "https://api.gleif.org/api/v1/lei-records?page%5Bsize%5D=15&filter%5Bentity.legalName%5D=Tesco+PLC&filter%5Bentity.legalAddress.country%5D=GB",
+     "ok": true,
+     "sha256": "7ff74854be27cbbe457d8d16c4640b59838629f33abfb42fddcdc33ad41528b1"
+    }
+   ]
+  }
+ ],
+ "refusals": [
+  {
+   "input": {
+    "company": "Qwzxv Nonexistent Holdings",
+    "jurisdiction": "Germany"
+   },
+   "status": 404,
+   "error": {
+    "code": "not_found",
+    "message": "No confident match in Germany. This does not prove that the company is unregistered.",
+    "retryable": false
+   }
+  }
+ ],
+ "data_licences": [
+  {
+   "name": "GLEIF",
+   "license": "CC0 1.0",
+   "terms": "https://www.gleif.org/en/meta/lei-data-terms-of-use"
+  },
+  {
+   "name": "Brønnøysund Register Centre",
+   "license": "NLOD 2.0",
+   "terms": "https://data.norge.no/nlod/en/2.0"
+  },
+  {
+   "name": "Annuaire des Entreprises",
+   "license": "Licence Ouverte 2.0",
+   "terms": "https://www.etalab.gouv.fr/licence-ouverte-open-licence"
+  }
+ ],
+ "limitations": [
+  "Outside Norway and France, only entities with a Legal Entity Identifier are covered.",
+  "An active registration does not show financial health."
+ ],
+ "serving_cost": "No paid upstream. Hosting cost depends on the host chosen by the owner."
+}

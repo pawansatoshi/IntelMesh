@@ -1,0 +1,313 @@
+{
+ "miner": "supply",
+ "name": "Token total supply",
+ "version": "1.0.0",
+ "status": "tested against live sources, not registered and not deployed",
+ "missions": [
+  "exchange"
+ ],
+ "pairs": [
+  {
+   "intent": "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+   "endpoint": "/v1/TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+   "method": "GET or POST",
+   "params": [
+    {
+     "name": "token",
+     "required": true,
+     "type": "string",
+     "minLength": 2,
+     "maxLength": 120,
+     "description": "Token symbol or contract address, with its chain. For example \"USDC on base\". The chain defaults to Ethereum."
+    }
+   ],
+   "answer_fields": [
+    "total_supply"
+   ],
+   "live_cases": 3
+  }
+ ],
+ "evidence": {
+  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51405840136",
+  "commit": "ae456a8101791685a676079fd2fbea0f0307d5ed",
+  "at": "2026-12-23T18:23:43.406Z",
+  "cases": 4,
+  "passed": 4,
+  "valid_requests": 3,
+  "answered": 3,
+  "latency_ms": {
+   "samples": 3,
+   "p50": 290,
+   "p95": 2137,
+   "max": 2137,
+   "note": "Small sample from one GitHub runner. Includes cached answers. Not an uptime measurement."
+  },
+  "sources": {
+   "PublicNode": {
+    "requests": 16,
+    "succeeded": 16,
+    "success_rate": 1,
+    "latency_ms": 50,
+    "paused": false,
+    "last_error": null
+   },
+   "dRPC": {
+    "requests": 16,
+    "succeeded": 16,
+    "success_rate": 1,
+    "latency_ms": 52,
+    "paused": false,
+    "last_error": null
+   }
+  }
+ },
+ "results": [
+  {
+   "input": {
+    "token": "USDC on ethereum"
+   },
+   "intent": "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+   "ms": 2137,
+   "result": {
+    "total_supply": 46184084126.98265
+   },
+   "verification": "corroborated",
+   "sources": [
+    {
+     "source": "PublicNode",
+     "url": "https://ethereum-rpc.publicnode.com",
+     "ok": true,
+     "sha256": "208c0be5a34cd9b241311e625b3035aa89cb237969cbc1a0c9cbd8c8517087eb"
+    },
+    {
+     "source": "dRPC",
+     "url": "https://eth.drpc.org",
+     "ok": true,
+     "sha256": "79226432df73e05966f20e4d291fb5048bfef1138d7078f8feab534126df1aa5"
+    },
+    {
+     "source": "dRPC",
+     "url": "https://eth.drpc.org",
+     "ok": true,
+     "sha256": "aa6de2f832be51cd322acf9936c7007d39a9981205b6264cff65d21c1c119ae3"
+    },
+    {
+     "source": "PublicNode",
+     "url": "https://ethereum-rpc.publicnode.com",
+     "ok": true,
+     "sha256": "97c5b75adf25164340d9d4eca686d038a6323a19ee6d5ea26ad075141ab79142"
+    },
+    {
+     "source": "PublicNode",
+     "url": "https://ethereum-rpc.publicnode.com",
+     "ok": true,
+     "sha256": "635344629e3a15ee6c2636d85bd0df442a9e633125e0361756cb3b68bbf82240"
+    },
+    {
+     "source": "dRPC",
+     "url": "https://eth.drpc.org",
+     "ok": true,
+     "sha256": "bfc396a3a7a09bf037a33213879b78dc24ec2beb1eaacb62ced5ca7d7c32e029"
+    },
+    {
+     "source": "dRPC",
+     "url": "https://eth.drpc.org",
+     "ok": true,
+     "sha256": "11cac781562ceb07d4561d96647b60f7f6d3489f0c9b41e6f5f8ffb1bb2fa490"
+    },
+    {
+     "source": "PublicNode",
+     "url": "https://ethereum-rpc.publicnode.com",
+     "ok": true,
+     "sha256": "f470abc1e2ed21fbb5f74ae7897a7b902ed5e7b134d7f0cd5a5731ebff2690da"
+    },
+    {
+     "source": "dRPC",
+     "url": "https://eth.drpc.org",
+     "ok": true,
+     "sha256": "cba4159c19cfb3982bbc9ce9d8068a7a441099a07eb255cf01c809d1b2836e71"
+    },
+    {
+     "source": "PublicNode",
+     "url": "https://ethereum-rpc.publicnode.com",
+     "ok": true,
+     "sha256": "787e294e4262cf75f90ccdf0ed6f59c65b253f4a0ce939d7ff15a732b0f50007"
+    }
+   ]
+  },
+  {
+   "input": {
+    "token": "UNI"
+   },
+   "intent": "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+   "ms": 185,
+   "result": {
+    "total_supply": 1000000000
+   },
+   "verification": "corroborated",
+   "sources": [
+    {
+     "source": "PublicNode",
+     "url": "https://ethereum-rpc.publicnode.com",
+     "ok": true,
+     "sha256": "208c0be5a34cd9b241311e625b3035aa89cb237969cbc1a0c9cbd8c8517087eb"
+    },
+    {
+     "source": "PublicNode",
+     "url": "https://ethereum-rpc.publicnode.com",
+     "ok": true,
+     "sha256": "97c5b75adf25164340d9d4eca686d038a6323a19ee6d5ea26ad075141ab79142"
+    },
+    {
+     "source": "dRPC",
+     "url": "https://eth.drpc.org",
+     "ok": true,
+     "sha256": "79226432df73e05966f20e4d291fb5048bfef1138d7078f8feab534126df1aa5"
+    },
+    {
+     "source": "dRPC",
+     "url": "https://eth.drpc.org",
+     "ok": true,
+     "sha256": "aa6de2f832be51cd322acf9936c7007d39a9981205b6264cff65d21c1c119ae3"
+    },
+    {
+     "source": "dRPC",
+     "url": "https://eth.drpc.org",
+     "ok": true,
+     "sha256": "c246b76a086839ea8ee44de616317a5a95acb90bda1a5186275df5d2a765764e"
+    },
+    {
+     "source": "PublicNode",
+     "url": "https://ethereum-rpc.publicnode.com",
+     "ok": true,
+     "sha256": "0c627c930a221e59a3e8557b2651ca5251c87b4819b98b4a1d5f0d21a70d04d7"
+    },
+    {
+     "source": "PublicNode",
+     "url": "https://ethereum-rpc.publicnode.com",
+     "ok": true,
+     "sha256": "5703d4b6224aca5e99ca0f83a1c6498a6c24a5c77a675c16d0d47af8ac3feee8"
+    },
+    {
+     "source": "dRPC",
+     "url": "https://eth.drpc.org",
+     "ok": true,
+     "sha256": "d697207a9137973f2dd578ed6c157f1f6c07e644146c5e6a101e73fbeebd14ea"
+    },
+    {
+     "source": "dRPC",
+     "url": "https://eth.drpc.org",
+     "ok": true,
+     "sha256": "697eae3dc5bdc7630b1372d733e8dc6b0f6bc0d5f9421b32adb42d15d3c37f7a"
+    },
+    {
+     "source": "PublicNode",
+     "url": "https://ethereum-rpc.publicnode.com",
+     "ok": true,
+     "sha256": "5454e4a1e0962ac4124d690e434da9daaecdb5985e0e0ba695191489d6eff5ca"
+    }
+   ]
+  },
+  {
+   "input": {
+    "token": "USDC on base"
+   },
+   "intent": "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+   "ms": 290,
+   "result": {
+    "total_supply": 4210534163.646147
+   },
+   "verification": "corroborated",
+   "sources": [
+    {
+     "source": "PublicNode",
+     "url": "https://base-rpc.publicnode.com",
+     "ok": true,
+     "sha256": "60a8e1c6a5247eee8b12ffe2450558e6199f6146acc9caed1be20cd1d373d45e"
+    },
+    {
+     "source": "dRPC",
+     "url": "https://base.drpc.org",
+     "ok": true,
+     "sha256": "603e6c54211eac5fb5f3133ce0c8d52b375c58dcdfd80b3a3cea9d9b58b64a85"
+    },
+    {
+     "source": "dRPC",
+     "url": "https://base.drpc.org",
+     "ok": true,
+     "sha256": "0d34866a6b8543a03f07d3bd7caceda4904668dbf7aecd79750920f7f78382f0"
+    },
+    {
+     "source": "PublicNode",
+     "url": "https://base-rpc.publicnode.com",
+     "ok": true,
+     "sha256": "99cc208ab8573ae35c3cab844a378ffb50f7b329c54a0a4c41d5c53b2851f98b"
+    },
+    {
+     "source": "PublicNode",
+     "url": "https://base-rpc.publicnode.com",
+     "ok": true,
+     "sha256": "7ac3f73c15ed60024b2fd115cd6386b93e6fe5941c95bb787657c877fb010388"
+    },
+    {
+     "source": "dRPC",
+     "url": "https://base.drpc.org",
+     "ok": true,
+     "sha256": "b613c65e6c9039447683c11f9899fb2b082db070db15a77429bb733df63a635b"
+    },
+    {
+     "source": "dRPC",
+     "url": "https://base.drpc.org",
+     "ok": true,
+     "sha256": "11cac781562ceb07d4561d96647b60f7f6d3489f0c9b41e6f5f8ffb1bb2fa490"
+    },
+    {
+     "source": "PublicNode",
+     "url": "https://base-rpc.publicnode.com",
+     "ok": true,
+     "sha256": "f470abc1e2ed21fbb5f74ae7897a7b902ed5e7b134d7f0cd5a5731ebff2690da"
+    },
+    {
+     "source": "dRPC",
+     "url": "https://base.drpc.org",
+     "ok": true,
+     "sha256": "cba4159c19cfb3982bbc9ce9d8068a7a441099a07eb255cf01c809d1b2836e71"
+    },
+    {
+     "source": "PublicNode",
+     "url": "https://base-rpc.publicnode.com",
+     "ok": true,
+     "sha256": "787e294e4262cf75f90ccdf0ed6f59c65b253f4a0ce939d7ff15a732b0f50007"
+    }
+   ]
+  }
+ ],
+ "refusals": [
+  {
+   "input": {
+    "token": "0x000000000000000000000000000000000000dEaD on ethereum"
+   },
+   "status": 404,
+   "error": {
+    "code": "not_found",
+    "message": "That address is not a token contract on ethereum",
+    "retryable": false
+   }
+  }
+ ],
+ "data_licences": [
+  {
+   "name": "PublicNode",
+   "terms": "https://www.publicnode.com/terms-of-service"
+  },
+  {
+   "name": "dRPC",
+   "terms": "https://drpc.org/terms"
+  }
+ ],
+ "limitations": [
+  "One chain at a time. It does not add up supply across chains.",
+  "Total supply on the contract, not circulating supply."
+ ],
+ "serving_cost": "No paid upstream. Hosting cost depends on the host chosen by the owner."
+}
