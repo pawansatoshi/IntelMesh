@@ -327,3 +327,11 @@ test('hashprice survives the loss of either explorer, and gives the same number'
   await assert.rejects(go([['mempool',json('',404)],['blockstream',json('',404)]],{block_height:9999999}),{status:404})
   await assert.rejects(go([]),{status:503})
 })
+
+test('a code that is no currency is refused at once, even when every bank is down',async()=>{
+  const net=network([]),app=service(net.options)
+  for(const to_currency of ['XXX','QQQ'])await assert.rejects(app.run('fx',{from_currency:'USD',to_currency}),{status:404})
+  assert.equal(net.calls.length,0)
+  await assert.rejects(app.run('fx',{from_currency:'USD',to_currency:'INR'}),{status:503})
+  assert.equal((await service({commit:'abc'}).handle(new Request('http://x/v1/health'))).headers.get('x-commit'),'abc')
+})

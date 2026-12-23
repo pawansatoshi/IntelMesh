@@ -143,7 +143,7 @@ export function service(options={}){
       throw error
     }
   }
-  const reply=(status,body,head={})=>new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',
+  const reply=(status,body,head={})=>new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...(options.commit?{'X-Commit':options.commit}:{}),
     'Access-Control-Allow-Origin':'*','Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type',...head}})
   async function body(request){
     if(request.headers.get('content-type')?.split(';')[0].trim()!=='application/json')throw new MinerError(415,'unsupported_type','Send JSON')

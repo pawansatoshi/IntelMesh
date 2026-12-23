@@ -86,7 +86,15 @@ const cases=[
 ]
 async function call(slug,input){
   const url=(base??'http://local')+'/v1/'+slug,init={method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input)}
-  const r=base?await fetch(url,{...init,signal:AbortSignal.timeout(60000)}):await app.handle(new Request(url,init))
+  let r
+  for(let i=0;;i++){
+    r=base?await fetch(url,{...init,signal:AbortSignal.timeout(60000)}):await app.handle(new Request(url,init))
+    // Some locations keep the previous code for a while. Its reply says nothing about this commit, so ask again.
+    const by=r.headers.get('x-commit')
+    if(!base||!process.env.GITHUB_SHA||!by||by===process.env.GITHUB_SHA||i>=20)break
+    console.log('OLD CODE answered',slug,by.slice(0,7));await r.body?.cancel();await new Promise(done=>setTimeout(done,3000))
+  }
+  if(process.env.GITHUB_SHA&&base&&r.headers.get('x-commit')&&r.headers.get('x-commit')!==process.env.GITHUB_SHA)return {status:0,body:{error:{code:'wrong_commit',message:'Not answered by this commit'}}}
   const text=await r.text()
   // A host can answer with its own error page, which is a failed case and must be recorded as one.
   try{return {status:r.status,body:JSON.parse(text)}}catch{return {status:r.status,body:{error:{code:'not_json',message:(text.match(/Error \d{4}|error code: \d+|<title>[^<]*/i)?.[0]??text.slice(0,120)).replace('<title>','').trim()}}}}
