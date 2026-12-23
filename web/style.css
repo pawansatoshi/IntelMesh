@@ -143,6 +143,7 @@ circle.one{fill:var(--one)}circle.two{fill:var(--two)}
 #evidence{padding:16px 0 32px}
 #evidence section{margin-top:36px}
 #evidence section>h2+p{margin-top:10px;color:var(--muted)}
+#network section>p+p{margin-top:10px;color:var(--muted)}
 #count{margin-top:16px;font-weight:550}
 #coverage{display:grid;gap:22px;margin-top:20px}
 #coverage>div{display:grid;grid-template-columns:1fr auto;gap:8px}
@@ -154,7 +155,7 @@ circle.one{fill:var(--one)}circle.two{fill:var(--two)}
 .legend span{display:inline-flex;align-items:center;gap:7px}
 .legend i{width:13px;height:13px;border-radius:3px}
 .inspect{margin-top:24px}
-.scroll{overflow-x:auto;margin-top:16px}
+.scroll{overflow-x:auto;margin-top:16px;background:linear-gradient(90deg,var(--bg) 40%,transparent) 0 0/40px 100% no-repeat local,linear-gradient(270deg,var(--bg) 40%,transparent) 100% 0/40px 100% no-repeat local,linear-gradient(90deg,var(--edge),transparent) 0 0/14px 100% no-repeat,linear-gradient(270deg,var(--edge),transparent) 100% 0/14px 100% no-repeat}
 table{border-collapse:collapse;width:100%;font-size:.9375rem}
 th,td{text-align:left;padding:12px 18px 12px 0;border-bottom:1px solid var(--line);vertical-align:top}
 th[scope=row]{font-weight:550}
@@ -173,7 +174,11 @@ footer{padding:24px 0 32px;border-top:1px solid var(--line);color:var(--muted);f
 .split article,.split #panels{display:none}
 .open aside{display:none}
 .open .split article,.open .split #panels{display:block}
-#network th[scope=row]{font-size:.8125rem;overflow-wrap:anywhere;min-width:9rem}
+#network th,#network td{font-size:.875rem}
+#network th[scope=col]{white-space:normal}
+#network th[scope=row]{font-size:.8125rem;min-width:6.5rem}
+#network th,#network td{padding-right:10px}
+meter{width:72px}
 }
 @media(min-width:820px){
 html{overflow-y:scroll}

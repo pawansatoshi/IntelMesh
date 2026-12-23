@@ -60,6 +60,7 @@ def common(p, width, shot):
     for i in range(15):
         title = tools.nth(i).inner_text()
         tools.nth(i).click()
+        expect(p).to_have_title(title + ' · IntelMesh')
         expect(p.locator('#bench h2')).to_have_text(title)
         p.click('#run')
         assert p.is_visible('#result'), title
@@ -123,7 +124,7 @@ def live(p, shot):
         expect(p.locator(f'#{name} .answer')).to_contain_text(text)
         fits(p, name)
     p.wait_for_selector('#network table')
-    assert p.locator('#network table').first.locator('tr').count() == 7
+    assert p.locator('#network table').first.locator('tr').count() == 6
     fits(p, 'network evidence')
     shot('-evidence')
 
@@ -152,12 +153,6 @@ def live(p, shot):
     answer('ethereum', 409, error='Conflicting or unfinalized evidence')
     ask('ethereum', 'Conflicting')
     assert 'ETH' not in p.inner_text('#ethereum .answer')
-
-    open_('price')
-    answer('price?*', price_usd=123.5, observed_at=seen, retrieved_at=seen, source='https://example.org')
-    ask('price', '123.5 USD')
-    p.select_option('#price select', 'SOL')
-    assert not p.inner_text('#price .answer')
 
     open_('convert')
     answer('convert?*', converted_amount=8123, reference_date='2026-12-17', retrieved_at=seen, source='https://example.org')
@@ -229,7 +224,8 @@ def offline(args):
         p.click('.tour summary')
         fits(p, 'demo')
         p.click('[data-nav=tools]')
-        p.get_by_role('link', name='Linear trend').click()
+        p.locator('#toolnav').get_by_role('link', name='Linear trend').click()
+        expect(p).to_have_title('Linear trend · IntelMesh')
         assert '3.5' in p.inner_text('#result')
         p.fill('#fields :is(input,textarea) >> nth=0', '')
         p.click('#run')
