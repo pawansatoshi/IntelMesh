@@ -3,10 +3,12 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
+from urllib.parse import urlencode
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -43,7 +45,7 @@ def common(p, width, shot):
     p.go_back()
     p.wait_for_selector('#question')
     p.fill('#question', 'zzzz')
-    assert 'Nothing fits' in p.inner_text('#heard')
+    expect(p.locator('#heard')).to_contain_text('Nothing fits')
     p.press('#question', 'Enter')
     assert p.is_visible('#question')
     p.fill('#question', '')
@@ -111,80 +113,149 @@ def common(p, width, shot):
 
 
 def live(p, shot):
-    seen = '2026-12-18T10:00:00Z'
-    def answer(path, status=200, **body):
-        p.unroute('**/api/' + path) if path in answered else answered.add(path)
-        p.route('**/api/' + path, lambda r: r.fulfill(status=status, json=body))
-    answered = set()
-    def open_(name):
-        p.goto(BASE + '#/live/' + name)
-        p.wait_for_selector(f'#{name} form')
-    def ask(name, text):
-        p.click(f'#{name} .primary')
-        expect(p.locator(f'#{name} .answer')).to_contain_text(text)
-        fits(p, name)
-    p.wait_for_selector('#network table')
-    assert p.locator('#network table').first.locator('tr').count() == 6
+    """Every miner form and result, driven by answers recorded from the real sources."""
+    phone = p.viewport_size['width'] < 820
+    recorded = json.loads(Path('tests/fixtures/miner-answers.json').read_text())['answers']
+    reply, sent = {}, []
+
+    def answer(route):
+        sent.append(route.request.post_data_json)
+        if reply.get('abort'):
+            return route.abort()
+        route.fulfill(status=reply['status'], json=reply['body'])
+
+    p.route(re.compile(r'/v1/(?!miners|route)'), answer)
+    expect(p.locator('.receipts > li')).to_have_count(5)
+    assert '0x9544' not in p.locator('#readiness').text_content()  # the owner's wallet stays private
     fits(p, 'network evidence')
     shot('-evidence')
 
-    open_('temperature')
-    assert not p.inner_text('#temperature .answer')
-    answer('temperature?*', temperature_c=0, station='KBOS', source='https://api.weather.gov/stations/KBOS/observations/latest', observed_at=seen, retrieved_at=seen)
-    ask('temperature', '0 °C')
-    p.select_option('#temperature select', 'Denver')
-    assert not p.inner_text('#temperature .answer')
-    answer('temperature?*', 503, error='Observation unavailable')
-    ask('temperature', 'Observation unavailable')
-    assert '°C' not in p.inner_text('#temperature .answer')
-    answer('temperature?*', temperature_c=-4, station='KDEN', source='https://example.org', observed_at=seen, retrieved_at=seen)
+    def open_(miner, **params):
+        p.goto(BASE + '#/live/' + miner + '?' + urlencode(params))
+        expect(p.locator('#source form')).to_be_visible()
+
+    words = {'corroborated': 'agree', 'single_source': 'One source', 'conflict': re.compile('disagree|failed')}
+    for case in recorded:
+        fields = {k: str(v).lower() if isinstance(v, bool) else v for k, v in case['input'].items()}
+        open_(case['miner'], intent=case['intent'], **fields)
+        assert not p.inner_text('#source .answer')
+        reply.update(status=200, body=dict(case, limitations=['Recorded for this test.'], served_at='2026-12-23T18:21:00Z'))
+        p.click('#source .primary')
+        expect(p.locator('.answer .verdict')).to_contain_text(words[case['verification']['status']])
+        request = dict(sent[-1])
+        title = p.locator('.tabs [aria-current]')
+        assert request.pop('intent') == case['intent'] or title.inner_text() == 'Rate per US dollar', case['intent']
+        for key, value in case['input'].items():
+            assert request.get(key) == value, (case['intent'], key, request)
+        text = p.inner_text('.answer')
+        for junk in ('undefined', 'NaN', '[object', 'null'):
+            assert junk not in text, (case['intent'], junk)
+        for part in p.locator('.answer summary').all():
+            part.click()
+        fits(p, case['intent'])
+        assert p.locator('.answer a:not([rel~=noopener])').count() == 0
+        # A change to the question removes the old answer.
+        field = p.locator('#source form :is(input:not([type=checkbox]), select)').first
+        field.select_option('JPY') if field.evaluate('f => f.tagName') == 'SELECT' else field.fill('x')
+        assert not p.inner_text('.answer')
+
+    # Third-party text stays text, and unsafe links are dropped.
+    hostile = json.loads(json.dumps(next(c for c in recorded if c['miner'] == 'filings')))
+    hostile['result']['entity'] = '<img src=x onerror=alert(1)>'
+    hostile['result']['filings'][0].update(form='<b>10-Q</b>', url='javascript:alert(1)')
+    open_('filings')
+    reply.update(status=200, body=dict(hostile, limitations=[]))
+    p.click('#source .primary')
+    expect(p.locator('.answer .found').first).to_contain_text('<b>10-Q</b>')
+    assert p.locator('.answer img').count() == 0 and p.locator('[href^=javascript]').count() == 0
+
+    # Failures name the source, show no value and offer a retry.
+    open_('weather')
+    reply.update(status=503, body={'error': {'code': 'unavailable', 'message': 'No station answered', 'retryable': True}, 'provenance': [{'source': 'MET Norway', 'ok': False}]})
+    p.click('#source .primary')
+    expect(p.locator('.answer')).to_contain_text('No answer from MET Norway')
+    assert '°C' not in p.inner_text('.answer')
+    reply.update(abort=True)
     p.get_by_text('Try again', exact=True).click()
-    p.get_by_text('-4 °C').wait_for()
+    expect(p.locator('.answer')).to_contain_text('could not be reached')
+    reply.pop('abort')
+    p.fill('#source input', '')
+    p.click('#source .primary')
+    expect(p.locator('.answer')).to_contain_text('Enter location')
 
-    open_('ethereum')
-    p.fill('#ethereum [name=block]', '-1')
-    ask('ethereum', 'whole block number')
-    p.fill('#ethereum [name=block]', '10')
-    eth = dict(sources=['https://a.example', 'https://b.example'], tx_count=0, block=10, block_hash='0x' + 'a' * 64, checked_at=seen)
-    for gwei, shown in (('0.000000001', '0.000000000000000001 ETH'), ('2150616692817790.593751661', '2,150,616.692817790593751661 ETH'), ('0.000000000', '0 ETH')):
-        answer('ethereum', balance_gwei=gwei, **eth)
-        ask('ethereum', shown)
-        p.fill('#ethereum [name=block]', '10')
-    answer('ethereum', 409, error='Conflicting or unfinalized evidence')
-    ask('ethereum', 'Conflicting')
-    assert 'ETH' not in p.inner_text('#ethereum .answer')
-
-    open_('convert')
-    answer('convert?*', converted_amount=8123, reference_date='2026-12-17', retrieved_at=seen, source='https://example.org')
-    ask('convert', '8,123 INR')
-    shot('-convert')
+    # Swap, whole numbers and limits
+    open_('fx', intent='CURRENCY_EXCHANGE_CONVERT')
     p.click('#swap')
-    assert p.input_value('#convert [name=from_currency]') == 'INR' and p.input_value('#convert [name=to_currency]') == 'USD'
-    assert not p.inner_text('#convert .answer')
-    p.fill('#convert [name=amount]', '-3')
-    ask('convert', 'positive amount')
+    assert p.input_value('[name=from_currency]') == 'INR' and p.input_value('[name=to_currency]') == 'USD'
+    open_('weather', intent='WEATHER_FORECAST_GENERAL')
+    p.fill('[name=window_hours]', '9999')
+    p.click('#source .primary')
+    expect(p.locator('.answer')).to_contain_text('from 1 to')
 
-    open_('papers')
-    answer('papers?*', total_matches=1, brief='Example', paper_titles=['<b>Synthetic</b> title'], dois=['10.1000/test'], source='javascript:alert(1)', retrieved_at=seen)
-    ask('papers', '<b>Synthetic</b> title')
-    assert p.locator('#papers .found a').get_attribute('href') == 'https://doi.org/10.1000/test'
-    assert p.locator('[href^=javascript]').count() == 0
-    p.fill('#papers input', '')
-    ask('papers', 'Enter a topic')
+    # Ethereum is offered only on this computer, and only while there is no wallet miner
+    if all(m['slug'] != 'wallet' for m in p.request.get(BASE + 'v1/miners').json()['miners']):
+        open_('ethereum')
+        seen = '2026-12-18T10:00:00Z'
+        for gwei, shown in (('0.000000001', '0.000000000000000001 ETH'), ('2150616692817790.593751661', '2,150,616.692817790593751661 ETH'), ('0.000000000', '0 ETH')):
+            p.unroute('**/api/ethereum')
+            p.route('**/api/ethereum', lambda r: r.fulfill(json=dict(balance_gwei=gwei, sources=['https://a.example', 'https://b.example'], tx_count=0, block=10, block_hash='0x' + 'a' * 64, checked_at=seen)))
+            p.fill('[name=block]', '10')
+            p.click('#source .primary')
+            expect(p.locator('.answer .big')).to_have_text(shown)
 
-    open_('forecast')
-    answer('forecast?*', temp_min_c=0, temp_max_c=10, condition='Clear', precipitation_probability_pct=30, source='https://example.org', window_hours=24, when=seen, issued_at=seen, retrieved_at=seen)
-    ask('forecast', '30%')
-    p.unroute('**/api/forecast?*')
-    p.route('**/api/forecast?*', lambda r: r.abort())
-    ask('forecast', 'could not be reached')
+    # Source list search, and the phone's way back
+    if phone:
+        p.click('#source .back')
+    p.fill('#livesearch', 'zzzz')
+    assert p.locator('#livenav a').count() == 0
+    p.fill('#livesearch', 'inflation')
+    assert p.locator('#livenav a').count() == 1
+    p.fill('#livesearch', '')
+    fits(p, 'live list')
 
+    # Ask routes a public question through the real local router and answers in one step
+    fx = next(c for c in recorded if c['intent'] == 'CURRENCY_EXCHANGE_CONVERT')
+    reply.update(status=200, body=dict(fx, limitations=[]))
     p.goto(BASE + '#/')
-    p.fill('#question', '250 EUR to JPY')
+    p.fill('#question', '250 dollars to rupees')
+    expect(p.locator('#routes a').first).to_contain_text('Convert money')
     p.press('#question', 'Enter')
-    p.wait_for_selector('#convert form')
-    assert [p.input_value(f'#convert [name={n}]') for n in ('amount', 'from_currency', 'to_currency')] == ['250', 'EUR', 'JPY']
-    assert not p.inner_text('#convert .answer')
+    expect(p.locator('.answer .big')).to_have_text('23,212.08 INR')
+    assert sent[-1] == {'intent': 'CURRENCY_EXCHANGE_CONVERT', 'from_currency': 'USD', 'to_currency': 'INR', 'amount': 250}
+    shot('-answer')
+
+    # First-use guide is dismissed once and can be reopened
+    p.goto(BASE + '#/')
+    p.fill('#question', '')
+    expect(p.locator('#how')).to_be_visible()
+    p.click('#gotit')
+    p.reload()
+    expect(p.locator('#heard')).to_contain_text('start with')
+    assert not p.is_visible('#how')
+    p.click('#howagain button')
+    assert p.is_visible('#how')
+
+    # Provider comparison
+    p.click('[data-nav=network]')
+    rows = p.locator('#netlist details')
+    expect(rows).to_have_count(137)
+    parts = p.locator('#share-bar button')
+    assert sum(int(t) for t in p.locator('#share-bar strong').all_inner_texts()) == 137
+    parts.nth(0).click()
+    assert rows.count() == int(parts.nth(0).locator('strong').inner_text())
+    parts.nth(0).click()
+    p.fill('#netfind', 'currency exchange')
+    assert rows.count() == 1
+    rows.first.locator('summary').click()
+    expect(rows.first.locator('.epochs ol')).to_have_count(2)
+    fits(p, 'network')
+    shot('-network')
+    p.fill('#netfind', '')
+    p.check('#netmine')
+    served = {i['intent'] for m in p.request.get(BASE + 'v1/miners').json()['miners'] for i in m['intents']}
+    expect(rows).to_have_count(len(served))
+    p.select_option('#netsort', 'name')
+    assert rows.first.locator('strong').text_content().startswith('Academic search')
 
 
 def site(width):
@@ -200,7 +271,7 @@ def site(width):
             p.screenshot(path=f'/tmp/intel{width}{name}.png', full_page=True)
         common(p, width, shot)
         if PREVIEW:
-            assert p.locator('#primary a').count() == 3 and p.locator('#live,#network').count() == 0
+            assert p.locator('#primary a').count() == 3 and p.locator('#live,#network,#how').count() == 0
             allowed = {BASE + f for f in ('', 'style.css', 'core.js', 'evaluate.js', 'find.js', 'plots.js', 'app.js')}
             assert all(u.split('#')[0] in allowed or u.startswith('blob:') for u in requests), requests
         else:
