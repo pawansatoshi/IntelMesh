@@ -2,7 +2,10 @@
 set -euo pipefail
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-files=(server.mjs miners quality.mjs upstream.mjs research.mjs weather.mjs ethereum.mjs markets.mjs web/{app,core,evaluate}.mjs web/{index.html,style.css,references.jsonl})
+files=(server.mjs quality.mjs upstream.mjs research.mjs weather.mjs ethereum.mjs markets.mjs web/{app,core,evaluate,find,plots,live}.mjs web/{index.html,style.css,references.jsonl,evidence.json,icon.svg,instrument-sans.woff2,instrument-sans.LICENSE.txt})
+shopt -s nullglob
+files+=(miners/*.mjs)
+[[ -d miners/data ]] && files+=(miners/data)
 tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner -czf "$work/intelmesh.tar.gz" "${files[@]}"
 mkdir "$work/test"
 tar -xzf "$work/intelmesh.tar.gz" -C "$work/test"
@@ -16,7 +19,7 @@ const app=server().listen(0,'127.0.0.1')
 await once(app,'listening')
 try {
   const url='http://127.0.0.1:'+app.address().port
-  for(const path of ['/','/style.css','/app.mjs','/core.mjs','/evaluate.mjs','/references.jsonl','/api/tools']){
+  for(const path of ['/','/style.css','/app.mjs','/core.mjs','/evaluate.mjs','/find.mjs','/plots.mjs','/live.mjs','/icon.svg','/instrument-sans.woff2','/evidence.json','/references.jsonl','/api/tools']){
     const r=await fetch(url+path)
     assert(r.ok && (await r.text()).length>0)
   }

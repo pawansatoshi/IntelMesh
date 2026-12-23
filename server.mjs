@@ -4,22 +4,33 @@ import {research} from "./research.mjs"
 import {markets} from "./markets.mjs"
 import {ethereum,ethereumIntent} from "./ethereum.mjs"
 import {weather,locations} from "./weather.mjs"
+import {createHash} from 'node:crypto'
+import {brotliCompressSync,gzipSync} from 'node:zlib'
 import {createServer} from 'node:http'
 import {readFileSync} from 'node:fs'
 import {pathToFileURL} from 'node:url'
 import {catalog,run} from './web/core.mjs'
 import {matches} from './web/evaluate.mjs'
 
-const assets=new Map(['index.html','app.mjs','style.css','core.mjs','evaluate.mjs','references.jsonl'].map(name=>
-  ['/'+name,readFileSync(new URL('./web/'+name,import.meta.url))]))
+const safe={'Content-Security-Policy':"default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'",'X-Content-Type-Options':'nosniff'}
+const types={html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',mjs:'text/javascript; charset=utf-8',json:'application/json; charset=utf-8',jsonl:'application/x-ndjson; charset=utf-8',svg:'image/svg+xml; charset=utf-8',woff2:'font/woff2'}
+const assets=new Map(['index.html','app.mjs','live.mjs','find.mjs','plots.mjs','core.mjs','evaluate.mjs','style.css','icon.svg','instrument-sans.woff2','evidence.json','references.jsonl'].map(name=>{
+  const raw=readFileSync(new URL('./web/'+name,import.meta.url)),packed=!name.endsWith('woff2')
+  return ['/'+name,{raw,type:types[name.split('.').pop()],br:packed&&brotliCompressSync(raw),gzip:packed&&gzipSync(raw),tag:createHash('sha256').update(raw).digest('hex').slice(0,20)}]
+}))
+function serve(req,res,file){
+  const accepts=String(req.headers['accept-encoding']||''),how=['br','gzip'].find(k=>file[k]&&new RegExp('\\b'+k+'\\b').test(accepts)),etag='"'+file.tag+(how?'-'+how:'')+'"'
+  const headers={...safe,'Content-Type':file.type,'Cache-Control':'no-cache',ETag:etag,Vary:'Accept-Encoding'}
+  if(req.headers['if-none-match']===etag){res.writeHead(304,headers);return res.end()}
+  const body=how?file[how]:file.raw
+  res.writeHead(200,{...headers,'Content-Length':body.length,...(how&&{'Content-Encoding':how})});res.end(body)
+}
 export function server(observe=weather(),verify=ethereum(),market=markets(),lookup=research(),mine=nodeAdapter()){
   return createServer({requestTimeout:10000,headersTimeout:5000},async(req,res)=>{
     const path=req.url==='/'?'/index.html':req.url
     const send=(status,data,type='application/json')=>{
-      res.writeHead(status,{'Content-Type':type+'; charset=utf-8','Cache-Control':'no-store',
-        'Content-Security-Policy':"default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'",
-        'X-Content-Type-Options':'nosniff'})
-      res.end(Buffer.isBuffer(data)?data:JSON.stringify(data))
+      res.writeHead(status,{...safe,'Content-Type':type+'; charset=utf-8','Cache-Control':'no-store'})
+      res.end(JSON.stringify(data))
     }
     if(!['127.0.0.1','localhost'].includes(req.headers.host?.split(':')[0]))return send(403,{error:'Local only'})
     if(path.startsWith('/v1/'))return mine(req,res)
@@ -40,7 +51,7 @@ export function server(observe=weather(),verify=ethereum(),market=markets(),look
         catch(e){return send(e.status||503,{error:e.status?e.message:'Observation unavailable',locations})}
       }
       if(path==='/api/tools')return send(200,catalog.map(({fn,...item})=>item))
-      if(assets.has(path))return send(200,assets.get(path),path.endsWith('jsonl')?'application/x-ndjson':path.endsWith('html')?'text/html':path.endsWith('css')?'text/css':'text/javascript')
+      if(assets.has(path))return serve(req,res,assets.get(path))
     }
     if(req.method!=='POST'||!['/api/run','/api/quality','/api/evaluate','/api/ethereum','/api/intent/ethereum'].includes(path))return send(404,{error:'Unknown route'})
     if(req.headers['content-type']?.split(';')[0]!=='application/json')return send(415,{error:'Send JSON'})
