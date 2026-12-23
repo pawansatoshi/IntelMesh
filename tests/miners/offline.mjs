@@ -116,7 +116,7 @@ test('vendor treats a silent VAT register as unavailable, not invalid',async()=>
 const work=(doi,title,year=2024)=>({DOI:doi,title:[title],issued:{'date-parts':[[year]]},type:'journal-article'}),pmc=(doi,title,pubType)=>({doi,title,pubYear:'2024',pubType})
 test('papers confirms a lone DOI in a second index and puts an exact title first',async()=>{
   const net=network([['filter=doi',{message:{items:[work('10.1000/x','Deep nets'),work('10.1000/y','Deep nets for trees')]}}],['europepmc',{hitCount:2,resultList:{result:[pmc('10.1000/y','Deep nets for trees'),pmc('10.1000/x','Deep nets')]}}]])
-  const r=await service(net.options).run('papers',{query:'Deep nets'});assert.equal(r.result.dois[0],'10.1000/x');assert.equal(r.verification.status,'corroborated')
+  const r=await service(net.options).run('papers',{query:'Deep nets'});assert.equal(r.result.dois[0],'10.1000/x');assert.ok(r.result.brief.length<=80);assert.equal(r.verification.status,'corroborated')
 })
 test('papers merges indexes, drops retractions and off-topic hits',async()=>{
   const net=network([['crossref',{message:{'total-results':9,items:[work('10.1000/a','Solar cell stability'),work('10.1000/b','Solar cell ageing'),work('10.1000/c','Medieval poetry'),work('10.1000/old','Solar cell',2001)]}}],

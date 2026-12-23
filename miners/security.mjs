@@ -86,7 +86,7 @@ export const triage={
   limitations:['Up to 10 CVEs per request.','The order follows a published rule. It does not know your compensating controls.'],
   intents:{VULNERABILITY_TRIAGE_GENERAL:{params:{cve_id:{...param,description:'One or more CVE identifiers, separated by commas'},
     internet_facing:{type:'boolean',default:false,description:'Whether the affected asset is reachable from the internet'}},
-    answer:['cvss_base_score'],example:{cve_id:'CVE-2021-44228, CVE-2024-3094, CVE-2019-0708',internet_facing:true}}},
+    answer:['cvss_base_score'],example:{cve_id:'CVE-2021-44228'}}},
   async run(s,q){
     const ids=single(q.cve_id)
     if(ids.length>10)throw invalid('Send at most 10 CVEs')

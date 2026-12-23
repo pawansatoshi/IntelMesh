@@ -102,7 +102,8 @@ export const papers={
     const counted=[OA,PMC,AX,CR].map(n=>answers.find(a=>a.source===n)).find(Boolean),total=counted.value.total,shared=top.filter(m=>m.indexes.length>1).length
     return {result:{answer:top.map((m,i)=>(i+1)+'. '+m.title+(m.year?' ('+m.year+')':'')+'. https://doi.org/'+m.doi).join('\n')||'No matching papers found.',
       paper_titles:top.map(m=>m.title),dois:top.map(m=>m.doi),total_matches:total,
-      brief:top.length+' papers from '+answers.map(a=>a.source).join(', ')+(want.from?', published since '+want.from:'')+'. '+shared+' appear in more than one index.'+(removed?' '+removed+' retracted removed.':''),
+      brief:top.length?top.length+' papers found, '+shared+' confirmed in more than one index.':'No matching papers found.',
+      coverage:'Searched '+answers.map(a=>a.source).join(', ')+(want.from?', published since '+want.from:'')+'.'+(removed?' '+removed+' retracted removed.':''),
       papers:top.map(m=>({doi:m.doi,title:m.title,year:m.year,venue:m.venue,cited_by:m.cited,indexes:m.indexes,title_match:+m.match.toFixed(2)})),total_matches_source:counted.source,search_terms:want.terms,from_year:want.from,retracted_removed:removed},
       verification:{status:shared&&shared>=top.length/2?(top.every(m=>m.titles_agree)?'corroborated':'conflict'):'single_source',method:'same DOI and title found in separate indexes',
         checks:[{check:'papers in more than one index',value:shared,of:top.length,agrees:shared>=top.length/2},{check:'titles agree between indexes',agrees:top.every(m=>m.titles_agree)},
