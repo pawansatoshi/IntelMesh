@@ -64,6 +64,14 @@ The map links no mission to CVE lookup, wallet balance, DNS records, currency co
 - **Crypto prices.** Coinbase restricts sharing its data. No miner uses that feed, and the public service has no route to it.
 - **Invoice matching.** The intent asks about records in a customer's own ledger, which a public miner cannot see.
 
+## Limits at the public address
+
+- The free Workers plan allows [100,000 requests a day](https://developers.cloudflare.com/workers/platform/limits/) for the whole account, so the owner's other Workers share it. It resets at midnight UTC. Past the limit, Workers calls fail until then. Nothing is charged.
+- Website files are [free and unlimited](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/). Only `/v1` calls and addresses that do not exist count.
+- Each caller address can make 300 `/v1` calls a minute, the 5 per second stated in the registration files. After that it gets HTTP 429. The [limiter](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/) is approximate and counts separately in each Cloudflare location.
+- The limit protects the public sources, not the daily total. A refused call has already reached the Worker, so it still counts. One caller at the full rate could use the whole day's allowance in about five and a half hours.
+- Rules that refuse callers before the Worker runs are set per domain zone. This address is on `workers.dev`, so they would need the owner's own domain.
+
 ## Run the checks
 
 ```sh
