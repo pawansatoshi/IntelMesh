@@ -2,7 +2,7 @@
  "miner": "registry",
  "name": "Company register lookup",
  "version": "1.0.0",
- "status": "tested against live sources, not registered and not deployed",
+ "status": "tested at https://intelmesh.pawansatoshi.workers.dev, not registered",
  "missions": [
   "institutional-markets",
   "legal",
@@ -43,46 +43,21 @@
   }
  ],
  "evidence": {
-  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51405840136",
-  "commit": "ae456a8101791685a676079fd2fbea0f0307d5ed",
-  "at": "2026-12-23T18:23:43.406Z",
+  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51460952332",
+  "commit": "d62f2db53fef9537c7f5b8166bfafef9fb1ec56b",
+  "at": "2026-12-23T23:13:03.015Z",
   "cases": 5,
   "passed": 5,
   "valid_requests": 4,
   "answered": 4,
   "latency_ms": {
    "samples": 4,
-   "p50": 311,
-   "p95": 2183,
-   "max": 2183,
+   "p50": 417,
+   "p95": 1566,
+   "max": 1566,
    "note": "Small sample from one GitHub runner. Includes cached answers. Not an uptime measurement."
   },
-  "sources": {
-   "GLEIF": {
-    "requests": 7,
-    "succeeded": 7,
-    "success_rate": 1,
-    "latency_ms": 408,
-    "paused": false,
-    "last_error": null
-   },
-   "Brønnøysund Register Centre": {
-    "requests": 1,
-    "succeeded": 1,
-    "success_rate": 1,
-    "latency_ms": 1776,
-    "paused": false,
-    "last_error": null
-   },
-   "Annuaire des Entreprises": {
-    "requests": 1,
-    "succeeded": 1,
-    "success_rate": 1,
-    "latency_ms": 835,
-    "paused": false,
-    "last_error": null
-   }
-  }
+  "sources": {}
  },
  "results": [
   {
@@ -91,7 +66,7 @@
     "jurisdiction": "Norway"
    },
    "intent": "CORPORATE_REGISTRY_LOOKUP_GENERAL",
-   "ms": 2183,
+   "ms": 921,
    "result": {
     "legal_name": "EQUINOR ASA",
     "registration_id": "923609016",
@@ -106,13 +81,13 @@
      "source": "GLEIF",
      "url": "https://api.gleif.org/api/v1/lei-records?page%5Bsize%5D=15&filter%5Bentity.legalName%5D=Equinor+ASA&filter%5Bentity.legalAddress.country%5D=NO",
      "ok": true,
-     "sha256": "e12e6ba2f725462618d74028318a33f1aa54eb0f034324f11b7d3f319940cb38"
+     "sha256": "8e627f883acf951e301b7175d739a4cd56e1367b2aaec4cfa9bb5f2f0b48b17d"
     },
     {
      "source": "Brønnøysund Register Centre",
      "url": "https://data.brreg.no/enhetsregisteret/api/enheter?size=10&navn=Equinor%20ASA",
      "ok": true,
-     "sha256": "fba580458cd0d8c9018ac153e88cf84bb43555462ba6e2ca66aaf337006a1012"
+     "sha256": "b2ce9a0b3bf7a671dde491d1df4b0593eec47986829a3ddf705b91edc264a886"
     }
    ]
   },
@@ -122,7 +97,7 @@
     "jurisdiction": "United States"
    },
    "intent": "CORPORATE_REGISTRY_LOOKUP_GENERAL",
-   "ms": 297,
+   "ms": 417,
    "result": {
     "legal_name": "Apple Inc.",
     "registration_id": "806592",
@@ -137,7 +112,7 @@
      "source": "GLEIF",
      "url": "https://api.gleif.org/api/v1/lei-records?page%5Bsize%5D=15&filter%5Bentity.legalName%5D=Apple+Inc.&filter%5Bentity.legalAddress.country%5D=US",
      "ok": true,
-     "sha256": "a95713a696a7970aadaa55b67a5b87750b95d00571005b4cbcdd1fa3acf6bb22"
+     "sha256": "fae8c6b78f34d98afbbe371c091371b1eba241c161a230768f8965b4067b3985"
     }
    ]
   },
@@ -147,28 +122,28 @@
     "jurisdiction": "France"
    },
    "intent": "CORPORATE_REGISTRY_LOOKUP_GENERAL",
-   "ms": 837,
+   "ms": 1566,
    "result": {
     "legal_name": "DANONE",
     "registration_id": "552032534",
     "active": true,
     "jurisdiction": "FR",
-    "registered_address": "59-61 RUE LA FAYETTE 75009 PARIS",
-    "incorporated": "1955-01-01"
+    "registered_address": "59 RUE LA FAYETTE, PARIS, 75009, FR",
+    "incorporated": "1954-12-31"
    },
-   "verification": "corroborated",
+   "verification": "single_source",
    "sources": [
     {
      "source": "GLEIF",
      "url": "https://api.gleif.org/api/v1/lei-records?page%5Bsize%5D=15&filter%5Bentity.legalName%5D=Danone&filter%5Bentity.legalAddress.country%5D=FR",
      "ok": true,
-     "sha256": "844883c301708cfee6ce67dde16151ed0c647b6e94c98fc4c810851a4cb38126"
+     "sha256": "ad234b4486a78c6df1ca94b10c94f4b6a57f8389184b8181623246247bb6f7c5"
     },
     {
      "source": "Annuaire des Entreprises",
      "url": "https://recherche-entreprises.api.gouv.fr/search?per_page=10&q=Danone",
-     "ok": true,
-     "sha256": "b1d8c167b5266670447fdd5076abbf7db66f60ad5ce0f988d14ac61ee163b3d1"
+     "ok": false,
+     "sha256": null
     }
    ]
   },
@@ -178,7 +153,7 @@
     "jurisdiction": "UK"
    },
    "intent": "CORPORATE_REGISTRY_LOOKUP_GENERAL",
-   "ms": 311,
+   "ms": 387,
    "result": {
     "legal_name": "TESCO PLC",
     "registration_id": "00445790",
@@ -193,7 +168,7 @@
      "source": "GLEIF",
      "url": "https://api.gleif.org/api/v1/lei-records?page%5Bsize%5D=15&filter%5Bentity.legalName%5D=Tesco+PLC&filter%5Bentity.legalAddress.country%5D=GB",
      "ok": true,
-     "sha256": "7ff74854be27cbbe457d8d16c4640b59838629f33abfb42fddcdc33ad41528b1"
+     "sha256": "18ad46120bccc3a3cc88ee5af4d582daf5014e5e09c40f686cbc83b7749fc13b"
     }
    ]
   }
@@ -233,5 +208,5 @@
   "Outside Norway and France, only entities with a Legal Entity Identifier are covered.",
   "An active registration does not show financial health."
  ],
- "serving_cost": "No paid upstream. Hosting cost depends on the host chosen by the owner."
+ "serving_cost": "No paid upstream. Hosted on the free Cloudflare Workers plan."
 }

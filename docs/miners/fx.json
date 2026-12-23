@@ -2,7 +2,7 @@
  "miner": "fx",
  "name": "Central bank exchange rates",
  "version": "1.0.0",
- "status": "tested against live sources, not registered and not deployed",
+ "status": "tested at https://intelmesh.pawansatoshi.workers.dev, not registered",
  "missions": [
   "stablecoin",
   "institutional-markets",
@@ -99,46 +99,21 @@
   }
  ],
  "evidence": {
-  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51405840136",
-  "commit": "ae456a8101791685a676079fd2fbea0f0307d5ed",
-  "at": "2026-12-23T18:23:43.406Z",
+  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51460952332",
+  "commit": "d62f2db53fef9537c7f5b8166bfafef9fb1ec56b",
+  "at": "2026-12-23T23:13:03.015Z",
   "cases": 5,
   "passed": 5,
   "valid_requests": 4,
   "answered": 4,
   "latency_ms": {
    "samples": 4,
-   "p50": 1,
-   "p95": 2228,
-   "max": 2228,
+   "p50": 33,
+   "p95": 685,
+   "max": 685,
    "note": "Small sample from one GitHub runner. Includes cached answers. Not an uptime measurement."
   },
-  "sources": {
-   "European Central Bank": {
-    "requests": 1,
-    "succeeded": 1,
-    "success_rate": 1,
-    "latency_ms": 1572,
-    "paused": false,
-    "last_error": null
-   },
-   "Bank of Canada": {
-    "requests": 1,
-    "succeeded": 1,
-    "success_rate": 1,
-    "latency_ms": 1397,
-    "paused": false,
-    "last_error": null
-   },
-   "Norges Bank": {
-    "requests": 1,
-    "succeeded": 1,
-    "success_rate": 1,
-    "latency_ms": 1819,
-    "paused": false,
-    "last_error": null
-   }
-  }
+  "sources": {}
  },
  "results": [
   {
@@ -146,9 +121,9 @@
     "currency": "EUR"
    },
    "intent": "FX_NOW_EUR",
-   "ms": 2228,
+   "ms": 685,
    "result": {
-    "rate": 0.9365065994
+    "rate": 0.9365082353
    },
    "verification": "corroborated",
    "sources": [
@@ -156,7 +131,7 @@
      "source": "Bank of Canada",
      "url": "https://www.bankofcanada.ca/valet/observations/group/FX_RATES_DAILY/json?recent=3",
      "ok": true,
-     "sha256": "309a39ddf74b4e486c1f3f681abfa1fdbe925c1f4ebc40a49d9b6f1198a4af9b"
+     "sha256": "5001c48ef436d95a8536850f3154ac47e5a72e37c8a0491692b8f4665e50dd38"
     },
     {
      "source": "European Central Bank",
@@ -177,9 +152,9 @@
     "currency": "CAD"
    },
    "intent": "FX_NOW_CAD",
-   "ms": 2,
+   "ms": 34,
    "result": {
-    "rate": 1.438101567
+    "rate": 1.438097022
    },
    "verification": "corroborated",
    "sources": [
@@ -193,7 +168,7 @@
      "source": "Bank of Canada",
      "url": "https://www.bankofcanada.ca/valet/observations/group/FX_RATES_DAILY/json?recent=3",
      "ok": true,
-     "sha256": "309a39ddf74b4e486c1f3f681abfa1fdbe925c1f4ebc40a49d9b6f1198a4af9b"
+     "sha256": "5001c48ef436d95a8536850f3154ac47e5a72e37c8a0491692b8f4665e50dd38"
     },
     {
      "source": "Norges Bank",
@@ -208,9 +183,9 @@
     "currency": "SEK"
    },
    "intent": "FX_NOW_SEK",
-   "ms": 1,
+   "ms": 33,
    "result": {
-    "rate": 10.51073964
+    "rate": 10.51086346
    },
    "verification": "corroborated",
    "sources": [
@@ -224,7 +199,7 @@
      "source": "Bank of Canada",
      "url": "https://www.bankofcanada.ca/valet/observations/group/FX_RATES_DAILY/json?recent=3",
      "ok": true,
-     "sha256": "309a39ddf74b4e486c1f3f681abfa1fdbe925c1f4ebc40a49d9b6f1198a4af9b"
+     "sha256": "5001c48ef436d95a8536850f3154ac47e5a72e37c8a0491692b8f4665e50dd38"
     },
     {
      "source": "Norges Bank",
@@ -241,9 +216,9 @@
     "amount": 250
    },
    "intent": "CURRENCY_EXCHANGE_CONVERT",
-   "ms": 1,
+   "ms": 20,
    "result": {
-    "converted_amount": 23212.08292
+    "converted_amount": 23212.44615
    },
    "verification": "corroborated",
    "sources": [
@@ -257,7 +232,7 @@
      "source": "Bank of Canada",
      "url": "https://www.bankofcanada.ca/valet/observations/group/FX_RATES_DAILY/json?recent=3",
      "ok": true,
-     "sha256": "309a39ddf74b4e486c1f3f681abfa1fdbe925c1f4ebc40a49d9b6f1198a4af9b"
+     "sha256": "5001c48ef436d95a8536850f3154ac47e5a72e37c8a0491692b8f4665e50dd38"
     },
     {
      "source": "Norges Bank",
@@ -300,5 +275,5 @@
   "Daily reference rates, not tradable live quotes. Check reference_date.",
   "Weekends and holidays return the last published rate."
  ],
- "serving_cost": "No paid upstream. Hosting cost depends on the host chosen by the owner."
+ "serving_cost": "No paid upstream. Hosted on the free Cloudflare Workers plan."
 }
