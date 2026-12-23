@@ -208,6 +208,8 @@ circle.one{fill:var(--one)}circle.two{fill:var(--two)}
 
 #network{padding:16px 0 32px}
 #netlead{margin-top:12px;color:var(--muted)}
+.waiting{margin-top:24px;color:var(--muted)}
+body:not(.loading) .waiting{display:none}
 #netbody h2{margin-top:40px}
 #netbody h2+p{margin-top:8px;color:var(--muted)}
 #share-bar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}

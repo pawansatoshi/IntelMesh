@@ -8,14 +8,12 @@ export async function openNetwork(){
   if(started)return
   started=true
   try{
-    const r=await fetch('/network.json');if(!r.ok)throw Error()
+    const served=catalogue().catch(()=>null),r=await fetch('/network.json');if(!r.ok)throw Error()
     const {epochs,miners,intents}=await r.json(),[one,two]=epochs
     const all=intents.map(([intent,kind,count,a,b])=>{
       const top=list=>list.map(([m,s])=>({name:miners[m],score:s})),first=top(a),second=top(b)
       return {intent,name:words(intent),kind,count,first,second,a:first[0]?.score??null,b:second[0]?.score??null,group:first.length?second.length?'both':'first':second.length?'second':'none'}
     })
-    const day=new Date(two.at).toLocaleDateString(undefined,{dateStyle:'long'})
-    $('#netlead').textContent='Telegraph sends each question to independent providers and scores them every epoch. These are two readings of its public testnet leaderboard from '+day+', saved for comparison. They are not live.'
     // Share of question types by whether they were ranked. Each part is also a filter.
     const share=$('#share-bar'),chosen=new Set()
     for(const [id,label] of groups){
@@ -55,11 +53,10 @@ export async function openNetwork(){
       if(!shown.length)list.append(el('p','No question type matches these filters.'))
     }
     find.oninput=sort.onchange=mine.onchange=draw
-    draw();$('#netbody').hidden=false
     $('#netsource').append(out('Reading of epoch '+one.epoch+', '+when(one.at),one.run),out('Reading of epoch '+two.epoch+', '+when(two.at),two.run))
-    catalogue().then(miners=>{
-      for(const m of miners)for(const i of m.intents)ours.set(i.intent,m.slug)
-      mine.closest('label').hidden=false;draw()
-    }).catch(()=>{})
+    const known=await Promise.race([served,new Promise(done=>setTimeout(done,4000,null))])
+    for(const m of known??[])for(const i of m.intents)ours.set(i.intent,m.slug)
+    mine.closest('label').hidden=!ours.size
+    draw();$('#netbody').hidden=false
   }catch{started=false;$('#netlead').textContent='The saved network readings did not load. Reopen this page to retry.'}
 }

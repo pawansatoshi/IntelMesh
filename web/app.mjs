@@ -198,6 +198,8 @@ function check300(){
     return rows
   })().catch(e=>{checking=null;$('#proof-note').textContent='The reference file did not load. Open Evidence to retry.';throw e})
 }
+// Ask for a page's files together instead of one after another. Each step costs a full round trip on a slow phone.
+const hint=(...files)=>{for(const f of files){const l=el('link');if(f.endsWith('.mjs'))l.rel='modulepreload';else{l.rel='preload';l.as='fetch';l.crossOrigin='anonymous'}l.href=f;document.head.append(l)}}
 const settle=()=>document.body.classList.remove('loading')
 async function evidence(){
   if($('#case').length)return
@@ -233,7 +235,7 @@ function inspect(c){
 
 // Views follow the address, so the phone's back button works.
 const kept=new Map()
-let shown=null,liveReady=false
+let shown=null,liveReady=false,networkReady=false
 async function route(){
   const [path,query='']=location.hash.slice(1).split(/\?(.*)/s)
   let [,view='',id='']=path.split('/')
@@ -245,7 +247,7 @@ async function route(){
   for(const s of document.querySelectorAll('[data-view]'))s.hidden=s.id!==view
   for(const a of document.querySelectorAll('[data-nav]')){if(a.dataset.nav===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
   $('#tip').hidden=true
-  document.body.classList.toggle('loading',view==='live'&&!liveReady||view==='evidence'&&!$('#case').length)
+  document.body.classList.toggle('loading',view==='live'&&!liveReady||view==='network'&&!networkReady||view==='evidence'&&!$('#case').length)
   let title='',heading=$('#'+view+' h1')
   if(view==='tools'){
     const tool=catalog.find(t=>t.id===id)
@@ -260,6 +262,7 @@ async function route(){
   }else if(view==='live'){
     title='Live sources';$('#live').classList.toggle('open',!!id)
     const auto=go;go=false
+    if(first)hint('live.mjs','/v1/miners')
     if(!liveReady)$('#source').replaceChildren(el('p','Loading the source…'))
     if(!$('#livenav').children.length)$('#livenav').replaceChildren(el('p','Loading sources…'))
     try{
@@ -274,7 +277,8 @@ async function route(){
     settle()
   }else if(view==='network'){
     title='Provider network'
-    online().then(()=>import('./network.mjs')).then(m=>m.openNetwork()).catch(()=>{$('#netlead').textContent='The saved network readings did not load. Reload the page to retry.'})
+    if(!networkReady)hint('network.mjs','/network.json',...(first?['live.mjs','/v1/miners']:[]))
+    online().then(()=>import('./network.mjs')).then(m=>m.openNetwork()).then(()=>{networkReady=true},()=>{$('#netlead').textContent='The saved network readings did not load. Reload the page to retry.'}).then(settle)
   }else if(view==='evidence'){
     title='Evidence';evidence()
     if(hasLive)online().then(m=>m.readiness()).catch(()=>{$('#readiness').replaceChildren(el('p','Network evidence did not load. Reload the page to retry.','bad'))})
@@ -304,4 +308,4 @@ document.addEventListener('pointerover',e=>{
 })
 addEventListener('scroll',()=>{tip.hidden=true},{passive:true})
 directory();hear();route()
-if($('#home').hidden===false)(window.requestIdleCallback||setTimeout)(()=>check300().catch(()=>{}))
+if($('#home').hidden===false)(window.requestIdleCallback||setTimeout)(()=>check300().catch(()=>{}).then(()=>{if(hasLive&&!navigator.connection?.saveData)online().catch(()=>{})}))

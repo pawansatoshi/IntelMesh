@@ -111,15 +111,16 @@
 <p>Each answer is checked against a second source where one exists.</p>
 <label for="livesearch" class="quiet">Find a source</label>
 <input type="search" id="livesearch" autocomplete="off" placeholder="Try “weather”">
-<nav id="livenav" aria-label="Live sources"></nav>
+<nav id="livenav" aria-label="Live sources"><p>Loading sources…</p></nav>
 </aside>
-<article id="source"></article>
+<article id="source"><p>Loading the source…</p></article>
 </div>
 </section>
 
 <section id="network" data-view hidden>
 <h1 tabindex="-1">Provider network</h1>
-<p id="netlead">Loading the saved readings…</p>
+<p id="netlead">Telegraph sends each question to independent providers and scores them every epoch. These are two readings of its public testnet leaderboard from 23 December 2026, saved for comparison. They are not live.</p>
+<p class="waiting">Loading the saved readings…</p>
 <div id="netbody" hidden>
 <h2>How steady is the ranking?</h2>
 <p>Question types by whether any provider was ranked in each reading. Choose a part to filter the list.</p>
