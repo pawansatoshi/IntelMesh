@@ -3,9 +3,7 @@
  "name": "Wallet balance",
  "version": "1.0.0",
  "status": "tested at https://intelmesh.pawansatoshi.workers.dev, not registered",
- "missions": [
-  "exchange"
- ],
+ "missions": [],
  "pairs": [
   {
    "intent": "WALLET_BALANCE_CHECK_GENERAL",
@@ -46,21 +44,62 @@
   }
  ],
  "evidence": {
-  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51462386987",
-  "commit": "c0291de9e0b422511f9dbee5ccae46279a6b03df",
-  "at": "2026-12-23T23:21:49.812Z",
+  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51465813084",
+  "commit": "07214192fd338d17f8ea94bf87ecf10fd27172a7",
+  "at": "2026-12-23T23:42:40.583Z",
   "cases": 6,
   "passed": 6,
   "valid_requests": 4,
   "answered": 4,
   "latency_ms": {
    "samples": 4,
-   "p50": 419,
-   "p95": 6793,
-   "max": 6793,
+   "p50": 637,
+   "p95": 6761,
+   "max": 6761,
    "note": "Small sample from one GitHub runner. Includes cached answers. Not an uptime measurement."
   },
-  "sources": {}
+  "sources": {
+   "PublicNode": {
+    "requests": 4,
+    "succeeded": 1,
+    "success_rate": 0.25,
+    "latency_ms": 93,
+    "paused": false,
+    "last_error": "source_http_429"
+   },
+   "dRPC": {
+    "requests": 6,
+    "succeeded": 6,
+    "success_rate": 1,
+    "latency_ms": 60,
+    "paused": false,
+    "last_error": null
+   },
+   "Base": {
+    "requests": 2,
+    "succeeded": 0,
+    "success_rate": 0,
+    "latency_ms": null,
+    "paused": false,
+    "last_error": "source_http_429"
+   },
+   "Flashbots": {
+    "requests": 3,
+    "succeeded": 3,
+    "success_rate": 1,
+    "latency_ms": 249,
+    "paused": false,
+    "last_error": null
+   },
+   "MEV Blocker": {
+    "requests": 3,
+    "succeeded": 3,
+    "success_rate": 1,
+    "latency_ms": 196,
+    "paused": false,
+    "last_error": null
+   }
+  }
  },
  "results": [
   {
@@ -69,7 +108,7 @@
     "chain": "ethereum"
    },
    "intent": "WALLET_BALANCE_CHECK_GENERAL",
-   "ms": 792,
+   "ms": 1249,
    "result": {
     "address": "0xd8da6bf26964af9d7eed9e03e53415d37aa96045",
     "chain": "ethereum",
@@ -82,13 +121,13 @@
      "source": "dRPC",
      "url": "https://eth.drpc.org",
      "ok": true,
-     "sha256": "dc50e8485bd90d05cafcd5ced1eb73679612839172dd9197d55692bdeae15d9c"
+     "sha256": "79e346178ec239c10bb7bb9db5e25ab2e7b6daf4e85655c9134ac4d543f79cb2"
     },
     {
      "source": "Flashbots",
      "url": "https://rpc.flashbots.net",
      "ok": true,
-     "sha256": "6b9e1c9b2c00a630e81fb3f87b79c926a96485112f5723c1cb2b147a6a036981"
+     "sha256": "2e1665f7e9f8dd36b0adbc2e04ec3eb4d4c8fa1837dfe419ea9248b77dbc0db1"
     },
     {
      "source": "PublicNode",
@@ -109,6 +148,12 @@
      "sha256": "c73741c5d9aacdd6c68e71938a502c9a6901dc32d3d42c64074a127904e3ff05"
     },
     {
+     "source": "dRPC",
+     "url": "https://eth.drpc.org",
+     "ok": true,
+     "sha256": "6b2f75414544d21f2427149006cfbf21c391acc8c0d85ca7af715e7697c089fd"
+    },
+    {
      "source": "Flashbots",
      "url": "https://rpc.flashbots.net",
      "ok": true,
@@ -118,19 +163,13 @@
      "source": "dRPC",
      "url": "https://eth.drpc.org",
      "ok": true,
-     "sha256": "6b2f75414544d21f2427149006cfbf21c391acc8c0d85ca7af715e7697c089fd"
-    },
-    {
-     "source": "dRPC",
-     "url": "https://eth.drpc.org",
-     "ok": true,
-     "sha256": "dc50e8485bd90d05cafcd5ced1eb73679612839172dd9197d55692bdeae15d9c"
+     "sha256": "79e346178ec239c10bb7bb9db5e25ab2e7b6daf4e85655c9134ac4d543f79cb2"
     },
     {
      "source": "Flashbots",
      "url": "https://rpc.flashbots.net",
      "ok": true,
-     "sha256": "6b9e1c9b2c00a630e81fb3f87b79c926a96485112f5723c1cb2b147a6a036981"
+     "sha256": "2e1665f7e9f8dd36b0adbc2e04ec3eb4d4c8fa1837dfe419ea9248b77dbc0db1"
     },
     {
      "source": "PublicNode",
@@ -164,11 +203,11 @@
     "chain": "ethereum"
    },
    "intent": "WALLET_BALANCE_CHECK_GENERAL",
-   "ms": 419,
+   "ms": 634,
    "result": {
     "address": "0x00000000219ab540356cbb839cbe05303d7705fa",
     "chain": "ethereum",
-    "balance": 94978332.30138606,
+    "balance": 94978364.30138606,
     "token_symbol": "ETH"
    },
    "verification": "corroborated",
@@ -177,13 +216,19 @@
      "source": "dRPC",
      "url": "https://eth.drpc.org",
      "ok": true,
-     "sha256": "dc50e8485bd90d05cafcd5ced1eb73679612839172dd9197d55692bdeae15d9c"
+     "sha256": "79e346178ec239c10bb7bb9db5e25ab2e7b6daf4e85655c9134ac4d543f79cb2"
     },
     {
      "source": "Flashbots",
      "url": "https://rpc.flashbots.net",
      "ok": true,
-     "sha256": "6b9e1c9b2c00a630e81fb3f87b79c926a96485112f5723c1cb2b147a6a036981"
+     "sha256": "2e1665f7e9f8dd36b0adbc2e04ec3eb4d4c8fa1837dfe419ea9248b77dbc0db1"
+    },
+    {
+     "source": "MEV Blocker",
+     "url": "https://rpc.mevblocker.io",
+     "ok": true,
+     "sha256": "f305e375e310e55cc39b14dca74f5bfa66e1618fe303a5fe637eb37ca4be9f33"
     },
     {
      "source": "PublicNode",
@@ -192,22 +237,22 @@
      "sha256": null
     },
     {
-     "source": "MEV Blocker",
-     "url": null,
-     "ok": false,
-     "sha256": null
-    },
-    {
      "source": "dRPC",
      "url": "https://eth.drpc.org",
      "ok": true,
-     "sha256": "6fe2ecdea2c8a5d80c499b8d73c6e59f661ce842a374876d6ae6436ddc625f3f"
+     "sha256": "3d1a4b05a0c6af4154cdd1af79d3563d5133e59fd270291d87776c47a8633e12"
     },
     {
      "source": "Flashbots",
      "url": "https://rpc.flashbots.net",
      "ok": true,
-     "sha256": "2609e64e603082897a702754753e383ec1c402510f2f650ef77bd6224c7ab9ba"
+     "sha256": "1f4882805268ab97fde6e5885770cbbf6ab109da6ab52fc8b689c3eb45fc2742"
+    },
+    {
+     "source": "MEV Blocker",
+     "url": "https://rpc.mevblocker.io",
+     "ok": true,
+     "sha256": "e6da8ff01404569a36d252b87b2566d7dc0536a4fe37307991552e592464b042"
     }
    ]
   },
@@ -217,38 +262,26 @@
     "chain": "base"
    },
    "intent": "WALLET_BALANCE_CHECK_GENERAL",
-   "ms": 6793,
+   "ms": 637,
    "result": {
     "address": "0x4200000000000000000000000000000000000006",
     "chain": "base",
-    "balance": 280456.43841889553,
+    "balance": 280869.6536106204,
     "token_symbol": "ETH"
    },
    "verification": "single_source",
    "sources": [
     {
+     "source": "dRPC",
+     "url": "https://base.drpc.org",
+     "ok": true,
+     "sha256": "675c950858844f2a03dd1d5e7e7b2c9ef286fff421d91119706e3d25c59a52df"
+    },
+    {
      "source": "PublicNode",
      "url": "https://base-rpc.publicnode.com",
-     "ok": true,
-     "sha256": "ed9c1fea1f4c6e6297c9a7473063dcafe0819966ff7cdc7f8f3d49a6fe6622d2"
-    },
-    {
-     "source": "dRPC",
-     "url": "https://base.drpc.org",
-     "ok": true,
-     "sha256": "1d04066c5c8bad122e761596e18dbd991891f23d8c22d2a01510bb19d3927791"
-    },
-    {
-     "source": "Base",
-     "url": null,
      "ok": false,
      "sha256": null
-    },
-    {
-     "source": "dRPC",
-     "url": "https://base.drpc.org",
-     "ok": true,
-     "sha256": "43127fd709a9ef3cf2d3688ac137897d54967c24f62c4af6d7e53d81397fc22b"
     },
     {
      "source": "Base",
@@ -257,10 +290,10 @@
      "sha256": null
     },
     {
-     "source": "PublicNode",
-     "url": "https://base-rpc.publicnode.com",
-     "ok": false,
-     "sha256": null
+     "source": "dRPC",
+     "url": "https://base.drpc.org",
+     "ok": true,
+     "sha256": "1b063bd273e348499d8ff55c8d995f3fe89e5bf32531d02404a4dda48fcf43d8"
     }
    ]
   },
@@ -271,50 +304,44 @@
     "token": "USDC"
    },
    "intent": "WALLET_BALANCE_CHECK_GENERAL",
-   "ms": 293,
+   "ms": 6761,
    "result": {
     "address": "0xba12222222228d8ba445958a75a0704d566bf2c8",
     "chain": "ethereum",
-    "balance": 242661.020058,
+    "balance": 242660.842911,
     "token_symbol": "USDC"
    },
    "verification": "corroborated",
    "sources": [
     {
-     "source": "PublicNode",
-     "url": "https://ethereum-rpc.publicnode.com",
-     "ok": true,
-     "sha256": "f505a122343e3f6ebfada9d5f6cefd0f13c55be733f8a23b1fadd09ea80f65e7"
-    },
-    {
      "source": "dRPC",
      "url": "https://eth.drpc.org",
      "ok": true,
-     "sha256": "dc50e8485bd90d05cafcd5ced1eb73679612839172dd9197d55692bdeae15d9c"
+     "sha256": "79e346178ec239c10bb7bb9db5e25ab2e7b6daf4e85655c9134ac4d543f79cb2"
     },
     {
      "source": "Flashbots",
      "url": "https://rpc.flashbots.net",
      "ok": true,
-     "sha256": "6b9e1c9b2c00a630e81fb3f87b79c926a96485112f5723c1cb2b147a6a036981"
+     "sha256": "2e1665f7e9f8dd36b0adbc2e04ec3eb4d4c8fa1837dfe419ea9248b77dbc0db1"
     },
     {
      "source": "MEV Blocker",
      "url": "https://rpc.mevblocker.io",
      "ok": true,
-     "sha256": "430ff7454584ed3fe73f64317202fa98acd0c4c1a7a8235d12b77c36228c8eed"
-    },
-    {
-     "source": "dRPC",
-     "url": "https://eth.drpc.org",
-     "ok": true,
-     "sha256": "87529fe7292e97b6d336edc86bb3a5c4077c7bf5846543d05fa8dedea292d77b"
+     "sha256": "f305e375e310e55cc39b14dca74f5bfa66e1618fe303a5fe637eb37ca4be9f33"
     },
     {
      "source": "PublicNode",
      "url": "https://ethereum-rpc.publicnode.com",
      "ok": true,
-     "sha256": "6a8a81f612855caebeddf1fe2e2ef547895ecaaba097c6b105f662aa7dca35e9"
+     "sha256": "17a502380704e866f21560256ccad9bd8507f44cdec2f2b6ab75a17e121c3d0d"
+    },
+    {
+     "source": "dRPC",
+     "url": "https://eth.drpc.org",
+     "ok": true,
+     "sha256": "bc784adbe392b49909c25d4e8e8d6620458927a8ecb1f8740820c05f5475cbee"
     },
     {
      "source": "Flashbots",
@@ -323,10 +350,16 @@
      "sha256": "e75f23847d6cf3bc1c5552c93ce1a7059fbcd91aea5b0d6070916880b6d66709"
     },
     {
+     "source": "PublicNode",
+     "url": "https://ethereum-rpc.publicnode.com",
+     "ok": false,
+     "sha256": null
+    },
+    {
      "source": "MEV Blocker",
      "url": "https://rpc.mevblocker.io",
      "ok": true,
-     "sha256": "e2123a092a5a3332b54203599d64a8d78f52fbd746a3b2450ea8e261740bb0ed"
+     "sha256": "959de45b85035b42abb261ea9652f88b210cab54b14de6451bb39cf2a91cbbee"
     }
    ]
   }

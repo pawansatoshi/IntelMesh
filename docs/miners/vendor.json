@@ -39,26 +39,34 @@
   }
  ],
  "evidence": {
-  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51462386987",
-  "commit": "c0291de9e0b422511f9dbee5ccae46279a6b03df",
-  "at": "2026-12-23T23:21:49.812Z",
+  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51465813084",
+  "commit": "07214192fd338d17f8ea94bf87ecf10fd27172a7",
+  "at": "2026-12-23T23:42:40.583Z",
   "cases": 3,
   "passed": 3,
   "valid_requests": 3,
   "answered": 3,
   "latency_ms": {
    "samples": 3,
-   "p50": 774,
-   "p95": 1443,
-   "max": 1443,
+   "p50": 1847,
+   "p95": 2428,
+   "max": 2428,
    "note": "Small sample from one GitHub runner. Includes cached answers. Not an uptime measurement."
   },
   "sources": {
-   "GLEIF": {
-    "requests": 6,
-    "succeeded": 6,
+   "European Commission VIES": {
+    "requests": 1,
+    "succeeded": 1,
     "success_rate": 1,
-    "latency_ms": 245,
+    "latency_ms": 1719,
+    "paused": false,
+    "last_error": null
+   },
+   "GLEIF": {
+    "requests": 5,
+    "succeeded": 5,
+    "success_rate": 1,
+    "latency_ms": 419,
     "paused": false,
     "last_error": null
    }
@@ -71,7 +79,7 @@
     "vat_number": "IE6388047V"
    },
    "intent": "VENDOR_VERIFY_GENERAL",
-   "ms": 1443,
+   "ms": 2428,
    "result": {
     "vendor": "Google Ireland Limited",
     "vat_number": "IE6388047V",
@@ -85,7 +93,7 @@
      "source": "European Commission VIES",
      "url": "https://ec.europa.eu/taxation_customs/vies/rest-api/check-vat-number",
      "ok": true,
-     "sha256": "27105cb985f775d8bf7dfe4ac2ec8ba78d445cc48dcd79d5c2d1415c3749952f"
+     "sha256": "081b9a132c2d9805787df62fd16878cda79022a71cc865fbf7677e3552ce7531"
     },
     {
      "source": "GLEIF",
@@ -101,7 +109,7 @@
     "vat_number": "IE6388047V"
    },
    "intent": "VENDOR_VERIFY_GENERAL",
-   "ms": 774,
+   "ms": 1847,
    "result": {
     "vendor": "Acme Widgets",
     "vat_number": "IE6388047V",
@@ -115,7 +123,7 @@
      "source": "European Commission VIES",
      "url": "https://ec.europa.eu/taxation_customs/vies/rest-api/check-vat-number",
      "ok": true,
-     "sha256": "e83532d709374ab43505626868cbc5a6a7e8baac91e49e491e2e25d1d0585391"
+     "sha256": "a585b73c1695672ed5177861685825b7816b1bdcf244ee342cf8a10784bc8ba7"
     },
     {
      "source": "GLEIF",
@@ -131,7 +139,7 @@
     "vat_number": "IE0000000A"
    },
    "intent": "VENDOR_VERIFY_GENERAL",
-   "ms": 122,
+   "ms": 188,
    "result": {
     "vendor": "Nobody",
     "vat_number": "IE0000000A",
@@ -145,7 +153,7 @@
      "source": "European Commission VIES",
      "url": "https://ec.europa.eu/taxation_customs/vies/rest-api/check-vat-number",
      "ok": true,
-     "sha256": "64adebdcbbb454d03f32d82a54b61ab10c59ad696b31236c950c697156207166"
+     "sha256": "5348f6a144081dec9731ca56055cd2a8e94ee16272bab41318f6987136c780fe"
     }
    ]
   }

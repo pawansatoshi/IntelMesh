@@ -5,6 +5,19 @@ import {dollarRate} from './money.mjs'
 const minute=60000,hour=3600000
 
 const MP='mempool.space',BS='Blockstream Explorer'
+const chainFacts={license:'Public blockchain facts',gap:300,timeout:5000},subsidyAt=height=>Math.floor(5e9/2**Math.floor(height/210000))
+// Fees of the 15 blocks ending at `height`, read from what each miner paid itself. Used only when mempool.space, which sums them, is down.
+async function paidBlocks(s,height,old){
+  const lists=await Promise.all([height,height-10].map(h=>s.get(BS,'https://blockstream.info/api/blocks/'+h,old)))
+  const rows=lists.flatMap(l=>l??[]).filter((b,i,all)=>b.height<=height&&b.height>height-15&&all.findIndex(x=>x.height===b.height)===i)
+  if(!rows.some(b=>b.height===height))return null
+  return Promise.all(rows.map(async b=>{
+    const [first]=await s.get(BS,'https://blockstream.info/api/block/'+b.id+'/txs/0',{...chainFacts,gap:60,ttl:24*hour})
+    expect(first?.vin?.[0]?.is_coinbase&&Array.isArray(first.vout))
+    const reward=first.vout.reduce((t,o)=>t+o.value,0)
+    return {...b,extras:{reward,totalFees:reward-subsidyAt(b.height)}}
+  }))
+}
 export const hashprice={
   slug:'hashprice',name:'Bitcoin hashprice',summary:'What one PH/s earns per day at any Bitcoin block, calculated from difficulty, subsidy and fees.',
   missions:['mining-power'],sources:[{name:MP,terms:'https://mempool.space/terms-of-service'},{name:BS,terms:'https://blockstream.info/'}],
@@ -12,19 +25,28 @@ export const hashprice={
   intents:{MINING_HASHPRICE_VERIFY_GENERAL:{params:{block_height:{type:'integer',min:14,max:1e8,description:'Bitcoin block height. Omit for the latest block.'}},
     answer:['hashprice_sats_per_ph_day','block_height','hashrate_eh_s'],example:{block_height:900000}}},
   async run(s,q){
-    const o={license:'Public blockchain facts',gap:300}
-    const height=q.block_height??expect(await s.get(MP,'https://mempool.space/api/blocks/tip/height',{...o,ttl:30000}))
-    const old={...o,ttl:height%1===0&&q.block_height?24*hour:minute,absent:[400,404]}
+    const newest=async()=>{
+      const {answers,failures}=await s.consult([[MP,'mempool.space'],[BS,'blockstream.info']].map(([source,host])=>({source,read:()=>s.get(source,'https://'+host+'/api/blocks/tip/height',{...chainFacts,ttl:30000})})),{patience:250})
+      // One explorer can be a block ahead. The lower height is known to both.
+      if(!answers.length)throw failures[0].error
+      return expect(Math.min(...answers.map(a=>a.value)))
+    }
+    const height=q.block_height??await newest()
+    const old={...chainFacts,ttl:q.block_height?24*hour:minute,absent:[400,404]}
     const {answers,failures}=await s.consult([{source:MP,read:()=>s.get(MP,'https://mempool.space/api/v1/blocks/'+height,old)},{source:BS,read:()=>s.get(BS,'https://blockstream.info/api/blocks/'+height,old)}],{needs:MP})
-    const blocks=answers.find(a=>a.source===MP)?.value,peer=answers.find(a=>a.source===BS)?.value?.find(b=>b.height===height)
-    if(!blocks)throw failures.find(f=>f.source===MP)?.error??missing('That block has not been mined yet')
-    const tip=blocks.find(b=>b.height===height)
-    if(!tip)throw missing('That block has not been mined yet')
+    const at=source=>answers.find(a=>a.source===source)?.value?.find(b=>b.height===height),main=at(MP),down=failures.some(f=>f.source===MP)
+    if(!main&&!at(BS)&&failures.length===2)throw failures[0].error
+    const blocks=main?answers.find(a=>a.source===MP).value:at(BS)&&(down||!q.block_height)?await paidBlocks(s,height,old):null
+    const tip=blocks?.find(b=>b.height===height),peer=main?at(BS):null
+    if(!tip){
+      if(down)throw failures.find(f=>f.source===MP).error
+      throw missing('That block has not been mined yet')
+    }
     const window=blocks.filter(b=>b.height<=height&&b.height>height-15)
     expect(window.length===15&&window.every(b=>Number.isFinite(b.extras?.totalFees)),'Fee data is incomplete')
-    const subsidy=Math.floor(5e9/2**Math.floor(height/210000)),fees=window.reduce((t,b)=>t+b.extras.totalFees,0)/15
+    const subsidy=subsidyAt(height),fees=window.reduce((t,b)=>t+b.extras.totalFees,0)/15
     const work=tip.difficulty*2**32,value=reward=>reward*86400*1e15/work
-    const checks=[{check:'block subsidy matches the height',value:subsidy,agrees:tip.extras.reward-tip.extras.totalFees===subsidy},
+    const checks=[{check:'block subsidy matches the height',value:subsidy,agrees:tip.extras.reward-tip.extras.totalFees===subsidy&&tip.extras.totalFees>=0},
       ...(peer?[{check:'block hash',source:BS,value:peer.id,agrees:peer.id===tip.id},{check:'difficulty',source:BS,value:peer.difficulty,agrees:Math.abs(peer.difficulty/tip.difficulty-1)<1e-9}]:[])]
     return {result:{hashprice_sats_per_ph_day:+value(subsidy+fees).toFixed(3),block_height:height,hashrate_eh_s:+(work/600/1e18).toFixed(3),subsidy_only_sats_per_ph_day:+value(subsidy).toFixed(3),average_fees_sats:Math.round(fees),
       difficulty:tip.difficulty,block_hash:tip.id,mined_at:new Date(tip.timestamp*1000).toISOString(),formula:'(subsidy + average fees) × 86,400 × 10^15 ÷ (difficulty × 2^32)'},
