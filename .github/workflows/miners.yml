@@ -1,0 +1,26 @@
+name: Live miner checks
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  live:
+    # Reads public sources, so it runs only when a commit message or a person asks for it.
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[live-miners]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node tests/miners/live.mjs live.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-miners
+          path: live.json
+          retention-days: 30

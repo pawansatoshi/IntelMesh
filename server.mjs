@@ -1,4 +1,5 @@
 import {quality} from './quality.mjs'
+import {nodeAdapter} from './miners/node.mjs'
 import {research} from "./research.mjs"
 import {markets} from "./markets.mjs"
 import {ethereum,ethereumIntent} from "./ethereum.mjs"
@@ -11,7 +12,7 @@ import {matches} from './web/evaluate.mjs'
 
 const assets=new Map(['index.html','app.mjs','style.css','core.mjs','evaluate.mjs','references.jsonl'].map(name=>
   ['/'+name,readFileSync(new URL('./web/'+name,import.meta.url))]))
-export function server(observe=weather(),verify=ethereum(),market=markets(),lookup=research()){
+export function server(observe=weather(),verify=ethereum(),market=markets(),lookup=research(),mine=nodeAdapter()){
   return createServer({requestTimeout:10000,headersTimeout:5000},async(req,res)=>{
     const path=req.url==='/'?'/index.html':req.url
     const send=(status,data,type='application/json')=>{
@@ -21,6 +22,7 @@ export function server(observe=weather(),verify=ethereum(),market=markets(),look
       res.end(Buffer.isBuffer(data)?data:JSON.stringify(data))
     }
     if(!['127.0.0.1','localhost'].includes(req.headers.host?.split(':')[0]))return send(403,{error:'Local only'})
+    if(path.startsWith('/v1/'))return mine(req,res)
     if(req.method==='GET'){
       const [route]=path.split("?")
       if(["/api/papers","/api/forecast"].includes(route)){

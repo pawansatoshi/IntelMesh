@@ -1,0 +1,85 @@
+// Live acceptance run against the real public sources. Writes evidence and fails only if a required case fails.
+// Usage: node tests/miners/live.mjs <output.json> [base URL of a running service]
+import {writeFileSync} from 'node:fs'
+import {service} from '../../miners/index.mjs'
+const [out,base]=process.argv.slice(2),app=base?null:service()
+const day=n=>new Date(Date.now()+n*86400000).toISOString().slice(0,10)
+const near=(v,x,t)=>Math.abs(v-x)<=t
+// Each case states an expectation that comes from outside this code. `error` cases must be refused.
+const cases=[
+  ['papers',{query:'peer-reviewed papers on perovskite solar cell stability since 2023'},r=>r.dois.length>=5&&r.papers.every(p=>p.year>=2023)&&r.paper_titles.filter(t=>/perovskite/i.test(t)).length>=5],
+  ['papers',{query:'CRISPR base editing sickle cell disease'},r=>r.dois.length>=5&&r.paper_titles.some(t=>/sickle/i.test(t))],
+  ['papers',{query:'Attention is all you need'},r=>r.paper_titles.some(t=>/attention is all you need/i.test(t))],
+  ['papers',{query:'zzqxv blorptang wuggletron'},r=>r.dois.length===0],
+  ['papers',{query:'the of and'},{error:400}],
+  ['weather',{location:'London'},r=>r.temperature_c>-15&&r.temperature_c<25&&/London, GB/.test(r.location)],
+  ['weather',{location:'Tokyo'},r=>r.temperature_c>-10&&r.temperature_c<25],
+  ['weather',{location:'Karachi'},r=>r.temperature_c>0&&r.temperature_c<40],
+  ['weather',{location:'Portland, Maine'},r=>near(r.latitude,43.66,0.1)],
+  ['weather',{location:'Boston, US',window_hours:24},r=>r.temp_max_c>=r.temp_min_c&&r.condition],
+  ['weather',{location:'Sydney, Australia',window_hours:120},r=>r.temp_max_c>=r.temp_min_c&&r.temp_max_c>10],
+  ['weather',{location:'Atlantis'},{error:404}],
+  ['weather',{location:'London',window_hours:900},{error:400}],
+  ['cve',{cve_id:'CVE-2021-44228'},r=>r.cvss_score===10&&r.severity==='CRITICAL'&&!!r.known_exploited_since],
+  ['cve',{cve_id:'cve-2014-0160'},r=>r.cvss_score===7.5],
+  ['cve',{cve_id:'CVE-2024-3094'},r=>r.cvss_score===10],
+  ['cve',{cve_id:'CVE-1999-99999'},{error:404}],
+  ['cve',{cve_id:'log4shell'},{error:400}],
+  ['triage',{cve_id:'CVE-2016-2183, CVE-2021-44228, CVE-2024-3094',internet_facing:true},r=>r.ranking[0].cve_id==='CVE-2021-44228'&&r.ranking.length===3&&r.epss_available],
+  ['registry',{company:'Equinor ASA',jurisdiction:'Norway'},r=>r.registration_id==='923609016'&&r.active],
+  ['registry',{company:'Apple Inc.',jurisdiction:'United States'},r=>r.lei==='HWUPKR0MPOU8FGXBT394'],
+  ['registry',{company:'Danone',jurisdiction:'France'},r=>r.registration_id==='552032534'],
+  ['registry',{company:'Tesco PLC',jurisdiction:'UK'},r=>/445790/.test(r.registration_id)&&r.active],
+  ['registry',{company:'Qwzxv Nonexistent Holdings',jurisdiction:'Germany'},{error:404}],
+  ['fx',{currency:'EUR'},r=>r.rate>0.6&&r.rate<1.2],
+  ['fx',{currency:'CAD'},r=>r.rate>1.1&&r.rate<1.7],
+  ['fx',{currency:'SEK'},r=>r.rate>7&&r.rate<13],
+  ['fx',{from_currency:'USD',to_currency:'INR',amount:250},r=>near(r.converted_amount,250*r.rate,0.01)&&r.rate>70],
+  ['fx',{from_currency:'USD',to_currency:'XXX'},{error:404}],
+  ['macro',{country:'India',year:2020},r=>r.country_code==='IND'&&r.year===2020&&r.rate_pct>2&&r.rate_pct<15],
+  ['macro',{indicator:'inflation',country:'United States',year:2022},r=>near(r.rate_pct,8,0.05)],
+  ['macro',{indicator:'moon phase',country:'India'},{error:400}],
+  ['vendor',{vendor:'Google Ireland Limited',vat_number:'IE6388047V'},r=>r.valid&&r.name_matches&&r.decision==='pass'],
+  ['vendor',{vendor:'Acme Widgets',vat_number:'IE6388047V'},r=>r.valid&&r.decision==='review'],
+  ['vendor',{vendor:'Nobody',vat_number:'IE0000000A'},r=>r.valid===false],
+  ['power',{node_or_zone:'SP15',interval_start:day(-2)+'T20:00:00Z'},r=>Number.isFinite(r.lmp_usd_per_mwh)&&r.node_or_zone==='TH_SP15_GEN-APND'],
+  ['power',{node_or_zone:'DE-LU',interval_start:day(-2)+'T12:00:00Z'},r=>Number.isFinite(r.lmp_usd_per_mwh)&&r.native_currency==='EUR'],
+  ['power',{node_or_zone:'NOWHERE'},{error:404}],
+  ['hashprice',{block_height:840000},r=>r.block_height===840000&&r.hashprice_sats_per_ph_day>r.subsidy_only_sats_per_ph_day],
+  ['hashprice',{block_height:900000},r=>near(r.subsidy_only_sats_per_ph_day,51700,3000)],
+  ['hashprice',{},r=>r.block_height>900000],
+  ['hashprice',{block_height:90000000},{error:404}],
+  ['supply',{token:'USDC on ethereum'},r=>r.token==='USDC'&&r.total_supply>1e9],
+  ['supply',{token:'UNI'},r=>r.total_supply===1e9],
+  ['supply',{token:'USDC on base'},r=>r.token==='USDC'&&r.total_supply>1e8],
+  ['supply',{token:'0x000000000000000000000000000000000000dEaD on ethereum'},{error:404}],
+  ['filings',{entity:'TSLA',period:'365 days',form:'10-Q'},r=>r.filing_count>=2&&r.filings.every(f=>/^10-Q/.test(f.form))],
+  ['airport',{route_or_flight:'JFK-LAX'},r=>typeof r.disrupted==='boolean'&&r.airports.length===2],
+  ['airport',{route_or_flight:'UA328'},{error:400}],
+  ['urlcheck',{url:'https://example.com/login'},r=>r.verdict==='not_listed'],
+  ['urlcheck',{url:'http://192.168.0.1/'},{error:400}]
+]
+async function call(slug,input){
+  const url=(base??'http://local')+'/v1/'+slug,init={method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input)}
+  const r=base?await fetch(url,{...init,signal:AbortSignal.timeout(60000)}):await app.handle(new Request(url,init))
+  return {status:r.status,body:await r.json()}
+}
+const results=[]
+for(const [miner,input,expected] of cases){
+  const began=performance.now()
+  const {status,body}=await call(miner,input),ms=Math.round(performance.now()-began)
+  let pass=false
+  try{pass=typeof expected==='function'?status===200&&!!expected(body.result):status===expected.error}catch{}
+  results.push({miner,input,expected:typeof expected==='function'?expected.toString().slice(3):'HTTP '+expected.error,pass,status,ms,intent:body.intent,
+    result:body.result,verification:body.verification,error:body.error,provenance:body.provenance})
+  console.log(pass?'PASS':'FAIL',miner,JSON.stringify(input),status,ms+'ms',body.verification?.status??body.error?.message??'',pass?'':JSON.stringify(body.result??body.provenance).slice(0,900))
+}
+const by={}
+for(const r of results){const b=by[r.miner]??={cases:0,passed:0,ms:[]};b.cases++;b.passed+=r.pass;if(r.status===200)b.ms.push(r.ms)}
+for(const b of Object.values(by))b.ms.sort((x,y)=>x-y)
+const health=base?await(await fetch(base+'/v1/health')).json():{sources:app.report()}
+writeFileSync(out,JSON.stringify({kind:'live',at:new Date().toISOString(),commit:process.env.GITHUB_SHA??null,run:process.env.GITHUB_RUN_ID?'https://github.com/'+process.env.GITHUB_REPOSITORY+'/actions/runs/'+process.env.GITHUB_RUN_ID:null,target:base??'in process',
+  passed:results.filter(r=>r.pass).length,total:results.length,miners:by,sources:health.sources,results},null,1))
+console.log('TOTAL',results.filter(r=>r.pass).length+'/'+results.length)
+console.log('SOURCES',JSON.stringify(health.sources))
+process.exitCode=results.every(r=>r.pass)?0:1

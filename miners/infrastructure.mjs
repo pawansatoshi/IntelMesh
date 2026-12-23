@@ -1,0 +1,177 @@
+import {inflateRawSync} from 'node:zlib'
+import {expect,invalid,missing} from './kernel.mjs'
+import {dollarRate} from './money.mjs'
+const minute=60000,hour=3600000
+
+const MP='mempool.space',BS='Blockstream Explorer'
+export const hashprice={
+  slug:'hashprice',name:'Bitcoin hashprice',summary:'What one PH/s earns per day at any Bitcoin block, calculated from difficulty, subsidy and fees.',
+  missions:['mining-power'],sources:[{name:MP,terms:'https://mempool.space/terms-of-service'},{name:BS,terms:'https://blockstream.info/'}],
+  limitations:['Fees are averaged over the 15 blocks ending at the chosen height. Services that average a full day will differ slightly.','Gross revenue in satoshis. Pool fees, power and price are excluded.'],
+  intents:{MINING_HASHPRICE_VERIFY_GENERAL:{params:{block_height:{type:'integer',min:14,max:1e8,description:'Bitcoin block height. Omit for the latest block.'}},
+    answer:['hashprice_sats_per_ph_day','block_height','hashrate_eh_s'],example:{block_height:900000}}},
+  async run(s,q){
+    const o={license:'Public blockchain facts',gap:300}
+    const height=q.block_height??expect(await s.get(MP,'https://mempool.space/api/blocks/tip/height',{...o,ttl:30000}))
+    const old={...o,ttl:height%1===0&&q.block_height?24*hour:minute,absent:[400,404]}
+    const {answers,failures}=await s.consult([{source:MP,read:()=>s.get(MP,'https://mempool.space/api/v1/blocks/'+height,old)},{source:BS,read:()=>s.get(BS,'https://blockstream.info/api/blocks/'+height,old)}])
+    const blocks=answers.find(a=>a.source===MP)?.value,peer=answers.find(a=>a.source===BS)?.value?.find(b=>b.height===height)
+    if(!blocks)throw failures.find(f=>f.source===MP)?.error??missing('That block has not been mined yet')
+    const tip=blocks.find(b=>b.height===height)
+    if(!tip)throw missing('That block has not been mined yet')
+    const window=blocks.filter(b=>b.height<=height&&b.height>height-15)
+    expect(window.length===15&&window.every(b=>Number.isFinite(b.extras?.totalFees)),'Fee data is incomplete')
+    const subsidy=Math.floor(5e9/2**Math.floor(height/210000)),fees=window.reduce((t,b)=>t+b.extras.totalFees,0)/15
+    const work=tip.difficulty*2**32,value=reward=>reward*86400*1e15/work
+    const checks=[{check:'block subsidy matches the height',value:subsidy,agrees:tip.extras.reward-tip.extras.totalFees===subsidy},
+      ...(peer?[{check:'block hash',source:BS,value:peer.id,agrees:peer.id===tip.id},{check:'difficulty',source:BS,value:peer.difficulty,agrees:Math.abs(peer.difficulty/tip.difficulty-1)<1e-9}]:[])]
+    return {result:{hashprice_sats_per_ph_day:+value(subsidy+fees).toFixed(3),block_height:height,hashrate_eh_s:+(work/600/1e18).toFixed(3),subsidy_only_sats_per_ph_day:+value(subsidy).toFixed(3),average_fees_sats:Math.round(fees),
+      difficulty:tip.difficulty,block_hash:tip.id,mined_at:new Date(tip.timestamp*1000).toISOString(),formula:'(subsidy + average fees) × 86,400 × 10^15 ÷ (difficulty × 2^32)'},
+      verification:{status:!peer?'single_source':checks.every(c=>c.agrees)?'corroborated':'conflict',method:'calculated from block data matched on two explorers',checks}}
+  }
+}
+
+// Read the single file inside a ZIP through its central directory.
+export function unzip(bytes){
+  const v=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength)
+  let end=bytes.length-22
+  while(end>=0&&v.getUint32(end,true)!==0x06054b50)end--
+  expect(end>=0,'Not a ZIP file')
+  const dir=v.getUint32(end+16,true)
+  expect(v.getUint32(dir,true)===0x02014b50)
+  const method=v.getUint16(dir+10,true),size=v.getUint32(dir+20,true),at=v.getUint32(dir+42,true)
+  const from=at+30+v.getUint16(at+26,true)+v.getUint16(at+28,true),raw=bytes.subarray(from,from+size)
+  expect(method===8||method===0)
+  return new TextDecoder().decode(method?inflateRawSync(raw,{maxOutputLength:5000000}):raw)
+}
+const CAISO='California ISO',EC='Energy-Charts'
+const hubs={NP15:'TH_NP15_GEN-APND',SP15:'TH_SP15_GEN-APND',ZP26:'TH_ZP26_GEN-APND'}
+const zones={DE:'DE-LU',GERMANY:'DE-LU',LUXEMBOURG:'DE-LU',FRANCE:'FR',NETHERLANDS:'NL',BELGIUM:'BE',AUSTRIA:'AT',SWITZERLAND:'CH',POLAND:'PL',CZECHIA:'CZ',HUNGARY:'HU',SLOVENIA:'SI',DENMARK:'DK1',NORWAY:'NO2',SWEDEN:'SE4',ITALY:'IT-North'}
+const zoneNames=['DE-LU','FR','NL','BE','AT','CH','PL','CZ','HU','SI','DK1','DK2','NO2','SE4','IT-NORTH']
+export const power={
+  slug:'power',name:'Day-ahead power prices',summary:'Hourly day-ahead electricity prices for Californian grid nodes and European zones, in US dollars.',
+  missions:['resources-agriculture','autonomous-systems','mining-power','science-engineering'],
+  sources:[{name:CAISO,terms:'https://www.caiso.com/legal-privacy'},{name:EC,license:'CC BY 4.0, checked on every response',terms:'https://api.energy-charts.info/'}],
+  limitations:['Day-ahead market only, not real-time prices.','European prices are converted from euros at a central bank reference rate.','European zones are served only where the data licence allows reuse.'],
+  intents:{GRID_POWER_PRICE_GENERAL:{params:{node_or_zone:{type:'string',required:true,minLength:2,maxLength:60,description:'CAISO node or hub such as SP15, or a European zone such as DE-LU'},
+    interval_start:{type:'string',maxLength:40,description:'Start of the hour in ISO 8601. Defaults to the current hour, UTC.'}},
+    answer:['lmp_usd_per_mwh','node_or_zone','market','interval_start','currency'],example:{node_or_zone:'SP15'}}},
+  async run(s,q){
+    const at=q.interval_start?Date.parse(/(Z|[+-]\d\d:?\d\d)$/.test(q.interval_start)||/^\d{4}-\d\d-\d\d$/.test(q.interval_start)?q.interval_start:q.interval_start+'Z'):s.now()
+    if(!Number.isFinite(at)||at<Date.UTC(2015)||at>s.now()+48*hour)throw invalid('interval_start must be an ISO 8601 time no more than two days ahead')
+    const start=Math.floor(at/hour)*hour,name=q.node_or_zone.trim().toUpperCase().replace(/^CAISO[\s:_-]*/,''),zone=zones[name]??(zoneNames.includes(name)?name==='IT-NORTH'?'IT-North':name:null)
+    const done=(value,extra,verification)=>({result:{lmp_usd_per_mwh:+value.toFixed(5),market:'day-ahead',interval_start:new Date(start).toISOString(),currency:'USD',...extra},verification})
+    if(zone){
+      const day=new Date(start).toISOString().slice(0,10)
+      const d=await s.get(EC,'https://api.energy-charts.info/price?bzn='+zone+'&start='+day+'&end='+day,{ttl:hour,stale:24*hour,license:'CC BY 4.0',absent:[404]})
+      if(!d)throw missing('No published price for that zone and hour')
+      if(!/CC BY 4\.0/i.test(d.license_info??''))throw missing('The licence for this zone does not allow its prices to be shared')
+      expect(d.unit==='EUR / MWh','Unexpected price unit')
+      const row=d.unix_seconds.map((t,i)=>({t:t*1000,p:d.price[i]})).filter(x=>x.t>=start&&x.t<start+hour&&Number.isFinite(x.p))
+      if(!row.length)throw missing('No published price for that zone and hour')
+      const eur=row.reduce((t,x)=>t+x.p,0)/row.length,{rate,reference_date}=await dollarRate(s,'EUR')
+      return done(eur/rate,{node_or_zone:zone,native_price:+eur.toFixed(3),native_currency:'EUR',usd_per_eur:+(1/rate).toFixed(5),fx_date:reference_date,intervals_averaged:row.length},
+        {status:'single_source',method:'official day-ahead auction result',checks:[{check:'data licence allows reuse',value:d.license_info,agrees:true}]})
+    }
+    const node=hubs[name]??name
+    if(!/^[A-Z0-9_.#-]{4,60}$/.test(node)||!/[_-]/.test(node))throw missing('Unknown node or zone. Use a CAISO node, NP15, SP15, ZP26 or a European zone such as DE-LU.')
+    const stamp=t=>new Date(t).toISOString().replace(/[-]/g,'').slice(0,14)+'-0000'
+    const csv=await s.get(CAISO,'https://oasis.caiso.com/oasisapi/SingleZip?'+new URLSearchParams({queryname:'PRC_LMP',market_run_id:'DAM',version:'12',resultformat:'6',node,startdatetime:stamp(start),enddatetime:stamp(start+hour)}),
+      {binary:true,parse:unzip,ttl:6*hour,stale:72*hour,gap:5000,timeout:15000,license:'CAISO terms of use',accept:'*/*'})
+    const [head,...rows]=csv.trim().split(/\r?\n/).map(l=>l.split(',')),col=n=>head.indexOf(n)
+    if(col('LMP_TYPE')<0||col('MW')<0)throw missing('CAISO has no day-ahead price for that node and hour')
+    const pick=type=>rows.find(r=>r[col('LMP_TYPE')]===type&&r[col('NODE')]===node&&Date.parse(r[col('INTERVALSTARTTIME_GMT')])===start)?.[col('MW')]
+    if(pick('LMP')===undefined)throw missing('CAISO has no day-ahead price for that node and hour')
+    const parts=['MCE','MCC','MCL','MGHG'].map(t=>[t,+(pick(t)??0)]),price=+pick('LMP'),sum=parts.reduce((t,[,v])=>t+v,0)
+    expect(Number.isFinite(price))
+    return done(price,{node_or_zone:node,native_currency:'USD',components:{energy:parts[0][1],congestion:parts[1][1],losses:parts[2][1],greenhouse_gas:parts[3][1]}},
+      {status:'single_source',method:'official market result with component check',checks:[{check:'price equals the sum of its components',value:+sum.toFixed(5),agrees:Math.abs(sum-price)<0.02}]})
+  }
+}
+
+const FAA='FAA National Airspace System Status'
+const airports=new Set('ATL BOS BWI BNA AUS CLT CLE CVG CMH DCA DEN DFW DAL DTW EWR FLL HNL HOU IAD IAH IND JAX JFK LAS LAX LGA MCI MCO MDW MEM MIA MKE MSP MSY OAK ONT ORD PBI PDX PHL PHX PIT RDU RSW SAN SAT SEA SFO SJC SJU SLC SMF SNA STL TEB TPA TUS ABQ ALB ANC BDL BHM BOI BUF BUR CHS CHA COS DSM ELP GEG GRR GSO GSP HPN ICT ISP LIT LGB MHT OGG OKC OMA ORF PSP PVD RIC RNO ROC SAV SDF SRQ SYR TUL TYS VPS PNS'.split(' '))
+const field=(xml,tag)=>xml.match(new RegExp('<'+tag+'>([\\s\\S]*?)</'+tag+'>'))?.[1].replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').trim()??null
+const minutes=t=>{if(!t)return null;const h=+(t.match(/(\d+)\s*hour/)?.[1]??0),m=+(t.match(/(\d+)\s*min/)?.[1]??0);return h||m?h*60+m:null}
+export function readStatus(xml){
+  const events=[],each=(tag,make)=>{for(const [,body] of xml.matchAll(new RegExp('<'+tag+'>([\\s\\S]*?)</'+tag+'>','g')))if(field(body,'ARPT'))events.push({airport:field(body,'ARPT'),reason:field(body,'Reason'),...make(body)})}
+  each('Ground_Delay',b=>({kind:'ground delay',delay:minutes(field(b,'Avg')),longest:minutes(field(b,'Max'))}))
+  each('Program',b=>({kind:'ground stop',delay:null,until:field(b,'End_Time')}))
+  each('Delay',b=>({kind:(b.match(/Type="(\w+)"/)?.[1]??'').toLowerCase()+' delay',delay:minutes(field(b,'Max')),trend:field(b,'Trend')}))
+  each('Airport',b=>({kind:'closure',delay:null,from:field(b,'Start'),until:field(b,'Reopen')}))
+  return {updated:expect(field(xml,'Update_Time'),'No update time'),events}
+}
+export const airport={
+  slug:'airport',name:'US airport disruption',summary:'Live ground stops, delay programmes and closures at 98 US airports, from the FAA.',
+  missions:['consumer-automation'],sources:[{name:FAA,license:'US public domain',terms:'https://nasstatus.faa.gov/'}],
+  limitations:['Airport-wide status only. It does not track single flights.','US airports only.'],
+  intents:{TRAVEL_DISRUPTION_GENERAL:{params:{route_or_flight:{type:'string',required:true,minLength:3,maxLength:120,description:'US airport code, or a route such as JFK-LAX'}},
+    answer:['route_or_flight','disrupted','status','delay_minutes','reason'],example:{route_or_flight:'JFK-LAX'}}},
+  async run(s,q){
+    const codes=[...new Set((q.route_or_flight.toUpperCase().match(/\b[A-Z]{3,4}\b/g)??[]).map(c=>c.length===4&&c[0]==='K'?c.slice(1):c).filter(c=>airports.has(c)))]
+    if(!codes.length)throw invalid(/\b[A-Z]{2}\s?\d{1,4}\b/i.test(q.route_or_flight)?'Single flights are not tracked. Send the airport codes on the route.':'Send a US airport code such as ATL')
+    const data=await s.get(FAA,'https://nasstatus.faa.gov/api/airport-status-information',{parse:readStatus,ttl:minute,limit:500000,accept:'application/xml',license:'US public domain'})
+    const hits=data.events.filter(e=>codes.includes(e.airport)),worst=['closure','ground stop','ground delay'].map(k=>hits.find(h=>h.kind===k)).find(Boolean)??hits[0]
+    // Listed closures often cover private flights only, so do not call the airport shut on that notice alone.
+    const partial=h=>h.kind==='closure'&&/non.?sked|GA |general aviation|PPR|except/i.test(h.reason??''),real=hits.filter(h=>!partial(h)),top=real.includes(worst)?worst:real[0]
+    return {result:{route_or_flight:q.route_or_flight,disrupted:real.length>0,status:top?top.airport+' '+top.kind:'no FAA delay programme at '+codes.join(' or '),delay_minutes:Math.max(0,...real.map(h=>h.delay??0)),reason:top?.reason??null,
+      airports:codes,events:hits.map(h=>({...h,limited_to_some_traffic:partial(h)})),faa_updated:data.updated},
+      verification:{status:'single_source',method:'official FAA feed',checks:[]}}
+  }
+}
+
+const chains={ethereum:['ethereum-rpc.publicnode.com','eth.drpc.org',1],base:['base-rpc.publicnode.com','base.drpc.org',8453],arbitrum:['arbitrum-one-rpc.publicnode.com','arbitrum.drpc.org',42161],
+  optimism:['optimism-rpc.publicnode.com','optimism.drpc.org',10],polygon:['polygon-bor-rpc.publicnode.com','polygon.drpc.org',137]}
+const tokens={ethereum:{USDC:'0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48',USDT:'0xdAC17F958D2ee523a2206206994597C13D831ec7',DAI:'0x6B175474E89094C44Da98b954EedeAC495271d0F',WETH:'0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2',WBTC:'0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599',
+  LINK:'0x514910771AF9Ca656af840dff83E8264EcF986CA',UNI:'0x1f9840a85d5aF5bf1D1762F925BDADdC4201F984',AAVE:'0x7Fc66500c84A76Ad7e9c93437bFc5Ac33E2DDaE9',SHIB:'0x95aD61b0a150d79219dCF64E1E6Cc01f0B64C4cE',PEPE:'0x6982508145454Ce325dDbE47a25d4ec3d2311933'},
+  base:{USDC:'0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913'},arbitrum:{USDC:'0xaf88d065e77c8cC2239327C5EDb3A432268e5831'},optimism:{USDC:'0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85'},polygon:{USDC:'0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359'}}
+const rpcNames=['PublicNode','dRPC']
+function decodeText(hex){
+  const b=Buffer.from(hex.slice(2),'hex')
+  if(b.length===32)return b.toString().replace(/\0+$/,'')
+  const n=Number(BigInt('0x'+b.subarray(32,64).toString('hex')))
+  return b.subarray(64,64+Math.min(n,64)).toString()
+}
+export const supply={
+  slug:'supply',name:'Token total supply',summary:'A token’s total supply read from its contract at one finalized block by two node providers.',
+  missions:['exchange'],sources:[{name:rpcNames[0],terms:'https://www.publicnode.com/terms-of-service'},{name:rpcNames[1],terms:'https://drpc.org/terms'}],
+  limitations:['One chain at a time. It does not add up supply across chains.','Total supply on the contract, not circulating supply.'],
+  intents:{TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL:{params:{token:{type:'string',required:true,minLength:2,maxLength:120,description:'Token symbol or contract address, with its chain. For example "USDC on base". The chain defaults to Ethereum.'}},
+    answer:['total_supply'],example:{token:'USDC on ethereum'}}},
+  async run(s,q){
+    const text=q.token.toLowerCase(),named=[...Object.keys(chains),'solana','bsc','bnb','avalanche','tron'].find(c=>new RegExp('\\b'+c+'\\b').test(text)),chain=named??'ethereum'
+    if(!chains[chain])throw invalid('Supported chains: '+Object.keys(chains).join(', '))
+    let address=q.token.match(/0x[0-9a-fA-F]{40}\b/)?.[0],symbol=null
+    if(!address){
+      symbol=q.token.toUpperCase().match(/[A-Z0-9]+/g)?.find(w=>tokens[chain][w])
+      if(!symbol)throw missing('Unknown symbol on '+chain+'. Send the contract address.')
+      address=tokens[chain][symbol]
+    }
+    const [a,b,id]=chains[chain]
+    const nodes=[a,b].map((host,i)=>({source:rpcNames[i],call:async(method,params,ttl)=>{
+      const r=await s.get(rpcNames[i],'https://'+host,{body:{jsonrpc:'2.0',id:1,method,params},ttl,gap:60,license:'Public blockchain facts'})
+      return expect(!r.error&&r.result,'Node returned an error')
+    }}))
+    const heads=await s.consult(nodes.map(n=>({source:n.source,read:async()=>{
+      const [net,head]=await Promise.all([n.call('eth_chainId',[],24*hour),n.call('eth_getBlockByNumber',['finalized',false],10000)])
+      expect(Number(net)===id,'Wrong chain')
+      return {n,number:Number(head.number)}
+    }})))
+    if(!heads.answers.length)throw heads.failures[0].error
+    const block=Math.min(...heads.answers.map(h=>h.value.number)),tag='0x'+block.toString(16)
+    const reads=await s.consult(heads.answers.map(h=>({source:h.source,read:async()=>{
+      const call=data=>h.value.n.call('eth_call',[{to:address,data},tag],24*hour)
+      const [raw,dec,sym]=await Promise.all([call('0x18160ddd'),call('0x313ce567'),call('0x95d89b41')])
+      if(raw==='0x'||dec==='0x')throw missing('That address is not a token contract on '+chain)
+      return {raw:BigInt(raw).toString(),decimals:Number(dec),symbol:decodeText(sym)}
+    }})))
+    if(!reads.answers.length)throw reads.failures[0].error
+    const first=reads.answers[0].value
+    expect(first.decimals<=36)
+    if(symbol)expect(first.symbol.toUpperCase()===symbol||(symbol==='USDT'&&/USD.?T/i.test(first.symbol)),'Contract symbol does not match')
+    const digits=first.raw.padStart(first.decimals+1,'0'),exact=first.decimals?digits.slice(0,-first.decimals)+'.'+digits.slice(-first.decimals):digits
+    const checks=reads.answers.map(r=>({source:r.source,value:r.value.raw,agrees:r.value.raw===first.raw&&r.value.decimals===first.decimals}))
+    return {result:{total_supply:Number(exact),total_supply_exact:exact,token:first.symbol,address,chain,block,decimals:first.decimals},
+      verification:{status:checks.length<2?'single_source':checks.every(c=>c.agrees)?'corroborated':'conflict',method:'same contract call at one finalized block on two providers',checks}}
+  }
+}
