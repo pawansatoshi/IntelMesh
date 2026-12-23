@@ -1,5 +1,6 @@
 // Live checks against the Telegraph test network. Writes one JSON evidence file.
 //   node live.mjs free out.json   discovery only, no key
+//   node live.mjs schemas out.json  free, adds the request and answer fields of every open intent
 //   node live.mjs paid out.json   five routed asks, at most $0.05 each, compared with sources outside Telegraph
 import assert from 'node:assert/strict'
 import {mkdtempSync,writeFileSync} from 'node:fs'
@@ -11,7 +12,7 @@ import {weather} from '../../weather.mjs'
 import {ethereum} from '../../ethereum.mjs'
 
 const [mode,out]=process.argv.slice(2)
-assert(['free','paid'].includes(mode)&&out,'Usage: node live.mjs free|paid out.json')
+assert(['free','schemas','paid'].includes(mode)&&out,'Usage: node live.mjs free|schemas|paid out.json')
 const NODE='https://devnode.telegraphprotocol.com'
 const get=async url=>{
   const r=await fetch(url,{signal:AbortSignal.timeout(30_000)})
@@ -42,6 +43,17 @@ async function free(client){
     epoch:board.epoch,next_ranking_in:board.next_ranking_in,samples,
     intents:direct.map(i=>({intent:i.intent_name,kind:i.class??null,miners:i.miner_count,top:ranked[i.intent_name]??[]}))
   })
+  if(mode==='schemas'){
+    evidence.schemas=[]
+    // Open means that miners serve it but none is ranked, or the best score is under 0.5.
+    for(const i of evidence.intents.filter(i=>i.miners&&!(i.top[0]?.score>=.5))){
+      const d=await get(`${NODE}/engine/v1/intents/${encodeURIComponent(i.intent)}`)
+      evidence.schemas.push({intent:i.intent,kind:d.class,description:direct.find(x=>x.intent_name===i.intent)?.description,
+        params:(d.request?.params??[]).map(p=>[p.name,p.type,!!p.required]),fields:(d.response?.fields??[]).map(f=>[f.name,f.type]),
+        adapter:d.adapter_registration??null})
+      await new Promise(r=>setTimeout(r,150))
+    }
+  }
   assert(evidence.checks.intents_match_direct_read,'Intent count differs from the direct read')
   assert(!mismatches?.length,`Ranking differs from the direct read: ${mismatches}`)
 }
