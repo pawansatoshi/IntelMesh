@@ -42,18 +42,18 @@
   }
  ],
  "evidence": {
-  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51460952332",
-  "commit": "d62f2db53fef9537c7f5b8166bfafef9fb1ec56b",
-  "at": "2026-12-23T23:13:03.015Z",
+  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51462386987",
+  "commit": "c0291de9e0b422511f9dbee5ccae46279a6b03df",
+  "at": "2026-12-23T23:21:49.812Z",
   "cases": 4,
   "passed": 4,
   "valid_requests": 3,
   "answered": 3,
   "latency_ms": {
    "samples": 3,
-   "p50": 1131,
-   "p95": 5829,
-   "max": 5829,
+   "p50": 1181,
+   "p95": 5440,
+   "max": 5440,
    "note": "Small sample from one GitHub runner. Includes cached answers. Not an uptime measurement."
   },
   "sources": {}
@@ -65,7 +65,7 @@
     "interval_start": "2026-12-21T20:00:00Z"
    },
    "intent": "GRID_POWER_PRICE_GENERAL",
-   "ms": 770,
+   "ms": 1012,
    "result": {
     "lmp_usd_per_mwh": 6.97048,
     "node_or_zone": "TH_SP15_GEN-APND",
@@ -79,7 +79,7 @@
      "source": "California ISO",
      "url": "https://oasis.caiso.com/oasisapi/SingleZip?queryname=PRC_LMP&market_run_id=DAM&version=12&resultformat=6&node=TH_SP15_GEN-APND&startdatetime=20261221T20%3A00-0000&enddatetime=20261221T21%3A00-0000",
      "ok": true,
-     "sha256": "2ff97ec64dc6d7add9963c428b053a323cb49ad88257ea43268a317d34a5aa5d"
+     "sha256": "9321669708602d40e0a5c750941efd406febe5dec3a9f6bab55e4d43cfcd3cb3"
     }
    ]
   },
@@ -89,7 +89,7 @@
     "interval_start": "2026-12-21T12:00:00Z"
    },
    "intent": "GRID_POWER_PRICE_GENERAL",
-   "ms": 5829,
+   "ms": 5440,
    "result": {
     "lmp_usd_per_mwh": 238.59908,
     "node_or_zone": "DE-LU",
@@ -124,16 +124,16 @@
      "sha256": "5001c48ef436d95a8536850f3154ac47e5a72e37c8a0491692b8f4665e50dd38"
     },
     {
-     "source": "European Central Bank",
-     "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml",
-     "ok": true,
-     "sha256": "8b717ebe98c4860ddb22df848a0d08d0ef6189651c896cd489479fe3baaae748"
-    },
-    {
      "source": "Norges Bank",
      "url": "https://data.norges-bank.no/api/data/EXR/B..NOK.SP?format=csv&locale=en&lastNObservations=1",
      "ok": true,
      "sha256": "98899c20d690ef819a1218d35eb657ad932a558c2868a117a46e47fb45e57ad2"
+    },
+    {
+     "source": "European Central Bank",
+     "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml",
+     "ok": true,
+     "sha256": "8b717ebe98c4860ddb22df848a0d08d0ef6189651c896cd489479fe3baaae748"
     }
    ]
   },
@@ -143,7 +143,7 @@
     "interval_start": "2026-12-21T12:00:00Z"
    },
    "intent": "GRID_POWER_PRICE_GENERAL",
-   "ms": 1131,
+   "ms": 1181,
    "result": {
     "lmp_usd_per_mwh": 219.81654,
     "node_or_zone": "FR",

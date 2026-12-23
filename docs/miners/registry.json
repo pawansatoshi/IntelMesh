@@ -43,21 +43,46 @@
   }
  ],
  "evidence": {
-  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51460952332",
-  "commit": "d62f2db53fef9537c7f5b8166bfafef9fb1ec56b",
-  "at": "2026-12-23T23:13:03.015Z",
+  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51462386987",
+  "commit": "c0291de9e0b422511f9dbee5ccae46279a6b03df",
+  "at": "2026-12-23T23:21:49.812Z",
   "cases": 5,
   "passed": 5,
   "valid_requests": 4,
   "answered": 4,
   "latency_ms": {
    "samples": 4,
-   "p50": 417,
-   "p95": 1566,
-   "max": 1566,
+   "p50": 368,
+   "p95": 1424,
+   "max": 1424,
    "note": "Small sample from one GitHub runner. Includes cached answers. Not an uptime measurement."
   },
-  "sources": {}
+  "sources": {
+   "GLEIF": {
+    "requests": 6,
+    "succeeded": 6,
+    "success_rate": 1,
+    "latency_ms": 245,
+    "paused": false,
+    "last_error": null
+   },
+   "Brønnøysund Register Centre": {
+    "requests": 1,
+    "succeeded": 1,
+    "success_rate": 1,
+    "latency_ms": 719,
+    "paused": false,
+    "last_error": null
+   },
+   "Annuaire des Entreprises": {
+    "requests": 1,
+    "succeeded": 0,
+    "success_rate": 0,
+    "latency_ms": null,
+    "paused": false,
+    "last_error": "source_http_429"
+   }
+  }
  },
  "results": [
   {
@@ -66,7 +91,7 @@
     "jurisdiction": "Norway"
    },
    "intent": "CORPORATE_REGISTRY_LOOKUP_GENERAL",
-   "ms": 921,
+   "ms": 926,
    "result": {
     "legal_name": "EQUINOR ASA",
     "registration_id": "923609016",
@@ -87,7 +112,7 @@
      "source": "Brønnøysund Register Centre",
      "url": "https://data.brreg.no/enhetsregisteret/api/enheter?size=10&navn=Equinor%20ASA",
      "ok": true,
-     "sha256": "b2ce9a0b3bf7a671dde491d1df4b0593eec47986829a3ddf705b91edc264a886"
+     "sha256": "fba580458cd0d8c9018ac153e88cf84bb43555462ba6e2ca66aaf337006a1012"
     }
    ]
   },
@@ -97,7 +122,7 @@
     "jurisdiction": "United States"
    },
    "intent": "CORPORATE_REGISTRY_LOOKUP_GENERAL",
-   "ms": 417,
+   "ms": 327,
    "result": {
     "legal_name": "Apple Inc.",
     "registration_id": "806592",
@@ -122,7 +147,7 @@
     "jurisdiction": "France"
    },
    "intent": "CORPORATE_REGISTRY_LOOKUP_GENERAL",
-   "ms": 1566,
+   "ms": 1424,
    "result": {
     "legal_name": "DANONE",
     "registration_id": "552032534",
@@ -153,7 +178,7 @@
     "jurisdiction": "UK"
    },
    "intent": "CORPORATE_REGISTRY_LOOKUP_GENERAL",
-   "ms": 387,
+   "ms": 368,
    "result": {
     "legal_name": "TESCO PLC",
     "registration_id": "00445790",

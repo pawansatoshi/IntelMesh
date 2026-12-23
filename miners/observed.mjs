@@ -33,7 +33,7 @@ async function satellite(s,p,date){
 const claim=(unit,min,max,what)=>({type:'number',min,max,description:'Optional. The '+what+' that was forecast, in '+unit+'. Send it to get a verdict.'})
 export const observed={
   slug:'observed',name:'Forecast check',summary:'What was actually observed at a place on a past day, and whether a given forecast held.',
-  missions:['resources-agriculture','commodities'],
+  missions:['resources-agriculture','commodities','autonomous-systems'],
   sources:[{name:AWC,license:'US public domain',terms:'https://aviationweather.gov/data/api/'},{name:POWER,license:'CC BY 4.0',terms:'https://registry.opendata.aws/nasa-power/'},{name:'GeoNames',license:'CC BY 4.0',terms:'https://www.geonames.org/about.html'}],
   limitations:['Station readings go back about two weeks. Older days use NASA’s satellite and model analysis only.','Rainfall amounts are an area estimate from NASA and appear a few days late. Until then the amount is null, and only whether stations reported rain is given.','A day runs midnight to midnight in local solar time, which can differ from the legal clock by an hour or two.'],
   intents:{WEATHER_FORECAST_VERIFY_GENERAL:{params:{
