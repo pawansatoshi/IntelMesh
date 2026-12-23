@@ -57,7 +57,7 @@ Checked 23 December 2026, 23:20 UTC. The Miner entry is otherwise ready.
 | dns | DNS_RECORD_LOOKUP_GENERAL | None listed |
 | observed | WEATHER_FORECAST_VERIFY_GENERAL | 06 Resources & Agriculture |
 
-"None listed" means that Telegraph's official Intent catalogue links the Intent to no commercial mission. The weather, cve, wallet and dns services are valid Miners for published Intents, but do not present them as mission coverage. The other 11 services are each linked to the mission shown.
+"None listed" means that Telegraph's official Intent catalogue links the Intent to no commercial mission. The weather, cve, wallet and dns services answer published Intents, but we do not claim mission coverage for them, or for CURRENCY_EXCHANGE_CONVERT. The other 11 services are each linked to the mission shown.
 
 **Access.** https://intelmesh.pawansatoshi.workers.dev, on a free Cloudflare Worker. No key is needed. `GET /v1/miners` lists the services and their inputs, `GET /v1/<INTENT>` answers, and `GET /v1/health` shows the deployed commit.
 
