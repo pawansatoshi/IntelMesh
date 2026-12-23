@@ -2,7 +2,7 @@
  "miner": "airport",
  "name": "US airport disruption",
  "version": "1.0.0",
- "status": "tested against live sources, not registered and not deployed",
+ "status": "tested at https://intelmesh.pawansatoshi.workers.dev, not registered",
  "missions": [
   "consumer-automation"
  ],
@@ -32,30 +32,21 @@
   }
  ],
  "evidence": {
-  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51405840136",
-  "commit": "ae456a8101791685a676079fd2fbea0f0307d5ed",
-  "at": "2026-12-23T18:23:43.406Z",
+  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51460952332",
+  "commit": "d62f2db53fef9537c7f5b8166bfafef9fb1ec56b",
+  "at": "2026-12-23T23:13:03.015Z",
   "cases": 2,
   "passed": 2,
   "valid_requests": 1,
   "answered": 1,
   "latency_ms": {
    "samples": 1,
-   "p50": 649,
-   "p95": 649,
-   "max": 649,
+   "p50": 226,
+   "p95": 226,
+   "max": 226,
    "note": "Small sample from one GitHub runner. Includes cached answers. Not an uptime measurement."
   },
-  "sources": {
-   "FAA National Airspace System Status": {
-    "requests": 1,
-    "succeeded": 1,
-    "success_rate": 1,
-    "latency_ms": 253,
-    "paused": false,
-    "last_error": null
-   }
-  }
+  "sources": {}
  },
  "results": [
   {
@@ -63,13 +54,13 @@
     "route_or_flight": "JFK-LAX"
    },
    "intent": "TRAVEL_DISRUPTION_GENERAL",
-   "ms": 649,
+   "ms": 226,
    "result": {
     "route_or_flight": "JFK-LAX",
-    "disrupted": false,
-    "status": "no FAA delay programme at JFK or LAX",
-    "delay_minutes": 0,
-    "reason": null
+    "disrupted": true,
+    "status": "JFK ground delay",
+    "delay_minutes": 50,
+    "reason": "wind"
    },
    "verification": "single_source",
    "sources": [
@@ -77,7 +68,7 @@
      "source": "FAA National Airspace System Status",
      "url": "https://nasstatus.faa.gov/api/airport-status-information",
      "ok": true,
-     "sha256": "dd8daea4b3fd0cc6f114432cc16280e22c0ae9329cf7e7b25d22817c0c67690f"
+     "sha256": "3f7a97f1552494e4ba5d203a5874b9bb5c3b709ab7795f5eaa61eb1a295ce119"
     }
    ]
   }
@@ -106,5 +97,5 @@
   "Airport-wide status only. It does not track single flights.",
   "US airports only."
  ],
- "serving_cost": "No paid upstream. Hosting cost depends on the host chosen by the owner."
+ "serving_cost": "No paid upstream. Hosted on the free Cloudflare Workers plan."
 }

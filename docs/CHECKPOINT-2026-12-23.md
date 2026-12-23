@@ -18,7 +18,7 @@ Resume from here. Nothing has been submitted, registered, hosted or paid for. Of
 ## Facts that change decisions
 
 - A question type missing from one ranking is weak evidence of an opening. The network ranks only about half the types in any epoch.
-- The key works. A paid run at 18:29 UTC reached the account, but its balance is $0, so the network refused every question and charged nothing ([run](https://github.com/pawansatoshi/IntelMesh/actions/runs/51406987549), [record](telegraph/paid-attempt-2026-12-23T1829Z.json)).
+- The key works and the account is funded. The first real run at 23:02 UTC spent $0.14 of test USDC, leaving $1.86 of the approved $2 ([results](telegraph/PAID-RUN.md)). An earlier try at 18:29 UTC was refused uncharged because the balance was $0.
 - `MACRO_ECONOMIC_INDICATOR_GENERAL` accepts only the unemployment rate, and `VULNERABILITY_TRIAGE_GENERAL` accepts one CVE per request. A miner called by name refuses other inputs.
 - No existing deployment can serve the miners. The testing workstream recommends one separate free Cloudflare Worker. The miners workstream decides, and the owner approves.
 - A registered miner's address cannot be edited, so choose the final address first. Two unreachable epochs disqualify it.
@@ -30,11 +30,9 @@ Resume from here. Nothing has been submitted, registered, hosted or paid for. Of
 | Task | Who | Needs |
 |---|---|---|
 | Register for Part 2 on the website | Owner | Sign-in |
-| Claim test USDC and deposit about $3 of it into the account that owns the key | Owner | Sign-in. No real money |
 | Entrant name, contact email, Discord name and showcase consent | Owner | |
 | Wallet with Sepolia test ETH, to sign miner registrations | Owner | |
 | Approve hosting once the miners workstream proposes it | Owner | |
-| Five routed paid questions and five evaluator questions to two miners each, at most $0.55 of test USDC, from an approved total of $2 | Telegraph workstream | A balance |
 | Fix the 2 failed live miner cases and open a pull request | Miners workstream | |
 | Storm alerts, link verdicts, forecast checks and code patch checks | Miners workstream | Order in OPPORTUNITIES.md |
 | Finish and measure the adapters, check them with the official engine, build the private pool and open a pull request | Evaluator workstream | |

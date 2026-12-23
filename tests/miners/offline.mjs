@@ -1,5 +1,6 @@
 // Deterministic tests with fixed upstream replies. No network.
 import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
 import {test} from 'node:test'
 import {deflateRawSync} from 'node:zlib'
 import {agree,kernel,MinerError} from '../../miners/kernel.mjs'
@@ -7,6 +8,7 @@ import {service,miners,route,describe} from '../../miners/index.mjs'
 import {readQuery,findPlace} from '../../miners/science.mjs'
 import {countryCode,companyWords,nameScore} from '../../miners/text.mjs'
 import {unzip,readStatus} from '../../miners/infrastructure.mjs'
+import {keccak256,namehash} from '../../miners/keccak.mjs'
 const T=Date.parse('2026-12-23T12:00:00Z')
 const json=(v,status=200,headers={})=>new Response(typeof v==='string'?v:JSON.stringify(v),{status,headers})
 // A fake network. Each entry is [substring, reply or function]. Unlisted hosts fail like a dead host.
@@ -22,6 +24,7 @@ function network(table){
   let now=T
   return {calls,options:{request,clock:()=>now,sleep:async ms=>{now+=ms}},advance:ms=>{now+=ms}}
 }
+const rpc=answer=>init=>JSON.parse(init.body).map(({id,method,params})=>({id,result:answer(method,params)}))
 const post=(app,slug,input)=>app.handle(new Request('http://x/v1/'+slug,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input)}))
 const ecb=(usd,cad,date='2026-12-23')=>`<gesmes:Envelope><Cube time='${date}'><Cube currency='USD' rate='${usd}'/><Cube currency='CAD' rate='${cad}'/></Cube></gesmes:Envelope>`
 const boc=(usd,eur,d='2026-12-22')=>({observations:[{d,FXUSDCAD:{v:String(usd)},FXEURCAD:{v:String(eur)}}]})
@@ -115,7 +118,7 @@ test('vendor treats a silent VAT register as unavailable, not invalid',async()=>
 const work=(doi,title,year=2024)=>({DOI:doi,title:[title],issued:{'date-parts':[[year]]},type:'journal-article'}),pmc=(doi,title,pubType)=>({doi,title,pubYear:'2024',pubType})
 test('papers confirms a lone DOI in a second index and puts an exact title first',async()=>{
   const net=network([['filter=doi',{message:{items:[work('10.1000/x','Deep nets'),work('10.1000/y','Deep nets for trees')]}}],['europepmc',{hitCount:2,resultList:{result:[pmc('10.1000/y','Deep nets for trees'),pmc('10.1000/x','Deep nets')]}}]])
-  const r=await service(net.options).run('papers',{query:'Deep nets'});assert.equal(r.result.dois[0],'10.1000/x');assert.equal(r.verification.status,'corroborated')
+  const r=await service(net.options).run('papers',{query:'Deep nets'});assert.equal(r.result.dois[0],'10.1000/x');assert.ok(r.result.brief.length<=80);assert.equal(r.verification.status,'corroborated')
 })
 test('papers merges indexes, drops retractions and off-topic hits',async()=>{
   const net=network([['crossref',{message:{'total-results':9,items:[work('10.1000/a','Solar cell stability'),work('10.1000/b','Solar cell ageing'),work('10.1000/c','Medieval poetry'),work('10.1000/old','Solar cell',2001)]}}],
@@ -124,7 +127,11 @@ test('papers merges indexes, drops retractions and off-topic hits',async()=>{
   assert.deepEqual(r.result.dois,['10.1000/a']);assert.equal(r.result.retracted_removed,1);assert.equal(r.verification.status,'corroborated')
 })
 test('reads dates out of a question',()=>{
-  assert.deepEqual(readQuery('peer-reviewed papers on CRISPR published in the last two years',T),{terms:['crispr'],from:2024,reviewed:true})
+  const read=q=>{const {terms,from,reviewed,held}=readQuery(q,T);return {terms,from,reviewed,held}}
+  assert.deepEqual(read('peer-reviewed papers on CRISPR published in the last two years'),{terms:['crispr'],from:2024,reviewed:true,held:null})
+  assert.equal(readQuery('Effects of COVID 2019 on sleep',T).held,null)
+  const named=readQuery('Reversible multi-agent reasoning for multi-hop QA, EMNLP 2025. Give the title and DOI.',T)
+  assert.equal(named.title,'Reversible multi-agent reasoning for multi-hop QA');assert.equal(named.held,2025);assert.ok(!named.terms.some(t=>/emnlp|2025|give|title|doi/.test(t)))
   assert.equal(readQuery('graphene since 2019',T).from,2019)
 })
 test('weather uses the middle of stations and model, and says when they conflict',async()=>{
@@ -163,11 +170,52 @@ test('airport reads FAA programmes and ignores partial closures',()=>{
   const s=readStatus('<X><Update_Time>now</Update_Time><Ground_Delay><ARPT>JFK</ARPT><Reason>wind</Reason><Avg>1 hour and 5 minutes</Avg><Max>2 hours</Max></Ground_Delay><Airport_Closure_List><Airport><ARPT>LAS</ARPT><Reason>closed to NON-SKED traffic</Reason></Airport></Airport_Closure_List></X>')
   assert.equal(s.events[0].delay,65);assert.equal(s.events.length,2)
 })
+test('a firm "not found" beats a busy source',async()=>{
+  const gone=(table,...a)=>assert.rejects(service(network(table).options).run(...a),e=>e.status===404)
+  await gone([['nvd.nist.gov',json('',429)],['cveawg',json('',404)]],'cve',{cve_id:'CVE-1999-99999'})
+  await assert.rejects(service(network([['nvd.nist.gov',{vulnerabilities:[]}],['cveawg',json('',503)]]).options).run('cve',{cve_id:'CVE-1999-99999'}),e=>e.status===503)
+  const node=code=>rpc(method=>method==='eth_chainId'?'0x1':method==='eth_getBlockByNumber'?{number:'0x10'}:code)
+  await gone([['flashbots',node(null)],['publicnode',node('0x')]],'supply',{token:'0x'+'de'.repeat(20)})
+})
 test('supply needs both nodes to agree and checks the symbol',async()=>{
   const word=n=>'0x'+BigInt(n).toString(16).padStart(64,'0'),text='0x'+Buffer.from('UNI'.padEnd(32,'\0')).toString('hex')
-  const node=total=>init=>{const {method,params}=JSON.parse(init.body);return {result:method==='eth_chainId'?'0x1':method==='eth_getBlockByNumber'?{number:'0x10'}:params[0].data==='0x18160ddd'?word(total):params[0].data==='0x313ce567'?word(18):text}}
+  const node=total=>rpc((method,params)=>method==='eth_chainId'?'0x1':method==='eth_getBlockByNumber'?{number:'0x10'}:params[0].data==='0x18160ddd'?word(total):params[0].data==='0x313ce567'?word(18):text)
   const go=(a,b)=>service(network([['publicnode',node(a)],['drpc',node(b)]]).options).run('supply',{token:'UNI'}),one=10n**27n
   const r=await go(one,one);assert.equal(r.result.total_supply,1e9);assert.equal(r.verification.status,'corroborated');assert.equal((await go(one,one+1n)).verification.status,'conflict')
+})
+test('keccak and name hashes match the published vectors',()=>{
+  const hex=t=>keccak256(Buffer.from(t)).toString('hex')
+  assert.equal(hex(''),'c5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470');assert.equal(hex('abc'),'4e03657aea45a94fc7d47ba826c8d667c0d1e6e33a64a036ec44f58fa12d6c45')
+  assert.equal(hex('transfer(address,uint256)').slice(0,8),'a9059cbb')
+  assert.equal(namehash('eth'),'0x93cdeb708b7545dc668eb9280176169d1c33cfd8ed6f04690a0bcc88a93fc4ae');assert.equal(namehash('foo.eth'),'0xde9b09fd7c5f901e23a3f19fecc54828e9c848539801e86591bd9801b019f84f')
+})
+test('wallet balance needs both nodes, resolves names and never answers about a disputed address',async()=>{
+  const word=n=>'0x'+BigInt(n).toString(16).padStart(64,'0'),who='0x'+'ab'.repeat(20)
+  const node=({balance=1500000000000000000n,owner=who,resolver='0x'+'cd'.repeat(20)}={})=>rpc((method,params)=>{
+    const data=params[0]?.data
+    return method==='eth_chainId'?'0x1':method==='eth_getBlockByNumber'?{number:'0x10',timestamp:'0x6769a000'}:method==='eth_getBalance'?'0x'+balance.toString(16):data.startsWith('0x0178b8bf')?word(resolver):word(owner)
+  })
+  const go=(a,b,input)=>service(network([['publicnode',node(a)],...(b?[['drpc',node(b)]]:[])]).options).run('wallet',{address:'foo.eth',chain:'Ethereum',...input})
+  const r=await go({},{});assert.equal(r.result.balance,1.5);assert.equal(r.result.address,who);assert.equal(r.result.token_symbol,'ETH');assert.equal(r.verification.status,'corroborated')
+  assert.equal((await go({},{balance:1n})).verification.status,'conflict');assert.equal((await go({},null)).verification.status,'single_source')
+  await assert.rejects(go({},{owner:'0x'+'11'.repeat(20)}),/differently/);await assert.rejects(go({resolver:'0x0'},{resolver:'0x0'}),e=>e.status===404)
+  for(const input of [{address:'0x123'},{address:'vitalik'},{chain:'solana'},{chain:'constructor'}])await assert.rejects(go({},{},input),e=>e.status===400,JSON.stringify(input))
+  assert.deepEqual(route('How much USDC does vitalik.eth hold on base?').input,{address:'vitalik.eth',chain:'base',token:'USDC'})
+  assert.equal(route('How many holders does USDC have on ethereum?').routed,false)
+})
+test('past forecasts are judged on observations, and missing rain data gives no verdict',async()=>{
+  // Noon on 23 December. Lisbon is at UTC-1 in solar time, so its 20 December ran from 01:00Z.
+  const from=Date.parse('2026-12-20T01:00:00Z')/1000,metar=(gap=1)=>(_,url)=>url.includes('bbox')?[{icaoId:'LPPT',name:'Lisbon',lat:38.77,lon:-9.13,temp:14,obsTime:T/1000-600}]
+    :Array.from({length:24/gap},(_,i)=>({icaoId:'LPPT',temp:i*gap===14?17:9,obsTime:from+i*gap*3600+60,wxString:i===3?'-RA':null}))
+  const power=(rain,max=16.5)=>({properties:{parameter:{T2M_MAX:{20261220:max},T2M_MIN:{20261220:9.5},PRECTOTCORR:{20261220:rain}}}})
+  const go=(m,p,q={})=>service(network([['aviationweather',m],...(p?[['nasa.gov',p]]:[])]).options).run('observed',{location:'Lisbon',date:'2026-12-20',...q})
+  const r=await go(metar(),power(11),{forecast_precipitation_mm:12,forecast_temp_max_c:18})
+  assert.equal(r.result.temp_max_c,17);assert.equal(r.result.precipitation_mm,11);assert.equal(r.result.forecast_held,true);assert.equal(r.verification.status,'corroborated')
+  assert.equal((await go(metar(),power(0),{forecast_precipitation_mm:12})).result.forecast_held,false)
+  const late=await go(metar(),power(-999,-999),{forecast_precipitation_mm:12});assert.equal(late.result.precipitation_mm,null);assert.equal(late.result.forecast_held,null);assert.equal(late.result.condition,'precipitation reported');assert.equal(late.verification.status,'single_source')
+  assert.equal((await go(metar(2),power(3))).result.basis,'NASA analysis');assert.equal((await go(metar(),power(3,28))).verification.status,'conflict')
+  for(const date of ['2026-12-23','2026-02-30','1970-01-01'])await assert.rejects(go(metar(),power(1),{date}),e=>e.status===400,date)
+  assert.deepEqual(route('The forecast for 2026-12-15 called for 12 mm of rain in Lisbon: did it verify?').input,{location:'Lisbon',date:'2026-12-15',forecast_precipitation_mm:12})
 })
 test('storm risk follows the published thresholds and official alerts',async()=>{
   const met=(wind,mm)=>({properties:{meta:{units:{air_temperature:'celsius'}},timeseries:Array.from({length:30},(_,h)=>({time:new Date(T+h*3600000).toISOString(),data:{instant:{details:{air_temperature:5,wind_speed:wind}},next_1_hours:{summary:{symbol_code:'rain'},details:{precipitation_amount:mm}}}}))}})
@@ -198,7 +246,7 @@ test('every example passes its own checks, and the catalogue is complete',()=>{
     const d=describe(m);assert.ok(d.sources.every(s=>s.terms.startsWith('https://')&&s.name));assert.ok(m.limitations.length&&m.missions.length)
     for(const i of d.intents){assert.ok(!seen.has(i.intent));seen.add(i.intent);assert.ok(i.params.filter(p=>p.required).every(p=>p.name in i.example));assert.ok(Object.keys(i.example).every(k=>i.params.some(p=>p.name===k)))}
   }
-  assert.equal(seen.size,18)
+  assert.equal(seen.size,20)
 })
 test('bad inputs are refused as the caller\'s mistake, never a server error',async()=>{
   const net=network([]),app=service(net.options)
@@ -222,14 +270,16 @@ test('routes plain questions and abstains when unsure',()=>{
   for(const q of ['Tell me a joke','Who will win the election?','What is the meaning of life?'])assert.equal(route(q).routed,false,q)
 })
 test('miner files use only keys the Telegraph schema allows',async()=>{
-  const {manifest,bundles,yaml}=await import('../../miners/manifest.mjs'),all=[]
+  const {manifest,bundles,held,yaml}=await import('../../miners/manifest.mjs'),all=[]
   for(const slug of Object.keys(bundles)){
-    const m=manifest(slug,'https://miners.example.com');all.push(...m.semantics.supported_intents);assert.equal(m.semantics.supported_intents.length,9)
+    const m=manifest(slug,'https://miners.example.com');all.push(...m.semantics.supported_intents);assert.ok(m.semantics.supported_intents.length<=9)
     for(const e of m.endpoints){assert.deepEqual(Object.keys(e),['path','external_path','method','description','intents','params']);for(const p of Object.values(e.params.query).flat())assert.ok(['string','integer','number','boolean'].includes(p.type)&&p.description)}
     for(const [intent,x] of Object.entries(m.intent_mapping)){const e=m.endpoints.find(e=>e.path===x.endpoint);assert.ok(e.intents.includes(intent));const names=Object.values(e.params.query).flat().map(p=>p.name);assert.ok(Object.keys(x.input).every(k=>names.includes(k)))}
     assert.ok(yaml(m).startsWith('version: "1"\nkind: "miner"\nslug: '))
   }
-  assert.equal(new Set(all).size,18);assert.throws(()=>manifest('intelmesh-records','http://x'))
+  // The files the owner signs must be exactly what the code generates, because their bytes are hashed on-chain.
+  for(const slug of Object.keys(bundles))assert.equal(readFileSync(new URL('../../docs/registration/'+slug+'.yaml',import.meta.url),'utf8'),yaml(manifest(slug,'https://intelmesh.pawansatoshi.workers.dev'))+'\n',slug)
+  assert.equal(new Set(all).size,17);assert.deepEqual([...Object.values(bundles).flatMap(b=>b[2]),...Object.keys(held)].sort(),miners.map(m=>m.slug).sort());assert.throws(()=>manifest('intelmesh-records','http://x'))
 })
 test('an intent name works as an endpoint',async()=>{
   const app=service(network([['ecb.europa',json(ecb(1.1,1.5))]]).options),r=await app.handle(new Request('http://x/v1/FX_NOW_CAD')),b=await r.json()

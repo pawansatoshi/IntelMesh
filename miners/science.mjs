@@ -9,13 +9,19 @@ const numbers={one:1,two:2,three:3,four:4,five:5,ten:10}
 // Turn a request in plain words into search terms and a date range.
 export function readQuery(text,now){
   const year=new Date(now).getUTCFullYear()
-  let from=null,rest=text
+  // Drop instructions about the reply, such as "Give the title and DOI." They are not part of the subject.
+  const subject=text.replace(/(^|[.?!]\s+)(?:please\s+)?(?:give|return|list|provide|include|state|show)\s+(?:me\s+)?(?:the|its|their|only|all)\b[^.?!]*\b(?:dois?|titles?|authors?|links?|citations?)\b[^.?!]*[.?!]?/gi,'$1').trim()||text
+  let from=null,rest=subject,held=null
+  // "EMNLP 2025" names where a paper appeared. Titles rarely contain it, so it narrows the date instead.
+  const venue=subject.match(/[,(]?\s*\b(?:(?:at|in|proceedings of)\s+)?(?!COVID|SARS|MERS|HIV|WHO|US|UK|EU)([A-Z][A-Za-z]*[A-Z]{2,}[A-Za-z]*)[ '-]*((?:19|20)\d\d)\b\)?/)
+  if(venue){held=+venue[2];rest=rest.replace(venue[0],' ')}
+  const title=rest.replace(/[\s.,;:?!]+$/,'').trim()
   const span=text.match(/\b(?:in|within|over|from)?\s*(?:the\s+)?(?:last|past)\s+(\d{1,2}|one|two|three|four|five|ten)?\s*years?\b/i)
   const since=text.match(/\b(?:since|after|from)\s+((?:19|20)\d\d)\b/i)
   if(span){from=year-(numbers[span[1]?.toLowerCase()]??+(span[1]??1));rest=rest.replace(span[0],' ')}
   else if(since){from=+since[1]+(/after/i.test(since[0])?1:0);rest=rest.replace(since[0],' ')}
-  const terms=words(rest).filter(w=>!stop.has(w))
-  return {terms,from,reviewed:/peer[- ]?reviewed|journal/i.test(text)}
+  const terms=[...new Set(words(rest).filter(w=>!stop.has(w)))]
+  return {terms,from,reviewed:/peer[- ]?reviewed|journal/i.test(text),title,held}
 }
 const doi=v=>typeof v==='string'?v.replace(/^https?:\/\/(dx\.)?doi\.org\//i,'').trim().toLowerCase():''
 const plain=v=>String(v??'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/<\/?(?:sub|sup|i|b|em|strong|scp|mml:[\w-]+|jats:[\w-]+|span|p)\b[^>]*>/gi,'').replace(/\s+/g,' ').trim().replace(/\.$/,'')
@@ -40,7 +46,7 @@ const indexes={
   // Preprints only, so it is skipped when the question asks for peer-reviewed work.
   [AX]:async(s,q)=>{
     if(q.reviewed)return null
-    const phrase=q.raw.replace(/[^\p{L}\p{N} -]+/gu,' ').trim()
+    const phrase=q.title.replace(/[^\p{L}\p{N} -]+/gu,' ').trim()
     const terms='(ti:"'+phrase+'" OR ('+q.terms.map(t=>'all:'+t).join(' AND ')+'))'+(q.from?' AND submittedDate:['+q.from+'01010000 TO 300012312359]':'')
     const xml=await s.get(AX,'https://export.arxiv.org/api/query?'+new URLSearchParams({search_query:terms,max_results:'100',sortBy:'relevance'}),{ttl:24*hour,stale:72*hour,timeout:8000,limit:3000000,gap:3000,parse:t=>t,accept:'application/atom+xml',license:'CC0 1.0 metadata'})
     const pick=(x,tag)=>x.match(new RegExp('<'+tag+'(?:\\s[^>]*)?>([\\s\\S]*?)</'+tag+'>'))?.[1]
@@ -58,10 +64,11 @@ export const papers={
   intents:{ACADEMIC_SEARCH_GENERAL:{params:{query:{type:'string',required:true,minLength:3,maxLength:300,description:'What to search for. Phrases such as "since 2023" or "last two years" limit the dates.'}},
     answer:['answer','paper_titles','dois','total_matches','brief'],example:{query:'peer-reviewed papers on perovskite solar cell stability since 2023'}}},
   async run(s,q){
-    const want={...readQuery(q.query,s.now()),raw:q.query}
+    const want=readQuery(q.query,s.now())
     if(!want.terms.length)throw invalid('Add a subject to search for')
     if(want.terms.length>16)want.terms=want.terms.slice(0,16)
-    const {answers,failures}=await s.consult(Object.entries(indexes).map(([source,read])=>({source,read:()=>read(s,want)})),{patience:4000,quorum:2})
+    const {answers,failures}=await s.consult(Object.entries(indexes).map(([source,read])=>({source,read:()=>read(s,want)})),// Only Crossref holds the DOI of most published versions. When a venue is named, a preprint is not the answer, so wait for it.
+      {patience:want.held?9000:4000,quorum:2})
     if(!answers.length)throw failures[0].error
     const merged=new Map()
     for(const {source,value} of answers)value.items.forEach((item,i)=>{
@@ -70,13 +77,13 @@ export const papers={
       m.indexes.push(source);m.titles.push(item.title);m.rank+=1/(20+i);m.retracted||=item.retracted;m.venue??=item.venue;m.year??=item.year;m.cited=Math.max(m.cited??0,item.cited??0)
       merged.set(item.doi,m)
     })
-    const asked=words(q.query).join(' ')
+    const asked=words(want.title).join(' ')
     for(const m of merged.values()){
       m.words=words(m.title);m.key=m.words.join(' ')
       const title=new Set(m.words),hits=want.terms.filter(t=>title.has(t)||[...title].some(w=>w.length>4&&t.length>4&&w.slice(0,5)===t.slice(0,5))).length
       m.match=hits/want.terms.length
       m.titles_agree=m.titles.every(t=>t===m.title||nameScore(words(t),m.words)>=0.9)
-      m.rank+=0.12*m.match+(m.key===asked?1:0)
+      m.rank+=0.12*m.match+(m.key===asked?1:0)+(want.held&&m.match>0.8&&Math.abs(m.year-want.held)<=1?0.1:0)
     }
     const found=[...merged.values()]
     let removed=found.filter(m=>m.retracted).length
@@ -102,7 +109,8 @@ export const papers={
     const counted=[OA,PMC,AX,CR].map(n=>answers.find(a=>a.source===n)).find(Boolean),total=counted.value.total,shared=top.filter(m=>m.indexes.length>1).length
     return {result:{answer:top.map((m,i)=>(i+1)+'. '+m.title+(m.year?' ('+m.year+')':'')+'. https://doi.org/'+m.doi).join('\n')||'No matching papers found.',
       paper_titles:top.map(m=>m.title),dois:top.map(m=>m.doi),total_matches:total,
-      brief:top.length+' papers from '+answers.map(a=>a.source).join(', ')+(want.from?', published since '+want.from:'')+'. '+shared+' appear in more than one index.'+(removed?' '+removed+' retracted removed.':''),
+      brief:top.length?top.length+' papers found, '+shared+' confirmed in more than one index.':'No matching papers found.',
+      coverage:'Searched '+answers.map(a=>a.source).join(', ')+(want.from?', published since '+want.from:'')+'.'+(removed?' '+removed+' retracted removed.':''),
       papers:top.map(m=>({doi:m.doi,title:m.title,year:m.year,venue:m.venue,cited_by:m.cited,indexes:m.indexes,title_match:+m.match.toFixed(2)})),total_matches_source:counted.source,search_terms:want.terms,from_year:want.from,retracted_removed:removed},
       verification:{status:shared&&shared>=top.length/2?(top.every(m=>m.titles_agree)?'corroborated':'conflict'):'single_source',method:'same DOI and title found in separate indexes',
         checks:[{check:'papers in more than one index',value:shared,of:top.length,agrees:shared>=top.length/2},{check:'titles agree between indexes',agrees:top.every(m=>m.titles_agree)},
@@ -140,17 +148,17 @@ async function met(s,p){
   expect(d.properties?.meta?.units?.air_temperature==='celsius')
   return {updated:d.properties.meta.updated_at,series:expect(d.properties.timeseries?.length&&d.properties.timeseries).map(x=>({at:Date.parse(x.time),...x.data}))}
 }
-async function stations(s,p){
+export async function nearbyStations(s,p,count=2,o={}){
   const dx=0.9/Math.max(0.2,Math.cos(p.lat*Math.PI/180))
   const box=[p.lat-0.7,p.lon-dx,p.lat+0.7,p.lon+dx].map(v=>v.toFixed(2)).join(',')
-  const d=await s.get(AWC,'https://aviationweather.gov/api/data/metar?format=json&bbox='+box,{ttl:5*minute,limit:3000000,absent:[204,404],accept:'*/*',parse:t=>t.trim()?JSON.parse(t):[],license:'US public domain'})
+  const d=await s.get(AWC,'https://aviationweather.gov/api/data/metar?format=json&bbox='+box,{ttl:5*minute,limit:3000000,absent:[204,404],accept:'*/*',parse:t=>t.trim()?JSON.parse(t):[],license:'US public domain',...o})
   const latest=new Map()
   for(const m of d??[]){
     const at=m.obsTime*1000
     if(!Number.isFinite(m.temp)||m.temp<-90||m.temp>60||s.now()-at>90*minute||at-s.now()>10*minute)continue
     if(!(latest.get(m.icaoId)?.at>at))latest.set(m.icaoId,{station:m.icaoId,name:m.name,value:m.temp,at,distance_km:+km(p,m).toFixed(1)})
   }
-  return [...latest.values()].filter(x=>x.distance_km<=60).sort((a,b)=>a.distance_km-b.distance_km).slice(0,2)
+  return [...latest.values()].filter(x=>x.distance_km<=60).sort((a,b)=>a.distance_km-b.distance_km).slice(0,count)
 }
 async function grid(s,p,o){
   return (await s.get(NWS,'https://api.weather.gov/points/'+p.lat.toFixed(4).replace(/\.?0+$/,'')+','+p.lon.toFixed(4).replace(/\.?0+$/,''),{...o,ttl:24*hour,absent:[404]}))?.properties??null
@@ -164,6 +172,7 @@ const severity={Extreme:0.95,Severe:0.75,Moderate:0.5,Minor:0.25}
 const stormy=/hurricane|tropical|typhoon|tornado|storm|wind|gale|squall|blizzard|snow|ice |winter|flood|surge|hail/i
 async function storm(s,p,hours){
   const start=Math.floor(s.now()/hour)*hour,end=start+hours*hour,o={ttl:5*minute,stale:30*minute,limit:5000000,accept:'application/geo+json',license:'US public domain'}
+  // Official US warnings matter more than a fast reply, so they get longer to arrive.
   const {answers,failures}=await s.consult([{source:MET,read:async()=>{
     const {series}=await met(s,p),rows=series.filter(x=>x.at>=start&&x.at<end)
     expect(rows.length&&series.at(-1).at>=end-6*hour,'Forecast does not reach that far')
@@ -183,7 +192,7 @@ async function storm(s,p,hours){
     const [alerts,raw]=await Promise.all([s.get(NWS,'https://api.weather.gov/alerts/active?point='+p.lat.toFixed(4)+','+p.lon.toFixed(4),{...o,ttl:minute,stale:0}),s.get(NWS,info.forecastGridData,o).catch(()=>null)])
     const g=raw?.properties?.windGust,gusts=g?.uom==='wmoUnit:km_h-1'?g.values.filter(v=>{const [from,span]=v.validTime.split('/'),t=Date.parse(from),h=+(span.match(/T(\d+)H/)?.[1]??0)+24*+(span.match(/P(\d+)D/)?.[1]??0);return t<end&&t+h*hour>start}).map(v=>v.value).filter(Number.isFinite):[]
     return {gust:gusts.length?Math.max(...gusts):null,alerts:alerts.features.map(f=>f.properties).filter(a=>a.status==='Actual'&&(!a.onset||Date.parse(a.onset)<end)).map(a=>({event:a.event,severity:a.severity,headline:a.headline,starts:a.onset,ends:a.ends??a.expires,storm_related:stormy.test(a.event)}))}
-  }}]:[])])
+  }}]:[])],{patience:usa(p)?12000:4000})
   const model=answers.find(a=>a.source===MET)?.value,us=answers.find(a=>a.source===NWS)?.value
   // Without the official feed, a US answer could miss a warning, so it must not look complete.
   const officialMissing=p.country==='US'&&!us
@@ -228,7 +237,7 @@ export const weather={
     if(intent==='STORM_ALERT_GENERAL')return storm(s,findPlace(q.location),q.window_hours)
     const p=findPlace(q.location),now=s.now(),round=v=>+v.toFixed(1)
     if(intent==='WEATHER_CHECK_TEMPERATURE'){
-      const {answers,failures}=await s.consult([{source:AWC,read:async()=>{const r=await stations(s,p);return r.length?r:null}},
+      const {answers,failures}=await s.consult([{source:AWC,read:async()=>{const r=await nearbyStations(s,p);return r.length?r:null}},
         {source:MET,read:async()=>{
           const {series}=await met(s,p),i=series.findLastIndex(x=>x.at<=now),a=series[Math.max(i,0)],b=series[Math.max(i,0)+1]
           expect(Math.abs(a.at-now)<2*hour,'Model data is out of date')
