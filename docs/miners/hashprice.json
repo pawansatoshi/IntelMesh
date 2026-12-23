@@ -30,18 +30,18 @@
   }
  ],
  "evidence": {
-  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51460952332",
-  "commit": "d62f2db53fef9537c7f5b8166bfafef9fb1ec56b",
-  "at": "2026-12-23T23:13:03.015Z",
+  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51462386987",
+  "commit": "c0291de9e0b422511f9dbee5ccae46279a6b03df",
+  "at": "2026-12-23T23:21:49.812Z",
   "cases": 4,
   "passed": 4,
   "valid_requests": 3,
   "answered": 3,
   "latency_ms": {
    "samples": 3,
-   "p50": 1065,
-   "p95": 1631,
-   "max": 1631,
+   "p50": 630,
+   "p95": 2026,
+   "max": 2026,
    "note": "Small sample from one GitHub runner. Includes cached answers. Not an uptime measurement."
   },
   "sources": {}
@@ -52,7 +52,7 @@
     "block_height": 840000
    },
    "intent": "MINING_HASHPRICE_VERIFY_GENERAL",
-   "ms": 1065,
+   "ms": 630,
    "result": {
     "hashprice_sats_per_ph_day": 153439.378,
     "block_height": 840000,
@@ -70,7 +70,7 @@
      "source": "mempool.space",
      "url": "https://mempool.space/api/v1/blocks/840000",
      "ok": true,
-     "sha256": "05c4059c24144dec714be0c33600e72b665977f0a91cd5e342f7486871b70878"
+     "sha256": "1ee6bbb5d0cf7ddb424e101ad859be75ebab54a2d80b3d85e7d9d33891e9355e"
     }
    ]
   },
@@ -79,7 +79,7 @@
     "block_height": 900000
    },
    "intent": "MINING_HASHPRICE_VERIFY_GENERAL",
-   "ms": 938,
+   "ms": 112,
    "result": {
     "hashprice_sats_per_ph_day": 49851.677,
     "block_height": 900000,
@@ -88,26 +88,26 @@
    "verification": "corroborated",
    "sources": [
     {
+     "source": "mempool.space",
+     "url": "https://mempool.space/api/v1/blocks/900000",
+     "ok": true,
+     "sha256": "3698ba4fabf7af682f87fbbedf99f50a61f04ed1cd62a4b4a941c41c86a9c201"
+    },
+    {
      "source": "Blockstream Explorer",
      "url": "https://blockstream.info/api/blocks/900000",
      "ok": true,
      "sha256": "1c3a47d39f982078e4792ebbff96c8b210ecd9cc3f185582cab8fa33c4ccb07f"
-    },
-    {
-     "source": "mempool.space",
-     "url": "https://mempool.space/api/v1/blocks/900000",
-     "ok": true,
-     "sha256": "e97f6f8c53bb63770405372e148f4192892b451d54d1342bf3bca9d7d78de845"
     }
    ]
   },
   {
    "input": {},
    "intent": "MINING_HASHPRICE_VERIFY_GENERAL",
-   "ms": 1631,
+   "ms": 2026,
    "result": {
-    "hashprice_sats_per_ph_day": 47106.597,
-    "block_height": 981357,
+    "hashprice_sats_per_ph_day": 47077.599,
+    "block_height": 981358,
     "hashrate_eh_s": 964.05
    },
    "verification": "corroborated",
@@ -116,19 +116,19 @@
      "source": "mempool.space",
      "url": "https://mempool.space/api/blocks/tip/height",
      "ok": true,
-     "sha256": "5a9efe28372a6e2dd61a739275763f0ec69bf12378e9460c9ef6d4b9d329b942"
+     "sha256": "6bd36e437ee3512a0f0422d9c51ade0be2ae6b5f594a3e58721b05b9c23a0e68"
     },
     {
      "source": "Blockstream Explorer",
-     "url": "https://blockstream.info/api/blocks/981357",
+     "url": "https://blockstream.info/api/blocks/981358",
      "ok": true,
-     "sha256": "785cb01c0f84e95083e841ec4ac73620be9734d6a794e977f25cf52b522aa97f"
+     "sha256": "a2fd641e33a6e47a2b78da4be2fe0dc89ae2aaaa3fd7a84e1ba098aec8e8f2a6"
     },
     {
      "source": "mempool.space",
-     "url": "https://mempool.space/api/v1/blocks/981357",
+     "url": "https://mempool.space/api/v1/blocks/981358",
      "ok": true,
-     "sha256": "0e87a3e4f45f6cce900839846067e2124e4b50dc8c282632d20a7f109e3a778c"
+     "sha256": "6b02103314c0d08e2dad533d0180f128e32dca34f7feb51c6c2f80f2fd6d00fc"
     }
    ]
   }

@@ -33,18 +33,18 @@
   }
  ],
  "evidence": {
-  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51460952332",
-  "commit": "d62f2db53fef9537c7f5b8166bfafef9fb1ec56b",
-  "at": "2026-12-23T23:13:03.015Z",
+  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51462386987",
+  "commit": "c0291de9e0b422511f9dbee5ccae46279a6b03df",
+  "at": "2026-12-23T23:21:49.812Z",
   "cases": 5,
   "passed": 5,
   "valid_requests": 3,
   "answered": 3,
   "latency_ms": {
    "samples": 3,
-   "p50": 261,
-   "p95": 427,
-   "max": 427,
+   "p50": 203,
+   "p95": 299,
+   "max": 299,
    "note": "Small sample from one GitHub runner. Includes cached answers. Not an uptime measurement."
   },
   "sources": {}
@@ -55,7 +55,7 @@
     "cve_id": "CVE-2021-44228"
    },
    "intent": "CVE_LOOKUP_CVSS",
-   "ms": 427,
+   "ms": 299,
    "result": {
     "cve_id": "CVE-2021-44228",
     "cvss_score": 10,
@@ -78,16 +78,16 @@
    "verification": "corroborated",
    "sources": [
     {
-     "source": "NIST National Vulnerability Database",
-     "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2021-44228",
-     "ok": true,
-     "sha256": "67b8688a27b19a531b79e5f6cfb7afbf9cea92e9dfc4a5b24676bf691d8fb806"
-    },
-    {
      "source": "CVE Program",
      "url": "https://cveawg.mitre.org/api/cve/CVE-2021-44228",
      "ok": true,
      "sha256": "cae2ad45ea2739a59680c360555a538019b8f46199c797aed96fba49c073aa89"
+    },
+    {
+     "source": "NIST National Vulnerability Database",
+     "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2021-44228",
+     "ok": true,
+     "sha256": "4a90e93b6947986783fb9fff9568d3b44a17d9d021180d37915c55fb983dadca"
     }
    ]
   },
@@ -96,7 +96,7 @@
     "cve_id": "cve-2014-0160"
    },
    "intent": "CVE_LOOKUP_CVSS",
-   "ms": 261,
+   "ms": 175,
    "result": {
     "cve_id": "CVE-2014-0160",
     "cvss_score": 7.5,
@@ -119,16 +119,16 @@
    "verification": "corroborated",
    "sources": [
     {
-     "source": "NIST National Vulnerability Database",
-     "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2014-0160",
-     "ok": true,
-     "sha256": "e67a4dd98e56035caa96d297f98a4cbe5d106d97ccd9d225451f2fbaadb9ed72"
-    },
-    {
      "source": "CVE Program",
      "url": "https://cveawg.mitre.org/api/cve/CVE-2014-0160",
      "ok": true,
      "sha256": "b0b80e14890433984e302ac8c3e6fe5d1669bcd52dfd8bd52de6945a2d06dff9"
+    },
+    {
+     "source": "NIST National Vulnerability Database",
+     "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2014-0160",
+     "ok": true,
+     "sha256": "6f2dd4e49d17053bd383b0a3353307cdfe210d17fb349246b47c0f7f216e3550"
     }
    ]
   },
@@ -137,7 +137,7 @@
     "cve_id": "CVE-2024-3094"
    },
    "intent": "CVE_LOOKUP_CVSS",
-   "ms": 104,
+   "ms": 203,
    "result": {
     "cve_id": "CVE-2024-3094",
     "cvss_score": 10,
@@ -160,16 +160,16 @@
    "verification": "corroborated",
    "sources": [
     {
+     "source": "NIST National Vulnerability Database",
+     "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2024-3094",
+     "ok": true,
+     "sha256": "29d14d8420ebda176e60c85168ff951cc6aa0f6b6e12724ec1db2562540b3425"
+    },
+    {
      "source": "CVE Program",
      "url": "https://cveawg.mitre.org/api/cve/CVE-2024-3094",
      "ok": true,
      "sha256": "5d6863d3441b05d79590259fd4fd2a4ab229eb58b9be806a3dd40ea90ec29e31"
-    },
-    {
-     "source": "NIST National Vulnerability Database",
-     "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2024-3094",
-     "ok": true,
-     "sha256": "55713da9451bd6ee6e28620ab67744f99e73c657512b8ccca88f6acdff68c7cf"
     }
    ]
   }

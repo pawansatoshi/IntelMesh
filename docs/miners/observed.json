@@ -1,0 +1,223 @@
+{
+ "miner": "observed",
+ "name": "Forecast check",
+ "version": "1.0.0",
+ "status": "tested at https://intelmesh.pawansatoshi.workers.dev, not registered",
+ "missions": [
+  "resources-agriculture",
+  "commodities"
+ ],
+ "pairs": [
+  {
+   "intent": "WEATHER_FORECAST_VERIFY_GENERAL",
+   "endpoint": "/v1/WEATHER_FORECAST_VERIFY_GENERAL",
+   "method": "GET or POST",
+   "params": [
+    {
+     "name": "location",
+     "required": true,
+     "type": "string",
+     "minLength": 2,
+     "maxLength": 120,
+     "description": "City, \"City, Country\", or latitude,longitude"
+    },
+    {
+     "name": "date",
+     "required": true,
+     "type": "string",
+     "description": "The past day to check, as YYYY-MM-DD"
+    },
+    {
+     "name": "forecast_temp_max_c",
+     "required": false,
+     "type": "number",
+     "min": -90,
+     "max": 60,
+     "description": "Optional. The high that was forecast, in °C. Send it to get a verdict."
+    },
+    {
+     "name": "forecast_temp_min_c",
+     "required": false,
+     "type": "number",
+     "min": -90,
+     "max": 60,
+     "description": "Optional. The low that was forecast, in °C. Send it to get a verdict."
+    },
+    {
+     "name": "forecast_precipitation_mm",
+     "required": false,
+     "type": "number",
+     "min": 0,
+     "max": 2000,
+     "description": "Optional. The rainfall that was forecast, in mm. Send it to get a verdict."
+    }
+   ],
+   "answer_fields": [
+    "location",
+    "date",
+    "temp_max_c",
+    "temp_min_c",
+    "precipitation_mm",
+    "condition"
+   ],
+   "live_cases": 3
+  }
+ ],
+ "evidence": {
+  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51462386987",
+  "commit": "c0291de9e0b422511f9dbee5ccae46279a6b03df",
+  "at": "2026-12-23T23:21:49.812Z",
+  "cases": 4,
+  "passed": 4,
+  "valid_requests": 3,
+  "answered": 3,
+  "latency_ms": {
+   "samples": 3,
+   "p50": 884,
+   "p95": 2281,
+   "max": 2281,
+   "note": "Small sample from one GitHub runner. Includes cached answers. Not an uptime measurement."
+  },
+  "sources": {}
+ },
+ "results": [
+  {
+   "input": {
+    "location": "Lisbon",
+    "date": "2026-12-17",
+    "forecast_temp_max_c": 45
+   },
+   "intent": "WEATHER_FORECAST_VERIFY_GENERAL",
+   "ms": 884,
+   "result": {
+    "location": "Lisbon, PT",
+    "date": "2026-12-17",
+    "temp_max_c": 14.5,
+    "temp_min_c": 8,
+    "precipitation_mm": 1.5,
+    "condition": "some precipitation"
+   },
+   "verification": "conflict",
+   "sources": [
+    {
+     "source": "NOAA Aviation Weather Center",
+     "url": "https://aviationweather.gov/api/data/metar?format=json&bbox=38.02,-10.29,39.42,-7.98",
+     "ok": true,
+     "sha256": "ea7be43080e41a6ee0fffbe37012680f001179500c18855643bbd1285c1de4d6"
+    },
+    {
+     "source": "NOAA Aviation Weather Center",
+     "url": "https://aviationweather.gov/api/data/metar?format=json&ids=LPPT,LPMT&hours=24&date=20261218_0100",
+     "ok": true,
+     "sha256": "c3f43b9160f584f47c5b0f84a6b13f259e93fc609d0d547b09fdcbb60e6ca419"
+    },
+    {
+     "source": "NASA POWER",
+     "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M_MAX%2CT2M_MIN%2CPRECTOTCORR&community=AG&longitude=-9.133&latitude=38.717&start=20261217&end=20261217&format=JSON&time-standard=LST",
+     "ok": true,
+     "sha256": "2168bea812ba321f28a19b29c71e4b49bae8e934d0053fad4a62167075a443cb"
+    }
+   ]
+  },
+  {
+   "input": {
+    "location": "Chicago",
+    "date": "2026-12-21"
+   },
+   "intent": "WEATHER_FORECAST_VERIFY_GENERAL",
+   "ms": 2281,
+   "result": {
+    "location": "Chicago, IL, US",
+    "date": "2026-12-21",
+    "temp_max_c": 7.2,
+    "temp_min_c": -0.6,
+    "precipitation_mm": null,
+    "condition": "no precipitation reported"
+   },
+   "verification": "corroborated",
+   "sources": [
+    {
+     "source": "NASA POWER",
+     "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M_MAX%2CT2M_MIN%2CPRECTOTCORR&community=AG&longitude=-87.650&latitude=41.850&start=20261221&end=20261221&format=JSON&time-standard=LST",
+     "ok": true,
+     "sha256": "1191250a04c70f7648eb0cafd8d78ad31b22aa6388561ffc713b652cab847f9e"
+    },
+    {
+     "source": "NOAA Aviation Weather Center",
+     "url": "https://aviationweather.gov/api/data/metar?format=json&bbox=41.15,-88.86,42.55,-86.44",
+     "ok": true,
+     "sha256": "4cd696cbd565785d9316ec5fa6979c0912c3d718575ac9c064e925799e7266dc"
+    },
+    {
+     "source": "NOAA Aviation Weather Center",
+     "url": "https://aviationweather.gov/api/data/metar?format=json&ids=KMDW,KORD,KGYY&hours=24&date=20261222_0600",
+     "ok": true,
+     "sha256": "af17f167d8078862ef58f47cf7d345b4bca94530d4ddbb83bcea3099ddd2179d"
+    }
+   ]
+  },
+  {
+   "input": {
+    "location": "Mumbai",
+    "date": "2005-07-26",
+    "forecast_precipitation_mm": 0
+   },
+   "intent": "WEATHER_FORECAST_VERIFY_GENERAL",
+   "ms": 743,
+   "result": {
+    "location": "Mumbai, IN",
+    "date": "2005-07-26",
+    "temp_max_c": 28,
+    "temp_min_c": 25.8,
+    "precipitation_mm": 210.6,
+    "condition": "wet"
+   },
+   "verification": "single_source",
+   "sources": [
+    {
+     "source": "NASA POWER",
+     "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M_MAX%2CT2M_MIN%2CPRECTOTCORR&community=AG&longitude=72.883&latitude=19.073&start=20050726&end=20050726&format=JSON&time-standard=LST",
+     "ok": true,
+     "sha256": "28e15892183d320721423744665563e43a08bf447f89793d3110a76a15dbbbdf"
+    }
+   ]
+  }
+ ],
+ "refusals": [
+  {
+   "input": {
+    "location": "London",
+    "date": "2026-12-26"
+   },
+   "status": 400,
+   "error": {
+    "code": "invalid_input",
+    "message": "That day is not over yet at London, GB. Use a past date.",
+    "retryable": false
+   }
+  }
+ ],
+ "data_licences": [
+  {
+   "name": "NOAA Aviation Weather Center",
+   "license": "US public domain",
+   "terms": "https://aviationweather.gov/data/api/"
+  },
+  {
+   "name": "NASA POWER",
+   "license": "CC BY 4.0",
+   "terms": "https://registry.opendata.aws/nasa-power/"
+  },
+  {
+   "name": "GeoNames",
+   "license": "CC BY 4.0",
+   "terms": "https://www.geonames.org/about.html"
+  }
+ ],
+ "limitations": [
+  "Station readings go back about two weeks. Older days use NASA’s satellite and model analysis only.",
+  "Rainfall amounts are an area estimate from NASA and appear a few days late. Until then the amount is null, and only whether stations reported rain is given.",
+  "A day runs midnight to midnight in local solar time, which can differ from the legal clock by an hour or two."
+ ],
+ "serving_cost": "No paid upstream. Hosted on the free Cloudflare Workers plan."
+}

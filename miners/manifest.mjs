@@ -4,10 +4,11 @@ import {pathToFileURL} from 'node:url'
 import {miners} from './index.mjs'
 // One signature per file. Each stays within nine intents.
 // Only miners that pass at the public address belong here. The rest wait in `held`, with the reason.
-export const held={filings:'The SEC refuses requests without a contact',wallet:'Not entered yet',observed:'Not entered yet'}
+export const held={filings:'The SEC refuses requests without a contact'}
 export const bundles={
   'intelmesh-records':['IntelMesh Official Records','Company, vulnerability, research, economic, airport and token supply answers, each checked against official records.',['papers','cve','triage','registry','vendor','macro','airport','supply']],
-  'intelmesh-measures':['IntelMesh Verified Measures','Weather, storm risk, exchange rates, power prices, and hashprice, compared across independent sources.',['weather','fx','power','hashprice']]
+  'intelmesh-measures':['IntelMesh Verified Measures','Weather, storm risk, exchange rates, power prices, and hashprice, compared across independent sources.',['weather','fx','power','hashprice']],
+  'intelmesh-checks':['IntelMesh Independent Checks','Wallet balances, DNS records and past forecasts, each checked against at least two independent readings where they exist.',['wallet','dns','observed']]
 }
 export function manifest(slug,base){
   if(!/^https:\/\/[a-z0-9.-]+$/.test(base))throw new Error('Give an https base URL without a path')

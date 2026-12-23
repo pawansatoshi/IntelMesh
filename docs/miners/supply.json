@@ -28,18 +28,18 @@
   }
  ],
  "evidence": {
-  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51460952332",
-  "commit": "d62f2db53fef9537c7f5b8166bfafef9fb1ec56b",
-  "at": "2026-12-23T23:13:03.015Z",
+  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51462386987",
+  "commit": "c0291de9e0b422511f9dbee5ccae46279a6b03df",
+  "at": "2026-12-23T23:21:49.812Z",
   "cases": 4,
   "passed": 4,
   "valid_requests": 3,
   "answered": 3,
   "latency_ms": {
    "samples": 3,
-   "p50": 821,
-   "p95": 3993,
-   "max": 3993,
+   "p50": 843,
+   "p95": 9986,
+   "max": 9986,
    "note": "Small sample from one GitHub runner. Includes cached answers. Not an uptime measurement."
   },
   "sources": {}
@@ -50,32 +50,32 @@
     "token": "USDC on ethereum"
    },
    "intent": "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
-   "ms": 3993,
+   "ms": 723,
    "result": {
-    "total_supply": 46043752729.83585
+    "total_supply": 46098502382.61023
    },
-   "verification": "corroborated",
+   "verification": "single_source",
    "sources": [
     {
-     "source": "dRPC",
-     "url": "https://eth.drpc.org",
+     "source": "MEV Blocker",
+     "url": "https://rpc.mevblocker.io",
      "ok": true,
-     "sha256": "f0d5dc2fd2975f037c934dd4bcc4da97dfbdb615dc8459ec635ac1f5a2800914"
-    },
-    {
-     "source": "PublicNode",
-     "url": "https://ethereum-rpc.publicnode.com",
-     "ok": true,
-     "sha256": "edfe62d3217c7e3b0b43a73dabe08facbca7af58d7bdd2aef3658b6451336ae1"
+     "sha256": "430ff7454584ed3fe73f64317202fa98acd0c4c1a7a8235d12b77c36228c8eed"
     },
     {
      "source": "Flashbots",
      "url": "https://rpc.flashbots.net",
      "ok": true,
-     "sha256": "bbe0352ab8242d3cb59a7a5eb686771326ddfc6dbcb1022db4bf59f6d6b86425"
+     "sha256": "6b9e1c9b2c00a630e81fb3f87b79c926a96485112f5723c1cb2b147a6a036981"
     },
     {
-     "source": "MEV Blocker",
+     "source": "PublicNode",
+     "url": null,
+     "ok": false,
+     "sha256": null
+    },
+    {
+     "source": "dRPC",
      "url": null,
      "ok": false,
      "sha256": null
@@ -84,7 +84,7 @@
      "source": "dRPC",
      "url": "https://eth.drpc.org",
      "ok": true,
-     "sha256": "daf1d9f6e5c33acd35f9bd89d30e033ba19b1445e318331b42c6bc234446d21c"
+     "sha256": "dc50e8485bd90d05cafcd5ced1eb73679612839172dd9197d55692bdeae15d9c"
     },
     {
      "source": "Flashbots",
@@ -93,10 +93,10 @@
      "sha256": "e75f23847d6cf3bc1c5552c93ce1a7059fbcd91aea5b0d6070916880b6d66709"
     },
     {
-     "source": "PublicNode",
-     "url": "https://ethereum-rpc.publicnode.com",
+     "source": "MEV Blocker",
+     "url": "https://rpc.mevblocker.io",
      "ok": true,
-     "sha256": "7ec1a449082048ec7ca2db6767374ad7cb12eecbdbe3eec8889489650342b181"
+     "sha256": "7cd742f6dcd0c73fa368aefa75b3d2b6450a2d92997b11108ae066eed839cda5"
     }
    ]
   },
@@ -105,41 +105,35 @@
     "token": "UNI"
    },
    "intent": "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
-   "ms": 635,
+   "ms": 843,
    "result": {
     "total_supply": 1000000000
    },
-   "verification": "corroborated",
+   "verification": "single_source",
    "sources": [
     {
      "source": "dRPC",
      "url": "https://eth.drpc.org",
      "ok": true,
-     "sha256": "f0d5dc2fd2975f037c934dd4bcc4da97dfbdb615dc8459ec635ac1f5a2800914"
-    },
-    {
-     "source": "PublicNode",
-     "url": "https://ethereum-rpc.publicnode.com",
-     "ok": true,
-     "sha256": "edfe62d3217c7e3b0b43a73dabe08facbca7af58d7bdd2aef3658b6451336ae1"
-    },
-    {
-     "source": "MEV Blocker",
-     "url": "https://rpc.mevblocker.io",
-     "ok": true,
-     "sha256": "aa0942acc1c1783067094611f7e7fa904925964bad0ec61b6eee316e260b0b49"
+     "sha256": "dc50e8485bd90d05cafcd5ced1eb73679612839172dd9197d55692bdeae15d9c"
     },
     {
      "source": "Flashbots",
      "url": "https://rpc.flashbots.net",
      "ok": true,
-     "sha256": "bbe0352ab8242d3cb59a7a5eb686771326ddfc6dbcb1022db4bf59f6d6b86425"
+     "sha256": "6b9e1c9b2c00a630e81fb3f87b79c926a96485112f5723c1cb2b147a6a036981"
     },
     {
-     "source": "dRPC",
-     "url": "https://eth.drpc.org",
+     "source": "MEV Blocker",
+     "url": "https://rpc.mevblocker.io",
      "ok": true,
-     "sha256": "7271d03735d9abd1fdfe5442df1eb8cfdda9765bcf0b96b6e95079373cb7294f"
+     "sha256": "430ff7454584ed3fe73f64317202fa98acd0c4c1a7a8235d12b77c36228c8eed"
+    },
+    {
+     "source": "PublicNode",
+     "url": null,
+     "ok": false,
+     "sha256": null
     },
     {
      "source": "Flashbots",
@@ -148,16 +142,16 @@
      "sha256": "e75f23847d6cf3bc1c5552c93ce1a7059fbcd91aea5b0d6070916880b6d66709"
     },
     {
+     "source": "dRPC",
+     "url": "https://eth.drpc.org",
+     "ok": false,
+     "sha256": null
+    },
+    {
      "source": "MEV Blocker",
      "url": "https://rpc.mevblocker.io",
      "ok": true,
      "sha256": "8d92b1f641067a3e66a06dee2e6b9fc71eba635e336138fe8d638b7556d9e2b6"
-    },
-    {
-     "source": "PublicNode",
-     "url": null,
-     "ok": false,
-     "sha256": null
     }
    ]
   },
@@ -166,9 +160,9 @@
     "token": "USDC on base"
    },
    "intent": "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
-   "ms": 821,
+   "ms": 9986,
    "result": {
-    "total_supply": 4214908263.595815
+    "total_supply": 4216893404.989712
    },
    "verification": "single_source",
    "sources": [
@@ -176,29 +170,29 @@
      "source": "dRPC",
      "url": "https://base.drpc.org",
      "ok": true,
-     "sha256": "a7cf5944cf8e251a53579929c88b8107838bb7bb12f49a19fefa9300dd0008fa"
+     "sha256": "1d04066c5c8bad122e761596e18dbd991891f23d8c22d2a01510bb19d3927791"
     },
     {
      "source": "Base",
      "url": "https://mainnet.base.org",
-     "ok": true,
-     "sha256": "e661da1074b8823c6533c34562e3f9fa428b1d405a76aadb7fe06c6b4538b1c4"
+     "ok": false,
+     "sha256": null
     },
     {
      "source": "PublicNode",
-     "url": null,
-     "ok": false,
-     "sha256": null
+     "url": "https://base-rpc.publicnode.com",
+     "ok": true,
+     "sha256": "ed9c1fea1f4c6e6297c9a7473063dcafe0819966ff7cdc7f8f3d49a6fe6622d2"
     },
     {
      "source": "dRPC",
      "url": "https://base.drpc.org",
      "ok": true,
-     "sha256": "fc425d7b093aee89251599981c9665d26bb5452140cd16580b5ef97c6526ec37"
+     "sha256": "d27187adeb0a8962984cfce9b9328d57e14a513f1bbc4a39528464908300313c"
     },
     {
-     "source": "Base",
-     "url": "https://mainnet.base.org",
+     "source": "PublicNode",
+     "url": "https://base-rpc.publicnode.com",
      "ok": false,
      "sha256": null
     }

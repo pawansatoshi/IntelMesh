@@ -73,6 +73,13 @@ const cases=[
   // Mumbai flooded on 26 July 2005: official gauges recorded up to 944 mm that day.
   ['observed',{location:'Mumbai',date:'2005-07-26',forecast_precipitation_mm:0},r=>r.precipitation_mm>50&&r.forecast_held===false],
   ['observed',{location:'London',date:day(3)},{error:400}],
+  ['dns',{name:'gmail.com',record_type:'MX',expected:'gmail-smtp-in.l.google.com'},r=>r.has_record&&r.expected_found&&r.record_count===5],
+  ['dns',{name:'one.one.one.one',record_type:'A'},r=>r.records.join()==='1.0.0.1,1.1.1.1'&&r.identical_values],
+  ['dns',{name:'_dmarc.google.com',record_type:'TXT'},r=>/^v=DMARC1/.test(r.records[0])],
+  ['dns',{name:'example.com',record_type:'CNAME'},r=>r.has_record===false&&r.response_code==='NOERROR'],
+  ['dns',{name:'zzqxv-blorptang-wuggletron.com',record_type:'A'},r=>r.has_record===false&&r.response_code==='NXDOMAIN'],
+  ['dns',{name:'dnssec-failed.org',record_type:'A'},r=>r.has_record===false&&r.response_code==='SERVFAIL'],
+  ['dns',{name:'https://example.com/path',record_type:'A'},{error:400}],
   ['filings',{entity:'TSLA',period:'365 days',form:'10-Q'},r=>r.filing_count>=2&&r.filings.every(f=>/^10-Q/.test(f.form))],
   ['airport',{route_or_flight:'JFK-LAX'},r=>typeof r.disrupted==='boolean'&&r.airports.length===2],
   ['airport',{route_or_flight:'UA328'},{error:400}]
