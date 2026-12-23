@@ -99,5 +99,6 @@ finally{
   client.close()
   evidence.finished_at=new Date().toISOString()
   writeFileSync(out,JSON.stringify(evidence,null,1)+'\n')
+  console.log('EVIDENCE '+JSON.stringify(evidence))
   console.log(JSON.stringify({checks:evidence.checks,epoch:evidence.epoch,summary:evidence.summary,spend:evidence.spend,failure:evidence.failure}))
 }
