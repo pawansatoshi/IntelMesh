@@ -2,10 +2,10 @@
 import {mkdirSync,writeFileSync} from 'node:fs'
 import {pathToFileURL} from 'node:url'
 import {miners} from './index.mjs'
-// Nine intents per registration keeps the bond at its lowest and needs two signatures in total.
+// Two registrations, so the owner signs twice and each stays within nine intents.
 export const bundles={
-  'intelmesh-records':['IntelMesh Official Records','Company, filing, vulnerability, research and public-status answers, each checked against official records.',['papers','cve','triage','registry','vendor','filings','macro','airport','urlcheck']],
-  'intelmesh-measures':['IntelMesh Verified Measures','Weather, exchange rates, power prices, hashprice and token supply, compared across independent sources.',['weather','fx','power','hashprice','supply']]
+  'intelmesh-records':['IntelMesh Official Records','Company, filing, vulnerability, research, economic, airport and token supply answers, each checked against official records.',['papers','cve','triage','registry','vendor','filings','macro','airport','supply']],
+  'intelmesh-measures':['IntelMesh Verified Measures','Weather, storm risk, exchange rates, power prices, and hashprice, compared across independent sources.',['weather','fx','power','hashprice']]
 }
 export function manifest(slug,base){
   if(!/^https:\/\/[a-z0-9.-]+$/.test(base))throw new Error('Give an https base URL without a path')

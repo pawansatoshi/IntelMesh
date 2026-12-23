@@ -10,7 +10,7 @@ const near=(v,x,t)=>Math.abs(v-x)<=t
 const cases=[
   ['papers',{query:'peer-reviewed papers on perovskite solar cell stability since 2023'},r=>r.dois.length>=5&&r.papers.every(p=>p.year>=2023)&&r.paper_titles.filter(t=>/perovskite/i.test(t)).length>=5],
   ['papers',{query:'CRISPR base editing sickle cell disease'},r=>r.dois.length>=5&&r.paper_titles.some(t=>/sickle/i.test(t))],
-  ['papers',{query:'Attention is all you need'},r=>r.paper_titles.some(t=>/attention is all you need/i.test(t))],
+  ['papers',{query:'Attention is all you need'},r=>/^attention is all you need$/i.test(r.paper_titles[0])],
   ['papers',{query:'zzqxv blorptang wuggletron'},r=>r.dois.length===0],
   ['papers',{query:'the of and'},{error:400}],
   ['weather',{location:'London'},r=>r.temperature_c>-15&&r.temperature_c<25&&/London, GB/.test(r.location)],
@@ -21,6 +21,9 @@ const cases=[
   ['weather',{location:'Sydney, Australia',window_hours:120},r=>r.temp_max_c>=r.temp_min_c&&r.temp_max_c>10],
   ['weather',{location:'Qwzxville'},{error:404}],
   ['weather',{location:'London',window_hours:900},{error:400}],
+  ['STORM_ALERT_GENERAL',{location:'Miami, Florida'},r=>r.risk_score>=0&&r.risk_score<=1&&r.official_alerts_checked&&r.peak_gust_kmh>0],
+  ['STORM_ALERT_GENERAL',{location:'Bergen, Norway',window_hours:48},r=>r.risk_score>=0&&r.peak_gust_kmh>0],
+  ['STORM_ALERT_GENERAL',{location:'Manila'},r=>['LOW','MODERATE','HIGH','SEVERE'].includes(r.risk_level)],
   ['cve',{cve_id:'CVE-2021-44228'},r=>r.cvss_score===10&&r.severity==='CRITICAL'&&!!r.known_exploited_since],
   ['cve',{cve_id:'cve-2014-0160'},r=>r.cvss_score===7.5],
   ['cve',{cve_id:'CVE-2024-3094'},r=>r.cvss_score===10],
@@ -57,11 +60,7 @@ const cases=[
   ['supply',{token:'0x000000000000000000000000000000000000dEaD on ethereum'},{error:404}],
   ['filings',{entity:'TSLA',period:'365 days',form:'10-Q'},r=>r.filing_count>=2&&r.filings.every(f=>/^10-Q/.test(f.form))],
   ['airport',{route_or_flight:'JFK-LAX'},r=>typeof r.disrupted==='boolean'&&r.airports.length===2],
-  ['airport',{route_or_flight:'UA328'},{error:400}],
-  ['urlcheck',{url:'https://example.com/login'},r=>r.verdict==='not_listed'],
-  ['urlcheck',{url:'https://malware.testcategory.com/'},r=>r.flagged_by.includes('Cloudflare security DNS')],
-  ['urlcheck',{url:'https://isitblocked.org/'},r=>r.flagged_by.includes('Quad9 filtered DNS')],
-  ['urlcheck',{url:'http://192.168.0.1/'},{error:400}]
+  ['airport',{route_or_flight:'UA328'},{error:400}]
 ]
 async function call(slug,input){
   const url=(base??'http://local')+'/v1/'+slug,init={method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input)}
@@ -83,7 +82,7 @@ if(!base){
   // Confirm each SMARD series id against a second source. Used for this check only, never served.
   const start=Date.parse(day(-2)+'T12:00:00Z'),s=(await import('../../miners/kernel.mjs')).kernel().session(),{smardPrice}=await import('../../miners/infrastructure.mjs')
   for(const [zone,bzn] of ['DE-LU','AT','BE','NO2','DK1','DK2','FR','IT-North','NL','PL','CH','SI','CZ','HU'].map(z=>[z,z]))try{
-    const mine=await smardPrice(s,zone,start),d=await s.get('check','https://api.energy-charts.info/price?bzn='+bzn+'&start='+day(-2)+'&end='+day(-2),{gap:1200,retries:2})
+    const mine=await smardPrice(s,zone,start),d=await s.get('check','https://api.energy-charts.info/price?bzn='+bzn+'&start='+day(-2)+'&end='+day(-2),{gap:3000,retries:1})
     const p=d.price.filter((_,i)=>d.unix_seconds[i]*1000>=start&&d.unix_seconds[i]*1000<start+3600000),other=p.reduce((a,b)=>a+b,0)/p.length
     console.log('ZONE',zone,near(mine,other,0.02)?'match':'MISMATCH',mine,other.toFixed(3))
   }catch(e){console.log('ZONE',zone,'unchecked',e.message)}

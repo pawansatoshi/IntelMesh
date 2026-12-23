@@ -1,12 +1,12 @@
 // Miner catalogue, input checks, question routing and the web handler.
 import {kernel,MinerError,invalid,missing} from './kernel.mjs'
 import {fx,macro} from './money.mjs'
-import {cve,triage,urlcheck} from './security.mjs'
+import {cve,triage} from './security.mjs'
 import {registry,vendor,filings} from './companies.mjs'
 import {papers,weather} from './science.mjs'
 import {hashprice,power,airport,supply} from './infrastructure.mjs'
 export const version='1.0.0'
-export const miners=[papers,weather,cve,triage,registry,fx,macro,vendor,power,hashprice,supply,filings,airport,urlcheck]
+export const miners=[papers,weather,cve,triage,registry,fx,macro,vendor,power,hashprice,supply,filings,airport]
 const bySlug=new Map(miners.map(m=>[m.slug,m])),byIntent=new Map(miners.flatMap(m=>Object.keys(m.intents).map(i=>[i,m])))
 
 function check(spec,input){
@@ -69,9 +69,9 @@ const rules=[
   ['power price',t=>{const z=t.match(/\b(NP15|SP15|ZP26|DE-LU|germany|france|netherlands|belgium|austria|poland|hungary|slovenia|switzerland)\b/i)??t.match(/\b[A-Z0-9]+_[A-Z0-9_-]{3,}\b/);return z&&/power|electric|LMP|day-ahead|MWh/i.test(t)&&['GRID_POWER_PRICE_GENERAL',{node_or_zone:z[0],...(t.match(/\d{4}-\d\d-\d\dT\d\d(:\d\d)*Z?/)?{interval_start:t.match(/\d{4}-\d\d-\d\dT\d\d(:\d\d)*Z?/)[0]}:{})}]}],
   ['macro statistic',t=>{const i=t.match(/unemployment|inflation|GDP growth/i),c=t.match(/\b(?:in|for|of)\s+(?!the last|\d)(?:the\s+)?([A-Z][\p{L}.' -]*?)(?=\s+(?:in|for|during|last|this)\b|\s+\d|[?,.]|$)/u)?.[1]??t.match(/\b(?:the\s+)?(US|UK|EU|[A-Z][a-z]+)(?:'s)?\s+(?:unemployment|inflation|GDP)/)?.[1],y=t.match(/\b(19[6-9]\d|20\d\d)\b/);return i&&c&&['MACRO_ECONOMIC_INDICATOR_GENERAL',{indicator:i[0].toLowerCase().replace(/^unemployment$/,'unemployment rate'),country:c,...(y?{year:+y[0]}:{})}]}],
   ['airport disruption',t=>{const a=t.match(/\b[A-Z]{3}\b/g)?.filter(c=>!['FAA','USA','NAS'].includes(c));return a?.length&&/delay|disrupt|ground stop|airport|cancel/i.test(t)&&['TRAVEL_DISRUPTION_GENERAL',{route_or_flight:a.slice(0,3).join('-')}]}],
-  ['link reputation',t=>{const u=t.match(/https?:\/\/[^\s"'<>]+|\b(?:[a-z0-9-]+\.)+[a-z]{2,}\b/i);return u&&/safe|phish|malicious|malware|blocklist|scam/i.test(t)&&['URL_SAFE_GENERAL',{url:u[0].replace(/[?.,)]+$/,'')}]}],
   ['SEC filing',t=>{const f=t.match(/\b(10-K|10-Q|8-K|20-F|6-K|S-1|DEF 14A)\b/i),e=t.match(/\b(?:[Hh]as|[Dd]id|[Ff]or|[Bb]y|[Ff]rom)\s+([A-Z][\w.&' -]*?)(?=\s+(?:filed|file|submit\w*|its|in|on|with|since)\b|[?,]|$)/)?.[1];return f&&e&&['REGULATORY_FILING_MONITOR_GENERAL',{entity:e.replace(/'s.*$/,''),form:f[0].toUpperCase()}]}],
   ['papers',t=>/\b(papers?|studies|literature|journal articles|peer[- ]reviewed)\b/i.test(t)&&['ACADEMIC_SEARCH_GENERAL',{query:t.slice(0,300)}]],
+  ['storm risk',t=>{const p=t.match(/\b(?:in|for|at|near|hit|threaten\w*)\s+([A-Z][\p{L}.' -]+?(?:,\s*[A-Z][\p{L}. ]+?)?)(?=\s+(?:right|now|today|tomorrow|over|in|for|on|this|next|currently)\b|[?.!]|$)/u)?.[1];return p&&/\b(storm|hurricane|tornado|cyclone|typhoon|blizzard|high winds?|severe weather|gale)/i.test(t)&&['STORM_ALERT_GENERAL',{location:p}]}],
   ['weather',t=>{const p=t.match(/\b(?:in|for|at)\s+([A-Z][\p{L}.' -]+?(?:,\s*[A-Z][\p{L}. ]+?)?)(?=\s+(?:right|now|today|tomorrow|over|in|for|on|this|next|currently)\b|[?.!]|$)/u)?.[1];if(!p||!/weather|temperature|forecast|rain|snow|hot|cold|warm|umbrella/i.test(t))return
     const h=t.match(/(\d{1,3})\s*hours?/i),d=t.match(/(\d{1,2})\s*days?/i);return /forecast|will|tomorrow|next|over the/i.test(t)?['WEATHER_FORECAST_GENERAL',{location:p,window_hours:Math.min(240,h?+h[1]:d?+d[1]*24:/tomorrow/i.test(t)?48:24)}]:['WEATHER_CHECK_TEMPERATURE',{location:p}]}],
   ['company register',t=>{const c=t.match(/\b(?:company|register(?:ed)?|incorporat\w+|registration)\b.*?\b(?:of|for|is)\s+([A-Z0-9][\p{L}\p{N}.&' -]+?)(?=\s+(?:in|registered|active|still)\b|[?,]|$)/iu)?.[1],j=t.match(/\bin\s+([A-Z][\p{L} ]+?)[?.]?$/u)?.[1];return c&&['CORPORATE_REGISTRY_LOOKUP_GENERAL',{company:c,...(j?{jurisdiction:j}:{})}]}]

@@ -105,6 +105,10 @@ test('vendor treats a silent VAT register as unavailable, not invalid',async()=>
   assert.equal((await go({valid:true,userError:'VALID',name:'---',address:'---'})).result.decision,'review');assert.equal((await go({valid:true,userError:'VALID',name:'ACME GMBH'})).result.decision,'pass')
 })
 const work=(doi,title,year=2024)=>({DOI:doi,title:[title],issued:{'date-parts':[[year]]},type:'journal-article'}),pmc=(doi,title,pubType)=>({doi,title,pubYear:'2024',pubType})
+test('papers confirms a lone DOI in a second index and puts an exact title first',async()=>{
+  const net=network([['filter=doi',{message:{items:[work('10.1000/x','Deep nets'),work('10.1000/y','Deep nets for trees')]}}],['europepmc',{hitCount:2,resultList:{result:[pmc('10.1000/y','Deep nets for trees'),pmc('10.1000/x','Deep nets')]}}]])
+  const r=await service(net.options).run('papers',{query:'Deep nets'});assert.equal(r.result.dois[0],'10.1000/x');assert.equal(r.verification.status,'corroborated')
+})
 test('papers merges indexes, drops retractions and off-topic hits',async()=>{
   const net=network([['crossref',{message:{'total-results':9,items:[work('10.1000/a','Solar cell stability'),work('10.1000/b','Solar cell ageing'),work('10.1000/c','Medieval poetry'),work('10.1000/old','Solar cell',2001)]}}],
     ['europepmc',{hitCount:2,resultList:{result:[pmc('10.1000/A','Solar cell stability.'),pmc('10.1000/b','Solar cell ageing','retracted publication')]}}]])
@@ -157,10 +161,15 @@ test('supply needs both nodes to agree and checks the symbol',async()=>{
   const go=(a,b)=>service(network([['publicnode',node(a)],['drpc',node(b)]]).options).run('supply',{token:'UNI'}),one=10n**27n
   const r=await go(one,one);assert.equal(r.result.total_supply,1e9);assert.equal(r.verification.status,'corroborated');assert.equal((await go(one,one+1n)).verification.status,'conflict')
 })
-test('urlcheck distinguishes blocked, split and missing domains',async()=>{
-  const go=(q,c,g={Status:0,Answer:[{type:1,data:'1.2.3.4'}]})=>service(network([['quad9',q],['security.cloudflare',c],['dns.google',g]]).options).run('urlcheck',{url:'http://bad.example.org/x'})
-  const wire=(code,ns)=>()=>new Response(new Uint8Array([0,0,129,code,0,1,0,0,0,ns,0,0])),ok={Status:0,Answer:[{type:1,data:'1.2.3.4'}]},nx=wire(3,0),up=wire(0,0),zero={Status:0,Answer:[{type:1,data:'0.0.0.0'}]}
-  assert.equal((await go(nx,zero)).result.verdict,'malicious');assert.equal((await go(up,zero)).verification.status,'conflict');assert.equal((await go(up,ok)).result.verdict,'not_listed');assert.equal((await go(wire(3,1),ok)).result.verdict,'not_listed');assert.equal((await go(nx,zero,{Status:3})).result.verdict,'unresolvable')
+test('storm risk follows the published thresholds and official alerts',async()=>{
+  const met=(wind,mm)=>({properties:{meta:{units:{air_temperature:'celsius'}},timeseries:Array.from({length:30},(_,h)=>({time:new Date(T+h*3600000).toISOString(),data:{instant:{details:{air_temperature:5,wind_speed:wind}},next_1_hours:{summary:{symbol_code:'rain'},details:{precipitation_amount:mm}}}}))}})
+  const go=(location,...extra)=>service(network(extra).options).handle(new Request('http://x/v1/STORM_ALERT_GENERAL?location='+encodeURIComponent(location))).then(r=>r.json())
+  let r=await go('Lisbon',['met.no',met(3,0)]);assert.equal(r.result.risk_level,'LOW');assert.equal(r.result.official_alerts_checked,false);assert.equal(r.result.peak_gust_kmh,null)
+  r=await go('Lisbon',['met.no',met(62/3.6,0)]);assert.ok(Math.abs(r.result.risk_score-0.5)<0.002)
+  r=await go('Lisbon',['met.no',met(3,100/24)]);assert.equal(r.result.risk_level,'SEVERE');assert.equal(r.result.precipitation_mm,100)
+  const us=[['/points/',{properties:{forecastGridData:'https://api.weather.gov/gridpoints/MFL/1,1'}}],['alerts/active',{features:[{properties:{status:'Actual',event:'Hurricane Warning',severity:'Extreme'}}]}],['gridpoints',{properties:{windGust:{uom:'wmoUnit:km_h-1',values:[{validTime:'2026-12-23T12:00:00+00:00/PT3H',value:80}]}}}]]
+  r=await go('Miami, Florida',['met.no',met(3,0)],...us);assert.equal(r.result.risk_level,'SEVERE');assert.equal(r.result.peak_gust_kmh,80);assert.equal(r.verification.status,'conflict')
+  r=await go('Miami, Florida',['met.no',met(3,0)]);assert.equal(r.verification.status,'conflict');assert.equal(r.result.official_alerts_checked,false)
 })
 test('text helpers',()=>{
   assert.equal(countryCode('Germany'),'DE');assert.equal(countryCode('UK'),'GB');assert.equal(countryCode('Narnia'),null)
@@ -184,7 +193,7 @@ test('every example passes its own checks, and the catalogue is complete',()=>{
 })
 test('routes plain questions and abstains when unsure',()=>{
   const expected={'What is the CVSS score of CVE-2021-44228?':'cve','Rank CVE-2021-44228 and CVE-2024-3094 by urgency':'triage','How much is 100 USD in EUR?':'fx','What does 1 PH/s earn per day?':'hashprice','What is the total supply of UNI?':'supply','Day-ahead power price at NP15':'power',
-    'What was the inflation rate in Brazil in 2023?':'macro','Are there delays at SFO?':'airport','Is example.com a phishing site?':'urlcheck','Did Apple file a 10-K?':'filings','Find studies on sleep and memory':'papers','Will it rain in Paris tomorrow?':'weather','Is it cold in Oslo now?':'weather','What is the registration number of Tesco PLC?':'registry','Check supplier Acme GmbH with VAT DE123456789':'vendor'}
+    'What was the inflation rate in Brazil in 2023?':'macro','Are there delays at SFO?':'airport','Is there a hurricane warning in effect for Miami, Florida right now?':'weather','Did Apple file a 10-K?':'filings','Find studies on sleep and memory':'papers','Will it rain in Paris tomorrow?':'weather','Is it cold in Oslo now?':'weather','What is the registration number of Tesco PLC?':'registry','Check supplier Acme GmbH with VAT DE123456789':'vendor'}
   for(const [q,slug] of Object.entries(expected))assert.equal(route(q).miner,slug,q)
   for(const q of ['Tell me a joke','Who will win the election?','What is the meaning of life?'])assert.equal(route(q).routed,false,q)
 })

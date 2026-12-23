@@ -28,7 +28,7 @@ async function program(s,id){
   return {state:data.cveMetadata.state,published:data.cveMetadata.datePublished,scores,
     description:(cna.descriptions??cna.rejectedReasons)?.find(d=>d.lang?.startsWith('en'))?.value,
     references:(cna.references??[]).map(r=>r.url),kev:other.find(o=>o.type==='kev')?.content?.dateAdded??null,
-    ssvc:Object.assign({},...ssvc),affected:(cna.affected??[]).slice(0,8).map(a=>[a.vendor,a.product].filter(Boolean).join(' '))}
+    ssvc:Object.assign({},...ssvc),affected:(cna.affected??[]).slice(0,12).map(a=>[a.vendor,a.product].filter(v=>v&&v!=='n/a').join(' ')).filter(Boolean)}
 }
 async function record(s,id){
   const {answers,failures}=await s.consult([{source:NVD,read:()=>nvd(s,id)},{source:CVE,read:()=>program(s,id)}])
@@ -116,50 +116,5 @@ export const triage={
     return {result:{cvss_base_score:first.cvss_base_score,cve_id:first.cve_id,ranking:ranked.map(({checks,...r},i)=>({rank:i+1,...r})),unresolved,
       epss_available:!!epss,rule:'Known exploitation first. Then an EPSS probability of 10% or more with CVSS '+(q.internet_facing?7:9)+' or more. Then either one. EPSS and CVSS break ties.'},
       verification:{status:kinds.includes('conflict')?'conflict':kinds.every(k=>k==='corroborated')?'corroborated':'single_source',method:'CVSS compared per CVE',checks}}
-  }
-}
-
-// A minimal DNS question in wire format (RFC 8484), because Quad9 serves JSON only on a non-standard port.
-function question(host){
-  const labels=host.split('.').flatMap(l=>[l.length,...Buffer.from(l)])
-  return Buffer.from([0,0,1,0,0,1,0,0,0,0,0,0,...labels,0,0,1,0,1]).toString('base64url')
-}
-const dns={ttl:600000,limit:65535,gap:50}
-const resolvers={
-  // Quad9 answers a blocked name with NXDOMAIN and an empty authority section. A name that is really missing carries an SOA record.
-  'Quad9 filtered DNS':async(s,source,host)=>{
-    const r=await s.get(source,'https://dns.quad9.net/dns-query?dns='+question(host),{...dns,binary:true,accept:'application/dns-message',
-      parse:b=>({code:expect(b.length>=12&&b,'Short DNS answer')[3]&15,authority:b[8]*256+b[9]})})
-    expect([0,3].includes(r.code),'Resolver error')
-    return r.code===3&&r.authority===0
-  },
-  'Cloudflare security DNS':async(s,source,host)=>{
-    const d=await s.get(source,'https://security.cloudflare-dns.com/dns-query?type=A&name='+encodeURIComponent(host),{...dns,accept:'application/dns-json'})
-    expect([0,3].includes(d.Status),'Resolver error')
-    return (d.Answer??[]).some(a=>a.type===1&&a.data==='0.0.0.0')
-  }
-}
-export const urlcheck={
-  slug:'urlcheck',name:'Link reputation',summary:'Checks a link’s domain against two independent security blocklists.',
-  missions:['consumer-platform','consumer-automation'],
-  sources:[{name:'Quad9 filtered DNS',terms:'https://quad9.net/service/terms-of-service/'},{name:'Cloudflare security DNS',terms:'https://www.cloudflare.com/website-terms/'},{name:'Google Public DNS',terms:'https://developers.google.com/speed/public-dns/terms'}],
-  limitations:['Checks the domain, not the page. A clean result does not prove that a page is safe.','The link itself is never opened.'],
-  intents:{URL_SAFE_GENERAL:{params:{url:{type:'string',required:true,maxLength:2000,description:'Link or domain to check'}},
-    answer:['url','verdict','detections','summary'],example:{url:'https://example.com/login'}}},
-  async run(s,q){
-    let host
-    try{host=new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(q.url)?q.url:'https://'+q.url).hostname.toLowerCase().replace(/\.$/,'')}catch{throw invalid('That is not a valid link')}
-    if(!host.includes('.')||/^[\d.]+$|:|\.(local|internal|localhost|home|lan|onion)$/.test(host))throw invalid('Give a public domain name, not an address or private host')
-    const plain=await s.get('Google Public DNS','https://dns.google/resolve?type=A&name='+encodeURIComponent(host),{...dns,accept:'application/dns-json'})
-    if(plain.Status===3)return {result:{url:q.url,domain:host,verdict:'unresolvable',detections:0,flagged_by:[],summary:host+' does not exist in public DNS, so blocklists cannot be compared.'},
-      verification:{status:'single_source',method:'public DNS lookup',checks:[]}}
-    if(plain.Status!==0)throw unavailable('Public DNS could not resolve this domain')
-    const {answers}=await s.consult(Object.entries(resolvers).map(([source,check])=>({source,read:async()=>({blocked:await check(s,source,host)})})))
-    if(!answers.length)throw unavailable('Security resolvers are unavailable')
-    const flagged=answers.filter(a=>a.value.blocked).map(a=>a.source),both=answers.length===2
-    return {result:{url:q.url,domain:host,verdict:flagged.length===2?'malicious':flagged.length?'suspicious':'not_listed',detections:flagged.length,flagged_by:flagged,
-      summary:flagged.length?host+' is blocked by '+flagged.join(' and ')+'.':host+' is not on the blocklists of '+answers.map(a=>a.source).join(' or ')+'.'},
-      verification:{status:!both?'single_source':flagged.length===1?'conflict':'corroborated',method:'filtered DNS answers compared with public DNS',
-        checks:answers.map(a=>({source:a.source,value:a.value.blocked?'blocked':'not blocked',agrees:!both||flagged.length!==1}))}}
   }
 }

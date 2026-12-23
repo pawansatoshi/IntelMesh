@@ -18,7 +18,7 @@ export function readQuery(text,now){
   return {terms,from,reviewed:/peer[- ]?reviewed|journal/i.test(text)}
 }
 const doi=v=>typeof v==='string'?v.replace(/^https?:\/\/(dx\.)?doi\.org\//i,'').trim().toLowerCase():''
-const plain=v=>String(v??'').replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/\s+/g,' ').trim().replace(/\.$/,'')
+const plain=v=>String(v??'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/<\/?(?:sub|sup|i|b|em|strong|scp|mml:[\w-]+|jats:[\w-]+|span|p)\b[^>]*>/gi,'').replace(/\s+/g,' ').trim().replace(/\.$/,'')
 const indexes={
   [CR]:async(s,q)=>{
     const filter=[q.from&&'from-pub-date:'+q.from,q.reviewed&&'type:journal-article'].filter(Boolean).join(',')
@@ -49,7 +49,7 @@ export const papers={
     const want=readQuery(q.query,s.now())
     if(!want.terms.length)throw invalid('Add a subject to search for')
     if(want.terms.length>16)want.terms=want.terms.slice(0,16)
-    const {answers,failures}=await s.consult(Object.entries(indexes).map(([source,read])=>({source,read:()=>read(s,want)})))
+    const {answers,failures}=await s.consult(Object.entries(indexes).map(([source,read])=>({source,read:()=>read(s,want)})),{patience:7000})
     if(!answers.length)throw failures[0].error
     const merged=new Map()
     for(const {source,value} of answers)value.items.forEach((item,i)=>{
@@ -58,32 +58,33 @@ export const papers={
       m.indexes.push(source);m.titles.push(item.title);m.rank+=1/(20+i);m.retracted||=item.retracted;m.venue??=item.venue;m.year??=item.year;m.cited=Math.max(m.cited??0,item.cited??0)
       merged.set(item.doi,m)
     })
+    const asked=words(q.query).join(' ')
     for(const m of merged.values()){
-      const title=new Set(words(m.title)),hits=want.terms.filter(t=>title.has(t)||[...title].some(w=>w.length>4&&t.length>4&&w.slice(0,5)===t.slice(0,5))).length
+      m.words=words(m.title);m.key=m.words.join(' ')
+      const title=new Set(m.words),hits=want.terms.filter(t=>title.has(t)||[...title].some(w=>w.length>4&&t.length>4&&w.slice(0,5)===t.slice(0,5))).length
       m.match=hits/want.terms.length
-      m.titles_agree=m.titles.every(t=>nameScore(words(t),words(m.title))>=0.9)
-      m.rank+=0.12*m.match
+      m.titles_agree=m.titles.every(t=>t===m.title||nameScore(words(t),m.words)>=0.9)
+      m.rank+=0.12*m.match+(m.key===asked?1:0)
     }
     const found=[...merged.values()]
     let removed=found.filter(m=>m.retracted).length
-    const top=found.filter(m=>!m.retracted&&m.match>=0.34).sort((a,b)=>b.rank-a.rank).filter((m,i,all)=>all.findIndex(o=>words(o.title).join(' ')===words(m.title).join(' '))===i).slice(0,10)
-    // Look up single-index papers by DOI in another index, so each identifier is checked twice where possible.
-    const lone=top.filter(m=>m.indexes.length===1&&m.indexes[0]!==OA&&!/[,|]/.test(m.doi))
-    if(lone.length)await s.get(OA,'https://api.openalex.org/works?'+new URLSearchParams({filter:'doi:'+lone.map(m=>m.doi).join('|'),'per-page':'20',select:'doi,display_name,is_retracted'}),{ttl:24*hour,timeout:5000,retries:0,license:'CC0 1.0'}).then(d=>{
-      for(const x of d.results??[]){
-        const m=lone.find(m=>m.doi===doi(x.doi))
-        if(!m||m.indexes.includes(OA))continue
-        m.indexes.push(OA);m.retracted||=x.is_retracted;m.titles_agree&&=nameScore(words(plain(x.display_name)),words(m.title))>=0.9
+    const top=found.filter(m=>!m.retracted&&m.match>=0.34).sort((a,b)=>b.rank-a.rank).filter((m,i,all)=>all.findIndex(o=>o.key===m.key)===i).slice(0,10)
+    // Look up papers found in only one index by DOI in another, so each identifier is checked twice where possible.
+    const confirm=async(source,list)=>{
+      const ask=list.filter(m=>!m.indexes.includes(source)&&!/[,|]/.test(m.doi))
+      if(!ask.length)return
+      const rows=source===CR
+        ?(await s.get(CR,'https://api.crossref.org/works?'+new URLSearchParams({rows:'20',select:'DOI,title',filter:ask.map(m=>'doi:'+m.doi).join(',')}),{ttl:24*hour,timeout:6000,retries:0,gap:1000,license:'Bibliographic facts, no restriction claimed'})).message.items.map(x=>[x.DOI,x.title?.[0]])
+        :(await s.get(OA,'https://api.openalex.org/works?'+new URLSearchParams({filter:'doi:'+ask.map(m=>m.doi).join('|'),'per-page':'20',select:'doi,display_name,is_retracted'}),{ttl:24*hour,timeout:6000,retries:0,license:'CC0 1.0'})).results.map(x=>[x.doi,x.display_name,x.is_retracted])
+      for(const [id,title,retracted] of rows){
+        const m=ask.find(m=>m.doi===doi(id))
+        if(!m||m.indexes.includes(source))continue
+        m.indexes.push(source);m.retracted||=!!retracted||/^\W*retracted/i.test(title??'');m.titles_agree&&=nameScore(words(plain(title)),m.words)>=0.9
       }
-    }).catch(()=>{})
-    const alone=top.filter(m=>m.indexes.length===1&&m.indexes[0]===OA&&!/[,]/.test(m.doi))
-    if(alone.length)await s.get(CR,'https://api.crossref.org/works?'+new URLSearchParams({rows:'20',select:'DOI,title',filter:alone.map(m=>'doi:'+m.doi).join(',')}),{ttl:24*hour,timeout:5000,retries:0,gap:1000,license:'Bibliographic facts, no restriction claimed'}).then(d=>{
-      for(const x of d.message?.items??[]){
-        const m=alone.find(m=>m.doi===doi(x.DOI))
-        if(!m)continue
-        m.indexes.push(CR);m.titles_agree&&=nameScore(words(plain(x.title?.[0])),words(m.title))>=0.9
-      }
-    }).catch(()=>{})
+    }
+    const lone=()=>top.filter(m=>m.indexes.length===1)
+    await confirm(CR,lone()).catch(()=>{})
+    await confirm(OA,lone()).catch(()=>{})
     for(let i=top.length-1;i>=0;i--)if(top[i].retracted){top.splice(i,1);removed++}
     const total=answers.find(a=>a.source===CR)?.value.total??Math.max(...answers.map(a=>a.value.total)),shared=top.filter(m=>m.indexes.length>1).length
     return {result:{answer:top.map((m,i)=>(i+1)+'. '+m.title+(m.year?' ('+m.year+')':'')+'. https://doi.org/'+m.doi).join('\n')||'No matching papers found.',
@@ -138,9 +139,54 @@ async function stations(s,p){
   }
   return [...latest.values()].filter(x=>x.distance_km<=60).sort((a,b)=>a.distance_km-b.distance_km).slice(0,2)
 }
+async function grid(s,p,o){
+  return (await s.get(NWS,'https://api.weather.gov/points/'+p.lat.toFixed(4).replace(/\.?0+$/,'')+','+p.lon.toFixed(4).replace(/\.?0+$/,''),{...o,ttl:24*hour,absent:[404]}))?.properties??null
+}
+const usa=p=>!p.country||p.country==='US'
+// Map a value onto the 0 to 1 scale through published thresholds.
+const scale=(v,steps)=>{let last=[0,0];for(const step of [...steps,[steps.at(-1)[0]*1.5,1]]){if(v<step[0])return last[1]+(step[1]-last[1])*(v-last[0])/(step[0]-last[0]);last=step}return 1}
+const windSteps=[[39,0.25],[62,0.5],[89,0.75],[118,0.95]],gustSteps=[[62,0.25],[90,0.5],[119,0.75],[150,0.95]],rainSteps=[[20,0.25],[50,0.5],[100,0.75],[200,0.95]]
+const severity={Extreme:0.95,Severe:0.75,Moderate:0.5,Minor:0.25}
+async function storm(s,p,hours){
+  const start=Math.floor(s.now()/hour)*hour,end=start+hours*hour,o={ttl:5*minute,stale:30*minute,limit:5000000,accept:'application/geo+json',license:'US public domain'}
+  const {answers,failures}=await s.consult([{source:MET,read:async()=>{
+    const {series}=await met(s,p),rows=series.filter(x=>x.at>=start&&x.at<end)
+    expect(rows.length&&series.at(-1).at>=end-6*hour,'Forecast does not reach that far')
+    let rain=0,worst=0
+    rows.forEach((x,i)=>{
+      const gap=(rows[i+1]?.at??end)-x.at,mm=gap<=hour?x.next_1_hours?.details?.precipitation_amount:x.next_6_hours?.details?.precipitation_amount
+      rain+=mm??0
+    })
+    // Rain risk is judged on the wettest 24 hours, not on the whole window.
+    for(let i=0;i<rows.length;i++){let sum=0;for(let j=i;j<rows.length&&rows[j].at<rows[i].at+24*hour;j++){const gap=(rows[j+1]?.at??end)-rows[j].at;sum+=(gap<=hour?rows[j].next_1_hours:rows[j].next_6_hours)?.details?.precipitation_amount??0}worst=Math.max(worst,sum)}
+    const gusts=rows.map(x=>x.instant.details.wind_speed_of_gust).filter(Number.isFinite)
+    return {wind:3.6*Math.max(...rows.map(x=>x.instant.details.wind_speed)),gust:gusts.length?3.6*Math.max(...gusts):null,rain,worst,thunder:rows.some(x=>/thunder/.test((x.next_1_hours??x.next_6_hours)?.summary?.symbol_code??''))}
+  }},...(usa(p)?[{source:NWS,read:async()=>{
+    const info=await grid(s,p,o)
+    if(!info)return null
+    expect(/^https:\/\/api\.weather\.gov\/gridpoints\//.test(info.forecastGridData))
+    const [alerts,raw]=await Promise.all([s.get(NWS,'https://api.weather.gov/alerts/active?point='+p.lat.toFixed(4)+','+p.lon.toFixed(4),{...o,ttl:minute,stale:0}),s.get(NWS,info.forecastGridData,o).catch(()=>null)])
+    const g=raw?.properties?.windGust,gusts=g?.uom==='wmoUnit:km_h-1'?g.values.filter(v=>{const [from,span]=v.validTime.split('/'),t=Date.parse(from),h=+(span.match(/T(\d+)H/)?.[1]??0)+24*+(span.match(/P(\d+)D/)?.[1]??0);return t<end&&t+h*hour>start}).map(v=>v.value).filter(Number.isFinite):[]
+    return {gust:gusts.length?Math.max(...gusts):null,alerts:alerts.features.map(f=>f.properties).filter(a=>a.status==='Actual'&&(!a.onset||Date.parse(a.onset)<end)).map(a=>({event:a.event,severity:a.severity,headline:a.headline,starts:a.onset,ends:a.ends??a.expires}))}
+  }}]:[])])
+  const model=answers.find(a=>a.source===MET)?.value,us=answers.find(a=>a.source===NWS)?.value
+  // Without the official feed, a US answer could miss a warning, so it must not look complete.
+  const officialMissing=p.country==='US'&&!us
+  if(!model&&!us)throw failures[0]?.error??missing('No forecast covers that place and window')
+  const gust=Math.max(model?.gust??-1,us?.gust??-1),parts=[
+    model&&['sustained wind '+Math.round(model.wind)+' km/h',scale(model.wind,windSteps)],gust>=0&&['gusts '+Math.round(gust)+' km/h',scale(gust,gustSteps)],
+    model&&[model.worst.toFixed(1)+' mm of precipitation in the wettest 24 hours',scale(model.worst,rainSteps)],model?.thunder&&['thunderstorms forecast',0.35],
+    ...(us?.alerts??[]).map(a=>['official alert: '+a.event,severity[a.severity]??0.1])].filter(Boolean).sort((a,b)=>b[1]-a[1])
+  const score=+parts[0][1].toFixed(3),forecast=Math.max(0,...parts.filter(x=>!x[0].startsWith('official')).map(x=>x[1])),official=us?Math.max(0,...us.alerts.map(a=>severity[a.severity]??0.1)):null
+  const checks=[...(model?[{source:MET,check:'forecast risk',value:+forecast.toFixed(3),agrees:true}]:[]),...(us?[{source:NWS,check:'official alerts',value:us.alerts.length,agrees:!model||Math.abs(official-forecast)<=0.5}]:[]),...(officialMissing?[{source:NWS,check:'official alerts could be read',agrees:false}]:[])]
+  return {result:{location:p.name,risk_score:score,risk_level:score>=0.75?'SEVERE':score>=0.5?'HIGH':score>=0.25?'MODERATE':'LOW',peak_gust_kmh:gust>=0?+gust.toFixed(1):null,peak_wind_kmh:model?+model.wind.toFixed(1):null,precipitation_mm:model?+model.rain.toFixed(1):null,
+    window:new Date(start).toISOString()+' to '+new Date(end).toISOString(),drivers:parts.slice(0,4).map(([reason,value])=>({reason,risk:+value.toFixed(3)})),official_alerts:us?.alerts??null,official_alerts_checked:!!us,
+    rule:'The highest of: official alert severity, wind, gusts, wettest 24 hours, thunderstorms. 0.25 moderate, 0.5 high, 0.75 severe.'},
+    verification:{status:checks.length<2?'single_source':checks.every(c=>c.agrees)?'corroborated':'conflict',method:'forecast compared with official alerts where available',checks}}
+}
 async function nws(s,p,hours,start){
   const o={ttl:30*minute,stale:2*hour,limit:3000000,accept:'application/geo+json',license:'US public domain'}
-  const url=(await s.get(NWS,'https://api.weather.gov/points/'+p.lat.toFixed(4).replace(/\.?0+$/,'')+','+p.lon.toFixed(4).replace(/\.?0+$/,''),{...o,ttl:24*hour,absent:[404]}))?.properties?.forecastHourly
+  const url=(await grid(s,p,o))?.forecastHourly
   if(!url)return null
   expect(/^https:\/\/api\.weather\.gov\/gridpoints\//.test(url))
   const rows=(await s.get(NWS,url,o)).properties.periods.filter(x=>Date.parse(x.startTime)>=start&&Date.parse(x.startTime)<start+hours*hour)
@@ -152,16 +198,19 @@ const mode=list=>{const n=new Map();for(const x of list)n.set(x,(n.get(x)??0)+1)
 const label=code=>code?.replace(/_(day|night|polartwilight)$/,'').replace('lightssnow','lightsnow').replace('lightssleet','lightsleet').replace('andthunder',' and thunder').replace('showers',' showers').replace('clearsky','clear sky').replace('partlycloudy','partly cloudy').replace(/^(light|heavy)/,'$1 ')
 const place={type:'string',required:true,minLength:2,maxLength:120,description:'City, "City, Country", or latitude,longitude'}
 export const weather={
-  slug:'weather',name:'Weather, observed and forecast',summary:'Current temperature from nearby stations checked against a model, and forecasts for up to 10 days, worldwide.',
+  slug:'weather',name:'Weather and storm risk',summary:'Current temperature from nearby stations checked against a model, forecasts for up to 10 days, and storm risk with official US alerts.',
   missions:['resources-agriculture','commodities','autonomous-systems','mining-power','conflict-intelligence'],
   sources:[{name:MET,license:'CC BY 4.0',terms:'https://api.met.no/doc/License'},{name:AWC,license:'US public domain',terms:'https://aviationweather.gov/data/api/'},{name:NWS,license:'US public domain',terms:'https://www.weather.gov/disclaimer'},{name:'GeoNames',license:'CC BY 4.0',terms:'https://www.geonames.org/about.html'}],
-  limitations:['Not for safety-critical decisions.','Station readings are taken at airports, which can differ from a city centre.'],
+  limitations:['Not for safety-critical decisions. Follow official warnings.','Official storm alerts are read for US places only.','Station readings are taken at airports, which can differ from a city centre.'],
   intents:{
     WEATHER_CHECK_TEMPERATURE:{params:{location:place},answer:['temperature_c'],example:{location:'London'}},
     WEATHER_FORECAST_GENERAL:{params:{location:place,window_hours:{type:'integer',min:1,max:240,default:24,description:'Hours ahead, up to 240'}},
-      answer:['location','when','temp_max_c','temp_min_c','precipitation_probability_pct','condition'],example:{location:'Boston, US',window_hours:24}}
+      answer:['location','when','temp_max_c','temp_min_c','precipitation_probability_pct','condition'],example:{location:'Boston, US',window_hours:24}},
+    STORM_ALERT_GENERAL:{params:{location:place,window_hours:{type:'integer',min:1,max:216,default:24,description:'Hours ahead to assess, up to 216'}},
+      answer:['location','risk_score','risk_level','peak_gust_kmh','precipitation_mm','window'],example:{location:'Miami, Florida'}}
   },
   async run(s,q,intent){
+    if(intent==='STORM_ALERT_GENERAL')return storm(s,findPlace(q.location),q.window_hours)
     const p=findPlace(q.location),now=s.now(),round=v=>+v.toFixed(1)
     if(intent==='WEATHER_CHECK_TEMPERATURE'){
       const {answers,failures}=await s.consult([{source:AWC,read:async()=>{const r=await stations(s,p);return r.length?r:null}},
