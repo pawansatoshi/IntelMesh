@@ -119,9 +119,25 @@ export const triage={
   }
 }
 
+// A minimal DNS question in wire format (RFC 8484), because Quad9 serves JSON only on a non-standard port.
+function question(host){
+  const labels=host.split('.').flatMap(l=>[l.length,...Buffer.from(l)])
+  return Buffer.from([0,0,1,0,0,1,0,0,0,0,0,0,...labels,0,0,1,0,1]).toString('base64url')
+}
+const dns={ttl:600000,limit:65535,gap:50}
 const resolvers={
-  'Quad9 filtered DNS':['https://dns.quad9.net:5053/dns-query',d=>d.Status===3&&!d.Authority?.length],
-  'Cloudflare security DNS':['https://security.cloudflare-dns.com/dns-query',d=>(d.Answer??[]).some(a=>a.type===1&&a.data==='0.0.0.0')]
+  // Quad9 answers a blocked name with NXDOMAIN and an empty authority section. A name that is really missing carries an SOA record.
+  'Quad9 filtered DNS':async(s,source,host)=>{
+    const r=await s.get(source,'https://dns.quad9.net/dns-query?dns='+question(host),{...dns,binary:true,accept:'application/dns-message',
+      parse:b=>({code:expect(b.length>=12&&b,'Short DNS answer')[3]&15,authority:b[8]*256+b[9]})})
+    expect([0,3].includes(r.code),'Resolver error')
+    return r.code===3&&r.authority===0
+  },
+  'Cloudflare security DNS':async(s,source,host)=>{
+    const d=await s.get(source,'https://security.cloudflare-dns.com/dns-query?type=A&name='+encodeURIComponent(host),{...dns,accept:'application/dns-json'})
+    expect([0,3].includes(d.Status),'Resolver error')
+    return (d.Answer??[]).some(a=>a.type===1&&a.data==='0.0.0.0')
+  }
 }
 export const urlcheck={
   slug:'urlcheck',name:'Link reputation',summary:'Checks a link’s domain against two independent security blocklists.',
@@ -134,16 +150,11 @@ export const urlcheck={
     let host
     try{host=new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(q.url)?q.url:'https://'+q.url).hostname.toLowerCase().replace(/\.$/,'')}catch{throw invalid('That is not a valid link')}
     if(!host.includes('.')||/^[\d.]+$|:|\.(local|internal|localhost|home|lan|onion)$/.test(host))throw invalid('Give a public domain name, not an address or private host')
-    const ask=(source,base)=>s.get(source,base+(base.includes('?')?'&':'?')+'name='+encodeURIComponent(host)+'&type=A',{ttl:600000,accept:'application/dns-json',limit:65535,gap:50})
-    const plain=await ask('Google Public DNS','https://dns.google/resolve')
+    const plain=await s.get('Google Public DNS','https://dns.google/resolve?type=A&name='+encodeURIComponent(host),{...dns,accept:'application/dns-json'})
     if(plain.Status===3)return {result:{url:q.url,domain:host,verdict:'unresolvable',detections:0,flagged_by:[],summary:host+' does not exist in public DNS, so blocklists cannot be compared.'},
       verification:{status:'single_source',method:'public DNS lookup',checks:[]}}
     if(plain.Status!==0)throw unavailable('Public DNS could not resolve this domain')
-    const {answers}=await s.consult(Object.entries(resolvers).map(([source,[base,blocked]])=>({source,read:async()=>{
-      const d=await ask(source,base)
-      expect([0,3].includes(d.Status),'Resolver error')
-      return {blocked:blocked(d)}
-    }})))
+    const {answers}=await s.consult(Object.entries(resolvers).map(([source,check])=>({source,read:async()=>({blocked:await check(s,source,host)})})))
     if(!answers.length)throw unavailable('Security resolvers are unavailable')
     const flagged=answers.filter(a=>a.value.blocked).map(a=>a.source),both=answers.length===2
     return {result:{url:q.url,domain:host,verdict:flagged.length===2?'malicious':flagged.length?'suspicious':'not_listed',detections:flagged.length,flagged_by:flagged,

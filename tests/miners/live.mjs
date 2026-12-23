@@ -45,6 +45,7 @@ const cases=[
   ['vendor',{vendor:'Nobody',vat_number:'IE0000000A'},r=>r.valid===false],
   ['power',{node_or_zone:'SP15',interval_start:day(-2)+'T20:00:00Z'},r=>Number.isFinite(r.lmp_usd_per_mwh)&&r.node_or_zone==='TH_SP15_GEN-APND'],
   ['power',{node_or_zone:'DE-LU',interval_start:day(-2)+'T12:00:00Z'},r=>Number.isFinite(r.lmp_usd_per_mwh)&&r.native_currency==='EUR'],
+  ['power',{node_or_zone:'France',interval_start:day(-2)+'T12:00:00Z'},r=>Number.isFinite(r.native_price)&&r.node_or_zone==='FR'],
   ['power',{node_or_zone:'NOWHERE'},{error:404}],
   ['hashprice',{block_height:840000},r=>r.block_height===840000&&r.hashprice_sats_per_ph_day>r.subsidy_only_sats_per_ph_day],
   ['hashprice',{block_height:900000},r=>near(r.subsidy_only_sats_per_ph_day,51700,3000)],
@@ -58,6 +59,8 @@ const cases=[
   ['airport',{route_or_flight:'JFK-LAX'},r=>typeof r.disrupted==='boolean'&&r.airports.length===2],
   ['airport',{route_or_flight:'UA328'},{error:400}],
   ['urlcheck',{url:'https://example.com/login'},r=>r.verdict==='not_listed'],
+  ['urlcheck',{url:'https://malware.testcategory.com/'},r=>r.flagged_by.includes('Cloudflare security DNS')],
+  ['urlcheck',{url:'https://isitblocked.org/'},r=>r.flagged_by.includes('Quad9 filtered DNS')],
   ['urlcheck',{url:'http://192.168.0.1/'},{error:400}]
 ]
 async function call(slug,input){
@@ -67,15 +70,24 @@ async function call(slug,input){
 }
 const results=[]
 for(const [miner,input,expected] of cases){
-  const began=performance.now()
-  const {status,body}=await call(miner,input),ms=Math.round(performance.now()-began)
+  const began=performance.now(),cpu0=process.cpuUsage()
+  const {status,body}=await call(miner,input),ms=Math.round(performance.now()-began),cpu=process.cpuUsage(cpu0),cpu_ms=+((cpu.user+cpu.system)/1000).toFixed(1)
   let pass=false
   try{pass=typeof expected==='function'?status===200&&!!expected(body.result):status===expected.error}catch{}
-  results.push({miner,input,expected:typeof expected==='function'?expected.toString().slice(3):'HTTP '+expected.error,pass,status,ms,intent:body.intent,
+  results.push({miner,input,expected:typeof expected==='function'?expected.toString().slice(3):'HTTP '+expected.error,pass,status,ms,cpu_ms,intent:body.intent,
     result:body.result,verification:body.verification,error:body.error,provenance:body.provenance})
-  console.log(pass?'PASS':'FAIL',miner,JSON.stringify(input),status,ms+'ms',body.verification?.status??body.error?.message??'',pass?'':JSON.stringify(body.result??body.provenance).slice(0,900))
+  console.log(pass?'PASS':'FAIL',miner,JSON.stringify(input),status,ms+'ms',cpu_ms+'cpu',body.verification?.status??body.error?.message??'',pass?'':JSON.stringify(body.result??body.provenance).slice(0,900))
 }
 for(const r of results)for(const c of [...(r.provenance??[]).filter(p=>!p.ok),...(r.verification?.checks??[]).filter(c=>c.agrees===false)])console.log('NOTE',r.miner,JSON.stringify(r.input),JSON.stringify(c).slice(0,300))
+if(!base){
+  // Confirm each SMARD series id against a second source. Used for this check only, never served.
+  const start=Date.parse(day(-2)+'T12:00:00Z'),s=(await import('../../miners/kernel.mjs')).kernel().session(),{smardPrice}=await import('../../miners/infrastructure.mjs')
+  for(const [zone,bzn] of ['DE-LU','AT','BE','NO2','DK1','DK2','FR','IT-North','NL','PL','CH','SI','CZ','HU'].map(z=>[z,z]))try{
+    const mine=await smardPrice(s,zone,start),d=await s.get('check','https://api.energy-charts.info/price?bzn='+bzn+'&start='+day(-2)+'&end='+day(-2),{gap:1200,retries:2})
+    const p=d.price.filter((_,i)=>d.unix_seconds[i]*1000>=start&&d.unix_seconds[i]*1000<start+3600000),other=p.reduce((a,b)=>a+b,0)/p.length
+    console.log('ZONE',zone,near(mine,other,0.02)?'match':'MISMATCH',mine,other.toFixed(3))
+  }catch(e){console.log('ZONE',zone,'unchecked',e.message)}
+}
 const by={}
 for(const r of results){const b=by[r.miner]??={cases:0,passed:0,ms:[]};b.cases++;b.passed+=r.pass;if(r.status===200)b.ms.push(r.ms)}
 for(const b of Object.values(by))b.ms.sort((x,y)=>x-y)

@@ -136,12 +136,16 @@ function zip(text){
   l.writeUInt32LE(0x04034b50);l.writeUInt16LE(8,8);l.writeUInt16LE(name.length,26);c.writeUInt32LE(0x02014b50);c.writeUInt16LE(8,10);c.writeUInt32LE(data.length,20);c.writeUInt16LE(name.length,28)
   e.writeUInt32LE(0x06054b50);e.writeUInt32LE(30+name.length+data.length,16);return new Uint8Array(Buffer.concat([l,name,data,c,name,e]))
 }
-test('power reads the CAISO archive and refuses unlicensed zones',async()=>{
+test('power reads the CAISO archive and compares two European sources',async()=>{
   const csv='INTERVALSTARTTIME_GMT,NODE,LMP_TYPE,MW\n'+[['LMP',40.5],['MCE',38],['MCC',2],['MCL',0.5],['MGHG',0]].map(([t,v])=>'2026-12-22T20:00:00-00:00,TH_SP15_GEN-APND,'+t+','+v).join('\n')
   assert.equal(unzip(zip('hi')),'hi')
-  const app=service(network([['oasis',()=>new Response(zip(csv))],['energy-charts',{license_info:'private use only',unit:'EUR / MWh',unix_seconds:[],price:[]}]]).options)
-  const r=await app.run('power',{node_or_zone:'sp15',interval_start:'2026-12-22T20:30:00Z'});assert.equal(r.result.lmp_usd_per_mwh,40.5);assert.equal(r.verification.checks[0].agrees,true)
-  await assert.rejects(app.run('power',{node_or_zone:'FR'}),e=>/licence/.test(e.message))
+  const H=Date.parse('2026-12-22T20:00:00Z'),eur=[['index_hour',{timestamps:[H-86400000]}],['4169_DE_hour',{series:[[H,55],[H+3600000,99]]}],['ecb.europa',json(ecb(1.1,1.5))]]
+  const charts=(p,l='CC BY 4.0')=>['energy-charts',{license_info:l,unit:'EUR / MWh',unix_seconds:[H/1000,H/1000+1800],price:[p-1,p+1]}]
+  const app=service(network([['oasis',()=>new Response(zip(csv))],...eur,charts(55)]).options),q={interval_start:'2026-12-22T20:30:00Z'}
+  let r=await app.run('power',{node_or_zone:'sp15',...q});assert.equal(r.result.lmp_usd_per_mwh,40.5);assert.equal(r.verification.checks[0].agrees,true)
+  r=await app.run('power',{node_or_zone:'germany',...q});assert.ok(Math.abs(r.result.lmp_usd_per_mwh-60.5)<1e-6);assert.equal(r.verification.status,'corroborated')
+  assert.equal((await service(network([...eur,charts(80)]).options).run('power',{node_or_zone:'DE',...q})).verification.status,'conflict')
+  assert.equal((await service(network([...eur,charts(55,'private use only')]).options).run('power',{node_or_zone:'DE',...q})).verification.status,'single_source')
 })
 test('airport reads FAA programmes and ignores partial closures',()=>{
   const s=readStatus('<X><Update_Time>now</Update_Time><Ground_Delay><ARPT>JFK</ARPT><Reason>wind</Reason><Avg>1 hour and 5 minutes</Avg><Max>2 hours</Max></Ground_Delay><Airport_Closure_List><Airport><ARPT>LAS</ARPT><Reason>closed to NON-SKED traffic</Reason></Airport></Airport_Closure_List></X>')
@@ -155,8 +159,8 @@ test('supply needs both nodes to agree and checks the symbol',async()=>{
 })
 test('urlcheck distinguishes blocked, split and missing domains',async()=>{
   const go=(q,c,g={Status:0,Answer:[{type:1,data:'1.2.3.4'}]})=>service(network([['quad9',q],['security.cloudflare',c],['dns.google',g]]).options).run('urlcheck',{url:'http://bad.example.org/x'})
-  const ok={Status:0,Answer:[{type:1,data:'1.2.3.4'}]},nx={Status:3},zero={Status:0,Answer:[{type:1,data:'0.0.0.0'}]}
-  assert.equal((await go(nx,zero)).result.verdict,'malicious');assert.equal((await go(ok,zero)).verification.status,'conflict');assert.equal((await go(ok,ok)).result.verdict,'not_listed');assert.equal((await go(nx,zero,{Status:3})).result.verdict,'unresolvable')
+  const wire=(code,ns)=>()=>new Response(new Uint8Array([0,0,129,code,0,1,0,0,0,ns,0,0])),ok={Status:0,Answer:[{type:1,data:'1.2.3.4'}]},nx=wire(3,0),up=wire(0,0),zero={Status:0,Answer:[{type:1,data:'0.0.0.0'}]}
+  assert.equal((await go(nx,zero)).result.verdict,'malicious');assert.equal((await go(up,zero)).verification.status,'conflict');assert.equal((await go(up,ok)).result.verdict,'not_listed');assert.equal((await go(wire(3,1),ok)).result.verdict,'not_listed');assert.equal((await go(nx,zero,{Status:3})).result.verdict,'unresolvable')
 })
 test('text helpers',()=>{
   assert.equal(countryCode('Germany'),'DE');assert.equal(countryCode('UK'),'GB');assert.equal(countryCode('Narnia'),null)
@@ -183,4 +187,18 @@ test('routes plain questions and abstains when unsure',()=>{
     'What was the inflation rate in Brazil in 2023?':'macro','Are there delays at SFO?':'airport','Is example.com a phishing site?':'urlcheck','Did Apple file a 10-K?':'filings','Find studies on sleep and memory':'papers','Will it rain in Paris tomorrow?':'weather','Is it cold in Oslo now?':'weather','What is the registration number of Tesco PLC?':'registry','Check supplier Acme GmbH with VAT DE123456789':'vendor'}
   for(const [q,slug] of Object.entries(expected))assert.equal(route(q).miner,slug,q)
   for(const q of ['Tell me a joke','Who will win the election?','What is the meaning of life?'])assert.equal(route(q).routed,false,q)
+})
+test('miner files use only keys the Telegraph schema allows',async()=>{
+  const {manifest,bundles,yaml}=await import('../../miners/manifest.mjs'),all=[]
+  for(const slug of Object.keys(bundles)){
+    const m=manifest(slug,'https://miners.example.com');all.push(...m.semantics.supported_intents);assert.equal(m.semantics.supported_intents.length,9)
+    for(const e of m.endpoints){assert.deepEqual(Object.keys(e),['path','external_path','method','description','intents','params']);for(const p of Object.values(e.params.query).flat())assert.ok(['string','integer','number','boolean'].includes(p.type)&&p.description)}
+    for(const [intent,x] of Object.entries(m.intent_mapping)){const e=m.endpoints.find(e=>e.path===x.endpoint);assert.ok(e.intents.includes(intent));const names=Object.values(e.params.query).flat().map(p=>p.name);assert.ok(Object.keys(x.input).every(k=>names.includes(k)))}
+    assert.ok(yaml(m).startsWith('version: "1"\nkind: "miner"\nslug: '))
+  }
+  assert.equal(new Set(all).size,18);assert.throws(()=>manifest('intelmesh-records','http://x'))
+})
+test('an intent name works as an endpoint',async()=>{
+  const app=service(network([['ecb.europa',json(ecb(1.1,1.5))]]).options),r=await app.handle(new Request('http://x/v1/FX_NOW_CAD')),b=await r.json()
+  assert.equal(b.intent,'FX_NOW_CAD');assert.ok(Math.abs(b.result.rate-1.5/1.1)<1e-6)
 })

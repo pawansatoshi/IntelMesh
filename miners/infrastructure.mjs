@@ -44,15 +44,33 @@ export function unzip(bytes){
   expect(method===8||method===0)
   return new TextDecoder().decode(method?inflateRawSync(raw,{maxOutputLength:5000000}):raw)
 }
-const CAISO='California ISO',EC='Energy-Charts'
+const CAISO='California ISO',EC='Energy-Charts',SM='SMARD, Bundesnetzagentur'
 const hubs={NP15:'TH_NP15_GEN-APND',SP15:'TH_SP15_GEN-APND',ZP26:'TH_ZP26_GEN-APND'}
-const zones={DE:'DE-LU',GERMANY:'DE-LU',LUXEMBOURG:'DE-LU',FRANCE:'FR',NETHERLANDS:'NL',BELGIUM:'BE',AUSTRIA:'AT',SWITZERLAND:'CH',POLAND:'PL',CZECHIA:'CZ',HUNGARY:'HU',SLOVENIA:'SI',DENMARK:'DK1',NORWAY:'NO2',SWEDEN:'SE4',ITALY:'IT-North'}
-const zoneNames=['DE-LU','FR','NL','BE','AT','CH','PL','CZ','HU','SI','DK1','DK2','NO2','SE4','IT-NORTH']
+const zones={DE:'DE-LU',GERMANY:'DE-LU',LUXEMBOURG:'DE-LU',FRANCE:'FR',NETHERLANDS:'NL',BELGIUM:'BE',AUSTRIA:'AT',SWITZERLAND:'CH',POLAND:'PL',CZECHIA:'CZ',HUNGARY:'HU',SLOVENIA:'SI',DENMARK:'DK1',NORWAY:'NO2',ITALY:'IT-North'}
+// SMARD publishes the day-ahead auction for these zones under CC BY 4.0. The numbers are its series ids.
+const smard={'DE-LU':4169,AT:4170,BE:4996,NO2:4997,DK1:252,DK2:253,FR:254,'IT-North':255,NL:256,PL:257,CH:259,SI:260,CZ:261,HU:262}
+const zoneNames=['DE-LU','FR','NL','BE','AT','CH','PL','CZ','HU','SI','DK1','DK2','NO2','IT-NORTH']
+const inHour=(rows,start)=>{const hit=rows.filter(([t,p])=>t>=start&&t<start+hour&&Number.isFinite(p));return hit.length?hit.reduce((t,[,p])=>t+p,0)/hit.length:null}
+export async function smardPrice(s,zone,start){
+  const id=smard[zone],o={stale:24*hour,license:'CC BY 4.0',limit:300000},base='https://www.smard.de/app/chart_data/'+id+'/DE/'
+  if(!id)return null
+  const {timestamps}=await s.get(SM,base+'index_hour.json',{...o,ttl:hour})
+  const week=expect(Array.isArray(timestamps)&&timestamps).findLast(t=>t<=start)
+  if(!week)return null
+  return inHour((await s.get(SM,base+id+'_DE_hour_'+week+'.json',{...o,ttl:30*minute})).series,start)
+}
+export async function chartsPrice(s,zone,start){
+  const day=new Date(start).toISOString().slice(0,10)
+  const d=await s.get(EC,'https://api.energy-charts.info/price?bzn='+zone+'&start='+day+'&end='+day,{ttl:hour,stale:24*hour,license:'CC BY 4.0',absent:[404]})
+  if(!d)return null
+  expect(/CC BY 4\.0/i.test(d.license_info??'')&&d.unit==='EUR / MWh','Licence or unit changed')
+  return inHour(d.unix_seconds.map((t,i)=>[t*1000,d.price[i]]),start)
+}
 export const power={
   slug:'power',name:'Day-ahead power prices',summary:'Hourly day-ahead electricity prices for Californian grid nodes and European zones, in US dollars.',
   missions:['resources-agriculture','autonomous-systems','mining-power','science-engineering'],
-  sources:[{name:CAISO,terms:'https://www.caiso.com/legal-privacy'},{name:EC,license:'CC BY 4.0, checked on every response',terms:'https://api.energy-charts.info/'}],
-  limitations:['Day-ahead market only, not real-time prices.','European prices are converted from euros at a central bank reference rate.','European zones are served only where the data licence allows reuse.'],
+  sources:[{name:CAISO,terms:'https://www.caiso.com/legal-privacy'},{name:SM,license:'CC BY 4.0',terms:'https://www.smard.de/en/datennutzung'},{name:EC,license:'CC BY 4.0, checked on every response',terms:'https://api.energy-charts.info/'}],
+  limitations:['Day-ahead market only, not real-time prices.','European prices are converted from euros at a central bank reference rate.'],
   intents:{GRID_POWER_PRICE_GENERAL:{params:{node_or_zone:{type:'string',required:true,minLength:2,maxLength:60,description:'CAISO node or hub such as SP15, or a European zone such as DE-LU'},
     interval_start:{type:'string',maxLength:40,description:'Start of the hour in ISO 8601. Defaults to the current hour, UTC.'}},
     answer:['lmp_usd_per_mwh','node_or_zone','market','interval_start','currency'],example:{node_or_zone:'SP15'}}},
@@ -62,16 +80,12 @@ export const power={
     const start=Math.floor(at/hour)*hour,name=q.node_or_zone.trim().toUpperCase().replace(/^CAISO[\s:_-]*/,''),zone=zones[name]??(zoneNames.includes(name)?name==='IT-NORTH'?'IT-North':name:null)
     const done=(value,extra,verification)=>({result:{lmp_usd_per_mwh:+value.toFixed(5),market:'day-ahead',interval_start:new Date(start).toISOString(),currency:'USD',...extra},verification})
     if(zone){
-      const day=new Date(start).toISOString().slice(0,10)
-      const d=await s.get(EC,'https://api.energy-charts.info/price?bzn='+zone+'&start='+day+'&end='+day,{ttl:hour,stale:24*hour,license:'CC BY 4.0',absent:[404]})
-      if(!d)throw missing('No published price for that zone and hour')
-      if(!/CC BY 4\.0/i.test(d.license_info??''))throw missing('The licence for this zone does not allow its prices to be shared')
-      expect(d.unit==='EUR / MWh','Unexpected price unit')
-      const row=d.unix_seconds.map((t,i)=>({t:t*1000,p:d.price[i]})).filter(x=>x.t>=start&&x.t<start+hour&&Number.isFinite(x.p))
-      if(!row.length)throw missing('No published price for that zone and hour')
-      const eur=row.reduce((t,x)=>t+x.p,0)/row.length,{rate,reference_date}=await dollarRate(s,'EUR')
-      return done(eur/rate,{node_or_zone:zone,native_price:+eur.toFixed(3),native_currency:'EUR',usd_per_eur:+(1/rate).toFixed(5),fx_date:reference_date,intervals_averaged:row.length},
-        {status:'single_source',method:'official day-ahead auction result',checks:[{check:'data licence allows reuse',value:d.license_info,agrees:true}]})
+      const {answers,failures}=await s.consult([{source:SM,read:()=>smardPrice(s,zone,start)},...(zone==='DE-LU'?[{source:EC,read:()=>chartsPrice(s,zone,start)}]:[])])
+      if(!answers.length)throw failures[0]?.error??missing('No published price for that zone and hour')
+      const eur=answers[0].value,{rate,reference_date}=await dollarRate(s,'EUR')
+      const checks=answers.map(a=>({source:a.source,value:+a.value.toFixed(3),unit:'EUR/MWh',agrees:Math.abs(a.value-eur)<=0.02}))
+      return done(eur/rate,{node_or_zone:zone,native_price:+eur.toFixed(3),native_currency:'EUR',usd_per_eur:+(1/rate).toFixed(5),fx_date:reference_date},
+        {status:checks.length<2?'single_source':checks.every(c=>c.agrees)?'corroborated':'conflict',method:'official day-ahead auction result, compared in euros',checks})
     }
     const node=hubs[name]??name
     if(!/^[A-Z0-9_.#-]{4,60}$/.test(node)||!/[_-]/.test(node))throw missing('Unknown node or zone. Use a CAISO node, NP15, SP15, ZP26 or a European zone such as DE-LU.')

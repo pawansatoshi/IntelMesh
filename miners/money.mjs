@@ -16,7 +16,7 @@ const readers={
   'Bank of Canada':async s=>{
     const data=await s.get('Bank of Canada','https://www.bankofcanada.ca/valet/observations/group/FX_RATES_DAILY/json?recent=3',
       {ttl:900000,stale:day,license:'Bank of Canada terms, source attribution'})
-    const row=expect(data.observations?.findLast(o=>o.FXUSDCAD?.v),'No US dollar rate'),usd=positive(row.FXUSDCAD?.v),rates=new Map([['CAD',usd],['USD',1]])
+    const row=expect(data.observations?.filter(o=>o.FXUSDCAD?.v).sort((a,b)=>b.d.localeCompare(a.d))[0],'No US dollar rate'),usd=positive(row.FXUSDCAD?.v),rates=new Map([['CAD',usd],['USD',1]])
     for(const [key,cell] of Object.entries(row)){
       const code=key.match(/^FX([A-Z]{3})CAD$/)?.[1]
       if(code&&code!=='USD'&&cell?.v)rates.set(code,usd/positive(cell.v))

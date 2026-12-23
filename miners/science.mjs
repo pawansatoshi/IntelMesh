@@ -64,8 +64,27 @@ export const papers={
       m.titles_agree=m.titles.every(t=>nameScore(words(t),words(m.title))>=0.9)
       m.rank+=0.12*m.match
     }
-    const found=[...merged.values()],removed=found.filter(m=>m.retracted).length
+    const found=[...merged.values()]
+    let removed=found.filter(m=>m.retracted).length
     const top=found.filter(m=>!m.retracted&&m.match>=0.34).sort((a,b)=>b.rank-a.rank).filter((m,i,all)=>all.findIndex(o=>words(o.title).join(' ')===words(m.title).join(' '))===i).slice(0,10)
+    // Look up single-index papers by DOI in another index, so each identifier is checked twice where possible.
+    const lone=top.filter(m=>m.indexes.length===1&&m.indexes[0]!==OA&&!/[,|]/.test(m.doi))
+    if(lone.length)await s.get(OA,'https://api.openalex.org/works?'+new URLSearchParams({filter:'doi:'+lone.map(m=>m.doi).join('|'),'per-page':'20',select:'doi,display_name,is_retracted'}),{ttl:24*hour,timeout:5000,retries:0,license:'CC0 1.0'}).then(d=>{
+      for(const x of d.results??[]){
+        const m=lone.find(m=>m.doi===doi(x.doi))
+        if(!m||m.indexes.includes(OA))continue
+        m.indexes.push(OA);m.retracted||=x.is_retracted;m.titles_agree&&=nameScore(words(plain(x.display_name)),words(m.title))>=0.9
+      }
+    }).catch(()=>{})
+    const alone=top.filter(m=>m.indexes.length===1&&m.indexes[0]===OA&&!/[,]/.test(m.doi))
+    if(alone.length)await s.get(CR,'https://api.crossref.org/works?'+new URLSearchParams({rows:'20',select:'DOI,title',filter:alone.map(m=>'doi:'+m.doi).join(',')}),{ttl:24*hour,timeout:5000,retries:0,gap:1000,license:'Bibliographic facts, no restriction claimed'}).then(d=>{
+      for(const x of d.message?.items??[]){
+        const m=alone.find(m=>m.doi===doi(x.DOI))
+        if(!m)continue
+        m.indexes.push(CR);m.titles_agree&&=nameScore(words(plain(x.title?.[0])),words(m.title))>=0.9
+      }
+    }).catch(()=>{})
+    for(let i=top.length-1;i>=0;i--)if(top[i].retracted){top.splice(i,1);removed++}
     const total=answers.find(a=>a.source===CR)?.value.total??Math.max(...answers.map(a=>a.value.total)),shared=top.filter(m=>m.indexes.length>1).length
     return {result:{answer:top.map((m,i)=>(i+1)+'. '+m.title+(m.year?' ('+m.year+')':'')+'. https://doi.org/'+m.doi).join('\n')||'No matching papers found.',
       paper_titles:top.map(m=>m.title),dois:top.map(m=>m.doi),total_matches:total,
