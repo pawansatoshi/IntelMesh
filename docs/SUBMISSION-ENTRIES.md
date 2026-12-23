@@ -60,7 +60,7 @@ Checked 23 December 2026, 23:20 UTC. The Miner entry is otherwise ready.
 
 **Evidence.** The [run against the public address](https://github.com/pawansatoshi/IntelMesh/actions/runs/51460952332) passed 55 of 55 cases on 23 December 2026, 23:12 UTC. They include valid questions, unknown items and malformed inputs. The rules workstream also called five services from a separate client at 23:15 UTC. Each returned an answer consistent with its sources. Nobody outside the project has tested them yet. Earlier runs at the same address failed 2 and 3 of 65 cases, which led to fixes and to holding back three services.
 
-Seconds per answered request in that run. The samples are small and give no uptime guarantee.
+Seconds per answered request in that run. The samples are small, may include cached replies, and give no uptime guarantee.
 
 | Service | Answers | Median | Slowest |
 |---|---:|---:|---:|
