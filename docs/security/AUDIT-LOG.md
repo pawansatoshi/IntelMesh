@@ -76,9 +76,48 @@ Foundry unit/fuzz/invariant tests, and local-fork testing only. No live txns.
   flagged in scope. Validator staking/unbonding/eviction reviewed; no non-privileged
   fund path.
 
+## Second pass — fuzzing, invariant and symbolic verification
+
+A deeper pass applied dynamic and formal techniques to the highest-value money paths,
+run on **both** in-scope source trees. (Note: the deployed contract source under
+`contracts/evm` is **byte-identical** between `908b030` and the `season2-part2` release
+`6d49335`; only `README.md`/`SECURITY.md` differ. The meaningful source difference is
+between the rules' commit `a1c5af2` and `908b030`/`6d49335` — ~370 changed lines across
+`JobFacet`, `LedgerFacet`, `SettlementFacet`, `EntitlementFacet`, `TreasuryFacet`,
+`ValidatorRegistryFacet`, `LibJobOps`, `LibSettlementOps`, `LibRootAttest`,
+`LibValidatorSetOps` and others — so both trees were exercised.)
+
+- **High-intensity invariant runs.** The repo's own adversarial and ledger invariants
+  were re-run at **1,200 runs × 160 depth (192,000 calls each)**, ~12–15× the committed
+  intensity, on both `a1c5af2` and `6d49335`:
+  - `invariant_solvent` — the diamond always holds every USDC it owes.
+  - `invariant_classBounds` — claims never exceed the class total; totals never exceed
+    what was split.
+  - `invariant_noWithdrawalAboveEntitlement` — no account is paid past its deposits and
+    credits less what the node charged.
+  - `invariant_ledger` — the full honest-node model: every payout exact, every challenge
+    kind fails on an honest root.
+
+  **All passed on both trees, 0 reverts.** (`AuditInvariant.invariant_solvent` likewise
+  passed at 144,000 calls on the tree where it exists.)
+
+- **Symbolic execution (halmos 0.3.3, z3).** The revenue-split arithmetic
+  (`LibRevenue.split`, identical on both trees) was proven, over **all** inputs in range
+  — `usdc ≤ uint72 max` and the param-setter invariant `validatorBps + evaluatorBps ≤
+  10000` (`LibParams.sol:137`) — to (a) conserve value exactly
+  (`toMiners + toEvaluators + toValidator == usdc`, no wei created or lost) and (b) keep
+  every share `≤ usdc`, so all three `uint72` casts are safe and the
+  `usdc - toMiners - toEvaluators` subtraction never underflows. `check_split_conserves`
+  **PASS, 15 paths, no counterexample**, on both trees. The split's safety thus reduces
+  to the param-setter bound, which `LibParamsOps.sol:23` and `LibParams.sol:137` enforce
+  as the sole write path.
+
+The intensity bump and the symbolic harness were run locally against read-only clones;
+they were not pushed to the protocol repository.
+
 ## Result
 
-**No new independently verifiable in-scope vulnerability found in this pass.** Per the
+**No new independently verifiable in-scope vulnerability found in either pass.** Per the
 rules, reporting no valid finding is an acceptable result; no advisory was filed and
 nothing was disclosed. The code is heavily defended (extensive adversarial and
 invariant suites, many prior audit tags) and the dangerous capabilities are correctly
