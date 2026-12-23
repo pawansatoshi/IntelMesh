@@ -1,7 +1,23 @@
 # IntelMesh
-[Project handoff and roadmap](START-HERE.md) · [New chat prompt](NEW-CHAT.md) · [Development history](docs/HISTORY.md)
 
-A local scientific workbench with 15 tools, reproducible comparisons and an offline review utility. This branch has no network registration, official evaluator, independent human reviews or competition admissions.
+Answers you can check. IntelMesh answers business and research questions from official public records, compares independent sources where they exist, and returns the evidence with every answer.
+
+**Try it:** [website](https://intelmesh.pawansatoshi.workers.dev) · [four-minute demo](docs/DEMO.md) · [list of services](https://intelmesh.pawansatoshi.workers.dev/v1/miners)
+
+```sh
+curl 'https://intelmesh.pawansatoshi.workers.dev/v1/CVE_LOOKUP_CVSS?cve_id=CVE-2021-44228'
+```
+
+- **15 public services** answer 20 Telegraph question types, including currency, company registers, vulnerabilities, power prices, weather and research papers. No key is needed. See [services and missions](docs/MINERS.md).
+- **15 calculation tools** run in the browser. Five are checked against 300 answers computed separately in Python.
+- **Every service answer** lists its sources, times, licences and a hash of what each source returned. When sources disagree, it says so. When none can answer, it returns an error instead of a guess.
+- **Telegraph:** a [paid testnet run](docs/telegraph/PAID-RUN.md) through the official MCP server, and [evaluation work](docs/evaluators/README.md).
+
+**Status, 23 December 2026.** The site and services are public. Our own checks passed [72 of 72 live cases](https://github.com/pawansatoshi/IntelMesh/actions/runs/51465813084). IntelMesh is not registered on Telegraph yet, no Telegraph question has been routed to it, and nobody outside the project has reviewed it.
+
+[Design](docs/DESIGN.md) · [Submission entries](docs/SUBMISSION-ENTRIES.md) · [Backup and recovery](docs/RECOVERY.md) · [Handoff](START-HERE.md) · [Development history](docs/HISTORY.md) · [Boundaries](AGENTS.md)
+
+The rest of this page covers running the code locally.
 
 ## Run
 Use Node 24 and Python 3.12. No runtime packages or API keys are needed.

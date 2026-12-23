@@ -87,7 +87,7 @@ Slow 3G here means two seconds of delay on every request, so it is dominated by 
 
 ### Public address
 
-23 December 2026, 23:44 UTC, `https://intelmesh.pawansatoshi.workers.dev` at commit `0721419`, from GitHub Actions ([run](https://github.com/pawansatoshi/IntelMesh/actions/runs/51466171621)), one run per page. A [second run](https://github.com/pawansatoshi/IntelMesh/actions/runs/51466371509) by an independent tester also passed.
+23 December 2026, 23:44 UTC, `https://intelmesh.pawansatoshi.workers.dev` at commit `0721419`, from GitHub Actions ([run](https://github.com/pawansatoshi/IntelMesh/actions/runs/51466171621)), one run per page. A [second run](https://github.com/pawansatoshi/IntelMesh/actions/runs/51466371509) by the project’s own testing workstream also passed.
 
 - Lighthouse on Ask, Live, Network and Evidence: performance 99 on phone and 100 on desktop. Accessibility, best practices and SEO 100 everywhere.
 - Phone, tablet and desktop layouts passed, and all 15 listed miners answered their example.
