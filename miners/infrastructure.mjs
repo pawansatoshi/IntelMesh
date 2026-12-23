@@ -232,7 +232,7 @@ async function resolveName(s,name){
 }
 export const wallet={
   slug:'wallet',name:'Wallet balance',summary:'The coin or token balance of one address or ENS name, read at one finalized block by at least two node providers.',
-  missions:['exchange'],sources:supply.sources,
+  missions:[],sources:supply.sources,
   limitations:['The balance is as of the newest finalized block, which can be several minutes old.','One chain and one asset at a time. It does not list every token a wallet holds.','ENS names that depend on an off-chain lookup are not supported.'],
   intents:{WALLET_BALANCE_CHECK_GENERAL:{params:{
     address:{type:'string',required:true,minLength:4,maxLength:120,description:'Wallet address (0x and 40 hex digits) or ENS name such as vitalik.eth.'},

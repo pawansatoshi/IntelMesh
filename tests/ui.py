@@ -116,6 +116,9 @@ def live(p, shot):
     """Every miner form and result, driven by answers recorded from the real sources."""
     phone = p.viewport_size['width'] < 820
     recorded = json.loads(Path('tests/fixtures/miner-answers.json').read_text())['answers']
+    listed = {m['slug'] for m in p.request.get(BASE + 'v1/miners').json()['miners']}
+    recorded = [c for c in recorded if c['miner'] in listed]  # a miner can be held back
+    assert len(recorded) > 12
     reply, sent = {}, []
 
     def answer(route):
@@ -160,13 +163,17 @@ def live(p, shot):
         assert not p.inner_text('.answer')
 
     # Third-party text stays text, and unsafe links are dropped.
-    hostile = json.loads(json.dumps(next(c for c in recorded if c['miner'] == 'filings')))
-    hostile['result']['entity'] = '<img src=x onerror=alert(1)>'
-    hostile['result']['filings'][0].update(form='<b>10-Q</b>', url='javascript:alert(1)')
-    open_('filings')
+    hostile = json.loads(json.dumps(next(c for c in recorded if c['miner'] == 'papers')))
+    hostile['result']['papers'][0].update(title='<b>Paper</b><img src=x onerror=alert(1)>')
+    for source in hostile['provenance']:
+        source['url'] = 'javascript:alert(1)'
+    open_('papers')
     reply.update(status=200, body=dict(hostile, limitations=[]))
+    p.fill('#source form input', 'perovskite')
     p.click('#source .primary')
-    expect(p.locator('.answer .found').first).to_contain_text('<b>10-Q</b>')
+    expect(p.locator('.answer .found').first).to_contain_text('<b>Paper</b>')
+    for part in p.locator('.answer summary').all():
+        part.click()
     assert p.locator('.answer img').count() == 0 and p.locator('[href^=javascript]').count() == 0
 
     # Failures name the source, show no value and offer a retry.

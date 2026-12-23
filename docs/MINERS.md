@@ -29,6 +29,7 @@ The interface is in `GET /v1/miners`. Each file in [docs/miners](miners) holds o
 | wallet | WALLET_BALANCE_CHECK_GENERAL | PublicNode, dRPC and one spare per chain | One address or ENS name, read at one finalized block |
 | observed | WEATHER_FORECAST_VERIFY_GENERAL | NOAA station reports, NASA POWER | Whether a past forecast held |
 | airport | TRAVEL_DISRUPTION_GENERAL | FAA | Travel and delivery replanning |
+| dns | DNS_RECORD_LOOKUP_GENERAL | Cloudflare and Google public resolvers | Checking mail, domain and certificate set-up |
 
 ## The 18 missions
 
@@ -36,17 +37,17 @@ The interface is in `GET /v1/miners`. Each file in [docs/miners](miners) holds o
 
 | Mission | Covered by | Gap left open |
 |---|---|---|
-| 01 Exchange | supply, wallet | Wash trading and bot detection need private trade data |
+| 01 Exchange | supply | Wash trading and bot detection need private trade data |
 | 02 Stablecoin | fx | Reserve attestations have no free, reusable feed |
 | 03 Institutional Markets | registry, macro, fx | Sanctions screening |
 | 04 Legal | registry, filings | Contract review needs legal judgment |
 | 05 Conflict Intelligence | macro | Media forensics and vessel tracking need paid feeds |
-| 06 Resources & Agriculture | power, weather | Satellite imagery analysis |
+| 06 Resources & Agriculture | power, observed | Satellite imagery analysis |
 | 07 Consumer Platform | none | Shop prices and stock need retailer feeds |
-| 08 Commodities | fx, macro, weather | Port and vessel data are paid |
+| 08 Commodities | fx, macro, observed | Port and vessel data are paid |
 | 09 Personal Agent | fx | General question answering needs a paid model |
 | 10 Model Economy | triage | Code review needs a paid model |
-| 11 Autonomous Systems | power, weather | Sensor feeds belong to customers |
+| 11 Autonomous Systems | power, observed | Sensor feeds belong to customers |
 | 12 Mining & Power | power, hashprice, macro | Data centre telemetry belongs to customers |
 | 13 Asset Management | registry, filings, macro | Stock and crypto prices restrict sharing |
 | 14 Web3 Native & DeFi | triage | Contract audits are a separate workstream |
@@ -55,7 +56,7 @@ The interface is in `GET /v1/miners`. Each file in [docs/miners](miners) holds o
 | 17 Healthcare & Life Sciences | papers | Clinical advice is out of scope |
 | 18 Science & Engineering | papers, power | Code generation needs a paid model |
 
-Weather intents are not on the official core list for missions 06, 08 and 11, which name WEATHER_FORECAST_VERIFY. They are listed because the need is the same.
+The map links no mission to CVE lookup, wallet balance, DNS records, currency conversion, current weather, weather forecasts or storm alerts. The cve, wallet, dns and weather miners are valid entries, but they add no mission coverage. The fx miner counts only for its FX_NOW question types.
 
 ## Built, then dropped
 
@@ -76,6 +77,9 @@ The live check reads public sources, so CI runs it only for commits marked `[liv
 
 ## Entered and held back
 
-`docs/registration/` holds the two files the owner signs: 12 miners and 17 question types at `https://intelmesh.pawansatoshi.workers.dev`. Their exact bytes are hashed on-chain, so a test fails if the code and the files differ.
+`docs/registration/` holds the files the owner signs, all at `https://intelmesh.pawansatoshi.workers.dev`. Their exact bytes are hashed on-chain, so a test fails if the code and the files differ.
 
-Held back until they pass at the public address: company filings (the SEC refuses requests without a contact), wallet balance and the past-forecast check. The deployment job tests the entered miners first, and the run fails if any of them fails. Held-back miners are tested in a separate job that may fail.
+- `intelmesh-records` and `intelmesh-measures`: the first entry, 12 miners and 17 question types. Don't change these files.
+- `intelmesh-checks`: the second entry, with wallet balance, DNS records and the past-forecast check.
+
+Held back until it passes at the public address: company filings, because the SEC refuses requests without a contact. The deployment job tests the entered miners first, and the run fails if any of them fails. Held-back miners are tested in a separate job that may fail.

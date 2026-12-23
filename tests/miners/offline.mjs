@@ -243,10 +243,12 @@ test('the web handler rejects bad input and hides internals',async()=>{
 test('every example passes its own checks, and the catalogue is complete',()=>{
   const seen=new Set()
   for(const m of miners){
-    const d=describe(m);assert.ok(d.sources.every(s=>s.terms.startsWith('https://')&&s.name));assert.ok(m.limitations.length&&m.missions.length)
+    const d=describe(m);assert.ok(d.sources.every(s=>s.terms.startsWith('https://')&&s.name));assert.ok(m.limitations.length)
+    // The official mission map links no mission to these, so they must not claim one.
+    assert.equal(m.missions.length===0,['cve','weather','wallet','dns'].includes(m.slug),m.slug)
     for(const i of d.intents){assert.ok(!seen.has(i.intent));seen.add(i.intent);assert.ok(i.params.filter(p=>p.required).every(p=>p.name in i.example));assert.ok(Object.keys(i.example).every(k=>i.params.some(p=>p.name===k)))}
   }
-  assert.equal(seen.size,20)
+  assert.equal(seen.size,21)
 })
 test('bad inputs are refused as the caller\'s mistake, never a server error',async()=>{
   const net=network([]),app=service(net.options)
@@ -279,9 +281,22 @@ test('miner files use only keys the Telegraph schema allows',async()=>{
   }
   // The files the owner signs must be exactly what the code generates, because their bytes are hashed on-chain.
   for(const slug of Object.keys(bundles))assert.equal(readFileSync(new URL('../../docs/registration/'+slug+'.yaml',import.meta.url),'utf8'),yaml(manifest(slug,'https://intelmesh.pawansatoshi.workers.dev'))+'\n',slug)
-  assert.equal(new Set(all).size,17);assert.deepEqual([...Object.values(bundles).flatMap(b=>b[2]),...Object.keys(held)].sort(),miners.map(m=>m.slug).sort());assert.throws(()=>manifest('intelmesh-records','http://x'))
+  assert.equal(new Set(all).size,20);assert.deepEqual([...Object.values(bundles).flatMap(b=>b[2]),...Object.keys(held)].sort(),miners.map(m=>m.slug).sort());assert.throws(()=>manifest('intelmesh-records','http://x'))
 })
 test('an intent name works as an endpoint',async()=>{
   const app=service(network([['ecb.europa',json(ecb(1.1,1.5))]]).options),r=await app.handle(new Request('http://x/v1/FX_NOW_CAD')),b=await r.json()
   assert.equal(b.intent,'FX_NOW_CAD');assert.ok(Math.abs(b.result.rate-1.5/1.1)<1e-6)
+})
+
+test('DNS answers ignore notation, keep a definite answer over a fault, and refuse what is not a name',async()=>{
+  const go=(cf,g,q={})=>service(network([['cloudflare-dns',cf],['dns.google',g]]).options).run('dns',{name:'Example.com.',record_type:'txt',...q})
+  const txt=(data,ttl=60)=>({Status:0,AD:true,Answer:[{name:'a',type:5,TTL:9,data:'b.'},{name:'b',type:16,TTL:ttl,data}]})
+  const a=await go(txt('"v=spf1 " "-all"'),txt('v=spf1 -all',50),{expected:'v=SPF1'})
+  assert.deepEqual([a.result.records,a.result.has_record,a.result.expected_found,a.result.ttl_seconds,a.result.name,a.verification.status],[['v=spf1 -all'],true,true,60,'example.com','corroborated'])
+  const b=await go({Status:2},txt('x'));assert.equal(b.result.has_record,true);assert.equal(b.verification.status,'conflict')
+  const c=await go({Status:3},{Status:3});assert.deepEqual([c.result.has_record,c.result.response_code,c.verification.status],[false,'NXDOMAIN','corroborated'])
+  for(const name of ['localhost','http://x.com/','10.0.0.1','a..b.com'])await assert.rejects(go({Status:0},{Status:0},{name}),{status:400},name)
+  await assert.rejects(go({Status:0},{Status:0},{record_type:'ANY'}),{status:400})
+  assert.deepEqual(route('Does example.com have a DMARC record?').input,{name:'_dmarc.example.com',record_type:'TXT'})
+  assert.equal(route('What are the MX records of gmail.com?').miner,'dns')
 })

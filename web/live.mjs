@@ -62,6 +62,7 @@ const heads={
   REGULATORY_FILING_MONITOR_GENERAL:r=>[r.filing_count+(r.filing_count===1?' filing':' filings'),r.entity+', '+r.period],
   WALLET_BALANCE_CHECK_GENERAL:r=>[number(r.balance)+' '+r.token_symbol,'held by '+(r.name||r.address)+' on '+cap(r.chain)],
   WEATHER_FORECAST_VERIFY_GENERAL:r=>[r.forecast_held===true?'The forecast held':r.forecast_held===false?'The forecast did not hold':r.temp_max_c===null?cap(r.condition||'No reading'):number(r.temp_min_c)+' to '+number(r.temp_max_c)+' °C',r.location+' on '+r.date+(r.condition?', '+r.condition:'')],
+  DNS_RECORD_LOOKUP_GENERAL:r=>[r.has_record?r.record_count+' '+r.record_type+(r.record_count===1?' record':' records'):'No '+r.record_type+' record',r.name],
   TRAVEL_DISRUPTION_GENERAL:r=>[r.disrupted?'Disrupted':'No disruption reported',cap(r.status)],
   ACADEMIC_SEARCH_GENERAL:r=>[r.papers.length+(r.papers.length===1?' paper':' papers'),'closest of '+number(r.total_matches)+' records']
 }

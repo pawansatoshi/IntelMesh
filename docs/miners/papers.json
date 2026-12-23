@@ -33,18 +33,18 @@
   }
  ],
  "evidence": {
-  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51460952332",
-  "commit": "d62f2db53fef9537c7f5b8166bfafef9fb1ec56b",
-  "at": "2026-12-23T23:13:03.015Z",
+  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51462386987",
+  "commit": "c0291de9e0b422511f9dbee5ccae46279a6b03df",
+  "at": "2026-12-23T23:21:49.812Z",
   "cases": 6,
   "passed": 6,
   "valid_requests": 5,
   "answered": 5,
   "latency_ms": {
    "samples": 5,
-   "p50": 3676,
-   "p95": 4318,
-   "max": 4318,
+   "p50": 3986,
+   "p95": 5290,
+   "max": 5290,
    "note": "Small sample from one GitHub runner. Includes cached answers. Not an uptime measurement."
   },
   "sources": {}
@@ -55,7 +55,7 @@
     "query": "peer-reviewed papers on perovskite solar cell stability since 2023"
    },
    "intent": "ACADEMIC_SEARCH_GENERAL",
-   "ms": 3676,
+   "ms": 2545,
    "result": {
     "answer": "1. Advancing perovskite solar cell performance: Enhanced efficiency and stability through superimposed PbS QDs (2023). https://doi.org/10.1016/j.solener.2023.112152\n2. Critical analysis of recent advancements in incorporating Cs in hybrid perovskite solar cell to boost its stability and efficiency (2026). https://doi.org/10.1016/j.solener.2026.114780\n3. Stability Challenges for a Highly Efficient ",
     "paper_titles": [
@@ -67,8 +67,8 @@
      "Addendum: Big data driven perovskite solar cell stability analysis",
      "Stability assessment of a planar perovskite solar cell: Estimating parasitic resistances using a new method",
      "Improve Perovskite Solar Cell Stability and Efficiency via Multifunctional Multiple‐Ring Aromatic Dopant Passivation",
-     "Investigation of the Stability of absorption Layer in Perovskite Solar Cell",
-     "Standardised process descriptors for interpretable regression of perovskite solar-cell stability"
+     "Enhancing Perovskite Solar Cell Stability by TCO Layer Presence Beneath MACl-Doped Perovskites",
+     "Investigation of the Stability of absorption Layer in Perovskite Solar Cell"
     ],
     "dois": [
      "10.1016/j.solener.2023.112152",
@@ -79,8 +79,8 @@
      "10.1038/s41467-024-48894-x",
      "10.1016/j.solener.2024.112335",
      "10.1002/solr.202300163",
-     "10.47297/taposatwsp2633-456901.20240503",
-     "10.1039/d6ya00168h"
+     "10.3390/cryst15020152",
+     "10.47297/taposatwsp2633-456901.20240503"
     ],
     "total_matches": 4831,
     "brief": "10 papers found, 0 confirmed in more than one index."
@@ -97,17 +97,17 @@
      "source": "Europe PMC",
      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=perovskite+AND+solar+AND+cell+AND+stability+AND+FIRST_PDATE%3A%5B2023-01-01+TO+3000-12-31%5D+NOT+SRC%3APPR&format=json&pageSize=20&resultType=lite",
      "ok": true,
-     "sha256": "a8b8886bb04bd41cb1a87a252b939e5af21dd20a30cfb370a9305724470b996b"
+     "sha256": "d7eb767417fcf89b463ad9818e8efb0530e015b72fdd644c5e6535528e930298"
     },
     {
      "source": "Crossref",
      "url": "https://api.crossref.org/works?rows=20&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Ctype%2Cis-referenced-by-count&query.bibliographic=perovskite+solar+cell+stability&filter=from-pub-date%3A2023%2Ctype%3Ajournal-article",
      "ok": true,
-     "sha256": "6104eb59003646e6a4cabed2b95bfa49e6dcecfab6e0713e289c9469494da5f4"
+     "sha256": "756ec692cc74739d7726f669283ee6ea545cf6c9a702c14dc99d83e9a9e3efa1"
     },
     {
      "source": "OpenAlex",
-     "url": "https://api.openalex.org/works?filter=doi%3A10.1016%2Fj.solener.2023.112152%7C10.1016%2Fj.solener.2026.114780%7C10.1002%2Fsolr.202300967%7C10.1016%2Fj.solmat.2026.114626%7C10.1016%2Fj.solmat.2025.113410%7C10.1038%2Fs41467-024-48894-x%7C10.1016%2Fj.solener.2024.112335%7C10.1002%2Fsolr.202300163%7C10.47297%2Ftaposatwsp2633-456901.20240503%7C10.1039%2Fd6ya00168h&per-page=20&select=doi%2Cdisplay_name%2Cis_retracted",
+     "url": "https://api.openalex.org/works?filter=doi%3A10.1016%2Fj.solener.2023.112152%7C10.1016%2Fj.solener.2026.114780%7C10.1002%2Fsolr.202300967%7C10.1016%2Fj.solmat.2026.114626%7C10.1016%2Fj.solmat.2025.113410%7C10.1038%2Fs41467-024-48894-x%7C10.1016%2Fj.solener.2024.112335%7C10.1002%2Fsolr.202300163%7C10.3390%2Fcryst15020152%7C10.47297%2Ftaposatwsp2633-456901.20240503&per-page=20&select=doi%2Cdisplay_name%2Cis_retracted",
      "ok": false,
      "sha256": null
     }
@@ -118,7 +118,7 @@
     "query": "CRISPR base editing sickle cell disease"
    },
    "intent": "ACADEMIC_SEARCH_GENERAL",
-   "ms": 3625,
+   "ms": 3986,
    "result": {
     "answer": "1. Teknologi Pengeditan Gen pada Anemia Sel Sabit (Sickle Cell Disease) : CRISPR-Cas9, Base Editing, dan Prime Editing (2026). https://doi.org/10.36312/biocaster.v6i1.861\n2. Progress in CRISPR Gene Editing for Sickle Cell Disease Treatment (2026). https://doi.org/10.5220/0015170700005245\n3. CRISPR Cas9 Gene Editing for Sickle Cell Disease (2026). https://doi.org/10.51219/urforum.2026.jennifer-a-do",
     "paper_titles": [
@@ -166,13 +166,13 @@
      "source": "Europe PMC",
      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=crispr+AND+base+AND+editing+AND+sickle+AND+cell+AND+disease&format=json&pageSize=20&resultType=lite",
      "ok": true,
-     "sha256": "c570da44d52667388eb6c63c367f22fcb1e11dcf9f07dc1cd235e875504b9a55"
+     "sha256": "fd5e420039980128923a189082c49d7e350dbacf683f29387a4d1b30d8c51044"
     },
     {
      "source": "Crossref",
      "url": "https://api.crossref.org/works?rows=20&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Ctype%2Cis-referenced-by-count&query.bibliographic=crispr+base+editing+sickle+cell+disease",
      "ok": true,
-     "sha256": "1b7a05c9384dddc22f286c07bed042861c2aaf6cd2778654068d7b5913933bdc"
+     "sha256": "12b3047c3b9f9b7a1cfe79dad8b2bf9c6ce03835bcd40ce7513285279ae8bebe"
     },
     {
      "source": "OpenAlex",
@@ -187,7 +187,7 @@
     "query": "Reversible multi-agent reasoning for knowledge-enhanced multi-hop QA, EMNLP 2025. Give the title and DOI."
    },
    "intent": "ACADEMIC_SEARCH_GENERAL",
-   "ms": 4044,
+   "ms": 5290,
    "result": {
     "answer": "1. ReAgent: Reversible Multi-Agent Reasoning for Knowledge-Enhanced Multi-Hop QA (2025). https://doi.org/10.18653/v1/2025.emnlp-main.202\n2. Multi-hop Knowledge-Enhanced Query Reasoning for Multi-modal Medical Video QA (2025). https://doi.org/10.1007/978-981-95-3352-7_32\n3. Robust Knowledge Editing via Explicit Reasoning Chains for Distractor-Resilient Multi-Hop QA (2025). https://doi.org/10.18653/",
     "paper_titles": [
@@ -241,7 +241,7 @@
      "source": "Crossref",
      "url": "https://api.crossref.org/works?rows=20&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Ctype%2Cis-referenced-by-count&query.bibliographic=reversible+multi+agent+reasoning+knowledge+enhanced+hop+qa",
      "ok": true,
-     "sha256": "b233a0c45e4019acd374bc63fbfa7d7d578ac5feadf3b5218618f0f471054400"
+     "sha256": "620464b5a774b9b08f34e34762d3e71af0cbdd809301c85a9b675f299eac119a"
     },
     {
      "source": "OpenAlex",
@@ -256,35 +256,35 @@
     "query": "Attention is all you need"
    },
    "intent": "ACADEMIC_SEARCH_GENERAL",
-   "ms": 4318,
+   "ms": 4240,
    "result": {
-    "answer": "1. Attention Is All You Need (2017). https://doi.org/10.48550/arxiv.1706.03762\n2. Is Attention all You Need in Medical Image Analysis? A Review (2024). https://doi.org/10.1109/jbhi.2023.3348436\n3. Hydrogen bonds meet self-attention: all you need for general-purpose protein structure embedding (2021). https://doi.org/10.1101/2021.01.31.428935\n4. Tool Attention Is All You Need: Dynamic Tool Gating a",
+    "answer": "1. Attention Is All You Need (2025). https://doi.org/10.65215/ysbyhc05\n2. Is Attention all You Need in Medical Image Analysis? A Review (2024). https://doi.org/10.1109/jbhi.2023.3348436\n3. Is Attention All You Need? (2025). https://doi.org/10.1007/978-3-031-84300-6_13\n4. Attention Is All You Need: An Analysis Of The Valuation Of Artificial Intelligence Tokens (2024). https://doi.org/10.2139/ssrn.4",
     "paper_titles": [
      "Attention Is All You Need",
      "Is Attention all You Need in Medical Image Analysis? A Review",
+     "Is Attention All You Need?",
+     "Attention Is All You Need: An Analysis Of The Valuation Of Artificial Intelligence Tokens",
      "Hydrogen bonds meet self-attention: all you need for general-purpose protein structure embedding",
+     "Attention is All You Need... Unless You Are a CISO: The Inherent Incompatibility Between Transformer Architectures and Zero-Trust Environments",
+     "Year 2026: Attention to AI Over-Reliance is All You Need in AI Education!",
      "Tool Attention Is All You Need: Dynamic Tool Gating and Lazy Schema Loading for Eliminating the MCP/Tools Tax in Scalable Agentic Workflows",
-     "Element-wise Attention Is All You Need",
-     "RITA: Group Attention is All You Need for Timeseries Analytics",
-     "Attention Is All You Need for Chinese Word Segmentation",
-     "Attention Is (not) All You Need for Commonsense Reasoning",
-     "All the attention you need: Global-local, spatial-channel attention for image retrieval",
-     "A Little Bit Attention Is All You Need for Person Re-Identification"
+     "One Vector Is All You Need for O(1) Self-Attention: The Ocean State",
+     "Correction to: Attention is all you need: utilizing attention in AI-enabled drug discovery"
     ],
     "dois": [
-     "10.48550/arxiv.1706.03762",
+     "10.65215/ysbyhc05",
      "10.1109/jbhi.2023.3348436",
+     "10.1007/978-3-031-84300-6_13",
+     "10.2139/ssrn.4993784",
      "10.1101/2021.01.31.428935",
+     "10.2139/ssrn.5967774",
+     "10.2139/ssrn.7137418",
      "10.48550/arxiv.2604.21816",
-     "10.48550/arxiv.2501.05730",
-     "10.48550/arxiv.2306.01926",
-     "10.48550/arxiv.1910.14537",
-     "10.48550/arxiv.1905.13497",
-     "10.48550/arxiv.2107.08000",
-     "10.48550/arxiv.2302.14574"
+     "10.21203/rs.3.rs-10916252/v1",
+     "10.1093/bib/bbag239"
     ],
     "total_matches": 404307,
-    "brief": "10 papers found, 1 confirmed in more than one index."
+    "brief": "10 papers found, 2 confirmed in more than one index."
    },
    "verification": "single_source",
    "sources": [
@@ -304,23 +304,23 @@
      "source": "Europe PMC",
      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=attention+AND+all+AND+you+AND+need&format=json&pageSize=20&resultType=lite",
      "ok": true,
-     "sha256": "250a21936367227194e9bd52880deb58d6c1dac36e8e984e387833cd3674a3fd"
+     "sha256": "ca798b0e9f320af6373cc164e2545f409b781c0cf2aaa260dc00a4d8bbd7020e"
     },
     {
      "source": "Crossref",
-     "url": null,
-     "ok": false,
-     "sha256": null
+     "url": "https://api.crossref.org/works?rows=20&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Ctype%2Cis-referenced-by-count&query.bibliographic=attention+all+you+need",
+     "ok": true,
+     "sha256": "52ba48b5a69e2ab72608048ad2a784770126a1938b129c420d1ce2bd9dd6f0af"
     },
     {
      "source": "Crossref",
-     "url": "https://api.crossref.org/works?rows=20&select=DOI%2Ctitle&filter=doi%3A10.48550%2Farxiv.1706.03762%2Cdoi%3A10.1101%2F2021.01.31.428935%2Cdoi%3A10.48550%2Farxiv.2604.21816%2Cdoi%3A10.48550%2Farxiv.2501.05730%2Cdoi%3A10.48550%2Farxiv.2306.01926%2Cdoi%3A10.48550%2Farxiv.1910.14537%2Cdoi%3A10.48550%2Farxiv.1905.13497%2Cdoi%3A10.48550%2Farxiv.2107.08000%2Cdoi%3A10.48550%2Farxiv.2302.14574",
-     "ok": false,
-     "sha256": null
+     "url": "https://api.crossref.org/works?rows=20&select=DOI%2Ctitle&filter=doi%3A10.1101%2F2021.01.31.428935%2Cdoi%3A10.48550%2Farxiv.2604.21816",
+     "ok": true,
+     "sha256": "59e4b27c37e21d2c0e7a2d9e96b8c1979ca155f4f59d21195eda68f70c59542a"
     },
     {
      "source": "OpenAlex",
-     "url": "https://api.openalex.org/works?filter=doi%3A10.48550%2Farxiv.1706.03762%7C10.1101%2F2021.01.31.428935%7C10.48550%2Farxiv.2604.21816%7C10.48550%2Farxiv.2501.05730%7C10.48550%2Farxiv.2306.01926%7C10.48550%2Farxiv.1910.14537%7C10.48550%2Farxiv.1905.13497%7C10.48550%2Farxiv.2107.08000%7C10.48550%2Farxiv.2302.14574&per-page=20&select=doi%2Cdisplay_name%2Cis_retracted",
+     "url": "https://api.openalex.org/works?filter=doi%3A10.65215%2Fysbyhc05%7C10.1007%2F978-3-031-84300-6_13%7C10.2139%2Fssrn.4993784%7C10.2139%2Fssrn.5967774%7C10.2139%2Fssrn.7137418%7C10.48550%2Farxiv.2604.21816%7C10.21203%2Frs.3.rs-10916252%2Fv1%7C10.1093%2Fbib%2Fbbag239&per-page=20&select=doi%2Cdisplay_name%2Cis_retracted",
      "ok": false,
      "sha256": null
     }
@@ -331,7 +331,7 @@
     "query": "zzqxv blorptang wuggletron"
    },
    "intent": "ACADEMIC_SEARCH_GENERAL",
-   "ms": 3089,
+   "ms": 1844,
    "result": {
     "answer": "No matching papers found.",
     "paper_titles": [],
