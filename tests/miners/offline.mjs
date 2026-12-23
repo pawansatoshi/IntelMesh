@@ -63,6 +63,10 @@ test('answers without a source that is too slow',async()=>{
   const s=kernel({}).session(),r=await s.consult([{source:'fast',read:async()=>1},{source:'slow',read:()=>new Promise(r=>setTimeout(r,400,2))}],{patience:20})
   assert.deepEqual(r.answers,[{source:'fast',value:1}]);assert.equal(r.failures[0].error.code,'source_slow');assert.equal(s.provenance[0].ok,false)
 })
+test('waits for a source the answer needs',async()=>{
+  const r=await kernel({}).session().consult([{source:'fast',read:async()=>1},{source:'must',read:()=>new Promise(r=>setTimeout(r,60,2))}],{patience:10,needs:'must'})
+  assert.equal(r.answers.length,2)
+})
 test('agreement keeps the middle value and reports conflict',()=>{
   const v=(...x)=>agree(x.map((value,i)=>({source:'s'+i,value})),0.01)
   assert.equal(v(1,1.001).verification.status,'corroborated');assert.equal(v(1,2).verification.status,'conflict');assert.equal(v(1).verification.status,'single_source')

@@ -14,7 +14,7 @@ export const hashprice={
     const o={license:'Public blockchain facts',gap:300}
     const height=q.block_height??expect(await s.get(MP,'https://mempool.space/api/blocks/tip/height',{...o,ttl:30000}))
     const old={...o,ttl:height%1===0&&q.block_height?24*hour:minute,absent:[400,404]}
-    const {answers,failures}=await s.consult([{source:MP,read:()=>s.get(MP,'https://mempool.space/api/v1/blocks/'+height,old)},{source:BS,read:()=>s.get(BS,'https://blockstream.info/api/blocks/'+height,old)}])
+    const {answers,failures}=await s.consult([{source:MP,read:()=>s.get(MP,'https://mempool.space/api/v1/blocks/'+height,old)},{source:BS,read:()=>s.get(BS,'https://blockstream.info/api/blocks/'+height,old)}],{needs:MP})
     const blocks=answers.find(a=>a.source===MP)?.value,peer=answers.find(a=>a.source===BS)?.value?.find(b=>b.height===height)
     if(!blocks)throw failures.find(f=>f.source===MP)?.error??missing('That block has not been mined yet')
     const tip=blocks.find(b=>b.height===height)

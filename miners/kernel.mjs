@@ -126,7 +126,7 @@ export function kernel({request=fetch,clock=Date.now,sleep=ms=>new Promise(r=>se
     }
     // Ask every source at once. Once one has answered, give the rest `patience` ms, then answer without them.
     // A late source still finishes in the background and fills the cache for the next caller.
-    async function consult(options,{patience=4000}={}){
+    async function consult(options,{patience=4000,needs}={}){
       const answers=[],failures=[],waiting=new Set(options.map(o=>o.source))
       await new Promise(done=>{
         if(!waiting.size)return done()
@@ -135,7 +135,8 @@ export function kernel({request=fetch,clock=Date.now,sleep=ms=>new Promise(r=>se
           Promise.resolve().then(read).then(value=>{
             if(!waiting.delete(source))return
             if(value!=null)answers.push({source,value})
-            if(value!=null&&waiting.size&&timer===null)timer=setTimeout(()=>{
+            // `needs` names a source the answer cannot do without, so the countdown starts only after it.
+            if(answers.length&&waiting.size&&timer===null&&!waiting.has(needs))timer=setTimeout(()=>{
               for(const late of waiting){
                 failures.push({source:late,error:new MinerError(503,'source_slow',late+' was too slow to include')})
                 provenance.push({source:late,url:null,license:null,retrieved_at:new Date(clock()).toISOString(),cache:'miss',ms:patience,sha256:null,ok:false,error:'source_slow'})
