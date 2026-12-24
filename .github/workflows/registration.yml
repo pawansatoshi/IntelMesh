@@ -48,3 +48,14 @@ jobs:
           persist-credentials: false
       - run: python3 -c 'import yaml' || python3 -m pip install --user pyyaml
       - run: python3 scripts/portal_schema.py portal.json
+  audit:
+    # A second opinion that shares no code with the miners.
+    if: contains(github.event.head_commit.message, '[registration-audit]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install --user pyyaml jsonschema==4.23.0
+      - run: python3 tests/registration_audit.py docs/registration/intelmesh-first.yaml docs/registration/intelmesh-all.yaml
