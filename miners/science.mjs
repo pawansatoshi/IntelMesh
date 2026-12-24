@@ -283,7 +283,7 @@ export const weather={
           expect(Math.abs(a.at-now)<2*hour,'Model data is out of date')
           const t=x=>x.instant.details.air_temperature,f=b&&a.at<=now?(now-a.at)/(b.at-a.at):0
           return t(a)+(b?(t(b)-t(a))*f:0)
-        }}])
+        }}],{patience:2500})
       const near=answers.find(a=>a.source===AWC)?.value??[],model=answers.find(a=>a.source===MET)?.value
       const readings=[...near.map(r=>r.value),...(model!==undefined?[model]:[])]
       if(!readings.length)throw failures[0]?.error??missing('No recent reading within 60 km')

@@ -61,38 +61,38 @@ Checked 24 December 2026, 04:37 UTC. The Miner entry is otherwise ready.
 
 **Access.** https://intelmesh.pawansatoshi.workers.dev, on a free Cloudflare Worker. No key is needed. `GET /v1/miners` lists the services and their inputs, `GET /v1/<INTENT>` answers, and `GET /v1/health` shows the deployed commit.
 
-**Version.** Commit [`2e6b18d`](https://github.com/pawansatoshi/IntelMesh/commit/2e6b18d501721d6a76bf776fb7efa5c4d1e2c888), which also serves the website. If a later commit is deployed, replace this and the runs below before submitting.
+**Version.** Commit [`a8c75e2`](https://github.com/pawansatoshi/IntelMesh/commit/a8c75e2d8e0993a063a281eaf64a2ff8954fff17), which also serves the website. If a later commit is deployed, replace this and the runs below before submitting.
 
 **Evidence.** The live cases include valid questions, unknown items and malformed inputs.
 
-- [Release run for the live commit](https://github.com/pawansatoshi/IntelMesh/actions/runs/51516459274), 24 December 2026, 05:20 UTC: 73 of 74 cases passed, so the run is marked failed. A search for the paper "Attention is all you need" returned other papers, because two sources did not answer. Two of 10 checks of the new registration file addresses also met a 404 seconds after the release.
-- [Repeat of the downloads](https://github.com/pawansatoshi/IntelMesh/actions/runs/51516871527): 120 of 120 requests per file succeeded, and the hashes matched.
-- [Run on the previous commit](https://github.com/pawansatoshi/IntelMesh/actions/runs/51513332160), `c1903ae`, with the same service code: 74 of 74 cases passed.
+- [Release run for the live commit](https://github.com/pawansatoshi/IntelMesh/actions/runs/51603337346), 24 December 2026, 14:22 UTC: 84 of 84 cases passed. We chose the cases ourselves, so this is not a measure of accuracy on questions we haven't seen.
+- [An earlier release the same day](https://github.com/pawansatoshi/IntelMesh/actions/runs/51555813590): 83 of 84. The dns service answered for a full web address instead of refusing it.
+- [The release before that](https://github.com/pawansatoshi/IntelMesh/actions/runs/51516459274): 73 of 74. A search for the paper "Attention is all you need" returned other papers, because two sources did not answer.
 - Two deployments on 23 December failed, with 71 and 70 of 72, when outside sources timed out. The hashprice and currency services were changed to cope with that.
 - The rules workstream called five services from a separate client on an earlier commit, and each answer was consistent with its sources. Nobody outside the project has tested the services yet.
 
-**Registration files.** [Version 1](https://intelmesh.pawansatoshi.workers.dev/miner-v1.yaml) has 8 Intents and [version 2](https://intelmesh.pawansatoshi.workers.dev/miner-v2.yaml) has all 20. [A check](https://github.com/pawansatoshi/IntelMesh/actions/runs/51515231918) got answers from every endpoint in both. Telegraph's page refused an earlier file for missing schemas, then could not download the corrected one from GitHub, for a reason we could not reproduce. It has not judged the files at the new addresses yet. Company filings is not entered.
+**Registration files.** [Version 1](https://intelmesh.pawansatoshi.workers.dev/miner-v1.yaml) has 8 Intents and [version 3](https://intelmesh.pawansatoshi.workers.dev/miner-v3.yaml) has all 20. [The release run](https://github.com/pawansatoshi/IntelMesh/actions/runs/51603337346) got answers from every endpoint in both. Telegraph's page refused an earlier file for missing schemas, then could not download the corrected one from GitHub, for a reason we could not reproduce. It has not judged the files at the new addresses yet. Company filings is not entered.
 
-Seconds per answered request in the 74 of 74 run on `c1903ae`. The samples are small, may include cached replies, and give no uptime guarantee.
+Seconds per answered request in the 84 of 84 run on `a8c75e2`. The samples are small, may include cached replies, and give no uptime guarantee.
 
 | Service | Answers | Median | Slowest |
 |---|---:|---:|---:|
-| fx | 4 | 0.04 | 0.78 |
-| dns | 8 | 0.06 | 0.21 |
-| airport | 1 | 0.16 | 0.16 |
-| macro | 3 | 0.21 | 0.25 |
-| power | 3 | 0.45 | 5.62 |
-| cve | 3 | 0.57 | 0.80 |
-| triage | 2 | 0.64 | 0.64 |
-| hashprice | 3 | 0.65 | 11.62 |
-| observed | 3 | 0.70 | 4.77 |
-| weather, storm risk | 3 | 0.72 | 1.09 |
-| weather, forecast and temperature | 6 | 0.77 | 2.38 |
-| supply | 3 | 0.81 | 6.83 |
-| registry | 4 | 0.91 | 1.62 |
-| vendor | 3 | 1.17 | 2.02 |
-| wallet | 4 | 2.57 | 6.64 |
-| papers | 5 | 4.81 | 5.33 |
+| dns | 9 | 0.04 | 0.35 |
+| fx | 5 | 0.09 | 0.76 |
+| vendor | 3 | 0.09 | 0.13 |
+| airport | 1 | 0.11 | 0.11 |
+| weather, storm risk | 3 | 0.26 | 0.91 |
+| macro | 5 | 0.27 | 0.44 |
+| cve | 3 | 0.29 | 0.30 |
+| power | 5 | 0.40 | 1.62 |
+| wallet | 4 | 0.51 | 1.14 |
+| triage | 2 | 0.53 | 0.66 |
+| supply | 4 | 0.56 | 0.65 |
+| registry | 6 | 0.57 | 1.19 |
+| hashprice | 3 | 1.26 | 1.35 |
+| observed | 3 | 1.56 | 7.88 |
+| weather, forecast and temperature | 7 | 4.22 | 4.53 |
+| papers | 5 | 4.91 | 8.76 |
 
 **Cost and licences.** Serving costs nothing today on Cloudflare's free plan, which allows 100,000 requests a day across the whole account. Every answer names the licence of each source it used.
 

@@ -33,22 +33,22 @@ for(const u of ['https://anjoman.ai/dashboard/validate',NODE+'/miner-dispatcher/
 for(const key of [true,false])show(`POST evalpool/submissions, empty body, ${key?'with':'no'} key`,await call('POST',NODE+'/api/evalpool/submissions?intent_id=FX_NOW_EUR&submitter='+PUBLISHED_WALLET,{key}))
 // The portal's own public code: who signs, and which addresses each button calls.
 const scripts=new Set()
-for(const p of ['earn','submit','eval','registrations','faucet','account','api-keys','hackathon/season-2/part-2']){
+for(const p of ['earn','submit','eval','registrations','faucet','account','../auth','api-keys','hackathon/season-2/part-2']){
   const r=await call('GET','https://anjoman.ai/dashboard/'+p,{key:false})
   for(const m of r.text.matchAll(/\/_next\/static\/[^"'\\ ]+?\.js/g))scripts.add(m[0])
 }
 const hits=[],paths=new Set()
-const MARKS=/evalpool\/sign|evalpool\/submitter|isEmailUser|smartWalletAddress|\/registrations\/wasm|registrations\/hash-remote|wasmRunnableUrl|exportWallet|gas sponsored|Gas sponsored|signTypedData|requalify"|embedded wallet|connectedWallet/g
+const MARKS=/evalpool\/sign|evalpool\/submitter|isEmailUser|smartWalletAddress|\/registrations\/wasm|registrations\/hash-remote|wasmRunnableUrl|exportWallet|gas sponsored|Gas sponsored|signTypedData|requalify"|embedded wallet|connectedWallet|link[-_ ]?wallet|linkWithSiwe|useLinkAccount|linkAccount|linkedAccounts|\/api\/auth\/|primaryAuth|delegat(?:e|ed)Signer|addSessionSigners|useDelegatedActions|merge[-_ ]?account|same email/gi
 for(const s of scripts){
   const {text}=await call('GET','https://anjoman.ai'+s,{key:false})
-  for(const m of text.matchAll(/["'`]\/(registrations|hackathon|evalpool|faucet|wallet|user|auth|engine|relay|session|sponsor)[a-zA-Z0-9\/_?=&${}().:-]*/g))paths.add(m[0].slice(1))
+  for(const m of text.matchAll(/["'`]\/(registrations|hackathon|evalpool|faucet|wallet|user|auth|engine|relay|session|sponsor|api|account|profile)[a-zA-Z0-9\/_?=&${}().:-]*/g))paths.add(m[0].slice(1))
   let end=-1
-  for(const m of text.matchAll(MARKS)){if(m.index<end)continue;end=m.index+1200;if(hits.length<120)hits.push(s.split('/').pop()+' :: '+m[0]+' :: '+text.slice(Math.max(0,m.index-500),end))}
+  for(const m of text.matchAll(MARKS)){if(m.index<end)continue;end=m.index+1200;if(hits.length<200)hits.push(s.split('/').pop()+' :: '+m[0]+' :: '+text.slice(Math.max(0,m.index-500),end))}
 }
 for(const p of [...paths].sort())console.log('PATH',p)
 pack('code',hits.join('\n=====\n'))
 const plain=h=>h.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g,'').replace(/<\/(p|li|h\d|tr|pre|div|code)>/g,'\n').replace(/<[^>]+>/g,'').replace(/&quot;/g,'"').replace(/&#x27;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/\n\s*\n+/g,'\n')
 const docs=[]
-for(const p of ['using/hackathon-submission-api','using/api-keys','using/anjoman-skill','miners/validation-api','miners/miner-registration','miners/miner-validation','scoring/contribute-evaluation-data','scoring/train-a-scoring-adapter','protocol/addresses-and-params','bounties/command-line','bounties/evaluation-material'])
+for(const p of ['using/hackathon-submission-api','using/api-keys','using/anjoman-skill','miners/validation-api','miners/miner-registration','miners/miner-validation','scoring/contribute-evaluation-data','scoring/train-a-scoring-adapter','protocol/addresses-and-params','using/escrow-inference','bounties/questions','bounties/season-two','bounties/rules-and-rewards','bounties/using-ai','protocol/roles','protocol/tokenomics','bounties/command-line','bounties/evaluation-material'])
   docs.push('##### '+p+'\n'+plain((await call('GET','https://anjoman.ai/docs/'+p,{key:false})).text))
 pack('docs',docs.join('\n'))
