@@ -12,7 +12,7 @@ Checked 24 December 2026, 04:37 UTC. The Miner entry is otherwise ready.
 
 | Entry | Missing step | Who |
 |---|---|---|
-| All main tracks | Confirm Part 2 registration | Owner |
+| All main tracks | Sign in and check for a Part 2 enrolment step. The rules say "Register through the official entry flow", but none of the public Part 2 pages checked on 24 December shows a separate one, and the form is hidden until sign-in. Nothing has been registered | Owner |
 | Miners | Test and sign two registrations on the Earn page. About 2.36 test USDC of refundable bond by the published contract code, plus a little Sepolia test ETH. A third file, about 0.21 more, is optional. Go by the amount the wallet shows. | Owner |
 | Miners | Registration IDs, then one Telegraph request answered by an IntelMesh Miner | Telegraph workstream, after registration |
 | Material | Final counts once Telegraph has checked the pairs. The lookup gives row IDs but no batch ID, so look for one on the evaluation page | Evaluator workstream, owner for the page |
@@ -94,7 +94,7 @@ Seconds per answered request in that run. The samples are small, may include cac
 **Still needed**
 
 - PENDING: registration IDs. The rules do not require registration, but it adds identity and usage evidence.
-- PENDING: confirmation of Part 2 registration
+- PENDING: signed-in check for any Part 2 enrolment step (no separate one is visible publicly)
 
 ## Track 2 · Evaluator adapters
 
@@ -130,7 +130,7 @@ The rules were read from a copy stored on 23 December 2026, 21:37 UTC. The main 
 
 **Still needed**
 
-- PENDING: confirmation of Part 2 registration
+- PENDING: signed-in check for any Part 2 enrolment step (no separate one is visible publicly)
 
 ## Track 3 · Evaluation material
 
