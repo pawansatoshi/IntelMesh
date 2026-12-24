@@ -28,7 +28,7 @@ export const dns={
     expected:{type:'string',maxLength:1000,description:'Optional. A value the record should contain. Send it to get a verdict.'}},
     answer:['has_record'],example:{name:'cloudflare.com',record_type:'MX'}}},
   async run(s,q){
-    const type=q.record_type.toUpperCase(),given=q.name.trim().replace(/\.$/,'')
+    const type=q.record_type.toUpperCase(),given=q.name.trim().replace(/^https?:\/\/([^/?#:]+).*$/i,'$1').replace(/\.$/,'')
     // Reverse records are filed under the address written backwards.
     const ip=type==='PTR'&&given.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/),name=ip&&ip.slice(1).every(n=>+n<256)?ip.slice(1).reverse().map(Number).join('.')+'.in-addr.arpa':domainToASCII(given).toLowerCase()
     if(name.length>253||!/^(?:[a-z0-9_](?:[a-z0-9_-]{0,61}[a-z0-9_])?\.)+(?:[a-z]{2,63}|xn--[a-z0-9-]{2,59})$/.test(name))throw invalid('Send a domain name such as example.com, without a path')

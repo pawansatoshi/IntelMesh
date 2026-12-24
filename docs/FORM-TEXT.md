@@ -49,7 +49,7 @@ Format lora-v2, about 3 MB, for minicheck-deberta-v3-large. SHA-256 e4d752dfbbdc
 
 **Costs:** None to use the file. We did not pay for training.
 
-**Limits:** Our own program wrote the training answers and the 240-pair test. HALLMARK's errors are by other authors, but we chose the layout and ran the test. The adapter still misses 16 of 76 invented DOIs there. None of this shows accuracy on real Miner answers. The papers cover computational linguistics only. The adapter is not registered with Telegraph and is not running on a server. Nobody outside the project has reviewed it.
+**Limits:** Our own program wrote the training answers and the 240-pair test. HALLMARK's errors are by other authors, but we chose the layout and ran the test. The adapter still misses 16 of 76 invented DOIs there. We have not compared it with the adapter now live for this family. None of this shows accuracy on real Miner answers. The papers cover computational linguistics only. The adapter is not registered with Telegraph and is not running on a server. Nobody outside the project has reviewed it.
 
 ---
 

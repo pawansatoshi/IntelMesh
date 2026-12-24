@@ -1,6 +1,5 @@
 import {agree,expect,invalid,median,missing} from './kernel.mjs'
-import {countryCode} from './text.mjs'
-const day=86400000
+const day=86400000,hour=3600000
 const positive=v=>expect(Number.isFinite(+v)&&+v>0&&+v,'Rate is not a positive number')
 
 // Every reader returns {date, rates}, where rates maps a currency to units per one US dollar.
@@ -36,6 +35,18 @@ const readers={
     return {date,rates:new Map([...nok].map(([c,r])=>[c,usd/r]))}
   }
 }
+// The National Bank of Poland lists over 100 more currencies, some once a week. It is asked only when no bank above has the pair.
+const NBP='National Bank of Poland'
+async function wide(s,from,to){
+  const read=table=>s.get(NBP,'https://api.nbp.pl/api/exchangerates/tables/'+table+'/?format=json',{ttl:hour,stale:2*day,timeout:6000,license:'National Bank of Poland, source attribution'})
+  const tables=(await Promise.all(['A','B'].map(read))).map(t=>expect(t?.[0]?.rates&&t[0])),zloty=new Map([['PLN',{mid:1}]])
+  for(const t of tables)for(const r of t.rates)zloty.set(r.code,{mid:positive(r.mid),date:t.effectiveDate})
+  const a=zloty.get(from),b=zloty.get(to)
+  if(!a||!b)return null
+  const date=[a.date,b.date].filter(Boolean).sort()[0]
+  expect(s.now()-Date.parse(date)<10*day,'Reference rate is out of date')
+  return {rate:a.mid/b.mid,reference_date:date,verification:{status:'single_source',method:'cross rate from one central bank table',checks:[{source:NBP,value:a.mid/b.mid,reference_date:date,agrees:true}]}}
+}
 // Codes that ISO 4217 reserves for tests and for "no currency", and codes it never assigned, have no rate anywhere.
 const assigned=new Set(Intl.supportedValuesOf('currency').filter(c=>!['XXX','XTS'].includes(c)))
 async function quote(s,from,to){
@@ -47,7 +58,11 @@ async function quote(s,from,to){
     return rates.has(from)&&rates.has(to)?{date,rate:rates.get(to)/rates.get(from)}:null
   }})))
   const readings=answers.map(a=>({source:a.source,date:a.value.date,value:a.value.rate}))
-  if(!readings.length)throw failures.length?failures[0].error:missing('No central bank source publishes this currency pair')
+  if(!readings.length){
+    const found=await wide(s,from,to)
+    if(found)return found
+    throw failures.length?failures[0].error:missing('No central bank source publishes this currency pair')
+  }
   const {verification}=agree(readings,0.005),newest=readings.map(r=>r.date).sort().at(-1)
   verification.checks.forEach((c,i)=>{c.reference_date=readings[i].date})
   verification.method='median of the newest central bank reference rates'
@@ -62,7 +77,7 @@ export const fx={
   summary:'Exchange rates and conversions checked across up to three central banks.',
   missions:['stablecoin','institutional-markets','commodities','personal-agent','business-commerce'],
   sources:[{name:'European Central Bank',terms:'https://www.ecb.europa.eu/services/using-our-site/disclaimer/html/index.en.html'},
-    {name:'Bank of Canada',terms:'https://www.bankofcanada.ca/terms/'},{name:'Norges Bank',terms:'https://data.norge.no/nlod/en/2.0'}],
+    {name:'Bank of Canada',terms:'https://www.bankofcanada.ca/terms/'},{name:'Norges Bank',terms:'https://data.norge.no/nlod/en/2.0'},{name:NBP,terms:'https://api.nbp.pl/en.html'}],
   limitations:['Daily reference rates, not tradable live quotes. Check reference_date.','Weekends and holidays return the last published rate.'],
   intents:{
     ...Object.fromEntries(['EUR','CAD','SEK'].map(c=>['FX_NOW_'+c,{
@@ -73,7 +88,10 @@ export const fx={
   async run(s,q,intent){
     if(intent==='CURRENCY_EXCHANGE_CONVERT'){
       const from=q.from_currency.toUpperCase(),to=q.to_currency.toUpperCase()
-      if(from===to)throw invalid('Choose two different currencies')
+      if(from===to&&assigned.has(from)){
+        return {result:{converted_amount:clean(q.amount),rate:1,from_currency:from,to_currency:to,amount:q.amount,reference_date:new Date(s.now()).toISOString().slice(0,10)},
+          verification:{status:'single_source',method:'same currency, so the amount is unchanged',checks:[]}}
+      }
       const {rate,reference_date,verification}=await quote(s,from,to)
       return {result:{converted_amount:clean(q.amount*rate),rate:clean(rate),from_currency:from,to_currency:to,amount:q.amount,reference_date},verification}
     }
@@ -81,34 +99,5 @@ export const fx={
     if(code==='USD')throw invalid('Choose a currency other than USD')
     const {rate,reference_date,verification}=await quote(s,'USD',code)
     return {result:{rate:clean(rate),unit:code+' per USD',currency:code,reference_date},verification}
-  }
-}
-
-const series={
-  'unemployment rate':['SL.UEM.TOTL.ZS','share of the total labour force, ILO modelled estimate',/unemploy|jobless/],
-  'inflation':['FP.CPI.TOTL.ZG','annual change in consumer prices',/inflation|cpi|consumer price/],
-  'gdp growth':['NY.GDP.MKTP.KD.ZG','annual change in GDP at constant prices',/gdp|growth/]
-}
-export const macro={
-  slug:'macro',name:'Country economic indicators',summary:'Unemployment, inflation and GDP growth for any World Bank economy, by year.',
-  missions:['institutional-markets','conflict-intelligence','commodities','mining-power','asset-management','business-commerce'],
-  sources:[{name:'World Bank',license:'CC BY 4.0',terms:'https://datacatalog.worldbank.org/public-licenses'}],
-  limitations:['Annual figures. The latest year can trail the current year by one or two.','One official source, so results are marked single_source.'],
-  intents:{MACRO_ECONOMIC_INDICATOR_GENERAL:{params:{
-    indicator:{type:'string',default:'unemployment rate',maxLength:80,description:'unemployment rate, inflation or gdp growth'},
-    country:{type:'string',required:true,maxLength:80,description:'Country name or ISO code'},
-    year:{type:'integer',min:1960,max:2100,description:'Calendar year. Omit for the latest.'}},answer:['rate_pct'],example:{indicator:'unemployment rate',country:'India'}}},
-  async run(s,q){
-    const found=Object.entries(series).find(([,v])=>v[2].test(q.indicator.toLowerCase()))
-    if(!found)throw invalid('Supported indicators: '+Object.keys(series).join(', '))
-    const [indicator,[code,definition]]=found,country=/^[A-Za-z]{3}$/.test(q.country.trim())&&!/^(usa|uae)$/i.test(q.country.trim())?q.country.trim().toUpperCase():countryCode(q.country)
-    if(!country)throw invalid('Country was not recognised. Use a full name or ISO code.')
-    const data=await s.get('World Bank','https://api.worldbank.org/v2/country/'+country+'/indicator/'+code+'?format=json&'+(q.year?'date='+q.year:'mrnev=1'),
-      {ttl:6*3600000,stale:7*day,license:'CC BY 4.0'})
-    if(!Array.isArray(data)||!Array.isArray(data[1]))throw missing('The World Bank has no such series for this country')
-    const row=data[1].find(r=>Number.isFinite(r.value))
-    if(!row)throw missing('No published value for that country and year')
-    return {result:{rate_pct:+row.value.toFixed(6),indicator,definition,series:code,country:row.country.value,country_code:row.countryiso3code,year:+row.date,source_updated:data[0].lastupdated},
-      verification:{status:'single_source',method:'official series lookup',checks:[{check:'series and country returned match the request',agrees:expect(row.indicator.id===code)}]}}
   }
 }

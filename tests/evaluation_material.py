@@ -8,6 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / 'packages/evaluators'), str(ROOT / 'packages/evaluation-material')]
 import pairs
+import triage
 import truth_sources
 import verify
 
@@ -65,6 +66,21 @@ with tempfile.TemporaryDirectory() as tmp:
         assert len({n for n, _ in verify.verify(flipped, root, unique=False)}) == len(rows), family
         assert any('similar' in why for _, why in verify.verify([rows[0], rows[0]], root))
         print(family, len(rows), 'pairs checked and flipped')
+    # ranking pairs for training: 60 synthetic findings, some of them in a synthetic CISA catalogue
+    (root / 'kev').mkdir()
+    (root / 'nvd-kev').mkdir()
+    (root / 'kev/known_exploited_vulnerabilities.json').write_text(json.dumps({'vulnerabilities': [{'cveID': f'CVE-2026-{1000 + n}'} for n in range(0, 60, 7)]}))
+    for n in range(0, 60, 7):
+        (root / f'nvd-kev/CVE-2024/CVE-2024-{10 + n // 10}xx').mkdir(parents=True, exist_ok=True)
+        d = json.loads((folder / f'CVE-2026-{1000 + n}.json').read_text())
+        (root / f'nvd-kev/CVE-2024/CVE-2024-{10 + n // 10}xx/CVE-2024-{1000 + n}.json').write_text(json.dumps({**d, 'id': f'CVE-2024-{1000 + n}'}))
+    catalogue = root / 'kev/known_exploited_vulnerabilities.json'
+    catalogue.write_text(catalogue.read_text().replace('CVE-2026-', 'CVE-2024-'))
+    rows, records = triage.build(root, 'test', 60), {x['cve']: x for x in triage.facts(root, 'test')}
+    assert len(rows) == 60 and rows == triage.build(root, 'test', 60)
+    assert all(triage.check(r, r['chosen'], records) and not triage.check(r, r['rejected'], records) for r in rows)
+    assert {r['_rule'] for r in rows} == set(triage.RULES)
+    print('Vulnerability rankings', len(rows), 'pairs checked and flipped')
     os.environ.pop('EVALPOOL_SALT', None)
     try:
         pairs.build('ACADEMIC_SEARCH', root / 'acl', 'pool', 5)

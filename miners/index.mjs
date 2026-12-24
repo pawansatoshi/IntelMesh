@@ -1,6 +1,7 @@
 // Miner catalogue, input checks, question routing and the web handler.
 import {kernel,MinerError,invalid,missing} from './kernel.mjs'
-import {fx,macro} from './money.mjs'
+import {fx} from './money.mjs'
+import {macro} from './macro.mjs'
 import {cve,triage} from './security.mjs'
 import {registry,vendor,filings} from './companies.mjs'
 import {findPlace,papers,weather} from './science.mjs'
@@ -81,7 +82,7 @@ const typed=words=>new RegExp(String.raw`\b(?:${words})\s+([\p{L}.' -]+?(?:,\s*[
 function placeIn(t,words){
   const exact=t.match(placed(words))?.[1]
   if(exact)return exact
-  for(const [,name] of t.matchAll(typed(words)))try{findPlace(name);return name}catch{}
+  for(const [,name] of t.matchAll(typed(words)))try{findPlace(name,{wide:false});return name}catch{}
 }
 const rules=[
   ['cve and triage',t=>{const ids=[...new Set(t.match(/CVE-\d{4}-\d{4,}/gi)??[])];return ids.length&&(ids.length>1||/\b(rank|triage|priorit|patch first|exploit)/i.test(t)?['VULNERABILITY_TRIAGE_GENERAL',{cve_id:ids.join(', '),...(/internet[- ]facing|public[- ]facing/i.test(t)?{internet_facing:true}:{})}]:['CVE_LOOKUP_CVSS',{cve_id:ids[0]}])}],
@@ -101,8 +102,8 @@ const rules=[
     if(!/\b(balance|hold|holds|holding|own|owns)\b/i.test(t)||/\bholders\b/i.test(t))return
     const a=t.match(/\b(?:[a-z0-9_-]+\.)+eth\b/i)?.[0]??t.match(/0x[0-9a-f]{40}\b/i)?.[0],c=t.match(/\b(ethereum|base|arbitrum|optimism|polygon)\b/i)?.[0].toLowerCase()??'ethereum',k=t.match(/\b(USDC|USDT|DAI|WETH|WBTC|LINK|UNI|AAVE|SHIB|PEPE)\b/i)?.[0]
     return a&&['WALLET_BALANCE_CHECK_GENERAL',{address:a,chain:c,...(k?{token:k.toUpperCase()}:{})}]}],
-  ['power price',t=>{const z=t.match(/\b(NP15|SP15|ZP26|DE-LU|germany|france|netherlands|belgium|austria|poland|hungary|slovenia|switzerland)\b/i)??t.match(/\b[A-Z0-9]+_[A-Z0-9_-]{3,}\b/);return z&&/power|electric|LMP|day-ahead|MWh/i.test(t)&&['GRID_POWER_PRICE_GENERAL',{node_or_zone:z[0],...(t.match(/\d{4}-\d\d-\d\dT\d\d(:\d\d)*Z?/)?{interval_start:t.match(/\d{4}-\d\d-\d\dT\d\d(:\d\d)*Z?/)[0]}:{})}]}],
-  ['macro statistic',t=>{const i=t.match(/unemployment|inflation|GDP growth/i),c=t.match(/\b(?:in|for|of)\s+(?!the last|\d)(?:the\s+)?([A-Z][\p{L}.' -]*?)(?=\s+(?:in|for|during|last|this)\b|\s+\d|[?,.]|$)/u)?.[1]??t.match(/\b(?:the\s+)?(US|UK|EU|[A-Z][a-z]+)(?:'s)?\s+(?:unemployment|inflation|GDP)/)?.[1],y=t.match(/\b(19[6-9]\d|20\d\d)\b/);return i&&c&&['MACRO_ECONOMIC_INDICATOR_GENERAL',{indicator:i[0].toLowerCase().replace(/^unemployment$/,'unemployment rate'),country:c,...(y?{year:+y[0]}:{})}]}],
+  ['power price',t=>{const z=t.match(/\bERCOT\s+(?:houston|north|south|west)\b/i)??t.match(/\b(ERCOT|Great Britain|NP15|SP15|ZP26|DE-LU|germany|france|netherlands|belgium|austria|poland|hungary|slovenia|switzerland)\b/i)??t.match(/\b[A-Z0-9]+_[A-Z0-9_-]{3,}\b/);return z&&/power|electric|LMP|day-ahead|MWh/i.test(t)&&['GRID_POWER_PRICE_GENERAL',{node_or_zone:z[0],...(t.match(/\d{4}-\d\d-\d\dT\d\d(:\d\d)*Z?/)?{interval_start:t.match(/\d{4}-\d\d-\d\dT\d\d(:\d\d)*Z?/)[0]}:{})}]}],
+  ['macro statistic',t=>{const i=t.match(/(?:youth )?unemployment|(?:core )?inflation|\bCPI\b|GDP growth|policy rate|fed(?:eral)? funds/i),c=t.match(/\b(?:in|for|of)\s+(?!the last|\d)(?:the\s+)?([A-Z][\p{L}.' -]*?)(?=\s+(?:in|for|during|last|this)\b|\s+\d|[?,.]|$)/u)?.[1]??t.match(/\b(?:the\s+)?(US|UK|EU|[A-Z][a-z]+)(?:'s)?\s+(?:unemployment|inflation|GDP|CPI|policy)/)?.[1]??(/fed(?:eral)? funds/i.test(t)?'United States':undefined),y=t.match(/\b(19[6-9]\d|20\d\d)\b/);return i&&c&&['MACRO_ECONOMIC_INDICATOR_GENERAL',{indicator:i[0].toLowerCase().replace(/^unemployment$/,'unemployment rate'),country:c,...(y?{year:+y[0]}:{})}]}],
   ['airport disruption',t=>{const a=t.match(/\b[A-Z]{3}\b/g)?.filter(c=>!['FAA','USA','NAS'].includes(c));return a?.length&&/delay|disrupt|ground stop|airport|cancel/i.test(t)&&['TRAVEL_DISRUPTION_GENERAL',{route_or_flight:a.slice(0,3).join('-')}]}],
   ['SEC filing',t=>{const f=t.match(/\b(10-K|10-Q|8-K|20-F|6-K|S-1|DEF 14A)\b/i),e=t.match(/\b(?:[Hh]as|[Dd]id|[Ff]or|[Bb]y|[Ff]rom)\s+([A-Z][\w.&' -]*?)(?=\s+(?:filed|file|submit\w*|its|in|on|with|since)\b|[?,]|$)/)?.[1];return f&&e&&['REGULATORY_FILING_MONITOR_GENERAL',{entity:e.replace(/'s.*$/,''),form:f[0].toUpperCase()}]}],
   ['DNS record',t=>{

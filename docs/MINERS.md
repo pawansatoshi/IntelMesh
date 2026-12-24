@@ -21,9 +21,9 @@ The interface is in `GET /v1/miners`. Each file in [docs/miners](miners) holds o
 | registry | CORPORATE_REGISTRY_LOOKUP_GENERAL | GLEIF, Norwegian and French registers | Counterparty checks |
 | vendor | VENDOR_VERIFY_GENERAL | VIES, GLEIF | Catches a valid VAT number under the wrong name |
 | filings | REGULATORY_FILING_MONITOR_GENERAL | SEC EDGAR | Filing alerts with acceptance times |
-| macro | MACRO_ECONOMIC_INDICATOR_GENERAL | World Bank | Reports and models |
-| fx | FX_NOW_EUR, FX_NOW_CAD, FX_NOW_SEK, CURRENCY_EXCHANGE_CONVERT | ECB, Bank of Canada, Norges Bank | Invoicing and accounting rates |
-| power | GRID_POWER_PRICE_GENERAL | California ISO, SMARD, Energy-Charts | Scheduling mining, charging and compute |
+| macro | MACRO_ECONOMIC_INDICATOR_GENERAL | World Bank, live or from its bulk file; OECD and Eurostat for monthly prices; six central banks for policy rates | Reports and models |
+| fx | FX_NOW_EUR, FX_NOW_CAD, FX_NOW_SEK, CURRENCY_EXCHANGE_CONVERT | ECB, Bank of Canada, Norges Bank, and the National Bank of Poland for rarer currencies | Invoicing and accounting rates |
+| power | GRID_POWER_PRICE_GENERAL | California ISO, ERCOT, Elexon, SMARD, Energy-Charts | Scheduling mining, charging and compute |
 | hashprice | MINING_HASHPRICE_VERIFY_GENERAL | mempool.space, Blockstream | Mining revenue at any block |
 | supply | TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL | PublicNode, dRPC and one spare per chain | Supply at one finalized block |
 | wallet | WALLET_BALANCE_CHECK_GENERAL | PublicNode, dRPC and one spare per chain | One address or ENS name, read at one finalized block |

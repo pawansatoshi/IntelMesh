@@ -1,5 +1,5 @@
 name: Automatic cycle
-# Every four hours, with no person and no AI: ask the live service, record every result, propose the change,
+# Once per four-hour slot, with no person and no AI: ask the live service, record every result, propose the change,
 # run all checks on it, and merge it only if scripts/low_risk.py allows it. Anything else stays open for a person.
 #
 # Cost: nothing. The repository is public, and one cycle makes at most 20 calls to our own service.
@@ -7,13 +7,15 @@ name: Automatic cycle
 # Recovery: the state is in the repository. If a run fails, its results stay on the auto/ branch and the next run continues there.
 on:
   schedule:
-    - cron: '47 1-23/4 * * *'
+    # GitHub skips many scheduled runs, so the job is offered every hour. It stops early once the slot is recorded.
+    - cron: '47 * * * *'
   push:
     branches-ignore: [main, 'auto/**']
   workflow_dispatch:
 permissions:
   contents: read
-concurrency: cycle
+# A push without the marker does nothing, so it must never cancel a waiting scheduled run.
+concurrency: cycle-${{ github.event_name == 'push' && github.sha || github.ref }}
 env:
   FOLDER: docs/live-record
 jobs:
@@ -97,4 +99,4 @@ jobs:
         run: |
           git fetch -q origin "$HEAD"
           python3 scripts/low_risk.py "$(git merge-base HEAD "$HEAD")" "$HEAD"
-          gh pr merge "$BRANCH" --merge --match-head-commit "$HEAD" --subject "Record the live service (automatic, run $GITHUB_RUN_ID)" --delete-branch
+          gh pr merge "$BRANCH" --merge --match-head-commit "$HEAD" --subject "Record the live service (automatic, run $GITHUB_RUN_ID)"

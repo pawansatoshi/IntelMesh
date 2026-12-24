@@ -2,9 +2,10 @@ name: Background checks
 # Bounded work that needs no person and no paid service: back up every branch, prove that the backup
 # restores, and read the current Telegraph ranking (free, no key).
 # GitHub runs the schedule only from the default branch, so it starts once this file is on main.
+# It skips many of them, so the job is offered every 3 hours to get a backup at least every 6 in most cases.
 on:
   schedule:
-    - cron: '23 */6 * * *'
+    - cron: '23 */3 * * *'
   push:
     branches-ignore: [main]
     paths: ['.github/workflows/background.yml', 'scripts/backup.sh']
