@@ -1,8 +1,10 @@
 // A fixed public address for the evaluator adapter's server, which runs on a machine that comes and goes.
 // Telegraph drops a registration for good on a 4xx but retries a 503, so every failure here is a 503. Scores pass through unchanged.
-// The second copy is for when GitHub limits Cloudflare's shared addresses.
-const FILES=['https://raw.githubusercontent.com/pawansatoshi/IntelMesh/feat/science-workbench/docs/evaluators/adapter-server.json',
-  'https://cdn.jsdelivr.net/gh/pawansatoshi/IntelMesh@main/docs/evaluators/adapter-server.json']
+// packages/evaluators/serve.sh publishes the address on its own branch. The second copy is for when GitHub limits Cloudflare's
+// shared addresses, the third is the one we set by hand if publishing fails.
+const FILES=['https://raw.githubusercontent.com/pawansatoshi/IntelMesh/adapter-server/adapter-server.json',
+  'https://cdn.jsdelivr.net/gh/pawansatoshi/IntelMesh@adapter-server/adapter-server.json',
+  'https://raw.githubusercontent.com/pawansatoshi/IntelMesh/feat/science-workbench/docs/evaluators/adapter-server.json']
 const LIMIT=1<<20                 // the largest request Telegraph's own runtime accepts
 const MARK='x-intelmesh-adapter'   // set by packages/evaluators/relay.py, so a login or error page is never taken for a score
 const reply=(status,error,extra={})=>new Response(JSON.stringify({error}),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store',...extra}})
