@@ -76,4 +76,13 @@ jobs:
           }
           check https://intelmesh.pawansatoshi.workers.dev/miner-v1.yaml fb29947e80d11e5135925ab71ef9ac7a4206ed58532a27913d2286aed1c492a5
           check https://intelmesh.pawansatoshi.workers.dev/miner-v2.yaml bee859e410ddba4689ad2a7c8c317a10d8f8e7d73ce117aaf1506a776b91dc71
-
+  link:
+    # Downloads the public registration files with no token, as the portal does.
+    if: contains(github.event.head_commit.message, '[link-check]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 scripts/link_check.py
