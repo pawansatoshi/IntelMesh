@@ -4,6 +4,7 @@ set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 FAMILY=${FAMILY:-ACADEMIC_SEARCH} HOME_DIR=${ADAPTER_HOME:-$HOME/adapter-server} PORT=8080
 KIT=702b82c89e62d7811e9764179a8ab7d2333a083a
+FIXED=https://intelmesh.pawansatoshi.workers.dev/adapter/runnable
 PACKAGE=$ROOT/packages/evaluators/adapters/$FAMILY/$FAMILY.safetensors
 
 setup() {
@@ -13,6 +14,21 @@ setup() {
   (cd kit && CGO_ENABLED=1 go build -o "$HOME_DIR/adapterexec" ./cmd/adapterexec)
   (cd foundation 2>/dev/null && sha256sum --quiet -c SHA256SUMS) || bash kit/scripts/download-foundation.sh foundation 2>&1 | grep -v '%' || true
   (cd foundation && sha256sum --quiet -c SHA256SUMS)
+}
+
+# Tells the fixed address (miners/adapter.mjs) where this codespace is. Writes one file on a branch that holds nothing else.
+publish() {
+  local api=repos/${GITHUB_REPOSITORY:?}/contents/adapter-server.json branch=adapter-server body old tree commit
+  body=$(printf '{"url":"%s"}\n' "$1")
+  if ! gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$branch" > /dev/null 2>&1; then
+    tree=$(gh api "repos/$GITHUB_REPOSITORY/git/trees" -f 'tree[][path]=adapter-server.json' -f 'tree[][mode]=100644' -f 'tree[][type]=blob' -f "tree[][content]=$body" --jq .sha) &&
+    commit=$(gh api "repos/$GITHUB_REPOSITORY/git/commits" -f message="Publish the adapter server's address" -f tree="$tree" --jq .sha) &&
+    gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/heads/$branch" -f sha="$commit" > /dev/null
+    return
+  fi
+  old=$(gh api "$api?ref=$branch" --jq .content | base64 -d) || return
+  [ "$old" = "$body" ] && return
+  gh api -X PUT "$api" -f branch="$branch" -f message="Publish the adapter server's address" -f content="$(printf '%s\n' "$body" | base64 -w0)" -f sha="$(gh api "$api?ref=$branch" --jq .sha)" > /dev/null
 }
 
 run() {
@@ -34,7 +50,18 @@ run() {
   gh codespace ports visibility "$PORT:public" -c "$CODESPACE_NAME" > /dev/null 2>&1 || true
   for _ in $(seq 100); do
     if [ "$(curl -s -m 20 -X POST -H 'Content-Type: application/json' -d '{}' -o /dev/null -w '%{http_code}' "$URL/runnable")" = 400 ]; then
-      echo; echo "READY. Server address:"; echo "$URL/runnable"; break
+      echo; echo "The server answers at $URL/runnable"
+      publish "$URL/runnable" || { echo "Could not publish this address. Send it to Claude and do not register yet."; break; }
+      ready=
+      for _ in $(seq 40); do      # GitHub serves an old copy of the file for up to 5 minutes
+        # an empty batch: a running server refuses it, and the fixed address says so
+        if curl -s -m 30 -X POST -H 'Content-Type: application/json' -d '{}' "$FIXED" | grep -q 'is running but'; then
+          echo; echo "READY. Register with this server address:"; echo "$FIXED"; ready=1; break
+        fi
+        echo "Waiting for the fixed address to find this server."; sleep 15
+      done
+      [ -n "$ready" ] || echo "NOT READY. The fixed address does not reach this server. Do not register yet, and tell Claude."
+      break
     fi
     echo "Port $PORT is not public yet. In the Ports tab, press and hold 8080, then Port Visibility, then Public."; sleep 15
   done

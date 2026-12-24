@@ -30,6 +30,7 @@ class Relay(BaseHTTPRequestHandler):
     def reply(self, status, body):
         self.send_response(status)
         self.send_header('Content-Type', 'application/json')
+        self.send_header('X-IntelMesh-Adapter', '1')     # miners/adapter.mjs forwards only replies that carry this
         self.send_header('Content-Length', str(len(body)))
         self.end_headers()
         self.wfile.write(body)
@@ -71,6 +72,7 @@ class Relay(BaseHTTPRequestHandler):
             return self.reply(result['status'], result['body'])
         self.send_response(200)
         self.send_header('Content-Type', 'application/json')
+        self.send_header('X-IntelMesh-Adapter', '1')
         self.send_header('Transfer-Encoding', 'chunked')
         self.end_headers()
         chunk = lambda data: (self.wfile.write(b'%x\r\n%s\r\n' % (len(data), data)), self.wfile.flush())
