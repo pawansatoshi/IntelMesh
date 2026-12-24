@@ -16,14 +16,14 @@
      "type": "string",
      "minLength": 3,
      "maxLength": 253,
-     "description": "Domain name, for example example.com or _dmarc.example.com"
+     "description": "Domain name, for example example.com or _dmarc.example.com. For PTR, an IPv4 address also works."
     },
     {
      "name": "record_type",
      "required": true,
      "type": "string",
      "maxLength": 5,
-     "description": "One of: A, NS, CNAME, MX, TXT, AAAA, CAA"
+     "description": "One of: A, AAAA, CNAME, MX, NS, TXT, SOA, CAA, SRV, PTR"
     },
     {
      "name": "expected",
@@ -36,42 +36,25 @@
    "answer_fields": [
     "has_record"
    ],
-   "live_cases": 6
+   "live_cases": 8
   }
  ],
  "evidence": {
-  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51465813084",
-  "commit": "07214192fd338d17f8ea94bf87ecf10fd27172a7",
-  "at": "2026-12-23T23:42:40.583Z",
-  "cases": 7,
-  "passed": 7,
-  "valid_requests": 6,
-  "answered": 6,
+  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51513332160",
+  "commit": "c1903ae10da38f0e91e26c4a3939725e43bb0101",
+  "at": "2026-12-24T04:57:35.997Z",
+  "cases": 9,
+  "passed": 9,
+  "valid_requests": 8,
+  "answered": 8,
   "latency_ms": {
-   "samples": 6,
-   "p50": 50,
-   "p95": 168,
-   "max": 168,
+   "samples": 8,
+   "p50": 59,
+   "p95": 211,
+   "max": 211,
    "note": "Small sample from one GitHub runner. Includes cached answers. Not an uptime measurement."
   },
-  "sources": {
-   "Cloudflare 1.1.1.1": {
-    "requests": 4,
-    "succeeded": 4,
-    "success_rate": 1,
-    "latency_ms": 3,
-    "paused": false,
-    "last_error": null
-   },
-   "Google Public DNS": {
-    "requests": 4,
-    "succeeded": 4,
-    "success_rate": 1,
-    "latency_ms": 30,
-    "paused": false,
-    "last_error": null
-   }
-  }
+  "sources": {}
  },
  "results": [
   {
@@ -81,7 +64,7 @@
     "expected": "gmail-smtp-in.l.google.com"
    },
    "intent": "DNS_RECORD_LOOKUP_GENERAL",
-   "ms": 168,
+   "ms": 211,
    "result": {
     "has_record": true
    },
@@ -91,13 +74,13 @@
      "source": "Cloudflare 1.1.1.1",
      "url": "https://cloudflare-dns.com/dns-query?name=gmail.com&type=MX",
      "ok": true,
-     "sha256": "277db8caf0b7a94cce79d1aa14a79ec30abc3564cc0cb0987c402a7b4ad7dcdd"
+     "sha256": "c5075b5ffe1a0e5c64bf156bd3d13fa45df1af048c09b7b5fbd2544a48497931"
     },
     {
      "source": "Google Public DNS",
      "url": "https://dns.google/resolve?name=gmail.com&type=MX",
      "ok": true,
-     "sha256": "3957354b6b1e62191c05695c75a8707508c286504099fa57de4d3bc5cd74c16b"
+     "sha256": "ef6fe42a1901231feeb763039eb9de2ec0423423488899d26c4d61c97b8873e7"
     }
    ]
   },
@@ -107,7 +90,7 @@
     "record_type": "A"
    },
    "intent": "DNS_RECORD_LOOKUP_GENERAL",
-   "ms": 111,
+   "ms": 118,
    "result": {
     "has_record": true
    },
@@ -117,13 +100,13 @@
      "source": "Cloudflare 1.1.1.1",
      "url": "https://cloudflare-dns.com/dns-query?name=one.one.one.one&type=A",
      "ok": true,
-     "sha256": "5170bb30b5b79cd9b74214a14f847d3b395bf34251aa9338c289abfd03873be1"
+     "sha256": "426dd353e55a89f5392ebf652d1661ee458149df2c637c008851c871f0033336"
     },
     {
      "source": "Google Public DNS",
      "url": "https://dns.google/resolve?name=one.one.one.one&type=A",
      "ok": true,
-     "sha256": "df522981525a643bd38464fa710eba7d872767578143d74c91cab09a63ddb461"
+     "sha256": "d161a5c1b5904a7e04e226322ee4bd34c1d1f88a07e68f202fca34adce0037bd"
     }
    ]
   },
@@ -133,7 +116,7 @@
     "record_type": "TXT"
    },
    "intent": "DNS_RECORD_LOOKUP_GENERAL",
-   "ms": 50,
+   "ms": 59,
    "result": {
     "has_record": true
    },
@@ -159,7 +142,7 @@
     "record_type": "CNAME"
    },
    "intent": "DNS_RECORD_LOOKUP_GENERAL",
-   "ms": 42,
+   "ms": 70,
    "result": {
     "has_record": false
    },
@@ -169,13 +152,13 @@
      "source": "Cloudflare 1.1.1.1",
      "url": "https://cloudflare-dns.com/dns-query?name=example.com&type=CNAME",
      "ok": true,
-     "sha256": "6ad7e57af257e54fb8a8301f96b68c64d41a2a4ec80deded0fd68d52a3111e3c"
+     "sha256": "d9cae5840600183b08bfc72bfa1376b092b4d15e201f2a9ee39259605931c339"
     },
     {
      "source": "Google Public DNS",
      "url": "https://dns.google/resolve?name=example.com&type=CNAME",
      "ok": true,
-     "sha256": "2fb4e76ac40aad44581f1ae35e1dc910e47ef4c7e20c76558cab5b4205727183"
+     "sha256": "18a01310cacf079b6f2f3a8e85573e9c631b046e5f1e967987b58e10f6f855c4"
     }
    ]
   },
@@ -185,7 +168,7 @@
     "record_type": "A"
    },
    "intent": "DNS_RECORD_LOOKUP_GENERAL",
-   "ms": 57,
+   "ms": 100,
    "result": {
     "has_record": false
    },
@@ -195,13 +178,65 @@
      "source": "Cloudflare 1.1.1.1",
      "url": "https://cloudflare-dns.com/dns-query?name=zzqxv-blorptang-wuggletron.com&type=A",
      "ok": true,
-     "sha256": "dbaf1c2473424875d433a7a578b0071dc83304aaeb09a94443cb8dfac9f6daed"
+     "sha256": "4e018bea21155aa859fbbd502027680a833b415d0e723fb24e75cdca20587691"
     },
     {
      "source": "Google Public DNS",
      "url": "https://dns.google/resolve?name=zzqxv-blorptang-wuggletron.com&type=A",
      "ok": true,
-     "sha256": "64dfe5be90083d3227fb77023a73e501643248e5e7f726bbd4ad740cbb0fc36a"
+     "sha256": "17b91d176dcdc8fab2b549b731088ce94e9e3c22519030abfabe0c43feec8d7c"
+    }
+   ]
+  },
+  {
+   "input": {
+    "name": "8.8.8.8",
+    "record_type": "PTR"
+   },
+   "intent": "DNS_RECORD_LOOKUP_GENERAL",
+   "ms": 21,
+   "result": {
+    "has_record": true
+   },
+   "verification": "corroborated",
+   "sources": [
+    {
+     "source": "Cloudflare 1.1.1.1",
+     "url": "https://cloudflare-dns.com/dns-query?name=8.8.8.8.in-addr.arpa&type=PTR",
+     "ok": true,
+     "sha256": "03402d3493a17387ad94477372f2648d138f81dae5f15ae8265faee571707d26"
+    },
+    {
+     "source": "Google Public DNS",
+     "url": "https://dns.google/resolve?name=8.8.8.8.in-addr.arpa&type=PTR",
+     "ok": true,
+     "sha256": "7935f4520a6b28b842692027ccaef6ee5826e428e37519e2e1fabba4405994d4"
+    }
+   ]
+  },
+  {
+   "input": {
+    "name": "cloudflare.com",
+    "record_type": "SOA"
+   },
+   "intent": "DNS_RECORD_LOOKUP_GENERAL",
+   "ms": 29,
+   "result": {
+    "has_record": true
+   },
+   "verification": "corroborated",
+   "sources": [
+    {
+     "source": "Cloudflare 1.1.1.1",
+     "url": "https://cloudflare-dns.com/dns-query?name=cloudflare.com&type=SOA",
+     "ok": true,
+     "sha256": "e42eb33a4498cddf5416930a4f2b5ad672c36d4205d11c87cd4428e3a15a275d"
+    },
+    {
+     "source": "Google Public DNS",
+     "url": "https://dns.google/resolve?name=cloudflare.com&type=SOA",
+     "ok": true,
+     "sha256": "336573c5ce2cb289877af41c8b05d479b8616da271221a3c8a77d8e175d44b0d"
     }
    ]
   },
@@ -211,7 +246,7 @@
     "record_type": "A"
    },
    "intent": "DNS_RECORD_LOOKUP_GENERAL",
-   "ms": 50,
+   "ms": 32,
    "result": {
     "has_record": false
    },

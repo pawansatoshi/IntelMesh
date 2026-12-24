@@ -1,6 +1,6 @@
 # Miners and missions
 
-23 December 2026. Sixteen miners are built, covering 21 Telegraph intents. Fifteen of them, with 20 intents, are public at https://intelmesh.pawansatoshi.workers.dev. The other, filings, is held back because the SEC wants an email address in each request. None is registered or ranked on Telegraph yet.
+24 December 2026. Sixteen miners are built, covering 21 Telegraph intents. Fifteen of them, with 20 intents, are public at https://intelmesh.pawansatoshi.workers.dev. The other, filings, is held back because the SEC wants an email address in each request. None is registered or ranked on Telegraph yet.
 
 ## How an answer is made
 

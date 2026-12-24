@@ -14,7 +14,7 @@ Checked on 24 December 2026 against Telegraph's pages on [registration](https://
 
 ## Step 1: register the first file
 
-1. Open the [first file]({FIRST_URL}) and copy all of its text.
+1. Open the [first file](https://raw.githubusercontent.com/pawansatoshi/IntelMesh/c1903ae10da38f0e91e26c4a3939725e43bb0101/docs/registration/intelmesh-first.yaml) and copy all of its text.
 2. Open the [Earn page](https://anjoman.ai/dashboard/earn), connect the wallet and paste the text.
 3. Run the page's test. Every endpoint should be reached. The page tries made-up inputs, so a 400 reply is normal there. A 5xx reply or a timeout is not: stop and report it.
 4. Check that the slug is `intelmesh` and that 8 question types are listed. Set the price to 0.01 USDC and use your own wallet as the fee address.
@@ -22,7 +22,7 @@ Checked on 24 December 2026 against Telegraph's pages on [registration](https://
 
 | Field, if asked | Value |
 |---|---|
-| YAML URL | `{FIRST_URL}` |
+| YAML URL | `https://raw.githubusercontent.com/pawansatoshi/IntelMesh/c1903ae10da38f0e91e26c4a3939725e43bb0101/docs/registration/intelmesh-first.yaml` |
 | YAML hash (SHA-256) | `0x6a2e5a9360e11fce2ce7667d1dc4a812ff7bd25d0453d75a56e3a15e06345865` |
 | Minimum price | `10000` (0.01 USDC) |
 | Question types | `["CVE_LOOKUP_CVSS","VULNERABILITY_TRIAGE_GENERAL","MACRO_ECONOMIC_INDICATOR_GENERAL","WEATHER_CHECK_TEMPERATURE","FX_NOW_EUR","FX_NOW_CAD","FX_NOW_SEK","CURRENCY_EXCHANGE_CONVERT"]` |
@@ -38,7 +38,7 @@ Then call `updateMiner` from the same wallet on the [Telegraph contract](https:/
 | Field | Value |
 |---|---|
 | Registration ID | from step 1 |
-| YAML URL | `{ALL_URL}` |
+| YAML URL | `https://raw.githubusercontent.com/pawansatoshi/IntelMesh/c1903ae10da38f0e91e26c4a3939725e43bb0101/docs/registration/intelmesh-all.yaml` |
 | YAML hash (SHA-256) | `0x7e1e6e223085e0f29913f83c15882b74414f792117a433e3b4c22138af880e9c` |
 | Fee address | your wallet |
 | Minimum price | `10000` |
@@ -48,11 +48,30 @@ Then call `updateMiner` from the same wallet on the [Telegraph contract](https:/
 
 ## Live endpoints
 
-Base address: `https://intelmesh.pawansatoshi.workers.dev`. Each is a GET request at `/v1/<question type>`. In the [latest check]({RUN}), a script that shares no code with the miners read both files from the addresses above, matched their hashes, and got a complete answer from every endpoint.
+Base address: `https://intelmesh.pawansatoshi.workers.dev`. Each is a GET request at `/v1/<question type>`. In the [latest check](https://github.com/pawansatoshi/IntelMesh/actions/runs/51513332160), a script that shares no code with the miners read both files from the addresses above, matched their hashes, and got a complete answer from every endpoint.
 
 | Question type | Step | Example |
 |---|---|---|
-{TABLE}
+| CVE_LOOKUP_CVSS | 1 | [ask](https://intelmesh.pawansatoshi.workers.dev/v1/CVE_LOOKUP_CVSS?cve_id=CVE-2021-44228) |
+| VULNERABILITY_TRIAGE_GENERAL | 1 | [ask](https://intelmesh.pawansatoshi.workers.dev/v1/VULNERABILITY_TRIAGE_GENERAL?cve_id=CVE-2021-44228) |
+| MACRO_ECONOMIC_INDICATOR_GENERAL | 1 | [ask](https://intelmesh.pawansatoshi.workers.dev/v1/MACRO_ECONOMIC_INDICATOR_GENERAL?indicator=unemployment+rate&country=India) |
+| WEATHER_CHECK_TEMPERATURE | 1 | [ask](https://intelmesh.pawansatoshi.workers.dev/v1/WEATHER_CHECK_TEMPERATURE?location=London) |
+| FX_NOW_EUR | 1 | [ask](https://intelmesh.pawansatoshi.workers.dev/v1/FX_NOW_EUR?currency=EUR) |
+| FX_NOW_CAD | 1 | [ask](https://intelmesh.pawansatoshi.workers.dev/v1/FX_NOW_CAD?currency=CAD) |
+| FX_NOW_SEK | 1 | [ask](https://intelmesh.pawansatoshi.workers.dev/v1/FX_NOW_SEK?currency=SEK) |
+| CURRENCY_EXCHANGE_CONVERT | 1 | [ask](https://intelmesh.pawansatoshi.workers.dev/v1/CURRENCY_EXCHANGE_CONVERT?from_currency=USD&to_currency=INR&amount=250) |
+| ACADEMIC_SEARCH_GENERAL | 2 | [ask](https://intelmesh.pawansatoshi.workers.dev/v1/ACADEMIC_SEARCH_GENERAL?query=peer-reviewed+papers+on+perovskite+solar+cell+stability+since+2023) |
+| WEATHER_FORECAST_GENERAL | 2 | [ask](https://intelmesh.pawansatoshi.workers.dev/v1/WEATHER_FORECAST_GENERAL?location=Boston%2C+US&window_hours=24) |
+| STORM_ALERT_GENERAL | 2 | [ask](https://intelmesh.pawansatoshi.workers.dev/v1/STORM_ALERT_GENERAL?location=Miami%2C+Florida) |
+| CORPORATE_REGISTRY_LOOKUP_GENERAL | 2 | [ask](https://intelmesh.pawansatoshi.workers.dev/v1/CORPORATE_REGISTRY_LOOKUP_GENERAL?company=Equinor+ASA&jurisdiction=Norway) |
+| VENDOR_VERIFY_GENERAL | 2 | [ask](https://intelmesh.pawansatoshi.workers.dev/v1/VENDOR_VERIFY_GENERAL?vendor=Google+Ireland+Limited&vat_number=IE6388047V) |
+| GRID_POWER_PRICE_GENERAL | 2 | [ask](https://intelmesh.pawansatoshi.workers.dev/v1/GRID_POWER_PRICE_GENERAL?node_or_zone=SP15&interval_start=2026-12-23T18%3A00%3A00Z) |
+| MINING_HASHPRICE_VERIFY_GENERAL | 2 | [ask](https://intelmesh.pawansatoshi.workers.dev/v1/MINING_HASHPRICE_VERIFY_GENERAL?block_height=900000) |
+| TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL | 2 | [ask](https://intelmesh.pawansatoshi.workers.dev/v1/TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL?token=USDC+on+ethereum) |
+| WALLET_BALANCE_CHECK_GENERAL | 2 | [ask](https://intelmesh.pawansatoshi.workers.dev/v1/WALLET_BALANCE_CHECK_GENERAL?address=vitalik.eth&chain=ethereum) |
+| WEATHER_FORECAST_VERIFY_GENERAL | 2 | [ask](https://intelmesh.pawansatoshi.workers.dev/v1/WEATHER_FORECAST_VERIFY_GENERAL?location=Chicago&date=2026-12-18) |
+| TRAVEL_DISRUPTION_GENERAL | 2 | [ask](https://intelmesh.pawansatoshi.workers.dev/v1/TRAVEL_DISRUPTION_GENERAL?route_or_flight=JFK-LAX) |
+| DNS_RECORD_LOOKUP_GENERAL | 2 | [ask](https://intelmesh.pawansatoshi.workers.dev/v1/DNS_RECORD_LOOKUP_GENERAL?name=cloudflare.com&record_type=MX) |
 
 ## If it is refused
 

@@ -32,18 +32,18 @@
   }
  ],
  "evidence": {
-  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51465813084",
-  "commit": "07214192fd338d17f8ea94bf87ecf10fd27172a7",
-  "at": "2026-12-23T23:42:40.583Z",
+  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51513332160",
+  "commit": "c1903ae10da38f0e91e26c4a3939725e43bb0101",
+  "at": "2026-12-24T04:57:35.997Z",
   "cases": 2,
   "passed": 2,
   "valid_requests": 1,
   "answered": 1,
   "latency_ms": {
    "samples": 1,
-   "p50": 384,
-   "p95": 384,
-   "max": 384,
+   "p50": 164,
+   "p95": 164,
+   "max": 164,
    "note": "Small sample from one GitHub runner. Includes cached answers. Not an uptime measurement."
   },
   "sources": {}
@@ -54,13 +54,13 @@
     "route_or_flight": "JFK-LAX"
    },
    "intent": "TRAVEL_DISRUPTION_GENERAL",
-   "ms": 384,
+   "ms": 164,
    "result": {
     "route_or_flight": "JFK-LAX",
-    "disrupted": true,
-    "status": "JFK ground delay",
-    "delay_minutes": 50,
-    "reason": "wind"
+    "disrupted": false,
+    "status": "no FAA delay programme at JFK or LAX",
+    "delay_minutes": 0,
+    "reason": "The FAA lists no ground stop, delay programme or full closure at JFK or LAX"
    },
    "verification": "single_source",
    "sources": [
@@ -68,7 +68,7 @@
      "source": "FAA National Airspace System Status",
      "url": "https://nasstatus.faa.gov/api/airport-status-information",
      "ok": true,
-     "sha256": "83119bcdf129b7ccc829907a8b71f27e223deb4bd5832456a362028d0782e52f"
+     "sha256": "fce8d3c1cc8130871565ed696c14f836b1dc69d510d345d0f60d35c97ba37827"
     }
    ]
   }

@@ -48,18 +48,18 @@
   }
  ],
  "evidence": {
-  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51465813084",
-  "commit": "07214192fd338d17f8ea94bf87ecf10fd27172a7",
-  "at": "2026-12-23T23:42:40.583Z",
+  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51513332160",
+  "commit": "c1903ae10da38f0e91e26c4a3939725e43bb0101",
+  "at": "2026-12-24T04:57:35.997Z",
   "cases": 4,
   "passed": 4,
   "valid_requests": 3,
   "answered": 3,
   "latency_ms": {
    "samples": 3,
-   "p50": 243,
-   "p95": 249,
-   "max": 249,
+   "p50": 214,
+   "p95": 246,
+   "max": 246,
    "note": "Small sample from one GitHub runner. Includes cached answers. Not an uptime measurement."
   },
   "sources": {}
@@ -71,7 +71,7 @@
     "country": "Kenya"
    },
    "intent": "MACRO_ECONOMIC_INDICATOR_GENERAL",
-   "ms": 74,
+   "ms": 187,
    "result": {
     "rate_pct": 5.449
    },
@@ -91,7 +91,7 @@
     "year": 2020
    },
    "intent": "MACRO_ECONOMIC_INDICATOR_GENERAL",
-   "ms": 243,
+   "ms": 214,
    "result": {
     "rate_pct": 7.859
    },
@@ -112,7 +112,7 @@
     "year": 2022
    },
    "intent": "MACRO_ECONOMIC_INDICATOR_GENERAL",
-   "ms": 249,
+   "ms": 246,
    "result": {
     "rate_pct": 8.0028
    },
