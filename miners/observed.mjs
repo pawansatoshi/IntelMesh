@@ -1,7 +1,7 @@
 // What the weather actually did on a past day, to check a forecast that was issued before it.
 import {expect,invalid,median,missing} from './kernel.mjs'
 import {findPlace,nearbyStations} from './science.mjs'
-const hour=3600000,day=24*hour,AWC='NOAA Aviation Weather Center',POWER='NASA POWER'
+const hour=3600000,day=24*hour,AWC='NOAA Aviation Weather Center',POWER='NASA POWER',NWS='US National Weather Service'
 const round=v=>v===null?null:+v.toFixed(1)
 const wet=/\b(?:[-+]|VC)?(?:SH|TS|FZ)?(?:RA|DZ|SN|SG|PL|GR|GS|UP)[A-Z]*\b/
 // Reports from the airports nearest the place, over one local day.
@@ -11,7 +11,18 @@ async function reports(s,p,from){
   if(!near.length)return null
   const end=from+day,ids=near.map(x=>x.station)
   const stamp=new Date(end).toISOString().slice(0,16).replace(/[-:]/g,'').replace('T','_')
-  const rows=await s.get(AWC,'https://aviationweather.gov/api/data/metar?format=json&ids='+ids.join(',')+'&hours=24&date='+stamp,{ttl:hour,stale:day,limit:3000000,absent:[204,404],accept:'*/*',parse:t=>t.trim()?JSON.parse(t):[],license:'US public domain',...once})
+  const archive=()=>s.get(AWC,'https://aviationweather.gov/api/data/metar?format=json&ids='+ids.join(',')+'&hours=24&date='+stamp,{ttl:hour,stale:day,limit:3000000,absent:[204,404],accept:'*/*',parse:t=>t.trim()?JSON.parse(t):[],license:'US public domain',...once,timeout:7000})
+  // The US stations are also archived by the National Weather Service, so a slow first archive does not lose the day.
+  const spare=async()=>(await Promise.all(ids.map(async id=>{
+    const d=await s.get(NWS,'https://api.weather.gov/stations/'+id+'/observations?start='+new Date(from).toISOString().slice(0,19)+'Z&end='+new Date(end).toISOString().slice(0,19)+'Z',{ttl:hour,stale:day,limit:3000000,timeout:7000,retries:0,accept:'application/geo+json',license:'US public domain'})
+    return d.features.map(f=>f.properties).filter(o=>o.temperature?.unitCode==='wmoUnit:degC'&&o.temperature.value!==null).map(o=>({icaoId:id,obsTime:Date.parse(o.timestamp)/1000,temp:o.temperature.value,wxString:(o.rawMessage??'').split(' RMK')[0].split(' ').slice(2).filter(w=>/^(?:[-+]|VC)?(?:SH|TS|FZ)?(?:RA|DZ|SN|SG|PL|GR|GS|UP)[A-Z]*$/.test(w)).join(' ')}))
+  }))).flat()
+  let source=AWC
+  const rows=await archive().catch(error=>{
+    if(p.country!=='US'||s.now()-from>6.5*day)throw error
+    source=NWS
+    return spare()
+  })
   const found=[]
   for(const {station,name,distance_km} of near){
     const mine=(rows??[]).filter(m=>m.icaoId===station&&m.obsTime*1000>=from&&m.obsTime*1000<=end&&Number.isFinite(m.temp)&&m.temp>-90&&m.temp<60)
@@ -19,7 +30,7 @@ async function reports(s,p,from){
     const hours=new Set(mine.map(m=>Math.floor((m.obsTime*1000-from)/hour)))
     if(hours.size<20)continue
     const t=mine.map(m=>m.temp)
-    found.push({station,name,distance_km,max:Math.max(...t),min:Math.min(...t),reports:mine.length,wet:mine.filter(m=>wet.test(String(m.wxString??''))).length})
+    found.push({source,station,name,distance_km,max:Math.max(...t),min:Math.min(...t),reports:mine.length,wet:mine.filter(m=>wet.test(String(m.wxString??''))).length})
   }
   return found.length?found:null
 }
@@ -34,7 +45,7 @@ const claim=(unit,min,max,what)=>({type:'number',min,max,description:'Optional. 
 export const observed={
   slug:'observed',name:'Forecast check',summary:'What was actually observed at a place on a past day, and whether a given forecast held.',
   missions:['resources-agriculture','commodities','autonomous-systems'],
-  sources:[{name:AWC,license:'US public domain',terms:'https://aviationweather.gov/data/api/'},{name:POWER,license:'CC BY 4.0',terms:'https://registry.opendata.aws/nasa-power/'},{name:'GeoNames',license:'CC BY 4.0',terms:'https://www.geonames.org/about.html'}],
+  sources:[{name:AWC,license:'US public domain',terms:'https://aviationweather.gov/data/api/'},{name:POWER,license:'CC BY 4.0',terms:'https://registry.opendata.aws/nasa-power/'},{name:NWS,license:'US public domain',terms:'https://www.weather.gov/disclaimer'},{name:'GeoNames',license:'CC BY 4.0',terms:'https://www.geonames.org/about.html'}],
   limitations:['Station readings go back about two weeks. Older days use NASA’s satellite and model analysis only.','Rainfall amounts are an area estimate from NASA and appear a few days late. Until then the amount is 0 if no station reported any precipitation that day, and null if one did.','A day runs midnight to midnight in local solar time, which can differ from the legal clock by an hour or two.'],
   intents:{WEATHER_FORECAST_VERIFY_GENERAL:{params:{
     location:{type:'string',required:true,minLength:2,maxLength:120,description:'City, "City, Country", or latitude,longitude'},
@@ -54,7 +65,7 @@ export const observed={
     if(!near&&!area)throw failures[0]?.error??missing('No observations are published for that place and day yet')
     // Stations measure the air directly, so they decide the temperature. The satellite analysis covers a cell about 50 km wide.
     const max=near?median(near.map(x=>x.max)):area.max,min=near?median(near.map(x=>x.min)):area.min,rainy=near?near.some(x=>x.wet>0):null,rain=area?.rain??(rainy===false?0:null)
-    const checks=[...(near??[]).map(x=>({source:AWC,station:x.station,high_c:x.max,low_c:x.min,reports:x.reports,reports_with_precipitation:x.wet,distance_km:x.distance_km,agrees:Math.abs(x.max-max)<=3&&Math.abs(x.min-min)<=3})),
+    const checks=[...(near??[]).map(x=>({source:x.source,station:x.station,high_c:x.max,low_c:x.min,reports:x.reports,reports_with_precipitation:x.wet,distance_km:x.distance_km,agrees:Math.abs(x.max-max)<=3&&Math.abs(x.min-min)<=3})),
       ...(area?[{source:POWER,high_c:round(area.max),low_c:round(area.min),precipitation_mm:round(area.rain),agrees:!near||area.max===null||(Math.abs(area.max-max)<=4&&Math.abs(area.min-min)<=4)}]:[])]
     const verdicts=[['high',q.forecast_temp_max_c,max,v=>Math.abs(v-max)<=2,'within 2 °C'],['low',q.forecast_temp_min_c,min,v=>Math.abs(v-min)<=2,'within 2 °C'],
       ['rainfall',q.forecast_precipitation_mm,rain,v=>v<1||rain<1?(v<1)===(rain<1):Math.abs(v-rain)<=Math.max(5,0.5*rain),'both under 1 mm, or within 5 mm or half of the observed amount']]
