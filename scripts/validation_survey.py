@@ -20,7 +20,8 @@ def main(out):
     print("slugs already starting with intelmesh:", taken)
     top = max(int(m["id"]) for m in miners)
     counts, notes, raw = collections.defaultdict(collections.Counter), collections.defaultdict(list), []
-    for miner_id in range(top + 40, top - 110, -1):
+    modes, sizes = collections.Counter(), collections.defaultdict(collections.Counter)
+    for miner_id in range(top + 40, top - 260, -1):
         status, body, _, _ = get(f"{NODE}/api/miners/{miner_id}/validation")
         if status == 429:
             print("asked to slow down at", miner_id)
@@ -29,17 +30,23 @@ def main(out):
         if status == 200:
             data = json.loads(body)
             raw.append({"id": miner_id, "validation": data})
-            rows = data.get("intents") or data.get("results") or []
-            for row in rows.values() if isinstance(rows, dict) else rows:
-                intent = row.get("intent")
+            rows = data.get("intents") or []
+            modes[f"{data.get('mode')} {data.get('activation_status')}"] += 1
+            sizes[min(len(rows), 9)][data.get("activation_status")] += 1
+            for row in rows:
+                intent = row.get("intent_id")
                 if intent in ours:
                     counts[intent][row.get("state")] += 1
                     if row.get("reason"):
                         notes[intent].append(f"{miner_id}: {row['reason']}"[:260])
-        time.sleep(1)
+        time.sleep(0.8)
     print("read", len(raw), "from", top)
     if raw:
-        print("EXAMPLE", json.dumps(raw[0])[:2500])
+        judged = [r for r in raw if any(i.get("reason") for i in r["validation"].get("intents", []))]
+        print("MODES", dict(modes))
+        print("SIZES", {k: dict(v) for k, v in sorted(sizes.items())})
+        for example in judged[:3]:
+            print("EXAMPLE", json.dumps(example)[:1800])
     for intent in sorted(ours):
         print("INTENT", intent, dict(counts[intent]))
         for note in notes[intent][:6]:

@@ -35,14 +35,14 @@ export const observed={
   slug:'observed',name:'Forecast check',summary:'What was actually observed at a place on a past day, and whether a given forecast held.',
   missions:['resources-agriculture','commodities','autonomous-systems'],
   sources:[{name:AWC,license:'US public domain',terms:'https://aviationweather.gov/data/api/'},{name:POWER,license:'CC BY 4.0',terms:'https://registry.opendata.aws/nasa-power/'},{name:'GeoNames',license:'CC BY 4.0',terms:'https://www.geonames.org/about.html'}],
-  limitations:['Station readings go back about two weeks. Older days use NASA’s satellite and model analysis only.','Rainfall amounts are an area estimate from NASA and appear a few days late. Until then the amount is null, and only whether stations reported rain is given.','A day runs midnight to midnight in local solar time, which can differ from the legal clock by an hour or two.'],
+  limitations:['Station readings go back about two weeks. Older days use NASA’s satellite and model analysis only.','Rainfall amounts are an area estimate from NASA and appear a few days late. Until then the amount is 0 if no station reported any precipitation that day, and null if one did.','A day runs midnight to midnight in local solar time, which can differ from the legal clock by an hour or two.'],
   intents:{WEATHER_FORECAST_VERIFY_GENERAL:{params:{
     location:{type:'string',required:true,minLength:2,maxLength:120,description:'City, "City, Country", or latitude,longitude'},
     date:{type:'string',required:true,pattern:/^\d{4}-\d\d-\d\d$/,description:'The past day to check, as YYYY-MM-DD'},
     forecast_temp_max_c:claim('°C',-90,60,'high'),forecast_temp_min_c:claim('°C',-90,60,'low'),forecast_precipitation_mm:claim('mm',0,2000,'rainfall')},
     answer:['location','date','temp_max_c','temp_min_c','precipitation_mm','condition'],
     // Station readings last about two weeks, so a fixed date would lose its second source.
-    get example(){return {location:'Chicago',date:new Date(Date.now()-3*day).toISOString().slice(0,10)}}}},
+    get example(){return {location:'Chicago',date:new Date(Date.now()-6*day).toISOString().slice(0,10)}}}},
   async run(s,q){
     const p=findPlace(q.location),noon=Date.parse(q.date+'T00:00:00Z')
     if(!Number.isFinite(noon)||new Date(noon).toISOString().slice(0,10)!==q.date)throw invalid('That is not a calendar date')
@@ -53,7 +53,7 @@ export const observed={
     const near=answers.find(a=>a.source===AWC)?.value,area=answers.find(a=>a.source===POWER)?.value
     if(!near&&!area)throw failures[0]?.error??missing('No observations are published for that place and day yet')
     // Stations measure the air directly, so they decide the temperature. The satellite analysis covers a cell about 50 km wide.
-    const max=near?median(near.map(x=>x.max)):area.max,min=near?median(near.map(x=>x.min)):area.min,rain=area?.rain??null,rainy=near?near.some(x=>x.wet>0):null
+    const max=near?median(near.map(x=>x.max)):area.max,min=near?median(near.map(x=>x.min)):area.min,rainy=near?near.some(x=>x.wet>0):null,rain=area?.rain??(rainy===false?0:null)
     const checks=[...(near??[]).map(x=>({source:AWC,station:x.station,high_c:x.max,low_c:x.min,reports:x.reports,reports_with_precipitation:x.wet,distance_km:x.distance_km,agrees:Math.abs(x.max-max)<=3&&Math.abs(x.min-min)<=3})),
       ...(area?[{source:POWER,high_c:round(area.max),low_c:round(area.min),precipitation_mm:round(area.rain),agrees:!near||area.max===null||(Math.abs(area.max-max)<=4&&Math.abs(area.min-min)<=4)}]:[])]
     const verdicts=[['high',q.forecast_temp_max_c,max,v=>Math.abs(v-max)<=2,'within 2 °C'],['low',q.forecast_temp_min_c,min,v=>Math.abs(v-min)<=2,'within 2 °C'],

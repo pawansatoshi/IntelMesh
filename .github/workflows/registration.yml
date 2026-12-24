@@ -9,7 +9,7 @@ jobs:
     # Calls the live address, so it runs only when a commit message or a person asks for it.
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[registration-check]')
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -25,7 +25,7 @@ jobs:
   survey:
     if: contains(github.event.head_commit.message, '[validation-survey]')
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
