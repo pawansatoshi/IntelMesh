@@ -14,4 +14,6 @@ jobs:
       - uses: actions/checkout@v4
         with: {persist-credentials: false}
       # the wallet that paid for our published test run (docs/telegraph)
-      - run: python3 packages/evaluation-material/pool_status.py 0x9544ca3319bff138bb9e75329d2297a1ee70eb32
+      - run: |
+          python3 packages/evaluation-material/pool_status.py 0x9544ca3319bff138bb9e75329d2297a1ee70eb32 --rows rows.jsonl --dashboard material.json
+          sed 's/^/ROW /' rows.jsonl; echo "DASH $(python3 -c 'import json;print(json.dumps(json.load(open("material.json"))))')"
