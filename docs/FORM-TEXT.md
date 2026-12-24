@@ -1,0 +1,128 @@
+# Text for the official form
+
+Copy one track at a time into the [official form](https://anjoman.ai/dashboard/submit). The form's exact fields are behind sign-in, so match these headings to it. The background is in [SUBMISSION-ENTRIES.md](SUBMISSION-ENTRIES.md).
+
+Public showcase: yes for every track, decided by the owner on 24 December 2026. The owner has the entrant details. They go in the form only, never here.
+
+| Track | Ready to submit? | Still missing |
+|---|---|---|
+| Evaluator adapters | **Yes, once Part 2 registration is confirmed** | Part 2 registration |
+| Miners | Text ready except registration IDs | Part 2 registration, two Miner registrations, one Telegraph request answered by our Miner |
+| Evaluation material | Text ready except final counts | Part 2 registration, Telegraph's final counts, a batch ID if one exists |
+| Contract security | No entry | No new in-scope vulnerability was found |
+
+Do not submit a track while its text contains `[[ ]]`.
+
+---
+
+## Evaluator adapters
+
+**Title:** IntelMesh ACADEMIC_SEARCH judge adapter
+
+**Mission:** Science & Engineering
+
+**Intent family:** ACADEMIC_SEARCH
+
+**Summary:** A small LoRA adapter for Telegraph's own judge model. The unmodified judge often prefers a wrong answer that is long or copies the reference, even when the DOI is wrong. On 240 held-out pairs, the adapter chose the right answer in 240 and the unmodified judge in 151.
+
+**Artifact:** https://github.com/pawansatoshi/IntelMesh/blob/a1a790b/packages/evaluators/adapters/ACADEMIC_SEARCH/ACADEMIC_SEARCH.safetensors
+
+Format lora-v2, about 3 MB, for minicheck-deberta-v3-large. SHA-256 e4d752dfbbdc73518d33f491dc9ebb45f60e41432036b825e8d45e743041bd64
+
+**Version:** commit a1a790b
+
+**Evaluation method:** Each pair has a question about a real paper, a reference, one right answer and one wrong answer. The judge must score the right one higher. Test papers, conference editions and question wording do not appear in training. The ACL conference series appears in both. Both models scored the same file.
+
+**Baselines:** Unmodified judge 151 of 240. Always choosing the shorter answer 148.5. Choosing the answer that shares most words with the reference 155. No pair got worse with the adapter.
+
+**How to repeat it:** Follow https://github.com/pawansatoshi/IntelMesh/blob/feat/science-workbench/docs/evaluators/README.md. Every source and tool version is pinned in https://github.com/pawansatoshi/IntelMesh/blob/feat/science-workbench/.github/workflows/adapters.yml
+
+**Demo:** https://github.com/pawansatoshi/IntelMesh/blob/feat/science-workbench/docs/DEMO-ADAPTER.md
+
+**Compatibility:** The official builder packaged the file, and the official engine scored it twice with identical results. The builder's built-in catalogue does not know ACADEMIC_SEARCH, so we load Telegraph's published Intent classes through the kit's own hook. An unmodified builder rejects this family. The rest of the builder and the engine are unchanged.
+
+**Telegraph MCP request:** On 23 December 2026 we asked Telegraph an ACADEMIC_SEARCH_GENERAL question through the official MCP server 2.4.4 on the testnet (Ethereum Sepolia). A PubMed Miner returned five papers. Our check marked the answer wrong, because it gave PubMed links where DOIs belong. Wrong identifiers are one of the error types in the adapter's test. Receipt 0xb7ec0d135788533d9c896a9c020a70a37056ee615a06c778deae351b04fde07c. The answer came from another provider's Miner, and the network sent no completion status. Record: https://github.com/pawansatoshi/IntelMesh/blob/feat/science-workbench/docs/telegraph/PAID-RUN.md
+
+**Integrity safeguards:** The test includes wrong answers that copy the reference, long wrong answers against short right ones, and changed DOIs, authors and titles. Scores are compared with simple rules such as answer length and shared words. A separate checker reads the source records again. File hashes are published.
+
+**Licences and reused parts:** Telegraph's official adapter kit (MIT) and its MiniCheck foundation model. Paper records from ACL Anthology (CC BY 4.0).
+
+**Costs:** None to use the file. We did not pay for training.
+
+**Limits:** Our own program wrote the training and test answers, so the scores say nothing about accuracy on real Miner answers. The papers cover computational linguistics only. The adapter is not registered with Telegraph and is not running on a server. Nobody outside the project has reviewed it.
+
+---
+
+## Miners
+
+**Title:** IntelMesh: answers checked against official records
+
+**Missions:** Science & Engineering, Business & Commerce, Mining & Power, Institutional Markets, Stablecoin, Exchange, Model Economy, Consumer Automation, Resources & Agriculture
+
+**Summary:** IntelMesh answers business questions from official and openly available records. Where more than one source exists, it compares them and shows any conflict. Each answer lists its sources, times, licences and content hashes. When no source can answer, it returns an error instead of a guess.
+
+**Address:** https://intelmesh.pawansatoshi.workers.dev. No key is needed. GET /v1/miners lists the services and inputs, and GET /v1/<INTENT> answers.
+
+**Services and Intents:** 15 services, 20 Miner–Intent pairs.
+
+- papers: ACADEMIC_SEARCH_GENERAL
+- cve: CVE_LOOKUP_CVSS
+- triage: VULNERABILITY_TRIAGE_GENERAL
+- registry: CORPORATE_REGISTRY_LOOKUP_GENERAL
+- vendor: VENDOR_VERIFY_GENERAL
+- macro: MACRO_ECONOMIC_INDICATOR_GENERAL
+- airport: TRAVEL_DISRUPTION_GENERAL
+- supply: TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL
+- weather: WEATHER_CHECK_TEMPERATURE, WEATHER_FORECAST_GENERAL, STORM_ALERT_GENERAL
+- fx: FX_NOW_EUR, FX_NOW_CAD, FX_NOW_SEK, CURRENCY_EXCHANGE_CONVERT
+- power: GRID_POWER_PRICE_GENERAL
+- hashprice: MINING_HASHPRICE_VERIFY_GENERAL
+- wallet: WALLET_BALANCE_CHECK_GENERAL
+- dns: DNS_RECORD_LOOKUP_GENERAL
+- observed: WEATHER_FORECAST_VERIFY_GENERAL
+
+We count the four fx Intents as one capability, and the three weather Intents as one. The weather, cve, wallet and dns services answer published Intents, but the official catalogue links those Intents to no mission.
+
+**Registration IDs:** [[records]] and [[measures]] on Ethereum Sepolia, covering 12 services and 17 pairs. The wallet, dns and observed services are callable but not registered.
+
+**Version:** commit d7fe5c98df633bf841f0085e43320a18322fa1fa
+
+**Tests:** 72 of 72 live cases passed at the public address on 24 December 2026, including unknown items and malformed inputs: https://github.com/pawansatoshi/IntelMesh/actions/runs/51510415978. Two deployments the day before failed with 71 and 70 of 72 when outside sources timed out, and we changed two services to cope with that.
+
+**Demo:** https://github.com/pawansatoshi/IntelMesh/blob/feat/science-workbench/docs/DEMO.md
+
+**Telegraph MCP request:** On 23 December 2026 we asked Telegraph an ACADEMIC_SEARCH_GENERAL question through the official MCP server 2.4.4 on the testnet. Receipt 0xb7ec0d135788533d9c896a9c020a70a37056ee615a06c778deae351b04fde07c. The answer came from another provider's Miner, and the network sent no completion status. Record: https://github.com/pawansatoshi/IntelMesh/blob/feat/science-workbench/docs/telegraph/PAID-RUN.md. Request answered by an IntelMesh Miner: [[receipt after registration]]
+
+**Costs:** Serving costs nothing today on Cloudflare's free plan, which allows 100,000 requests a day across the whole account.
+
+**Limits:** Most answers in the cited test took under 3 seconds, but paper searches took 4 to 15. Every paper answer rested on one source, because the second often limits our requests. Currency answers use daily central bank rates. Airport status does not track single flights. Several services rest on one official source, and their answers say so. Nobody outside the project has tested the services.
+
+---
+
+## Evaluation material
+
+**Title:** IntelMesh question pairs and reference sources
+
+**Missions:** Science & Engineering, Institutional Markets, Model Economy
+
+**Intents:** ACADEMIC_SEARCH_GENERAL, FACT_CHECK_GENERAL, GAME_RESULT_GENERAL, VULNERABILITY_TRIAGE_GENERAL, MACRO_ECONOMIC_INDICATOR_GENERAL. Reference sources for FX_NOW_EUR, FX_NOW_CAD, FX_NOW_SEK, CURRENCY_EXCHANGE_CONVERT and CVE_LOOKUP_CVSS.
+
+**Batch IDs:** [[batch IDs, if the evaluation page shows any]]. The public lookup gives a row hash and case ID for each row. To repeat it, use https://github.com/pawansatoshi/IntelMesh/blob/feat/science-workbench/packages/evaluation-material/pool_status.py with the wallet in https://github.com/pawansatoshi/IntelMesh/blob/feat/science-workbench/.github/workflows/pool-status.yml
+
+**Counts:** We uploaded 2,599 question pairs and 16 reference sources. Telegraph accepted [[accepted]], held [[held]] and rejected [[rejected]]. Please count only the accepted items.
+
+**Summary:** Each pair has a question, a reference from a public record, one right answer and one plausible wrong answer. The wrong answers cover specific errors, such as a wrong year, a half-time score, a misplaced decimal point, or a verdict that contradicts its own evidence.
+
+**Provenance:** ACL Anthology (CC BY 4.0), World Bank indicators (CC BY 4.0), US National Vulnerability Database (public domain), openfootball (CC0). Every pair links to its source.
+
+**Checks:** A separate program reads each source record again and decides which answer is right. With right and wrong answers swapped in our test sets, it flagged every pair. The reference sources agreed with a comparison value on all 36 questions in two runs: https://github.com/pawansatoshi/IntelMesh/actions/runs/51402375662 and https://github.com/pawansatoshi/IntelMesh/actions/runs/51462317828
+
+**Review evidence:** [[Telegraph's review result, if any]]
+
+**How to repeat it, and demo:** https://github.com/pawansatoshi/IntelMesh/blob/feat/science-workbench/docs/DEMO-MATERIAL.md. The uploaded questions are private and can be shared securely with reviewers.
+
+**Telegraph MCP request:** On 23 December 2026 we asked Telegraph an ACADEMIC_SEARCH_GENERAL question through the official MCP server 2.4.4 on the testnet. Receipt 0xb7ec0d135788533d9c896a9c020a70a37056ee615a06c778deae351b04fde07c. The answer came from another provider's Miner, and the network sent no completion status. Record: https://github.com/pawansatoshi/IntelMesh/blob/feat/science-workbench/docs/telegraph/PAID-RUN.md
+
+**Costs:** None.
+
+**Limits:** Our program wrote the question wording and both answers, so the pairs are marked as generated and Telegraph labels them unverified. The same author wrote the generator and the checker. Academic questions cover computational linguistics only and use three wordings. Football covers five European leagues.
