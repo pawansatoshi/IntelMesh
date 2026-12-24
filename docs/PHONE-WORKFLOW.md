@@ -34,11 +34,13 @@ If the account shows "gas sponsored", you need no test ETH. Details are in [REGI
 
 ## Step 3: add the other question types
 
-**Wait until we say the Miner is active and the second file is cleared.** One input in that file is still being checked. Then open [My registrations](https://anjoman.ai/dashboard/registrations), choose to update the Miner, and use `https://intelmesh.pawansatoshi.workers.dev/miner-v2.yaml`. Confirm, and send us the registration ID, because it can change.
+**Wait until we say the Miner is active and the second file is cleared.** Then open [My registrations](https://anjoman.ai/dashboard/registrations), choose to update the Miner, and use `https://intelmesh.pawansatoshi.workers.dev/miner-v3.yaml`. Don't use `miner-v2.yaml`, which it replaces. If the page shows a hash, it should be `0xdd90cc1b8f8aac0612adc358be74beaeb813f98388fe65087fd92ed013d19f61`. Confirm, and send us the registration ID, because it can change.
 
 ## Step 4: register the adapter
 
-**Wait until we say the server works.** It is a free GitHub codespace, and nobody has started it yet. The details are in [SERVER.md](evaluators/SERVER.md).
+**Planned for 25 December, after step 2.** First wait for our message that every value below has been checked. The bond is test USDC only, never real money. The step doesn't need the Miner to be active. The server is a free GitHub codespace, and nobody has started it yet, so stop and send a screenshot if something looks different. The details are in [SERVER.md](evaluators/SERVER.md).
+
+Telegraph's queue is long. Its guide says up to about 3.5 hours, but recent decisions took about two days, and an adapter registered on 25 December may be decided around 30 December or still be pending at the deadline. So once it is cleared, register early in the day.
 
 1. In [GitHub's codespaces settings](https://github.com/settings/codespaces), set the default idle timeout to 240 minutes. Do this before you create the codespace.
 2. Open [a new codespace](https://codespaces.new/pawansatoshi/IntelMesh/tree/feat/science-workbench?devcontainer_path=.devcontainer%2Fadapter%2Fdevcontainer.json), signed in to GitHub, and choose the 2-core machine. The setup takes about 10 minutes.
@@ -49,11 +51,11 @@ If the account shows "gas sponsored", you need no test ETH. Details are in [REGI
    - Server address: the one you copied
    - File hash, only if the page asks or shows one: `0x6a2be4dadba8e0afd271e4eb695bba5e4d3e266cb52eb50db980f29102583b07`
 5. Confirm, and send us the registration ID.
-6. Keep the codespace open until we say that Telegraph's check is finished. Telegraph estimates up to about 3.5 hours. Then stop it at [github.com/codespaces](https://github.com/codespaces).
+6. Stop the codespace at [github.com/codespaces](https://github.com/codespaces), but don't delete it. It can't run for the whole wait, because it stops after 12 hours at most and the free hours are limited. We will tell you when to start it again for Telegraph's check. Its address should stay the same.
 
 GitHub gives free accounts 120 core-hours of codespaces a month. Without a payment method on the account, it stops at the limit and cannot charge. If a payment method is on file, check first that the codespaces spending limit is $0.
 
-The $0.10 bond comes from the "Account wallet" shown on the page. Gas is sponsored for email accounts. We read the page's steps in its public code and have not tried them. Telegraph can still refuse the adapter after its own test. Then this track is not entered.
+The $0.10 bond comes from the "Account wallet" shown on the page. Gas is sponsored for email accounts. We read the page's steps in its public code and have not tried them. Telegraph can still refuse the adapter after its own test. Then this track is not entered. Don't deregister the adapter to get the bond back before the judging ends, because the entry depends on the registration.
 
 ## Steps 5 to 7: submit the entries
 
@@ -71,7 +73,9 @@ No wallet signature is needed here. We can't send the entry for you: Telegraph's
 |---|---|
 | Evaluation material | Telegraph has checked enough pairs, and the counts are filled in |
 | Miners | The Miner is active, and one Telegraph request has been answered by it |
-| Evaluator adapters | Step 4 is done and Telegraph has accepted the adapter |
+| Evaluator adapters | Step 4 is done. If Telegraph has not decided by 30 December, submit it as pending |
+
+**A pending adapter.** The [official rules](https://anjoman.ai/dashboard/hackathon/season-2/part-2/rules) say adapter work can qualify before activation on the network, if reviewers can confirm compatibility and value themselves. The [submission guide](https://anjoman.ai/docs/using/hackathon-submission-api) asks for a registered adapter and names no required status. Neither says what happens to one still pending at the deadline, so a pending entry is allowed as we read it, but not guaranteed to count. Entries close at the deadline, so submit before it.
 
 ## Contract security
 
@@ -81,7 +85,7 @@ There is no entry and nothing to do. Two reviews found no new vulnerability. If 
 
 | By | Done |
 |---|---|
-| 25 December | Steps 1 and 2 |
-| 27 December | Step 3, and step 4 if it is possible |
+| 25 December | Steps 1 and 2, then step 4 after our message |
+| 27 December | Step 3 |
 | 30 December | All entries submitted and seen in My submissions |
 | 2 January, 5:29 AM | Official deadline. Leave it as a reserve |

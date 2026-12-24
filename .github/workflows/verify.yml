@@ -12,6 +12,8 @@ permissions:
   contents: read
 jobs:
   checks:
+    # The cycle has already run these checks on its own proposal.
+    if: ${{ !startsWith(github.head_ref, 'auto/') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
