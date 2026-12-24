@@ -1,5 +1,7 @@
 # Entry drafts · 23 December 2026
 
+The paste-ready versions are in [FORM-TEXT.md](FORM-TEXT.md). This file keeps the evidence, limits and open steps behind them.
+
 Text for the [official form](https://anjoman.ai/dashboard/submit). **PENDING** marks evidence that does not exist yet. Do not submit a section that still contains it. The form's exact fields are behind sign-in, so match these to it once it is open. Contact details are given in the form only and never stored here.
 
 ## What each entry still lacks
@@ -59,36 +61,36 @@ Checked 24 December 2026, 04:37 UTC. The Miner entry is otherwise ready.
 
 **Access.** https://intelmesh.pawansatoshi.workers.dev, on a free Cloudflare Worker. No key is needed. `GET /v1/miners` lists the services and their inputs, `GET /v1/<INTENT>` answers, and `GET /v1/health` shows the deployed commit.
 
-**Version.** Commit [`0721419`](https://github.com/pawansatoshi/IntelMesh/commit/07214192fd338d17f8ea94bf87ecf10fd27172a7), which also serves the website. If a later commit is deployed, replace this and the run below before submitting.
+**Version.** Commit [`d7fe5c9`](https://github.com/pawansatoshi/IntelMesh/commit/d7fe5c98df633bf841f0085e43320a18322fa1fa), which also serves the website. If a later commit is deployed, replace this and the run below before submitting.
 
-**Evidence.** The [run against the public address](https://github.com/pawansatoshi/IntelMesh/actions/runs/51465813084) passed 72 of 72 cases for the entered services on 23 December 2026, 23:43 UTC. They include valid questions, unknown items and malformed inputs. Two deployments earlier the same day failed, with 71 and 70 of 72, when outside sources timed out. The hashprice and currency services were changed to cope with that. Company filings is not entered and is no longer listed at the public address. The rules workstream also called five services from a separate client on an earlier commit, and each answer was consistent with its sources. Nobody outside the project has tested them yet.
+**Evidence.** The [run against the public address](https://github.com/pawansatoshi/IntelMesh/actions/runs/51510415978) passed 72 of 72 cases for the entered services on 24 December 2026, 04:37 UTC. They include valid questions, unknown items and malformed inputs. Two deployments the day before failed, with 71 and 70 of 72, when outside sources timed out. The hashprice and currency services were changed to cope with that. Company filings is not entered and is no longer listed at the public address. The rules workstream also called five services from a separate client on an earlier commit, and each answer was consistent with its sources. Nobody outside the project has tested them yet.
 
 Seconds per answered request in that run. The samples are small, may include cached replies, and give no uptime guarantee.
 
 | Service | Answers | Median | Slowest |
 |---|---:|---:|---:|
-| fx | 4 | 0.04 | 0.84 |
-| dns | 6 | 0.05 | 0.17 |
-| macro | 3 | 0.24 | 0.25 |
-| weather, forecast and temperature | 6 | 0.28 | 1.06 |
-| cve | 3 | 0.32 | 0.76 |
-| airport | 1 | 0.38 | 0.38 |
-| hashprice | 3 | 0.40 | 0.55 |
-| observed | 3 | 0.43 | 3.26 |
-| weather, storm risk | 3 | 0.44 | 0.92 |
-| power | 3 | 0.61 | 5.43 |
-| triage | 2 | 0.66 | 0.69 |
-| registry | 4 | 0.67 | 1.05 |
-| supply | 3 | 0.70 | 0.77 |
-| wallet | 4 | 0.94 | 6.76 |
-| vendor | 3 | 1.85 | 2.43 |
-| papers | 5 | 4.88 | 8.33 |
+| fx | 4 | 0.04 | 0.68 |
+| dns | 6 | 0.07 | 0.18 |
+| cve | 3 | 0.20 | 0.36 |
+| weather, storm risk | 3 | 0.23 | 4.42 |
+| macro | 3 | 0.23 | 0.37 |
+| weather, forecast and temperature | 6 | 0.48 | 1.06 |
+| supply | 3 | 0.50 | 6.48 |
+| observed | 3 | 0.52 | 0.70 |
+| registry | 4 | 0.56 | 1.14 |
+| vendor | 3 | 1.18 | 1.20 |
+| power | 3 | 1.21 | 2.05 |
+| triage | 2 | 2.15 | 4.01 |
+| hashprice | 3 | 2.38 | 10.50 |
+| wallet | 4 | 2.64 | 6.53 |
+| airport | 1 | 3.30 | 3.30 |
+| papers | 5 | 8.72 | 14.69 |
 
 **Cost and licences.** Serving costs nothing today on Cloudflare's free plan, which allows 100,000 requests a day across the whole account. Every answer names the licence of each source it used.
 
 **MCP evidence for this track.** Use the ACADEMIC_SEARCH_GENERAL request for mission 18. It shows a real gap: both top-listed Miners for that Intent searched only PubMed and missed a named computer science paper. Our papers service found that paper at the public address. This compares one question only and is not a ranking.
 
-**Known limits to disclose.** FX answers use daily central bank reference rates, which can lag a market rate. Airport status does not track single flights. Several services rest on one official source, and their answers say so. In the cited run every papers answer was marked single source. OpenAlex, the second source, often limits requests from Cloudflare's shared addresses. Public blockchain nodes can also limit or slow requests. In the cited run one of three supply answers and two of four wallet answers rested on one node, and one wallet answer took 6.8 seconds.
+**Known limits to disclose.** FX answers use daily central bank reference rates, which can lag a market rate. Airport status does not track single flights. Several services rest on one official source, and their answers say so. In the cited run every papers answer was marked single source. OpenAlex, the second source, often limits requests from Cloudflare's shared addresses. Public blockchain nodes can also limit or slow requests. In the cited run one of three supply answers and one of four wallet answers rested on one node. Paper searches are slow: they took 4 to 15 seconds in that run.
 
 **Still needed**
 
