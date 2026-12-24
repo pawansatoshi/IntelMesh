@@ -1,5 +1,13 @@
 name: Verify IntelMesh
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  # The automatic cycle runs these same checks on its own proposal before anything is merged.
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        required: true
 permissions:
   contents: read
 jobs:
@@ -9,6 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.ref }}
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -29,6 +38,7 @@ jobs:
       - run: python tests/score_regression.py
       - run: python tests/robustness.py
       - run: python tests/service_record_test.py
+      - run: python tests/low_risk_test.py
       - run: python tests/transition_metrics.py
       - run: python tests/transition_metrics.py docs/transitions-evidence.json
       - run: python tests/boundary_metrics.py docs/boundary-evidence.json

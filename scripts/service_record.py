@@ -3,6 +3,8 @@
     python scripts/service_record.py ask history.jsonl       asks every question type once and adds the lines
     python scripts/service_record.py report history.jsonl    prints the summary as Markdown
 
+A time slot that is already in the history is not asked again, so a repeated run adds nothing.
+
 These are our own test calls. They are not use by anyone else and must never be counted as such.
 A line says that an answer arrived in the promised form and how long it took. It does not say that the answer is right.
 """
@@ -18,7 +20,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-HOURS = 4                                                     # the schedule in service-record.yml
+HOURS = 4                                                     # the schedule in cycle.yml
 # Three questions for each type, asked in turn, so that a stored answer rarely serves the next run.
 QUESTIONS = {
     'CVE_LOOKUP_CVSS': [{'cve_id': 'CVE-2017-0144'}, {'cve_id': 'CVE-2021-44228'}, {'cve_id': 'CVE-2014-0160'}],
@@ -81,11 +83,19 @@ def line(spec, intent, turn):
             'verification': pick(reply, 'verification.status'), 'error': pick(reply, 'error.code')}
 
 
+def slot(at):
+    return int(datetime.datetime.fromisoformat(at).timestamp() // (HOURS * 3600))
+
+
 def ask(history):
     import yaml
     spec = yaml.safe_load(Path('web/miner-v2.yaml').read_text())
     assert set(QUESTIONS) == set(spec['semantics']['supported_intents']), 'The questions and the registration file differ'
     turn = int(time.time() // (HOURS * 3600))
+    lines = Path(history).read_text().splitlines() if Path(history).exists() else []
+    if lines and slot(json.loads(lines[-1])['at']) == turn:
+        print('This time slot is already recorded')
+        return
     with open(history, 'a') as out:
         for intent in QUESTIONS:
             row = line(spec, intent, turn)
@@ -106,6 +116,7 @@ def report(rows):
     runs = {r['run'] for r in rows}
     commits = list(dict.fromkeys((r['commit'] or 'unknown')[:7] for r in rows))
     out = ['# Record of the live service', '',
+           'Written by the [automatic cycle](../../.github/workflows/cycle.yml), never by hand. Every result is kept in [history.jsonl](history.jsonl), good or bad.', '',
            f"{len(rows)} of our own test calls in {len(runs)} runs, from {rows[0]['at']} to {rows[-1]['at']}. Commits: {', '.join(commits)}.", '',
            'These calls are not use by others. "Answered" means HTTP 200 with a filled answer, not that the answer was checked for truth. Times are in seconds, measured from GitHub, and may include stored replies.', '',
            '| Question type | Answered | Median | 95 of 100 within | Two sources agreed |', '|---|---:|---:|---:|---:|']
