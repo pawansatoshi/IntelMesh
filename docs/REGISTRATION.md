@@ -1,6 +1,6 @@
 # Register the Miner on Telegraph
 
-> **Do not use these files yet.** Telegraph's page rejected the first file on 24 December 2026. A corrected version is being prepared. See [PROGRESS.md](PROGRESS.md).
+> **Corrected files, not yet judged by Telegraph.** Use only the addresses below, at commit `b13a51f`. See [PROGRESS.md](PROGRESS.md) for the current state.
 
 One miner, `intelmesh`, in two steps on the Ethereum Sepolia testnet. Only free test tokens are used. The owner signs. Nothing is registered until then.
 
