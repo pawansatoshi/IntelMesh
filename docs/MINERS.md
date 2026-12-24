@@ -16,8 +16,8 @@ The interface is in `GET /v1/miners`. Each file in [docs/miners](miners) holds o
 |---|---|---|---|
 | papers | ACADEMIC_SEARCH_GENERAL | Crossref, Europe PMC, OpenAlex, arXiv | Citations that exist, without retracted papers |
 | weather | WEATHER_CHECK_TEMPERATURE, WEATHER_FORECAST_GENERAL, STORM_ALERT_GENERAL | MET Norway, NOAA, US National Weather Service | Farming, logistics and site safety planning |
-| cve | CVE_LOOKUP_CVSS | NVD, CVE Program | A severity score with any disagreement shown |
-| triage | VULNERABILITY_TRIAGE_GENERAL | NVD, CVE Program, FIRST EPSS, CISA | What to patch first, and why |
+| cve | CVE_LOOKUP_CVSS | NVD, with its published copy as a spare, CVE Program | A severity score with any disagreement shown |
+| triage | VULNERABILITY_TRIAGE_GENERAL | NVD, with its published copy as a spare, CVE Program, FIRST EPSS, CISA | What to patch first, and why |
 | registry | CORPORATE_REGISTRY_LOOKUP_GENERAL | GLEIF, Norwegian and French registers | Counterparty checks |
 | vendor | VENDOR_VERIFY_GENERAL | VIES, GLEIF | Catches a valid VAT number under the wrong name |
 | filings | REGULATORY_FILING_MONITOR_GENERAL | SEC EDGAR | Filing alerts with acceptance times |
