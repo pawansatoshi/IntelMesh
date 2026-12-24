@@ -36,10 +36,12 @@ for(const p of ['earn','submit','eval','registrations','faucet','account','api-k
   for(const m of r.text.matchAll(/\/_next\/static\/[^"'\\ ]+?\.js/g))scripts.add(m[0])
 }
 const hits=[],paths=new Set()
+const MARKS=/evalpool\/sign|evalpool\/submitter|isEmailUser|smartWalletAddress|\/registrations\/wasm|registrations\/hash-remote|wasmRunnableUrl|exportWallet|gas sponsored|Gas sponsored|signTypedData|requalify"|embedded wallet|connectedWallet/g
 for(const s of scripts){
   const {text}=await call('GET','https://anjoman.ai'+s,{key:false})
   for(const m of text.matchAll(/["'`]\/(registrations|hackathon|evalpool|faucet|wallet|user|auth|engine|relay|session|sponsor)[a-zA-Z0-9\/_?=&${}().:-]*/g))paths.add(m[0].slice(1))
-  for(const m of text.matchAll(/authHeaders|addSessionSigners|useSessionSigners|delegateWallet|useDelegatedActions|signMessage\(|X-Evalpool|registrations\/miner"|hackathon\/submissions|faucet\/|gasSponsor|sponsor:/g))if(hits.length<160)hits.push(s.split('/').pop()+' :: '+m[0]+' :: '+text.slice(Math.max(0,m.index-350),m.index+500))
+  let end=-1
+  for(const m of text.matchAll(MARKS)){if(m.index<end)continue;end=m.index+1200;if(hits.length<120)hits.push(s.split('/').pop()+' :: '+m[0]+' :: '+text.slice(Math.max(0,m.index-500),end))}
 }
 for(const p of [...paths].sort())console.log('PATH',p)
 pack('code',hits.join('\n=====\n'))
