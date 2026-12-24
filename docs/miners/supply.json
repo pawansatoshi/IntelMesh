@@ -28,60 +28,60 @@
   }
  ],
  "evidence": {
-  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51465813084",
-  "commit": "07214192fd338d17f8ea94bf87ecf10fd27172a7",
-  "at": "2026-12-23T23:42:40.583Z",
+  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51513332160",
+  "commit": "c1903ae10da38f0e91e26c4a3939725e43bb0101",
+  "at": "2026-12-24T04:57:35.997Z",
   "cases": 4,
   "passed": 4,
   "valid_requests": 3,
   "answered": 3,
   "latency_ms": {
    "samples": 3,
-   "p50": 705,
-   "p95": 767,
-   "max": 767,
+   "p50": 805,
+   "p95": 6826,
+   "max": 6826,
    "note": "Small sample from one GitHub runner. Includes cached answers. Not an uptime measurement."
   },
   "sources": {
    "PublicNode": {
-    "requests": 4,
-    "succeeded": 1,
-    "success_rate": 0.25,
-    "latency_ms": 93,
+    "requests": 5,
+    "succeeded": 4,
+    "success_rate": 0.8,
+    "latency_ms": 74,
     "paused": false,
     "last_error": "source_http_429"
    },
    "dRPC": {
-    "requests": 6,
-    "succeeded": 6,
+    "requests": 9,
+    "succeeded": 9,
     "success_rate": 1,
-    "latency_ms": 60,
+    "latency_ms": 666,
+    "paused": false,
+    "last_error": null
+   },
+   "Flashbots": {
+    "requests": 7,
+    "succeeded": 7,
+    "success_rate": 1,
+    "latency_ms": 168,
+    "paused": false,
+    "last_error": null
+   },
+   "MEV Blocker": {
+    "requests": 7,
+    "succeeded": 7,
+    "success_rate": 1,
+    "latency_ms": 192,
     "paused": false,
     "last_error": null
    },
    "Base": {
-    "requests": 2,
+    "requests": 1,
     "succeeded": 0,
     "success_rate": 0,
     "latency_ms": null,
     "paused": false,
     "last_error": "source_http_429"
-   },
-   "Flashbots": {
-    "requests": 3,
-    "succeeded": 3,
-    "success_rate": 1,
-    "latency_ms": 249,
-    "paused": false,
-    "last_error": null
-   },
-   "MEV Blocker": {
-    "requests": 3,
-    "succeeded": 3,
-    "success_rate": 1,
-    "latency_ms": 196,
-    "paused": false,
-    "last_error": null
    }
   }
  },
@@ -91,9 +91,9 @@
     "token": "USDC on ethereum"
    },
    "intent": "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
-   "ms": 767,
+   "ms": 790,
    "result": {
-    "total_supply": 46189132958.33826
+    "total_supply": 46105188251.540054
    },
    "verification": "corroborated",
    "sources": [
@@ -101,19 +101,19 @@
      "source": "dRPC",
      "url": "https://eth.drpc.org",
      "ok": true,
-     "sha256": "79e346178ec239c10bb7bb9db5e25ab2e7b6daf4e85655c9134ac4d543f79cb2"
+     "sha256": "c0f79f4040a50c50fd11c6ec885220699c59f92b6f3ff39be9f3ec66fbf6840c"
     },
     {
      "source": "MEV Blocker",
      "url": "https://rpc.mevblocker.io",
      "ok": true,
-     "sha256": "f305e375e310e55cc39b14dca74f5bfa66e1618fe303a5fe637eb37ca4be9f33"
+     "sha256": "5f3339bf816e835e3da37392fc159b7c7230199fc93ddaeba65d8b4acf9972b4"
     },
     {
      "source": "Flashbots",
      "url": "https://rpc.flashbots.net",
      "ok": true,
-     "sha256": "2e1665f7e9f8dd36b0adbc2e04ec3eb4d4c8fa1837dfe419ea9248b77dbc0db1"
+     "sha256": "ecb55ffa98f50732a327bef768d347c91682520a3bec5894f74e235b0b2a23be"
     },
     {
      "source": "PublicNode",
@@ -122,22 +122,22 @@
      "sha256": null
     },
     {
+     "source": "dRPC",
+     "url": "https://eth.drpc.org",
+     "ok": true,
+     "sha256": "b36739cf5f1784811db6f79c524c75cef90d0aa4bab9e242b415b53adbe91e4e"
+    },
+    {
      "source": "Flashbots",
      "url": "https://rpc.flashbots.net",
      "ok": true,
      "sha256": "e75f23847d6cf3bc1c5552c93ce1a7059fbcd91aea5b0d6070916880b6d66709"
     },
     {
-     "source": "dRPC",
-     "url": "https://eth.drpc.org",
-     "ok": true,
-     "sha256": "3b6b958fd3f6eaa6aff00a1bdc6c42f8a004862b3ec21e7520dc9da04b43ebe3"
-    },
-    {
      "source": "MEV Blocker",
      "url": "https://rpc.mevblocker.io",
      "ok": true,
-     "sha256": "225199c1dfb2008a8c44957c815d312d3aea693a63bbbf124e54b2964320901d"
+     "sha256": "060020fc126de40bde32a3dfeec994fe057d0bc5a01fdb3cd63c8efbb07a1781"
     }
    ]
   },
@@ -146,7 +146,7 @@
     "token": "UNI"
    },
    "intent": "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
-   "ms": 705,
+   "ms": 805,
    "result": {
     "total_supply": 1000000000
    },
@@ -156,31 +156,25 @@
      "source": "dRPC",
      "url": "https://eth.drpc.org",
      "ok": true,
-     "sha256": "79e346178ec239c10bb7bb9db5e25ab2e7b6daf4e85655c9134ac4d543f79cb2"
+     "sha256": "c0f79f4040a50c50fd11c6ec885220699c59f92b6f3ff39be9f3ec66fbf6840c"
     },
     {
-     "source": "Flashbots",
-     "url": "https://rpc.flashbots.net",
+     "source": "PublicNode",
+     "url": "https://ethereum-rpc.publicnode.com",
      "ok": true,
-     "sha256": "2e1665f7e9f8dd36b0adbc2e04ec3eb4d4c8fa1837dfe419ea9248b77dbc0db1"
+     "sha256": "7f85e294fdafa91cef3a864b4fd0c3869f2bde684f5dd3eddc0a5cb4797d4936"
     },
     {
      "source": "MEV Blocker",
      "url": "https://rpc.mevblocker.io",
      "ok": true,
-     "sha256": "f305e375e310e55cc39b14dca74f5bfa66e1618fe303a5fe637eb37ca4be9f33"
-    },
-    {
-     "source": "PublicNode",
-     "url": null,
-     "ok": false,
-     "sha256": null
+     "sha256": "5f3339bf816e835e3da37392fc159b7c7230199fc93ddaeba65d8b4acf9972b4"
     },
     {
      "source": "Flashbots",
      "url": "https://rpc.flashbots.net",
      "ok": true,
-     "sha256": "e75f23847d6cf3bc1c5552c93ce1a7059fbcd91aea5b0d6070916880b6d66709"
+     "sha256": "ecb55ffa98f50732a327bef768d347c91682520a3bec5894f74e235b0b2a23be"
     },
     {
      "source": "dRPC",
@@ -193,6 +187,18 @@
      "url": "https://rpc.mevblocker.io",
      "ok": true,
      "sha256": "8d92b1f641067a3e66a06dee2e6b9fc71eba635e336138fe8d638b7556d9e2b6"
+    },
+    {
+     "source": "Flashbots",
+     "url": "https://rpc.flashbots.net",
+     "ok": true,
+     "sha256": "e75f23847d6cf3bc1c5552c93ce1a7059fbcd91aea5b0d6070916880b6d66709"
+    },
+    {
+     "source": "PublicNode",
+     "url": null,
+     "ok": false,
+     "sha256": null
     }
    ]
   },
@@ -201,12 +207,24 @@
     "token": "USDC on base"
    },
    "intent": "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
-   "ms": 681,
+   "ms": 6826,
    "result": {
-    "total_supply": 4216962411.994385
+    "total_supply": 4229718869.346312
    },
    "verification": "single_source",
    "sources": [
+    {
+     "source": "dRPC",
+     "url": "https://base.drpc.org",
+     "ok": true,
+     "sha256": "f9ee3891d55068fed976a54e054f70e7051dc4350d5487fba1cc4b9c862d59f4"
+    },
+    {
+     "source": "Base",
+     "url": "https://mainnet.base.org",
+     "ok": false,
+     "sha256": null
+    },
     {
      "source": "PublicNode",
      "url": "https://base-rpc.publicnode.com",
@@ -217,19 +235,7 @@
      "source": "dRPC",
      "url": "https://base.drpc.org",
      "ok": true,
-     "sha256": "675c950858844f2a03dd1d5e7e7b2c9ef286fff421d91119706e3d25c59a52df"
-    },
-    {
-     "source": "Base",
-     "url": "https://mainnet.base.org",
-     "ok": false,
-     "sha256": null
-    },
-    {
-     "source": "dRPC",
-     "url": "https://base.drpc.org",
-     "ok": true,
-     "sha256": "361cf6e5725569cf0ae07272f86216b57ce6eea58183edb7d5a152a4163907d4"
+     "sha256": "b18ecec9ae9a44476c36f31ba125b5373294613feba4a4a384ae3579585efcfd"
     }
    ]
   }

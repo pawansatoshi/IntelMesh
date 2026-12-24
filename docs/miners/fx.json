@@ -99,9 +99,9 @@
   }
  ],
  "evidence": {
-  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51465813084",
-  "commit": "07214192fd338d17f8ea94bf87ecf10fd27172a7",
-  "at": "2026-12-23T23:42:40.583Z",
+  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51513332160",
+  "commit": "c1903ae10da38f0e91e26c4a3939725e43bb0101",
+  "at": "2026-12-24T04:57:35.997Z",
   "cases": 5,
   "passed": 5,
   "valid_requests": 4,
@@ -109,11 +109,36 @@
   "latency_ms": {
    "samples": 4,
    "p50": 35,
-   "p95": 839,
-   "max": 839,
+   "p95": 782,
+   "max": 782,
    "note": "Small sample from one GitHub runner. Includes cached answers. Not an uptime measurement."
   },
-  "sources": {}
+  "sources": {
+   "European Central Bank": {
+    "requests": 1,
+    "succeeded": 1,
+    "success_rate": 1,
+    "latency_ms": 572,
+    "paused": false,
+    "last_error": null
+   },
+   "Bank of Canada": {
+    "requests": 1,
+    "succeeded": 1,
+    "success_rate": 1,
+    "latency_ms": 33,
+    "paused": false,
+    "last_error": null
+   },
+   "Norges Bank": {
+    "requests": 1,
+    "succeeded": 1,
+    "success_rate": 1,
+    "latency_ms": 607,
+    "paused": false,
+    "last_error": null
+   }
+  }
  },
  "results": [
   {
@@ -121,7 +146,7 @@
     "currency": "EUR"
    },
    "intent": "FX_NOW_EUR",
-   "ms": 839,
+   "ms": 782,
    "result": {
     "rate": 0.9365082353
    },
@@ -134,16 +159,16 @@
      "sha256": "5001c48ef436d95a8536850f3154ac47e5a72e37c8a0491692b8f4665e50dd38"
     },
     {
-     "source": "European Central Bank",
-     "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml",
-     "ok": true,
-     "sha256": "8b717ebe98c4860ddb22df848a0d08d0ef6189651c896cd489479fe3baaae748"
-    },
-    {
      "source": "Norges Bank",
      "url": "https://data.norges-bank.no/api/data/EXR/B..NOK.SP?format=csv&locale=en&lastNObservations=1",
      "ok": true,
      "sha256": "98899c20d690ef819a1218d35eb657ad932a558c2868a117a46e47fb45e57ad2"
+    },
+    {
+     "source": "European Central Bank",
+     "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml",
+     "ok": true,
+     "sha256": "8b717ebe98c4860ddb22df848a0d08d0ef6189651c896cd489479fe3baaae748"
     }
    ]
   },
@@ -183,7 +208,7 @@
     "currency": "SEK"
    },
    "intent": "FX_NOW_SEK",
-   "ms": 41,
+   "ms": 44,
    "result": {
     "rate": 10.51086346
    },
@@ -216,7 +241,7 @@
     "amount": 250
    },
    "intent": "CURRENCY_EXCHANGE_CONVERT",
-   "ms": 29,
+   "ms": 34,
    "result": {
     "converted_amount": 23212.44615
    },

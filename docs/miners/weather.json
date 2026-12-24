@@ -92,42 +92,42 @@
   }
  ],
  "evidence": {
-  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51465813084",
-  "commit": "07214192fd338d17f8ea94bf87ecf10fd27172a7",
-  "at": "2026-12-23T23:42:40.583Z",
+  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51513332160",
+  "commit": "c1903ae10da38f0e91e26c4a3939725e43bb0101",
+  "at": "2026-12-24T04:57:35.997Z",
   "cases": 11,
   "passed": 11,
   "valid_requests": 9,
   "answered": 9,
   "latency_ms": {
    "samples": 9,
-   "p50": 293,
-   "p95": 1057,
-   "max": 1057,
+   "p50": 746,
+   "p95": 2384,
+   "max": 2384,
    "note": "Small sample from one GitHub runner. Includes cached answers. Not an uptime measurement."
   },
   "sources": {
    "NOAA Aviation Weather Center": {
     "requests": 6,
-    "succeeded": 6,
-    "success_rate": 1,
-    "latency_ms": 503,
+    "succeeded": 5,
+    "success_rate": 0.8333,
+    "latency_ms": 474,
     "paused": false,
-    "last_error": null
+    "last_error": "bad_source_data"
    },
    "MET Norway": {
-    "requests": 5,
-    "succeeded": 5,
+    "requests": 9,
+    "succeeded": 9,
     "success_rate": 1,
-    "latency_ms": 339,
+    "latency_ms": 348,
     "paused": false,
     "last_error": null
    },
    "US National Weather Service": {
-    "requests": 3,
-    "succeeded": 3,
+    "requests": 5,
+    "succeeded": 5,
     "success_rate": 1,
-    "latency_ms": 97,
+    "latency_ms": 54,
     "paused": false,
     "last_error": null
    }
@@ -139,9 +139,9 @@
     "location": "London"
    },
    "intent": "WEATHER_CHECK_TEMPERATURE",
-   "ms": 894,
+   "ms": 851,
    "result": {
-    "temperature_c": 12
+    "temperature_c": 10
    },
    "verification": "corroborated",
    "sources": [
@@ -149,13 +149,13 @@
      "source": "NOAA Aviation Weather Center",
      "url": "https://aviationweather.gov/api/data/metar?format=json&bbox=50.81,-1.57,52.21,1.32",
      "ok": true,
-     "sha256": "4a8a136a9d622bcc8eac03e897f990cc6bce0a06f71a16a79dc49b75cc702818"
+     "sha256": "218806501b2439adaeb23e6f4cf3ea2deda1c7b2d92d7d700924833e188b7c0a"
     },
     {
      "source": "MET Norway",
      "url": "https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=51.509&lon=-0.126",
      "ok": true,
-     "sha256": "d723d3d78bc0133f1a04438d744e15981c492684574ec0bcd24e5ff5bf5a90ab"
+     "sha256": "c3af240c780cd383b975d8c14047e29defc8f1c5b2177db10b5699d9cef54080"
     }
    ]
   },
@@ -164,14 +164,14 @@
     "location": "Miami, Florida"
    },
    "intent": "STORM_ALERT_GENERAL",
-   "ms": 922,
+   "ms": 1090,
    "result": {
     "location": "Miami, FL, US",
-    "risk_score": 0.21,
+    "risk_score": 0.219,
     "risk_level": "LOW",
     "peak_gust_kmh": 38.9,
-    "precipitation_mm": 1.4,
-    "window": "2026-12-23T23:00:00.000Z to 2026-12-24T23:00:00.000Z"
+    "precipitation_mm": 0.7,
+    "window": "2026-12-24T04:00:00.000Z to 2026-12-25T04:00:00.000Z"
    },
    "verification": "corroborated",
    "sources": [
@@ -185,7 +185,7 @@
      "source": "US National Weather Service",
      "url": "https://api.weather.gov/alerts/active?point=25.7740,-80.1940",
      "ok": true,
-     "sha256": "d047cb195ad116c1650c4584e8d6a88335249041c22a4461228e0d2ced48cf77"
+     "sha256": "0f6651a7172416ba0f63559c8550e84da6b57f04a10cd381683199bb49b4b6c2"
     },
     {
      "source": "US National Weather Service",
@@ -197,32 +197,7 @@
      "source": "MET Norway",
      "url": "https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=25.774&lon=-80.194",
      "ok": true,
-     "sha256": "a59823bc70ae890c04fa54d1361f10ff6cd3842ead818e4bf3f2ff884577e056"
-    }
-   ]
-  },
-  {
-   "input": {
-    "location": "Tokyo"
-   },
-   "intent": "WEATHER_CHECK_TEMPERATURE",
-   "ms": 261,
-   "result": {
-    "temperature_c": 7.3
-   },
-   "verification": "corroborated",
-   "sources": [
-    {
-     "source": "NOAA Aviation Weather Center",
-     "url": "https://aviationweather.gov/api/data/metar?format=json&bbox=34.99,138.58,36.39,140.80",
-     "ok": true,
-     "sha256": "b4fdf6fabb4f24cf92d7b303a7cccdd70f18d8c1e374a25de86c38c843f5365c"
-    },
-    {
-     "source": "MET Norway",
-     "url": "https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=35.690&lon=139.692",
-     "ok": true,
-     "sha256": "74024b2803e11e04dc175097bb3e7f9aeadbbf89fe239d8e9779c95545e04f37"
+     "sha256": "e683bb814ae76e72288518a17b1d0d693f4bfbaf21a048eda9a4d24a19f5d934"
     }
    ]
   },
@@ -232,14 +207,14 @@
     "window_hours": 48
    },
    "intent": "STORM_ALERT_GENERAL",
-   "ms": 442,
+   "ms": 724,
    "result": {
     "location": "Bergen, NO",
-    "risk_score": 0.219,
+    "risk_score": 0.238,
     "risk_level": "LOW",
-    "peak_gust_kmh": 54.4,
-    "precipitation_mm": 9.6,
-    "window": "2026-12-23T23:00:00.000Z to 2026-12-25T23:00:00.000Z"
+    "peak_gust_kmh": 59,
+    "precipitation_mm": 10.2,
+    "window": "2026-12-24T04:00:00.000Z to 2026-12-26T04:00:00.000Z"
    },
    "verification": "single_source",
    "sources": [
@@ -247,32 +222,7 @@
      "source": "MET Norway",
      "url": "https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=60.393&lon=5.324",
      "ok": true,
-     "sha256": "efff8a6697e731ed30afc3e58f575f0ccdc5e554985f28e1de31414cca157c82"
-    }
-   ]
-  },
-  {
-   "input": {
-    "location": "Karachi"
-   },
-   "intent": "WEATHER_CHECK_TEMPERATURE",
-   "ms": 229,
-   "result": {
-    "temperature_c": 13
-   },
-   "verification": "corroborated",
-   "sources": [
-    {
-     "source": "NOAA Aviation Weather Center",
-     "url": "https://aviationweather.gov/api/data/metar?format=json&bbox=24.16,66.02,25.56,68.00",
-     "ok": true,
-     "sha256": "bbea788aaadfb7bf1baa3ca2e88152eb4475a14725022c41926239d231e5adc8"
-    },
-    {
-     "source": "MET Norway",
-     "url": "https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=24.861&lon=67.010",
-     "ok": true,
-     "sha256": "75bbdaaad463eab0142ca0d9c4357466263d28196d7cc45f00769f603871ce37"
+     "sha256": "ba7a923d264874dea3186fb7bed5679e05eb6b406ae83ab5c3cb51fad95854bb"
     }
    ]
   },
@@ -281,14 +231,14 @@
     "location": "Manila"
    },
    "intent": "STORM_ALERT_GENERAL",
-   "ms": 262,
+   "ms": 215,
    "result": {
     "location": "Manila, PH",
-    "risk_score": 0.125,
+    "risk_score": 0.129,
     "risk_level": "LOW",
     "peak_gust_kmh": null,
-    "precipitation_mm": 1.2,
-    "window": "2026-12-23T23:00:00.000Z to 2026-12-24T23:00:00.000Z"
+    "precipitation_mm": 0,
+    "window": "2026-12-24T04:00:00.000Z to 2026-12-25T04:00:00.000Z"
    },
    "verification": "single_source",
    "sources": [
@@ -296,7 +246,57 @@
      "source": "MET Norway",
      "url": "https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=14.604&lon=120.982",
      "ok": true,
-     "sha256": "0e480aaf50462fbfb82eab88f38ca7b87edcafd358e206259dd772a31f02316e"
+     "sha256": "13f080fe248a06d0a981010a458c8d8b7cb1e8c60d223002b4e1e7ccc3c9195c"
+    }
+   ]
+  },
+  {
+   "input": {
+    "location": "Tokyo"
+   },
+   "intent": "WEATHER_CHECK_TEMPERATURE",
+   "ms": 2384,
+   "result": {
+    "temperature_c": 15.5
+   },
+   "verification": "corroborated",
+   "sources": [
+    {
+     "source": "MET Norway",
+     "url": "https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=35.690&lon=139.692",
+     "ok": true,
+     "sha256": "9777b6c59d1b13fd261182c8a0e3324bae25b564b22a27611a29603c082095b7"
+    },
+    {
+     "source": "NOAA Aviation Weather Center",
+     "url": "https://aviationweather.gov/api/data/metar?format=json&bbox=34.99,138.58,36.39,140.80",
+     "ok": true,
+     "sha256": "00a786fa07923b2a78f5683e55f5f47eec420f3966f66c620c38ebf778eee40a"
+    }
+   ]
+  },
+  {
+   "input": {
+    "location": "Karachi"
+   },
+   "intent": "WEATHER_CHECK_TEMPERATURE",
+   "ms": 746,
+   "result": {
+    "temperature_c": 18.9
+   },
+   "verification": "single_source",
+   "sources": [
+    {
+     "source": "MET Norway",
+     "url": "https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=24.861&lon=67.010",
+     "ok": true,
+     "sha256": "6a90d6345b05b33d9886db7ed40d22109c6f24234503fd61ec7da1ab0d91728c"
+    },
+    {
+     "source": "NOAA Aviation Weather Center",
+     "url": "https://aviationweather.gov/api/data/metar?format=json&bbox=24.16,66.02,25.56,68.00",
+     "ok": false,
+     "sha256": null
     }
    ]
   },
@@ -305,23 +305,23 @@
     "location": "Portland, Maine"
    },
    "intent": "WEATHER_CHECK_TEMPERATURE",
-   "ms": 1057,
+   "ms": 784,
    "result": {
-    "temperature_c": 2.8
+    "temperature_c": 3.9
    },
-   "verification": "conflict",
+   "verification": "corroborated",
    "sources": [
-    {
-     "source": "MET Norway",
-     "url": "https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=43.657&lon=-70.259",
-     "ok": true,
-     "sha256": "1c2a10b789a289c2016eae1b3b1252061cfcbde3e35aa503e42e9ab051a6eb3c"
-    },
     {
      "source": "NOAA Aviation Weather Center",
      "url": "https://aviationweather.gov/api/data/metar?format=json&bbox=42.96,-71.50,44.36,-69.02",
      "ok": true,
-     "sha256": "68ea9d7d93ecc48eb6ac1bccdb655c2e8de71725c6a09d3518811ee888ddcae6"
+     "sha256": "2ec50c40070b5da90d251115a7252501c72b99f1644f6b520a22c515cdd59eed"
+    },
+    {
+     "source": "MET Norway",
+     "url": "https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=43.657&lon=-70.259",
+     "ok": true,
+     "sha256": "9f39d4d337c72e35e3783a2f4120e7465661ff813e0c83d7aa4c3ceb6bfc5e99"
     }
    ]
   },
@@ -331,23 +331,17 @@
     "window_hours": 24
    },
    "intent": "WEATHER_FORECAST_GENERAL",
-   "ms": 293,
+   "ms": 324,
    "result": {
     "location": "Boston, MA, US",
-    "when": "2026-12-23T23:00:00.000Z to 2026-12-24T23:00:00.000Z",
-    "temp_max_c": 16.2,
-    "temp_min_c": 7.4,
+    "when": "2026-12-24T04:00:00.000Z to 2026-12-25T04:00:00.000Z",
+    "temp_max_c": 16.6,
+    "temp_min_c": 9.4,
     "precipitation_probability_pct": 100,
     "condition": "heavy rain"
    },
    "verification": "corroborated",
    "sources": [
-    {
-     "source": "MET Norway",
-     "url": "https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=42.358&lon=-71.060",
-     "ok": true,
-     "sha256": "d151c1418c8fe7f08f521f1bda109fbc95e2d2d3f77015f0c7a43fe6f3023335"
-    },
     {
      "source": "US National Weather Service",
      "url": "https://api.weather.gov/points/42.358,-71.06",
@@ -355,10 +349,16 @@
      "sha256": "9ea364ac4dd3a458e6747b7731a69cd52736497e86fc63f2f8144461c2882e48"
     },
     {
+     "source": "MET Norway",
+     "url": "https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=42.358&lon=-71.060",
+     "ok": true,
+     "sha256": "80bf78481c9ba4f25e3904c5a630fcc24b870c579e2e7a8a1119bb8465c858b1"
+    },
+    {
      "source": "US National Weather Service",
      "url": "https://api.weather.gov/gridpoints/BOX/71,101/forecast/hourly",
      "ok": true,
-     "sha256": "0553a5a4ddb0138e0a62711a3dc347cf498e6c0b6ffd29eb4e69790d3dcc507f"
+     "sha256": "d48751c899cc62ffbadd0755ebdefb9ad4c0061c37c15e193cae76ea9ba84364"
     }
    ]
   },
@@ -368,12 +368,12 @@
     "window_hours": 120
    },
    "intent": "WEATHER_FORECAST_GENERAL",
-   "ms": 219,
+   "ms": 194,
    "result": {
     "location": "Sydney, AU",
-    "when": "2026-12-23T23:00:00.000Z to 2026-12-28T23:00:00.000Z",
+    "when": "2026-12-24T04:00:00.000Z to 2026-12-29T04:00:00.000Z",
     "temp_max_c": 26.6,
-    "temp_min_c": 15.5,
+    "temp_min_c": 15.2,
     "precipitation_probability_pct": null,
     "condition": "heavy rain"
    },
@@ -383,7 +383,7 @@
      "source": "MET Norway",
      "url": "https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=-33.868&lon=151.207",
      "ok": true,
-     "sha256": "581546a05b7c2192749311341f07baa3cd06d8f197930deeb8627a08fb41fa20"
+     "sha256": "bf6a42abdd698931680908623fb4371aa583292426ce32d1f3a0cd4c6e22711e"
     }
    ]
   }

@@ -1,8 +1,10 @@
 # IntelMesh progress
 
-Last checked 24 December 2026, 04:45 UTC (10:15 AM IST). This is the only current status document. Older handoffs and checkpoints are history. The newest copy is on [`feat/science-workbench`](https://github.com/pawansatoshi/IntelMesh/blob/feat/science-workbench/docs/PROGRESS.md).
+Last checked 24 December 2026, 05:10 UTC (10:40 AM IST). This is the only current status document. Older handoffs and checkpoints are history. The newest copy is on [`feat/science-workbench`](https://github.com/pawansatoshi/IntelMesh/blob/feat/science-workbench/docs/PROGRESS.md).
 
-**In short:** the website and 15 Miner services are live and pass our checks. No competition entry has been submitted, and no Miner is registered on Telegraph. The critical path is Miner registration, then one Telegraph request answered by our own Miner, then the entry form. The official deadline is 1 January 2027, 23:59 UTC (2 January, 5:29 AM IST).
+> **Blocker: Telegraph's registration page rejected our Miner file on 24 December.** The owner tried the file from commit `c1903ae`. The page reported three errors: `input_schema is required`, `output_schema is required` and `Must validate "then" as "if" was valid`. Our 74 passing live checks test the services, not Telegraph's file rules, so they did not catch this. Telegraph's own documentation calls both fields optional, but [all 120 registered files we read](https://github.com/pawansatoshi/IntelMesh/actions/runs/51514508813) contain them. A corrected file is being prepared. Do not retry until this page says that it passed.
+
+**In short:** the website and 15 Miner services are live and pass our checks. No competition entry has been submitted, and no Miner is registered on Telegraph. The critical path is the corrected file, then Miner registration, then one Telegraph request answered by our own Miner, then the entry form. The official deadline is 1 January 2027, 23:59 UTC (2 January, 5:29 AM IST).
 
 ## Master checklist
 
@@ -11,26 +13,26 @@ Last checked 24 December 2026, 04:45 UTC (10:15 AM IST). This is the only curren
 | # | Item | State | Evidence or next step |
 |---|---|---|---|
 | 1 | One progress document and dependency map | Done | This page |
-| 2 | Pull requests reconciled | Verified. 1 to 26 merged, no conflicts | [Pull requests](https://github.com/pawansatoshi/IntelMesh/pulls?q=is%3Apr) |
-| 3 | Miners at a public address | Verified. Commit `d7fe5c9`, 72 of 72 live checks | [Release run](https://github.com/pawansatoshi/IntelMesh/actions/runs/51510415978) |
-| 4 | Limit of 300 calls a minute per caller | Released. The free plan accepted it. Not yet tested by exceeding it | Same run |
-| 5 | Company filings service | Held back. The SEC refuses requests without a contact. The owner approved naming the project and its repository | Test whether the SEC accepts that |
-| 6 | Miner registration files | Prepared, not signed. **Do not sign yet:** the Miners workstream is checking whether a different split of the files is safer | [Files](registration) |
+| 2 | Pull requests reconciled | Verified. 1 to 32 and the live release are merged, no conflicts. 33 and 34 stay open for the corrected file | [Pull requests](https://github.com/pawansatoshi/IntelMesh/pulls?q=is%3Apr) |
+| 3 | Miners at a public address | Verified. Commit `c1903ae`, 74 of 74 live checks | [Release run](https://github.com/pawansatoshi/IntelMesh/actions/runs/51513332160) |
+| 4 | Limit of 300 calls a minute per caller | Verified. Of 700 calls in 1.6 seconds, 125 were refused, and calls worked again after a minute. The limit is approximate | [Production test](https://github.com/pawansatoshi/IntelMesh/actions/runs/51513793010) |
+| 5 | Company filings service | Held back. Reported: the SEC still refuses requests that name only the project and its repository, because it wants an email address | None, unless the owner chooses to share one |
+| 6 | Miner registration files | **Rejected by Telegraph's page.** One Miner, `intelmesh`, with 8 question types first and 20 after an update | Corrected file, regression test and an independent check |
 | 7 | Miner registration | Not done | Needs item 6 and the owner's wallet |
 | 8 | Telegraph request answered by our Miner | Not done | Needs item 7 |
 | 9 | Telegraph MCP requests to other Miners | Verified. 13 of 15 answered, $0.14 of test USDC | [Paid run](telegraph/PAID-RUN.md) |
 | 10 | Evaluation material | Uploaded, being checked by Telegraph. See the counts below | [Entry draft](SUBMISSION-ENTRIES.md) |
-| 11 | Rejected vulnerability pairs | Cause reported: this intent wants ranking questions, not single lookups. Replacement files are being built | Evaluator workstream |
-| 12 | Evaluator adapter for academic search | Verified. 240 of 240 pairs, against 151 for the unmodified judge. Our program wrote the pairs, so this is not accuracy on real answers. The owner approved an entry without a live server if the official rules allow it | [Results](../packages/evaluators/adapters), [demo](DEMO-ADAPTER.md) |
-| 13 | Website | Verified on the previous release. Largest page 80 KB, Lighthouse 99 to 100 | [Public check](https://github.com/pawansatoshi/IntelMesh/actions/runs/51466371509). Repeat on the final release |
+| 11 | Rejected vulnerability pairs | Cause found: this intent wants several CVEs ranked, not one score looked up. 800 replacement pairs are ready, checked only by our program and not uploaded | Two owner signatures. [Details](evaluators/README.md) |
+| 12 | Evaluator adapter for academic search | Verified. 240 of 240 pairs, against 151 for the unmodified judge. Our program wrote the pairs, so this is not accuracy on real answers. The rules workstream found the entry eligible without a live server, and the owner approved it on that condition | [Results](../packages/evaluators/adapters), [demo](DEMO-ADAPTER.md) |
+| 13 | Website | Verified on `c1903ae`. All 15 services answered, every page is within 90 KB, Lighthouse 99 to 100. Not tested on a real low-end phone or in Safari | [Production test](https://github.com/pawansatoshi/IntelMesh/actions/runs/51513793010) |
 | 14 | Daily copy to Google Drive | Reported. The first copy matched its SHA-256 | [Recovery guide](RECOVERY.md) |
 | 15 | Six-hour backup on GitHub | **Not working yet.** Runs started by a push pass. No scheduled run had appeared by 04:42 UTC | Check after the 06:23 UTC slot |
 | 16 | Contract security | Closed. No new in-scope vulnerability found, so no entry | [Audit log](security) |
-| 17 | Full production test | Waiting for the final Miner release | Testing workstream |
-| 18 | Working branch merged into `main` | Approved by the owner, after integration and testing succeed | Needs item 17 |
+| 17 | Full production test | Passed on `c1903ae`. Repeat if a later release changes the served code | [Run](https://github.com/pawansatoshi/IntelMesh/actions/runs/51513793010) |
+| 18 | Working branch merged into `main` | Approved by the owner, after integration and testing succeed | Needs item 6 |
 | 19 | Entries submitted | None | Needs the rows above for each track |
 
-**Evaluation counts** at 04:37 UTC, reported by the evaluator workstream and not final:
+**Evaluation counts** at 04:41 UTC, from [Telegraph's own status](https://github.com/pawansatoshi/IntelMesh/actions/runs/51510869484) and not final:
 
 | Status | Question pairs | Reference sources |
 |---|---:|---:|
@@ -44,17 +46,15 @@ Last checked 24 December 2026, 04:45 UTC (10:15 AM IST). This is the only curren
 
 ```mermaid
 flowchart TD
-  F[Final registration files] --> R[Final Miner release]
-  R --> T[Full production test]
-  T --> M[Merge into main]
-  F --> S[Owner signs registration]
-  R --> S
+  F[Corrected registration file] --> K[Independent check against Telegraph's file rules]
+  K --> M[Merge into main]
+  T[Production test, passed] --> M
+  K --> S[Owner signs registration]
   S --> Q[Telegraph request answered by our Miner]
   T --> E1[Miner entry]
   Q --> E1
   P[Owner registered for Part 2] --> E1
   P --> E2[Adapter entry]
-  L[Official eligibility without a live server] --> E2
   V[Replacement vulnerability files] --> U[Owner signs new upload]
   U --> C[Final admission counts]
   C --> E3[Material entry]
@@ -67,20 +67,20 @@ The adapter entry does not wait for the Miners. A new release changes the commit
 
 | Track | Ready | Missing |
 |---|---|---|
-| Miners | 15 services, 20 question types, demo, live evidence | Registration, one request answered by our Miner, final commit and run |
-| Evaluator adapters | One adapter, results, demo | Eligibility confirmed against the official rules |
+| Miners | 15 services, 20 question types, demo, live evidence | Accepted file, registration, one request answered by our Miner |
+| Evaluator adapters | One adapter, results, demo, form text | Part 2 registration confirmed |
 | Evaluation material | 2,599 pairs and 16 sources uploaded, demo | Final accepted counts, batch IDs, review evidence |
 | Contract security | No entry | Nothing |
 
-Entry text and its open items are in [SUBMISSION-ENTRIES.md](SUBMISSION-ENTRIES.md). Rules and scoring are in [SUBMISSION-PLAN.md](SUBMISSION-PLAN.md).
+The text to paste is in [FORM-TEXT.md](FORM-TEXT.md), and its evidence and open items are in [SUBMISSION-ENTRIES.md](SUBMISSION-ENTRIES.md). Rules and scoring are in [SUBMISSION-PLAN.md](SUBMISSION-PLAN.md).
 
 ## Owner actions
 
-Nothing needs signing right now. These are the actions we know of. The project chat carries the single current list, with steps when each one is ready.
+**Do not retry the Miner registration yet.** These are the actions we know of. The project chat carries the single current list, with steps when each one is ready.
 
 1. Confirm registration for [Part 2](https://anjoman.ai/dashboard/hackathon/season-2/part-2).
-2. Sign the Miner registration, once the files are final. The refundable bond is about 2.36 test USDC by the published contract code, plus a little Sepolia test ETH. Go by the amount the wallet shows.
-3. Sign the replacement vulnerability files, if the evaluator workstream finishes them.
+2. Sign the Miner registration, once the corrected file passes. By Telegraph's published prices the refundable bond is 1.70 test USDC for the first 8 question types and 0.87 more for all 20, plus a little Sepolia test ETH. Go by the amount the wallet shows.
+3. Sign the upload of the replacement vulnerability files.
 4. Submit each finished entry on the [official form](https://anjoman.ai/dashboard/submit).
 
 ## Architecture
@@ -117,11 +117,11 @@ A release is a push with `[deploy]` in its message on the Miners branch. A push 
 
 | Workstream | Branch | Working on |
 |---|---|---|
-| Miners and routing | `claude/project-thread-fkj1qp` | Registration files, filings contact, final release |
-| Rules and submissions | `claude/project-thread-cimih2` | Eligibility and final text per track |
-| Evaluators | `claude/project-thread-o246jk` | Replacement files, admission counts |
+| Miners and routing | `claude/project-thread-fkj1qp` | Corrected registration file and regression test |
+| Rules and submissions | `claude/project-thread-cimih2` | Final text per track |
+| Evaluators | `claude/project-thread-o246jk` | Admission counts |
 | Telegraph MCP and backups | `claude/project-thread-3oem5d` | Six-hour schedule, test of our own Miners |
-| Website | `claude/project-thread-uwcljt` | Known gaps, fixed together with the next release |
+| Website | `claude/project-thread-uwcljt` | Fixes for anything the tests find |
 | Testing and integration | `claude/project-thread-camzug` | This page, merges, production test |
 | Contract security | `claude/project-thread-kqp0do` | Finished |
 

@@ -6,6 +6,8 @@
   "assets": {"directory": "./web", "binding": "ASSETS"},
   "compatibility_date": "2026-12-18",
   "compatibility_flags": ["nodejs_compat"],
+  // The contact the owner chose for public data sources: the project name and its public repository.
+  "vars": {"MINER_USER_AGENT": "IntelMesh/1.0 (+https://github.com/pawansatoshi/IntelMesh)"},
   // 300 calls a minute per caller and location, which is the 5 per second the registration files state.
   "ratelimits": [{"name": "CALLERS", "namespace_id": "7301", "simple": {"limit": 300, "period": 60}}],
   "workers_dev": true,

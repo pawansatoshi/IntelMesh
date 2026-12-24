@@ -78,6 +78,8 @@ const cases=[
   ['dns',{name:'_dmarc.google.com',record_type:'TXT'},r=>/^v=DMARC1/.test(r.records[0])],
   ['dns',{name:'example.com',record_type:'CNAME'},r=>r.has_record===false&&r.response_code==='NOERROR'],
   ['dns',{name:'zzqxv-blorptang-wuggletron.com',record_type:'A'},r=>r.has_record===false&&r.response_code==='NXDOMAIN'],
+  ['dns',{name:'8.8.8.8',record_type:'PTR'},r=>r.records[0]==='dns.google'],
+  ['dns',{name:'cloudflare.com',record_type:'SOA'},r=>r.has_record&&r.record_count===1],
   ['dns',{name:'dnssec-failed.org',record_type:'A'},r=>r.has_record===false&&r.response_code==='SERVFAIL'],
   ['dns',{name:'https://example.com/path',record_type:'A'},{error:400}],
   ['filings',{entity:'TSLA',period:'365 days',form:'10-Q'},r=>r.filing_count>=2&&r.filings.every(f=>/^10-Q/.test(f.form))],
