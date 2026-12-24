@@ -242,6 +242,22 @@ def live(p, shot):
     p.click('#howagain button')
     assert p.is_visible('#how')
 
+    # A late font or reference file must not move a control the reader is about to tap
+    held = []
+    late = re.compile(r'(woff2|jsonl)$')
+    p.route(late, lambda route: held.append(route))
+    p.reload(wait_until='commit')
+    expect(p.locator('#heard')).to_contain_text('start with')
+    place = 'document.querySelector("#howagain button").getBoundingClientRect().top + scrollY'
+    before = p.evaluate(place)
+    assert '300 of' not in p.inner_text('#proof-title') and held
+    for route in held:
+        route.continue_()
+    p.unroute(late)
+    expect(p.locator('#proof-title')).to_contain_text('300 of 300')
+    p.evaluate('document.fonts.ready.then(() => 0)')
+    assert abs(p.evaluate(place) - before) < 1, (before, p.evaluate(place))
+
     # Provider comparison
     p.click('[data-nav=network]')
     rows = p.locator('#netlist details')
