@@ -4,7 +4,8 @@ import hashlib, html, re, sys, urllib.error, urllib.request
 PAGES = ['dashboard/hackathon/season-2/part-2/rules', 'dashboard/hackathon/season-2/part-2',
          'docs/using/hackathon-submission-api', 'docs/scoring/build-a-scoring-module',
          'docs/protocol/addresses-and-params', 'docs/miners/miner-registration', 'dashboard/faucet',
-         'docs/scoring/contribute-evaluation-data', 'dashboard/hackathon/season-2/rules']
+         'docs/scoring/contribute-evaluation-data', 'dashboard/hackathon/season-2/rules', 'docs/bounties/evaluation-material',
+         'docs/bounties/rules-and-rewards', 'docs/bounties/questions', 'docs/bounties/season-two', 'docs/using/api-keys']
 
 
 def text(page):
