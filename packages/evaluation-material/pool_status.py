@@ -32,3 +32,6 @@ for wallet in sys.argv[1:]:
         for r in rows:
             if r.get('reason_code') not in ('material_check_pending', 'material_completion_pending'):
                 print('ROW', intent, r['status'], r.get('reason_code'), r['row_hash'], r.get('case_id'), flush=True)
+        held = next((r for r in rows if r.get('reason_code') == 'needs_review'), None)
+        if held:
+            print('EXAMPLE', json.dumps(held), flush=True)
