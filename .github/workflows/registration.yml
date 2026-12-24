@@ -1,0 +1,40 @@
+name: Check the registration files
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  registration:
+    # Calls the live address, so it runs only when a commit message or a person asks for it.
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[registration-check]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -c 'import yaml' || python3 -m pip install --user pyyaml
+      - run: python3 scripts/registration_check.py "$GITHUB_SHA" registration.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: registration-check
+          path: registration.json
+          retention-days: 30
+  survey:
+    if: contains(github.event.head_commit.message, '[validation-survey]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -c 'import yaml' || python3 -m pip install --user pyyaml
+      - run: python3 scripts/validation_survey.py survey.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: validation-survey
+          path: survey.json
+          retention-days: 30
