@@ -28,7 +28,7 @@ with tempfile.TemporaryDirectory() as tmp:
         metrics = [{'source': 'nvd@nist.gov', 'type': 'Primary', 'cvssData': {'vectorString': vector, 'baseScore': pairs.cvss3(vector), 'baseSeverity': pairs.band(pairs.cvss3(vector)),
                                                                              'attackVector': 'LOCAL' if 'AV:L' in vector else 'NETWORK'}},
                    {'source': 'vendor@example.com', 'type': 'Secondary', 'cvssData': {'vectorString': vector, 'baseScore': 4.4}}]
-        (folder / f'{cve}.json').write_text(json.dumps({'id': cve, 'vulnStatus': 'Analyzed', 'metrics': {'cvssMetricV31': metrics}, 'configurations': [
+        (folder / f'{cve}.json').write_text(json.dumps({'id': cve, **({'cisaExploitAdd': '2026-01-05'} if n % 7 == 0 else {}), 'vulnStatus': 'Analyzed', 'metrics': {'cvssMetricV31': metrics}, 'configurations': [
             {'nodes': [{'cpeMatch': [{'vulnerable': True, 'criteria': f'cpe:2.3:a:example:example_product_{n}:1.0'}]}]}]}))
     codes = list(pairs.INDICATORS) + ['SL.UEM.TOTL.ZS', 'SL.UEM.TOTL.MA.ZS', 'SL.UEM.TOTL.FE.ZS']
     for k, code in enumerate(codes):
@@ -56,7 +56,7 @@ with tempfile.TemporaryDirectory() as tmp:
     (root / 'football/2023-24/en.1.json').write_text(json.dumps({'matches': games}))
     (root / 'football-second/datasets/premier-league').mkdir(parents=True)
     (root / 'football-second/datasets/premier-league/season-2324.csv').write_text('\n'.join(second))
-    for family, name in (('VULNERABILITY_TRIAGE', 'nvd'), ('MACRO_ECONOMIC_INDICATOR', 'wdi'), ('FACT_CHECK', 'wdi'), ('ACADEMIC_SEARCH', 'acl'), ('GAME_RESULT', '.')):
+    for family, name in (('VULNERABILITY_TRIAGE', 'nvd'), ('TRIAGE_RANKING', 'nvd'), ('MACRO_ECONOMIC_INDICATOR', 'wdi'), ('FACT_CHECK', 'wdi'), ('ACADEMIC_SEARCH', 'acl'), ('GAME_RESULT', '.')):
         rows = pairs.build(family, root / name, 'test', 40)
         assert len(rows) >= 30 and rows == pairs.build(family, root / name, 'test', 40), family
         assert verify.verify(rows, root, unique=False) == [], (family, verify.verify(rows, root, unique=False)[:3])

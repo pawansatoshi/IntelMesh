@@ -34,6 +34,26 @@ def judge_cve(src, row, text):
             and ('exploitable' not in text or route in text))
 
 
+def judge_ranking(src, row, text):
+    """Right when each CVE appears once, in the order the question's rule gives, with no false score."""
+    records = {}
+    for cve in set(re.findall(r'CVE-\d+-\d+', row['prompt'])):
+        _, year, n = cve.split('-')
+        d = json.loads((Path(src) / f'nvd/CVE-{year}/CVE-{year}-{int(n) // 100:02d}xx/{cve}.json').read_text())
+        score = next(m['cvssData']['baseScore'] for m in d['metrics']['cvssMetricV31'] if m['source'] == 'nvd@nist.gov')
+        records[cve] = ('cisaExploitAdd' in d, score)
+    exploited_first = 'KEV' in row['prompt'] or 'Known Exploited' in row['prompt']
+    ids = re.findall(r'CVE-\d+-\d+', text)
+    order = sorted(records, key=lambda c: (exploited_first and not records[c][0], -records[c][1]))
+    claims = re.findall(r'(CVE-\d+-\d+) \(?(\d+(?:\.\d)?)', text)
+    flags = set(re.findall(r'(CVE-\d+-\d+) \(?[\d.]+[A-Z ]*, known exploited', text))
+    return ids == order and all(float(v) == records[c][1] for c, v in claims) and all(records[c][0] for c in flags)
+
+
+def judge_triage(src, row, text):
+    return (judge_ranking if len(set(re.findall(r'CVE-\d+-\d+', row['prompt']))) > 1 else judge_cve)(src, row, text)
+
+
 _WDI = {}
 
 
@@ -156,7 +176,7 @@ def judge_game(src, row, text):
     return bool(said) and said[1] == winner and [int(g) for g in goals.groups() if g] == [a, b]
 
 
-JUDGES = {'VULNERABILITY_TRIAGE_GENERAL': judge_cve, 'MACRO_ECONOMIC_INDICATOR_GENERAL': judge_macro, 'FACT_CHECK_GENERAL': judge_claim, 'ACADEMIC_SEARCH_GENERAL': judge_acl,
+JUDGES = {'VULNERABILITY_TRIAGE_GENERAL': judge_triage, 'CVE_LOOKUP_CVSS': judge_cve, 'MACRO_ECONOMIC_INDICATOR_GENERAL': judge_macro, 'FACT_CHECK_GENERAL': judge_claim, 'ACADEMIC_SEARCH_GENERAL': judge_acl,
           'GAME_RESULT_GENERAL': judge_game}
 
 
