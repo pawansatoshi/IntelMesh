@@ -40,15 +40,16 @@ If the account shows "gas sponsored", you need no test ETH. Details are in [REGI
 
 **Wait until we say the server works.** It is a free GitHub codespace, and nobody has started it yet. The details are in [SERVER.md](evaluators/SERVER.md).
 
-1. Open [a new codespace](https://codespaces.new/pawansatoshi/IntelMesh/tree/feat/science-workbench?devcontainer_path=.devcontainer%2Fadapter%2Fdevcontainer.json), signed in to GitHub, and choose the 2-core machine. The setup takes about 10 minutes.
-2. When the page prints `READY`, copy the server address. It ends in `/runnable`. If it says that port 8080 is not public, open the Ports tab, press and hold 8080, and choose Port Visibility, then Public.
-3. Open Anjoman's [evaluation page](https://anjoman.ai/dashboard/eval) and register an adapter with these values:
+1. In [GitHub's codespaces settings](https://github.com/settings/codespaces), set the default idle timeout to 240 minutes. Do this before you create the codespace.
+2. Open [a new codespace](https://codespaces.new/pawansatoshi/IntelMesh/tree/feat/science-workbench?devcontainer_path=.devcontainer%2Fadapter%2Fdevcontainer.json), signed in to GitHub, and choose the 2-core machine. The setup takes about 10 minutes.
+3. When the page prints `READY`, copy the server address. It ends in `/runnable`. If it says that port 8080 is not public, open the Ports tab, press and hold 8080, and choose Port Visibility, then Public.
+4. Open Anjoman's [evaluation page](https://anjoman.ai/dashboard/eval) and register an adapter with these values:
    - Question type: `ACADEMIC_SEARCH`
    - Adapter file: `https://raw.githubusercontent.com/pawansatoshi/IntelMesh/6e19cb32ebe782e140ef2ef4e42263c1fed47916/packages/evaluators/adapters/ACADEMIC_SEARCH/ACADEMIC_SEARCH.safetensors`
    - Server address: the one you copied
    - File hash, only if the page asks or shows one: `0x6a2be4dadba8e0afd271e4eb695bba5e4d3e266cb52eb50db980f29102583b07`
-4. Confirm, and send us the registration ID.
-5. Keep the codespace open until we say that Telegraph's check is finished. Telegraph estimates up to about 3.5 hours. Then stop it at [github.com/codespaces](https://github.com/codespaces).
+5. Confirm, and send us the registration ID.
+6. Keep the codespace open until we say that Telegraph's check is finished. Telegraph estimates up to about 3.5 hours. Then stop it at [github.com/codespaces](https://github.com/codespaces).
 
 GitHub gives free accounts 120 core-hours of codespaces a month. Without a payment method on the account, it stops at the limit and cannot charge. If a payment method is on file, check first that the codespaces spending limit is $0.
 
