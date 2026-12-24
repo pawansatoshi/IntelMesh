@@ -297,6 +297,8 @@ test('DNS answers ignore notation, keep a definite answer over a fault, and refu
   const c=await go({Status:3},{Status:3});assert.deepEqual([c.result.has_record,c.result.response_code,c.verification.status],[false,'NXDOMAIN','corroborated'])
   for(const name of ['localhost','http://x.com/','10.0.0.1','a..b.com'])await assert.rejects(go({Status:0},{Status:0},{name}),{status:400},name)
   await assert.rejects(go({Status:0},{Status:0},{record_type:'ANY'}),{status:400})
+  const seen=[];await service({...network([]).options,request:async u=>{seen.push(new URL(u).searchParams.get('name'));return json({Status:0,Answer:[{type:12,TTL:1,data:'dns.google.'}]})}}).run('dns',{name:'8.8.4.4',record_type:'PTR'})
+  assert.deepEqual([...new Set(seen)],['4.4.8.8.in-addr.arpa'])
   assert.deepEqual(route('Does example.com have a DMARC record?').input,{name:'_dmarc.example.com',record_type:'TXT'})
   assert.equal(route('What are the MX records of gmail.com?').miner,'dns')
 })
