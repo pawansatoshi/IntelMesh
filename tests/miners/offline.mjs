@@ -274,14 +274,17 @@ test('routes plain questions and abstains when unsure',()=>{
 test('miner files use only keys the Telegraph schema allows',async()=>{
   const {manifest,bundles,held,yaml}=await import('../../miners/manifest.mjs'),all=[]
   for(const slug of Object.keys(bundles)){
-    const m=manifest(slug,'https://miners.example.com');all.push(...m.semantics.supported_intents);assert.ok(m.semantics.supported_intents.length<=9)
+    const m=manifest(slug,'https://miners.example.com');all.push(m.semantics.supported_intents);assert.equal(m.slug,'intelmesh')
     for(const e of m.endpoints){assert.deepEqual(Object.keys(e),['path','external_path','method','description','intents','params']);for(const p of Object.values(e.params.query).flat())assert.ok(['string','integer','number','boolean'].includes(p.type)&&p.description)}
     for(const [intent,x] of Object.entries(m.intent_mapping)){const e=m.endpoints.find(e=>e.path===x.endpoint);assert.ok(e.intents.includes(intent));const names=Object.values(e.params.query).flat().map(p=>p.name);assert.ok(Object.keys(x.input).every(k=>names.includes(k)))}
     assert.ok(yaml(m).startsWith('version: "1"\nkind: "miner"\nslug: '))
   }
   // The files the owner signs must be exactly what the code generates, because their bytes are hashed on-chain.
   for(const slug of Object.keys(bundles))assert.equal(readFileSync(new URL('../../docs/registration/'+slug+'.yaml',import.meta.url),'utf8'),yaml(manifest(slug,'https://intelmesh.pawansatoshi.workers.dev'))+'\n',slug)
-  assert.equal(new Set(all).size,20);assert.deepEqual([...Object.values(bundles).flatMap(b=>b[2]),...Object.keys(held)].sort(),miners.map(m=>m.slug).sort());assert.throws(()=>manifest('intelmesh-records','http://x'))
+  const [first,every]=all;assert.equal(new Set(every).size,every.length)
+  assert.deepEqual([...every].sort(),miners.filter(m=>!(m.slug in held)).flatMap(m=>Object.keys(m.intents)).sort())
+  // An update replaces the whole list, so it has to keep everything the first file registered.
+  assert.equal(first.length,8);assert.ok(first.every(i=>every.includes(i)));assert.throws(()=>manifest('intelmesh-first','http://x'))
 })
 test('an intent name works as an endpoint',async()=>{
   const app=service(network([['ecb.europa',json(ecb(1.1,1.5))]]).options),r=await app.handle(new Request('http://x/v1/FX_NOW_CAD')),b=await r.json()
@@ -347,5 +350,5 @@ test('one busy caller is refused, others are served, and a limiter fault never b
   assert.equal(await go('a',{CALLERS:{limit:async()=>{throw new Error('down')}}}),200)
   // The limit has to allow what the signed files promise to Telegraph.
   const {limit,period}=JSON.parse(readFileSync(new URL('../../wrangler.jsonc',import.meta.url),'utf8').replace(/^\s*\/\/.*$/gm,'')).ratelimits[0].simple
-  assert.ok(limit/period>=manifest('intelmesh-records','https://x.example').rate_limit_per_sec)
+  assert.ok(limit/period>=manifest('intelmesh-first','https://x.example').rate_limit_per_sec)
 })

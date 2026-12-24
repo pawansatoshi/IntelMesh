@@ -96,7 +96,7 @@ export const power={
   limitations:['Day-ahead market only, not real-time prices.','European prices are converted from euros at a central bank reference rate.'],
   intents:{GRID_POWER_PRICE_GENERAL:{params:{node_or_zone:{type:'string',required:true,minLength:2,maxLength:60,description:'CAISO node or hub such as SP15, or a European zone such as DE-LU'},
     interval_start:{type:'string',maxLength:40,description:'Start of the hour in ISO 8601. Defaults to the current hour, UTC.'}},
-    answer:['lmp_usd_per_mwh','node_or_zone','market','interval_start','currency'],example:{node_or_zone:'SP15'}}},
+    answer:['lmp_usd_per_mwh','node_or_zone','market','interval_start','currency'],get example(){return {node_or_zone:'SP15',interval_start:new Date(Date.now()-86400000).toISOString().slice(0,11)+'18:00:00Z'}}}},
   async run(s,q){
     const at=q.interval_start?Date.parse(/(Z|[+-]\d\d:?\d\d)$/.test(q.interval_start)||/^\d{4}-\d\d-\d\d$/.test(q.interval_start)?q.interval_start:q.interval_start+'Z'):s.now()
     if(!Number.isFinite(at)||at<Date.UTC(2015)||at>s.now()+48*hour)throw invalid('interval_start must be an ISO 8601 time no more than two days ahead')

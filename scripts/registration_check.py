@@ -10,7 +10,7 @@ from pathlib import Path
 import yaml
 
 RAW = "https://raw.githubusercontent.com/pawansatoshi/IntelMesh/{}/docs/registration/{}"
-FILES = ["intelmesh-records.yaml", "intelmesh-measures.yaml", "intelmesh-checks.yaml"]
+FILES = ["intelmesh-first.yaml", "intelmesh-all.yaml"]
 
 
 def get(url, timeout=30):
@@ -70,10 +70,10 @@ def main(commit, out):
                             "verification": pick(reply, "verification.status"), "served_at": reply.get("served_at"), "passed": ok})
         files.append({"file": name, "url": url, "sha256": digest, "slug": spec["slug"], "intents": results})
     Path(out).write_text(json.dumps({"commit": commit, "failed": failed, "files": files}, indent=1, ensure_ascii=False) + "\n")
-    total = sum(len(f["intents"]) for f in files)
-    print("TOTAL", sum(r["passed"] for f in files for r in f["intents"]), "of", total, "question types")
+    for f in files:
+        print("TOTAL", f["file"], sum(r["passed"] for r in f["intents"]), "of", len(f["intents"]), "question types")
     print("EVIDENCE", json.dumps({"files": files}, ensure_ascii=False))
-    return 1 if failed or total != 20 else 0
+    return 1 if failed or len(files) != len(FILES) else 0
 
 
 if __name__ == "__main__":
