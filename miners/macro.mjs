@@ -41,7 +41,7 @@ function copy(three,id,year){
 async function yearly(s,e,id,year){
   const {name,definition}=annual[id],kept=copy(e.three,id,year)
   const live=async()=>{
-    const data=await s.get(WB,'https://api.worldbank.org/v2/country/'+e.three+'/indicator/'+codes[id]+'?format=json&'+(year?'date='+year:'mrnev=1'),{ttl:6*hour,stale:7*day,timeout:kept?4000:9000,retries:kept?0:1,license:'CC BY 4.0'})
+    const data=await s.get(WB,'https://api.worldbank.org/v2/country/'+e.three+'/indicator/'+codes[id]+'?format=json&'+(year?'date='+year:'mrnev=1'),{ttl:6*hour,stale:7*day,timeout:kept?2000:9000,retries:kept?0:1,license:'CC BY 4.0'})
     const row=Array.isArray(data)&&Array.isArray(data[1])?data[1].find(r=>Number.isFinite(r.value)):null
     if(!row)return null
     expect(row.indicator.id===codes[id]&&row.countryiso3code===e.three,'The World Bank returned another series')

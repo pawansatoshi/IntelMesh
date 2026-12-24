@@ -222,6 +222,7 @@ const nodeSources=[{name:PN,terms:'https://www.publicnode.com/terms-of-service'}
 // One node saying the contract does not exist tells the caller more than another being busy.
 const firmest=failures=>(failures.find(f=>f.error.status===404)??failures[0]).error
 const pairUp={quorum:2,grace:250}
+const whole=rows=>Array.isArray(rows)&&rows.every(r=>r.result)
 function decodeText(hex){
   const b=Buffer.from(hex.slice(2),'hex')
   if(b.length===32)return b.toString().replace(/\0+$/,'')
@@ -239,7 +240,10 @@ async function finalized(s,chain){
   const {id,nodes:hosts}=chains[chain]
   // Several calls travel in one request, because the nodes count requests.
   const nodes=Object.entries(hosts).map(([source,host])=>({source,calls:async(list,ttl)=>{
-    const rows=await s.get(source,'https://'+host,{body:list.map(([method,params],i)=>({jsonrpc:'2.0',id:i+1,method,params})),ttl,gap:60,timeout:6000,keep:rows=>Array.isArray(rows)&&rows.every(r=>r.result),license:'Public blockchain facts'})
+    const ask=()=>s.get(source,'https://'+host,{body:list.map(([method,params],i)=>({jsonrpc:'2.0',id:i+1,method,params})),ttl,gap:60,timeout:6000,keep:whole,license:'Public blockchain facts'})
+    let rows=await ask()
+    // A busy node reports the fault inside a normal reply, so it gets one more try after a short rest.
+    if(!whole(rows)){await new Promise(r=>setTimeout(r,400));rows=await ask()}
     expect(Array.isArray(rows)&&rows.length===list.length,'Node returned an error')
     return list.map((_,i)=>{const r=rows.find(x=>x.id===i+1);return expect(r&&!r.error&&r.result,'Node returned an error')})
   }}))

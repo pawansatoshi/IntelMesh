@@ -103,7 +103,7 @@ export const papers={
       const ask=list.filter(m=>!m.indexes.includes(source)&&!/[,|]/.test(m.doi))
       if(!ask.length)return
       const rows=source===CR
-        ?(await s.get(CR,'https://api.crossref.org/works?'+new URLSearchParams({rows:'20',select:'DOI,title',filter:ask.map(m=>'doi:'+m.doi).join(',')}),{ttl:24*hour,timeout:3000,retries:0,gap:1000,license:'Bibliographic facts, no restriction claimed'})).message.items.map(x=>[x.DOI,x.title?.[0]])
+        ?(await s.get(CR,'https://api.crossref.org/works?'+new URLSearchParams({rows:'20',select:'DOI,title',filter:ask.map(m=>'doi:'+m.doi).join(',')}),{ttl:24*hour,timeout:1500,retries:0,gap:1000,license:'Bibliographic facts, no restriction claimed'})).message.items.map(x=>[x.DOI,x.title?.[0]])
         :(await s.get(OA,'https://api.openalex.org/works?'+new URLSearchParams({filter:'doi:'+ask.map(m=>m.doi).join('|'),'per-page':'20',select:'doi,display_name,is_retracted'}),{ttl:24*hour,timeout:4000,retries:0,license:'CC0 1.0'})).results.map(x=>[x.doi,x.display_name,x.is_retracted])
       for(const [id,title,retracted] of rows){
         const m=ask.find(m=>m.doi===doi(id))
