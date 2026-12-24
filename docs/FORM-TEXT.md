@@ -103,7 +103,7 @@ We count the four fx Intents as one capability, and the three weather Intents as
 
 **Title:** IntelMesh question pairs and reference sources
 
-**Missions:** [[keep only missions whose Intents have accepted pairs]] Science & Engineering, Institutional Markets, Model Economy
+**Missions:** Science & Engineering, Institutional Markets, Model Economy
 
 **Intents:** ACADEMIC_SEARCH_GENERAL, FACT_CHECK_GENERAL, GAME_RESULT_GENERAL, VULNERABILITY_TRIAGE_GENERAL, CVE_LOOKUP_CVSS, MACRO_ECONOMIC_INDICATOR_GENERAL. Reference sources for FX_NOW_EUR, FX_NOW_CAD, FX_NOW_SEK, CURRENCY_EXCHANGE_CONVERT and CVE_LOOKUP_CVSS.
 

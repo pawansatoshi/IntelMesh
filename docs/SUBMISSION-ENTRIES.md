@@ -171,7 +171,7 @@ Of the 19 rejected pairs, 17 ask for one CVE's score under VULNERABILITY_TRIAGE_
 
 **Third batch, 14:08 UTC.** The owner uploaded seven small files with 112 new football and fact-check pairs. The public lookup then listed 3,511 pairs under the wallet: **147 accepted**, 3,275 waiting, 70 held and 19 rejected. The accepted pairs are 75 football, 62 fact check, 8 unemployment, 1 vulnerability ranking and 1 CVE lookup. Seven reference sources are also accepted. The held pairs show no confirmed common cause. By type they are 19 vulnerability, 19 CVE lookup, 16 academic, 9 unemployment, 5 football and 2 fact check. The 09:01 UTC lookup, before this batch, still had 40 accepted ([run](https://github.com/pawansatoshi/IntelMesh/actions/runs/51551071478)).
 
-**Before submitting.** This track's Telegraph request was an academic question. If no academic pair is accepted, attach a request for the mission of an accepted Intent instead.
+**Telegraph request.** It was an academic question. Telegraph's catalogue places both that Intent and FACT_CHECK_GENERAL, which has 62 accepted pairs, in Science & Engineering, so the request fits a mission of our accepted pairs.
 
 **What the counts mean.** Apart from Telegraph's own checks, these pairs have been checked only by us. The rules count distinct accepted items and exclude duplicate, paraphrased and superficial ones, so claim only the number Telegraph accepts. An earlier draft of 2,940 pairs was withdrawn because filler sentences made similar questions look different. The current questions have no filler, and within each Intent no two reach a text similarity of 0.80. Unemployment has few pairs because its questions vary only by country and year.
 
