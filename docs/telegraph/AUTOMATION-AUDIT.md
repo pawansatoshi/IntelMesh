@@ -33,7 +33,10 @@ For every refused call, the reply with the key was: `This endpoint cannot be cal
 
 - **For this account: no.** We found no such setting on the website or in the documentation.
 - **For a wallet the owner controls: partly.** The contract accepts a signed registration or update that someone else sends before a deadline (`registerMinerFor`, `updateMinerFor`, `registerWasmFor`). Each signature covers one exact request.
-- **With a separate test wallet for scripts: yes.** Telegraph's submission page describes this for evaluation material. It would mean creating a wallet and storing its key, and its entries would need an Anjoman account that signs in with a wallet. That would split the project over two accounts. We do not recommend it now, and nothing of the kind has been set up.
+- **With a separate wallet for scripts: supported by Telegraph, but not usable for this account as far as we can show.** The [submission API][d] "lets each wallet submit its own items to one Anjoman account", so script wallets do not need accounts of their own. The receiving account "must have signed in to anjoman.ai with a wallet at least once", and this project's is an email account. Whether the wallet built into an email account counts is unclear. Uploaded rows are credited to the wallet that signed them. Nothing of the kind has been set up.
+- **Linking an outside wallet to an email account, or naming a delegate to sign for it: not found.** Neither the documentation nor the website's sign-in and account code has such a function ([run][e]). Wallet sign-in is a separate route.
+
+An earlier version of this page said a script wallet would split the project over two accounts. The submission API page shows that is not so.
 
 ## What this does not show
 
@@ -43,4 +46,6 @@ The website's behaviour after sign-in was read from its public code, not tried. 
 
 [a]: https://github.com/pawansatoshi/IntelMesh/actions/runs/51520889066
 [b]: https://github.com/pawansatoshi/IntelMesh/actions/runs/51551213133
+[d]: https://anjoman.ai/docs/using/hackathon-submission-api
+[e]: https://github.com/pawansatoshi/IntelMesh/actions/runs/51603886013
 [c]: https://github.com/pawansatoshi/IntelMesh/actions/runs/51551807413
