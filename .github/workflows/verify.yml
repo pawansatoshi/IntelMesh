@@ -21,6 +21,7 @@ jobs:
       - run: node tests/quality.mjs
       - run: python tests/quality_stress.py
       - run: python tests/evaluation_material.py
+      - run: python tests/submission.py
       - run: python tests/quality_metrics.py docs/quality-evidence.json
       - run: python tests/quality_replay.py docs/quality-matched.json
       - run: python tests/quality_matched.py
