@@ -357,31 +357,6 @@ endpoints:
             intents:
               - "*"
             description: "Optional. The rainfall that was forecast, in mm. Send it to get a verdict."
-  - path: "/v1/REGULATORY_FILING_MONITOR_GENERAL"
-    external_path: "/v1/REGULATORY_FILING_MONITOR_GENERAL"
-    method: "GET"
-    description: "Recent SEC filings for a US-listed company, with acceptance dates and direct links. US issuers on EDGAR only."
-    intents:
-      - "REGULATORY_FILING_MONITOR_GENERAL"
-    params:
-      query:
-        required:
-          - name: "entity"
-            type: "string"
-            intents:
-              - "*"
-            description: "Ticker, company name or CIK"
-        optional:
-          - name: "period"
-            type: "string"
-            intents:
-              - "*"
-            description: "A year, a quarter such as 2026-Q3, or a number of days such as 90 days. Defaults to 365 days."
-          - name: "form"
-            type: "string"
-            intents:
-              - "*"
-            description: "Form type such as 10-K, 10-Q or 8-K"
   - path: "/v1/TRAVEL_DISRUPTION_GENERAL"
     external_path: "/v1/TRAVEL_DISRUPTION_GENERAL"
     method: "GET"
@@ -441,7 +416,6 @@ semantics:
     - "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL"
     - "WALLET_BALANCE_CHECK_GENERAL"
     - "WEATHER_FORECAST_VERIFY_GENERAL"
-    - "REGULATORY_FILING_MONITOR_GENERAL"
     - "TRAVEL_DISRUPTION_GENERAL"
     - "DNS_RECORD_LOOKUP_GENERAL"
 intent_mapping:
@@ -729,24 +703,6 @@ intent_mapping:
         path: "result.precipitation_mm"
       condition:
         path: "result.condition"
-  REGULATORY_FILING_MONITOR_GENERAL:
-    endpoint: "/v1/REGULATORY_FILING_MONITOR_GENERAL"
-    input:
-      entity:
-        from: "entity"
-        how: "Ticker, company name or CIK"
-      period:
-        from: "period"
-        how: "A year, a quarter such as 2026-Q3, or a number of days such as 90 days. Defaults to 365 days."
-    output:
-      entity:
-        path: "result.entity"
-      filing_count:
-        path: "result.filing_count"
-      filings:
-        path: "result.filings"
-      urls:
-        path: "result.urls"
   TRAVEL_DISRUPTION_GENERAL:
     endpoint: "/v1/TRAVEL_DISRUPTION_GENERAL"
     input:

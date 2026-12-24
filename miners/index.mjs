@@ -9,6 +9,8 @@ import {dns} from './names.mjs'
 import {hashprice,power,airport,supply,wallet} from './infrastructure.mjs'
 export const version='1.0.0'
 export const miners=[papers,weather,cve,triage,registry,fx,macro,vendor,power,hashprice,supply,wallet,observed,filings,airport,dns]
+// Built and tested, but not offered at the public address or entered, with the reason.
+export const held={filings:'The SEC refuses requests whose contact has no email address, and the owner shares only the project name and link'}
 const bySlug=new Map(miners.map(m=>[m.slug,m])),byIntent=new Map(miners.flatMap(m=>Object.keys(m.intents).map(i=>[i,m])))
 
 function check(spec,input){

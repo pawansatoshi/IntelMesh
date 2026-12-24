@@ -1,6 +1,6 @@
 # Miners and missions
 
-23 December 2026. Sixteen miners are built, covering 21 Telegraph intents. Fifteen of them, with 20 intents, are public at https://intelmesh.pawansatoshi.workers.dev. The other, filings, is held back because the SEC refuses requests without a contact. None is registered or ranked on Telegraph yet.
+23 December 2026. Sixteen miners are built, covering 21 Telegraph intents. Fifteen of them, with 20 intents, are public at https://intelmesh.pawansatoshi.workers.dev. The other, filings, is held back because the SEC wants an email address in each request. None is registered or ranked on Telegraph yet.
 
 ## How an answer is made
 
@@ -81,13 +81,16 @@ node scripts/miner-evidence.mjs live.json
 node miners/manifest.mjs https://your-host.example out
 ```
 
-The live check reads public sources, so CI runs it only for commits marked `[live-miners]`. Set `MINER_USER_AGENT` when hosting: MET Norway and the SEC ask automated clients to give a contact.
+The live check reads public sources, so CI runs it only for commits marked `[live-miners]`. `wrangler.jsonc` sets `MINER_USER_AGENT` to the project name and link, because MET Norway asks automated clients for a contact.
 
 ## Entered and held back
 
-`docs/registration/` holds the files the owner signs, all at `https://intelmesh.pawansatoshi.workers.dev`. Their exact bytes are hashed on-chain, so a test fails if the code and the files differ.
+`docs/registration/` holds the two files for one Telegraph miner, `intelmesh`. Their exact bytes are hashed on-chain, so a test fails if the code and the files differ. The steps are in [REGISTRATION.md](REGISTRATION.md).
 
-- `intelmesh-records` and `intelmesh-measures`: the first entry, 12 miners and 17 question types. Don't change these files.
-- `intelmesh-checks`: the second entry, with wallet balance, DNS records and the past-forecast check.
+- `intelmesh-first.yaml`: 8 question types with one exact, official answer. Register this one.
+- `intelmesh-all.yaml`: all 20 public question types. Send it as an update once the miner is active.
 
-Held back until it passes at the public address: company filings, because the SEC refuses requests without a contact. Until `MINER_USER_AGENT` is set there, the public address doesn't list that miner and answers 404 for it. The deployment job tests the entered miners first, and the run fails if any of them fails. Held-back miners are tested in a separate job that may fail.
+**Why two steps.** Telegraph asks a new miner up to five questions for each type and refuses the whole miner if one type fails ([rule](https://anjoman.ai/docs/miners/miner-validation)). On 24 December 2026 we read its verdicts on 282 recent miners. Of the 274 with one question type, 196 were active and 29 rejected. Of the 8 with more, one was active and three rejected. An update to an active miner goes live at once, and its grades are only recorded.
+
+**Held back.** Company filings works in code but the SEC refuses requests whose contact has no email address, and the owner shares only the project name and link. The public address doesn't list that miner and answers 404 for it.
+

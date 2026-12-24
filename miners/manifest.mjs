@@ -1,9 +1,8 @@
 // Builds the public Telegraph miner files. Usage: node miners/manifest.mjs <https base URL> <output folder>
 import {mkdirSync,writeFileSync} from 'node:fs'
 import {pathToFileURL} from 'node:url'
-import {miners} from './index.mjs'
-// Miners that must not be entered yet, with the reason.
-export const held={}
+import {miners,held} from './index.mjs'
+export {held}
 // Telegraph checks every question type of a new miner and refuses all of them if one fails, so a long first list is a gamble.
 // The first file holds only types with one exact, official answer. Once it is active, an update with the second file adds the rest:
 // updates to an active miner go live at once. Both files share one slug, because they describe the same miner at two times.
