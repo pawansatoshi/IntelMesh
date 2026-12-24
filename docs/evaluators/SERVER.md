@@ -20,11 +20,12 @@ A codespace stops after 12 hours at most, so it covers a registration, not the w
 
 ## Start it
 
-1. Open [a new codespace](https://codespaces.new/pawansatoshi/IntelMesh/tree/feat/science-workbench?devcontainer_path=.devcontainer%2Fadapter%2Fdevcontainer.json) and choose the 2-core machine.
-2. Wait for the setup, about 10 minutes. The terminal then prints `READY` and the server address.
-3. If it says that port 8080 is not public, open the Ports tab, press and hold 8080, then choose Port Visibility and Public.
-4. Leave the page open. The terminal prints one line a minute, which stops the codespace from going idle.
-5. After the registration, stop the codespace at [github.com/codespaces](https://github.com/codespaces).
+1. In [GitHub's codespace settings](https://github.com/settings/codespaces), set the default idle timeout to 240 minutes. The default is 30. This applies to codespaces created afterwards.
+2. Open [a new codespace](https://codespaces.new/pawansatoshi/IntelMesh/tree/feat/science-workbench?devcontainer_path=.devcontainer%2Fadapter%2Fdevcontainer.json) and choose the 2-core machine.
+3. Wait for the setup, about 10 minutes. The terminal then prints `READY` and the server address.
+4. If it says that port 8080 is not public, open the Ports tab, press and hold 8080, then choose Port Visibility and Public.
+5. Leave the page open. The terminal prints one line a minute, and [GitHub counts terminal output as activity](https://docs.github.com/en/codespaces/setting-your-user-preferences/setting-your-timeout-period-for-github-codespaces). We have not tested this with a phone browser in the background, so do not rely on it without step 1.
+6. After the registration, stop the codespace at [github.com/codespaces](https://github.com/codespaces).
 
 ## Registration values
 
