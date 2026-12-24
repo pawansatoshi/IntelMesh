@@ -1,13 +1,24 @@
 name: Adapter server check
-# Opt-in. Builds the server exactly as the codespace does and sends it one validator-sized batch. Not reachable from outside.
+# Opt-in. [adapter-server] builds the server as the codespace does and sends it one validator-sized batch. Not reachable from outside.
+# [adapter-off] checks that the fixed address answers 503 while no server runs. [adapter-live] sends the batch through the fixed address.
 on:
   push:
     branches: [claude/project-thread-o246jk]
 permissions:
   contents: read
 jobs:
+  closed:
+    if: contains(github.event.head_commit.message, '[adapter-off]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env: {URL: 'https://intelmesh.pawansatoshi.workers.dev/adapter/runnable'}
+    steps:
+      - run: |
+          post=$(curl -s -m 60 -X POST -H 'Content-Type: application/json' -d '{"batch":[]}' -w ' %{http_code}' "$URL"); echo "$post"
+          get=$(curl -s -m 60 -o /dev/null -w '%{http_code}' "$URL"); echo "GET $get"
+          [ "${post##* }" = 503 ] && [ "$get" = 405 ]
   server:
-    if: contains(github.event.head_commit.message, '[adapter-server]')
+    if: contains(github.event.head_commit.message, '[adapter-server]') || contains(github.event.head_commit.message, '[adapter-live]')
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -21,12 +32,13 @@ jobs:
         with: {python-version: '3.12'}
       - run: bash packages/evaluators/serve.sh setup
       - run: bash packages/evaluators/serve.sh run
+        if: contains(github.event.head_commit.message, '[adapter-server]')
       - run: |
           pip install -q torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
           pip install -q -r ~/adapter-server/kit/requirements.txt pycryptodome
           mkdir none
           python packages/evaluators/hallmark.py hallmark none all.jsonl
           awk "NR % 59 == 1" all.jsonl | head -n 15 > pairs.jsonl
-          curl -s localhost:8080/health; ps -C adapterexec -o rss=
-          PYTHONPATH=~/adapter-server/kit python packages/evaluators/check_server.py http://localhost:8080/runnable packages/evaluators/adapters/ACADEMIC_SEARCH/ACADEMIC_SEARCH.safetensors ~/adapter-server/foundation pairs.jsonl
-          ps -C adapterexec -o rss=; tail -n 3 ~/adapter-server/adapter.log ~/adapter-server/relay.log
+          case '${{ contains(github.event.head_commit.message, '[adapter-live]') }}' in true) url=https://intelmesh.pawansatoshi.workers.dev/adapter/runnable ;; *) url=http://localhost:8080/runnable; ps -C adapterexec -o rss= ;; esac
+          PYTHONPATH=~/adapter-server/kit python packages/evaluators/check_server.py "$url" packages/evaluators/adapters/ACADEMIC_SEARCH/ACADEMIC_SEARCH.safetensors ~/adapter-server/foundation pairs.jsonl
+          tail -n 3 ~/adapter-server/adapter.log ~/adapter-server/relay.log 2>/dev/null || true

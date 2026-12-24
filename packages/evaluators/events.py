@@ -23,6 +23,8 @@ CLUB = {'Trailblazers': 'Trail Blazers', 'Sixers': '76ers'}
 SERIES = {'SP.DYN.LE00.IN': ('life expectancy at birth', ' years', .8), 'EG.ELC.ACCS.ZS': ('access to electricity', '% of the population', 2), 'SP.URB.TOTL.IN.ZS': ('the urban share of the population', '%', 1.5),
           'SP.POP.65UP.TO.ZS': ('the share of people aged 65 and above', '%', 1), 'SL.UEM.TOTL.ZS': ('the unemployment rate', '%', .7), 'FP.CPI.TOTL.ZG': ('annual consumer price inflation', '%', 1), 'NY.GDP.MKTP.KD.ZG': ('annual GDP growth', '%', .8)}
 
+REVISED = {'SL.UEM.TOTL.ZS', 'NY.GDP.MKTP.KD.ZG'}      # the World Bank revises these for past years, so uploaded questions leave them out
+
 # Wording: the first list is for training and validation, the second for every held-out split.
 ASK = (['{will} Resolve this market.', 'Prediction market: "{will}" What was the outcome, yes or no?', 'How should this market settle? {will}', 'Contract condition: {that}. Did it happen?', 'Resolve YES or NO: {will}',
         'Our escrow pays out if {that}. Was the condition met?', 'Settle this question from the final record. {will}'],
@@ -180,7 +182,7 @@ def build(src, split, count):
     assert split != 'pool' or len(salt) >= 32
     rng, by, rows, seen = random.Random(f'events|{split}|{salt}'), defaultdict(list), [], set()
     for e in [*games(src), *figures(f'{src}/wdi')]:
-        if split_of(e['key']) == split:
+        if split_of(e['key']) == split and not (split == 'pool' and e['key'].split('|')[1] in REVISED):
             by['shootout' if e.get('pens') else e['kind']].append(e)
     sources = [k for k in ('football', 'football', 'nba', 'figure', 'figure', 'shootout') if by[k]]
     while len(rows) < count:
