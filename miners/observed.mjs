@@ -40,7 +40,9 @@ export const observed={
     location:{type:'string',required:true,minLength:2,maxLength:120,description:'City, "City, Country", or latitude,longitude'},
     date:{type:'string',required:true,pattern:/^\d{4}-\d\d-\d\d$/,description:'The past day to check, as YYYY-MM-DD'},
     forecast_temp_max_c:claim('°C',-90,60,'high'),forecast_temp_min_c:claim('°C',-90,60,'low'),forecast_precipitation_mm:claim('mm',0,2000,'rainfall')},
-    answer:['location','date','temp_max_c','temp_min_c','precipitation_mm','condition'],example:{location:'Chicago',date:'2026-12-21'}}},
+    answer:['location','date','temp_max_c','temp_min_c','precipitation_mm','condition'],
+    // Station readings last about two weeks, so a fixed date would lose its second source.
+    get example(){return {location:'Chicago',date:new Date(Date.now()-3*day).toISOString().slice(0,10)}}}},
   async run(s,q){
     const p=findPlace(q.location),noon=Date.parse(q.date+'T00:00:00Z')
     if(!Number.isFinite(noon)||new Date(noon).toISOString().slice(0,10)!==q.date)throw invalid('That is not a calendar date')
