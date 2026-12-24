@@ -38,9 +38,9 @@ If the account shows "gas sponsored", you need no test ETH. Details are in [REGI
 
 ## Step 4: register the adapter
 
-**Don't start this step until we send you the final values.** We are still choosing between two adapters, so the question type, file and hash below may change. The server is a free GitHub codespace, and nobody has started it yet. The details are in [SERVER.md](evaluators/SERVER.md).
+**You can do this right after step 2, early on 25 December.** It doesn't need the Miner to be active. The server is a free GitHub codespace, and nobody has started it yet, so stop and send a screenshot if something looks different. The details are in [SERVER.md](evaluators/SERVER.md).
 
-Telegraph's queue is long. Its guide says up to about 3.5 hours, but recent decisions took about two days, and an adapter registered on 25 December may be decided only around 30 December. So register early in the day once we clear it.
+Telegraph's queue is long. Its guide says up to about 3.5 hours, but recent decisions took about two days, and an adapter registered on 25 December may be decided around 30 December or still be pending at the deadline. So register early in the day.
 
 1. In [GitHub's codespaces settings](https://github.com/settings/codespaces), set the default idle timeout to 240 minutes. Do this before you create the codespace.
 2. Open [a new codespace](https://codespaces.new/pawansatoshi/IntelMesh/tree/feat/science-workbench?devcontainer_path=.devcontainer%2Fadapter%2Fdevcontainer.json), signed in to GitHub, and choose the 2-core machine. The setup takes about 10 minutes.
@@ -51,7 +51,7 @@ Telegraph's queue is long. Its guide says up to about 3.5 hours, but recent deci
    - Server address: the one you copied
    - File hash, only if the page asks or shows one: `0x6a2be4dadba8e0afd271e4eb695bba5e4d3e266cb52eb50db980f29102583b07`
 5. Confirm, and send us the registration ID.
-6. We will tell you when the codespace has to be on. It can't run for the whole wait: it stops after 12 hours at most, and the free hours are limited. You can stop and restart it at [github.com/codespaces](https://github.com/codespaces).
+6. Stop the codespace at [github.com/codespaces](https://github.com/codespaces), but don't delete it. It can't run for the whole wait, because it stops after 12 hours at most and the free hours are limited. We will tell you when to start it again for Telegraph's check. Its address should stay the same.
 
 GitHub gives free accounts 120 core-hours of codespaces a month. Without a payment method on the account, it stops at the limit and cannot charge. If a payment method is on file, check first that the codespaces spending limit is $0.
 
@@ -85,7 +85,7 @@ There is no entry and nothing to do. Two reviews found no new vulnerability. If 
 
 | By | Done |
 |---|---|
-| 25 December | Steps 1 and 2 |
-| 27 December | Step 3, and step 4 if it is possible |
+| 25 December | Steps 1, 2 and 4 |
+| 27 December | Step 3 |
 | 30 December | All entries submitted and seen in My submissions |
 | 2 January, 5:29 AM | Official deadline. Leave it as a reserve |
