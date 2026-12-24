@@ -22,7 +22,21 @@ Work for the Telegraph adapter and evaluation material tracks. **State: local ch
 
 **Leakage.** Training, validation, test and upload rows use different CVEs, countries, conferences or seasons. Test and upload rows use question wording that training never sees. No record key or question is shared between them.
 
-**First upload batch.** 2,599 pairs: 800 for academic search, 718 for football, 670 for vulnerabilities, 380 for fact check and 31 for unemployment. Every question passes a similarity limit of 0.80, stricter than Telegraph's 0.85. Pairs on one country and series are at least four years apart, and one product has at most 25 vulnerability pairs. The rows stay out of this repository because published questions stop being a fair test. The batch waits for the owner's signature.
+**First upload batch.** 2,599 pairs: 800 for academic search, 718 for football, 670 for vulnerabilities, 380 for fact check and 31 for unemployment. Every question passes a similarity limit of 0.80, stricter than Telegraph's 0.85. Pairs on one country and series are at least four years apart, and one product has at most 25 vulnerability pairs. The rows stay out of this repository because published questions stop being a fair test. The owner uploaded the batch on 2026-12-24, and Telegraph's public lookup returned every row.
+
+**What Telegraph decided so far** (its own status, 2026-12-24 04:41 UTC, [run 51510869484](https://github.com/pawansatoshi/IntelMesh/actions/runs/51510869484)). Most rows still wait for its check, so these are not final counts.
+
+| Intent | Pairs | Admitted | Waiting | Held for a person | Rejected as off intent |
+|---|---:|---:|---:|---:|---:|
+| ACADEMIC_SEARCH_GENERAL | 800 | 0 | 782 | 16 | 2 |
+| GAME_RESULT_GENERAL | 718 | 15 | 702 | 1 | 0 |
+| VULNERABILITY_TRIAGE_GENERAL | 670 | 0 | 651 | 2 | 17 |
+| FACT_CHECK_GENERAL | 380 | 15 | 364 | 1 | 0 |
+| MACRO_ECONOMIC_INDICATOR_GENERAL | 31 | 8 | 14 | 9 | 0 |
+
+**Why vulnerability pairs were rejected.** They ask for the score of one CVE. Telegraph's catalogue wants VULNERABILITY_TRIAGE to rank a set of CVEs and assigns a single score lookup to CVE_LOOKUP_CVSS. Expect most of the 651 waiting pairs to be rejected too.
+
+**Second batch, not uploaded.** 400 ranking pairs for VULNERABILITY_TRIAGE (three to five CVEs, ordered by NVD score or with CISA's exploited list first) and 400 single lookups for CVE_LOOKUP_CVSS, on CVEs that had no question in the first batch. `verify.py` confirmed all 800 against the NVD records and refused all 800 with the answers swapped. Only 20 ranking pairs use the exploited list. Telegraph has not judged either file.
 
 **Correction.** The first version had 2,940 pairs, and 2,095 of its questions carried filler sentences that helped similar questions pass the limit. An internal check caught this. The filler is gone and rows that then read alike were dropped. That version was withdrawn before we had any report of an upload.
 
@@ -58,6 +72,7 @@ Run `python packages/evaluators/adapters/summary.py` to rebuild this table. "Fix
 
 ## Limits
 
+- The VULNERABILITY_TRIAGE adapter was trained and tested on single score lookups, not on rankings. It does not fit what Telegraph's catalogue asks of that intent, so it should not be entered.
 - Pairs come from templates, so results may not carry over to freely written answers.
 - One program author wrote both the generator and the verifier. That is not independent review.
 - Public records can be wrong or revised. Values match the pinned revisions only.
