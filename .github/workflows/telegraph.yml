@@ -41,6 +41,11 @@ jobs:
         env:
           TELEGRAPH_API_KEY: ${{ secrets.TELEGRAPH_API_KEY }}
         run: node live.mjs ours "$RUNNER_TEMP/ours.json"
+      - name: What the account key may do (free, changes nothing)
+        if: contains(github.event.head_commit.message, '[telegraph-audit]')
+        env:
+          TELEGRAPH_API_KEY: ${{ secrets.TELEGRAPH_API_KEY }}
+        run: node audit.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

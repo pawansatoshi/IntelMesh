@@ -1,0 +1,39 @@
+name: Adapter on outside errors
+# Opt-in. Scores the academic adapter and the unmodified foundation on HALLMARK citation errors. Changes nothing.
+on:
+  push:
+    branches: [claude/project-thread-o246jk]
+permissions:
+  contents: read
+jobs:
+  score:
+    if: contains(github.event.head_commit.message, '[external-test]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        model: [foundation, adapter]
+        part: [0, 1, 2]
+    env: {HF_HUB_OFFLINE: '1', TOKENIZERS_PARALLELISM: 'false', PYTHONPATH: '.'}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/checkout@v4
+        with: {repository: telegraphprotocol/telegraph-wasm-baseline, ref: 702b82c89e62d7811e9764179a8ab7d2333a083a, path: kit, persist-credentials: false}
+      - uses: actions/checkout@v4
+        with: {repository: rpatrik96/hallmark, ref: 848b453eb37c5cabeaa5ed73c2865e0f95af52c6, path: hallmark, persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: |
+          bash packages/evaluators/sources.sh "$RUNNER_TEMP/src" > /dev/null
+          python packages/evaluators/hallmark.py hallmark "$RUNNER_TEMP/src/acl" all.jsonl
+          sha256sum all.jsonl
+          awk 'NR % 3 == ${{ matrix.part }}' all.jsonl > part.jsonl
+      - working-directory: kit
+        run: |
+          pip install -q torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q -r requirements.txt
+          bash scripts/download-foundation.sh foundation --training-base 2>&1 | grep -v '%'
+          python ../packages/evaluators/measure.py --base foundation/training-base ${{ matrix.model == 'adapter' && '--adapter ../packages/evaluators/adapters/ACADEMIC_SEARCH/ACADEMIC_SEARCH.safetensors' || '' }} --pairs ../part.jsonl --out ../report.json
+          python -c "import json;print('REPORT', json.dumps(json.load(open('../report.json'))['part']))"

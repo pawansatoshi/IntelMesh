@@ -2,6 +2,8 @@ import {inflateRawSync} from 'node:zlib'
 import {expect,invalid,missing,unavailable} from './kernel.mjs'
 import {namehash} from './keccak.mjs'
 import {dollarRate} from './money.mjs'
+import {words} from './text.mjs'
+import listed from './data/tokens.mjs'
 const minute=60000,hour=3600000
 
 const MP='mempool.space',BS='Blockstream Explorer'
@@ -89,12 +91,42 @@ export async function chartsPrice(s,zone,start){
   expect(/CC BY 4\.0/i.test(d.license_info??'')&&d.unit==='EUR / MWh','Licence or unit changed')
   return inHour(d.unix_seconds.map((t,i)=>[t*1000,d.price[i]]),start)
 }
+// ERCOT shows one operating day per page, with a column for each trading hub and load zone.
+const TX='ERCOT',GB='Elexon BMRS'
+const texas=name=>{
+  const n=name.replace(/^ERCOT[\s:_-]*/,'').replace(/[\s-]+/g,'_').replace(/_(HUB|ZONE)$/,'')
+  if(/^(HB|LZ)_[A-Z]+$/.test(n))return n
+  const place=n.replace(/^(HUB|ZONE)_/,'')
+  if(/^(HOUSTON|NORTH|SOUTH|WEST|PAN|HUBAVG|BUSAVG)$/.test(place)&&(/ERCOT/.test(name)||place==='HOUSTON'))return 'HB_'+place
+  return /^(ERCOT|TEXAS)$/.test(name)?'HB_HUBAVG':null
+}
+// Texas keeps US Central time. Its pages count the hours of the local day from 1 to 24.
+const central=t=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'}).formatToParts(t).map(x=>[x.type,x.value]));return {day:p.year+p.month+p.day,label:p.month+'/'+p.day+'/'+p.year,hour:+p.hour}}
+export function ercotRows(html){
+  const rows=[...html.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)].map(([,r])=>[...r.matchAll(/<t[hd][^>]*>([\s\S]*?)<\/t[hd]>/gi)].map(([,c])=>c.replace(/<[^>]+>/g,'').trim())),head=rows.find(r=>r.includes('HB_HOUSTON'))
+  return {head:expect(head,'The ERCOT table has changed'),rows:rows.filter(r=>/^\d\d\/\d\d\/\d{4}$/.test(r[0]))}
+}
+async function ercot(s,node,start,asked){
+  const {day,label,hour:h}=central(start),page=async(url,ttl)=>s.get(TX,url,{parse:ercotRows,ttl,stale:0,timeout:8000,accept:'text/html',absent:[404],license:'ERCOT terms of use, raw data with attribution'})
+  const cell=(t,row)=>{const i=t.head.indexOf(node);if(i<0)throw missing('ERCOT publishes no hub or load zone called '+node);const v=row?.[i];return v&&Number.isFinite(+v)?+v:null}
+  const [ahead,now]=await Promise.all([page('https://www.ercot.com/content/cdr/html/'+day+'_dam_spp.html',hour),asked?null:page('https://www.ercot.com/content/cdr/html/real_time_spp.html',2*minute).catch(()=>null)])
+  if(!ahead)throw missing('ERCOT shows no day-ahead prices for that day. Its public pages go back about a week.')
+  const price=cell(ahead,ahead.rows.find(r=>r[0]===label&&+r[1]===h+1)),last=now?.rows.at(-1)
+  if(price===null)throw missing('ERCOT has no day-ahead price for that hub and hour')
+  return {price,real_time:last?{lmp_usd_per_mwh:cell(now,last),interval_ending:last[0]+' '+last[1].replace(/(\d\d)$/,':$1')+' US Central'}:null}
+}
+async function britain(s,start){
+  const at=t=>new Date(t).toISOString().slice(0,16)+'Z'
+  const {data}=await s.get(GB,'https://data.elexon.co.uk/bmrs/api/v1/balancing/pricing/market-index?'+new URLSearchParams({from:at(start),to:at(start+hour),dataProviders:'APXMIDP'}),{ttl:10*minute,stale:hour,license:'BMRS open data licence. Contains BMRS data © Elexon Limited copyright and database right '+new Date(start).getUTCFullYear()})
+  const halves=expect(Array.isArray(data)&&data).filter(r=>{const t=Date.parse(r.startTime);return t>=start&&t<start+hour&&Number.isFinite(r.price)&&r.volume>0})
+  return halves.length?halves.reduce((t,r)=>t+r.price,0)/halves.length:null
+}
 export const power={
-  slug:'power',name:'Day-ahead power prices',summary:'Hourly day-ahead electricity prices for Californian grid nodes and European zones, in US dollars.',
+  slug:'power',name:'Day-ahead power prices',summary:'Hourly electricity prices for Californian and Texan grid nodes, Great Britain and European zones, in US dollars.',
   missions:['resources-agriculture','autonomous-systems','mining-power','science-engineering'],
-  sources:[{name:CAISO,terms:'https://www.caiso.com/legal-privacy'},{name:SM,license:'CC BY 4.0',terms:'https://www.smard.de/en/datennutzung'},{name:EC,license:'CC BY 4.0, checked on every response',terms:'https://api.energy-charts.info/'}],
-  limitations:['Day-ahead market only, not real-time prices.','European prices are converted from euros at a central bank reference rate.'],
-  intents:{GRID_POWER_PRICE_GENERAL:{params:{node_or_zone:{type:'string',required:true,minLength:2,maxLength:60,description:'CAISO node or hub such as SP15, or a European zone such as DE-LU'},
+  sources:[{name:CAISO,terms:'https://www.caiso.com/legal-privacy'},{name:TX,terms:'https://www.ercot.com/help/terms'},{name:GB,terms:'https://www.elexon.co.uk/bsc/data/balancing-mechanism-reporting-agent/copyright-licence-bmrs-data/'},{name:SM,license:'CC BY 4.0',terms:'https://www.smard.de/en/datennutzung'},{name:EC,license:'CC BY 4.0, checked on every response',terms:'https://api.energy-charts.info/'}],
+  limitations:['Day-ahead prices, except the intraday market index for Great Britain. ERCOT answers without a time also carry the newest real-time price.','European prices are converted from euros at a central bank reference rate.'],
+  intents:{GRID_POWER_PRICE_GENERAL:{params:{node_or_zone:{type:'string',required:true,minLength:2,maxLength:60,description:'CAISO node or hub such as SP15, ERCOT hub or load zone such as HB_HOUSTON, GB, or a European zone such as DE-LU'},
     interval_start:{type:'string',maxLength:40,description:'Start of the hour in ISO 8601. Defaults to the current hour, UTC.'}},
     answer:['lmp_usd_per_mwh','node_or_zone','market','interval_start','currency'],get example(){return {node_or_zone:'SP15',interval_start:new Date(Date.now()-86400000).toISOString().slice(0,11)+'18:00:00Z'}}}},
   async run(s,q){
@@ -110,8 +142,20 @@ export const power={
       return done(eur/rate,{node_or_zone:zone,native_price:+eur.toFixed(3),native_currency:'EUR',usd_per_eur:+(1/rate).toFixed(5),fx_date:reference_date},
         {status:checks.length<2?'single_source':checks.every(c=>c.agrees)?'corroborated':'conflict',method:'official day-ahead auction result, compared in euros',checks})
     }
+    const hub=texas(name)
+    if(hub){
+      const {price,real_time}=await ercot(s,hub,start,!!q.interval_start)
+      return done(price,{node_or_zone:hub,native_currency:'USD',operator:TX,...(real_time?{real_time}:{})},{status:'single_source',method:'official market result published by the grid operator',checks:[]})
+    }
+    if(/^(GB|UK|GREAT BRITAIN|BRITAIN|UNITED KINGDOM|ENGLAND)$/.test(name)){
+      // Without a time, answer for the last full hour, because the index is published after the fact.
+      const from=q.interval_start?start:start-hour,price=await britain(s,from)
+      if(price===null)throw missing('No market index price for Great Britain at that hour')
+      const {rate,reference_date}=await dollarRate(s,'GBP')
+      return done(price/rate,{node_or_zone:'GB',market:'intraday market index',interval_start:new Date(from).toISOString(),native_price:+price.toFixed(3),native_currency:'GBP',usd_per_gbp:+(1/rate).toFixed(5),fx_date:reference_date},{status:'single_source',method:'market index price, average of two half hours',checks:[]})
+    }
     const node=hubs[name]??name
-    if(!/^[A-Z0-9_.#-]{4,60}$/.test(node)||!/[_-]/.test(node))throw missing('Unknown node or zone. Use a CAISO node, NP15, SP15, ZP26 or a European zone such as DE-LU.')
+    if(!/^[A-Z0-9_.#-]{4,60}$/.test(node)||!/[_-]/.test(node))throw missing('Unknown node or zone. Use a CAISO node, NP15, SP15, ZP26, an ERCOT hub such as HB_HOUSTON, GB or a European zone such as DE-LU.')
     const stamp=t=>new Date(t).toISOString().replace(/[-]/g,'').slice(0,14)+'-0000'
     const csv=await s.get(CAISO,'https://oasis.caiso.com/oasisapi/SingleZip?'+new URLSearchParams({queryname:'PRC_LMP',market_run_id:'DAM',version:'12',resultformat:'6',node,startdatetime:stamp(start),enddatetime:stamp(start+hour)}),
       {binary:true,parse:unzip,ttl:6*hour,stale:72*hour,gap:5000,timeout:15000,license:'CAISO terms of use',accept:'*/*'})
@@ -126,6 +170,11 @@ export const power={
   }
 }
 
+// The main airports of a city, for routes written in words.
+const cities={'new york':'JFK LGA EWR','new york city':'JFK LGA EWR',newark:'EWR',chicago:'ORD MDW',washington:'DCA IAD','washington dc':'DCA IAD',houston:'IAH HOU',dallas:'DFW DAL','los angeles':'LAX','san francisco':'SFO','san jose':'SJC','san diego':'SAN',oakland:'OAK',sacramento:'SMF',
+  atlanta:'ATL',boston:'BOS',denver:'DEN',seattle:'SEA',miami:'MIA','fort lauderdale':'FLL',orlando:'MCO',tampa:'TPA',phoenix:'PHX','las vegas':'LAS',minneapolis:'MSP',detroit:'DTW',philadelphia:'PHL',charlotte:'CLT',baltimore:'BWI','salt lake city':'SLC',portland:'PDX',nashville:'BNA',
+  austin:'AUS','san antonio':'SAT','st louis':'STL','saint louis':'STL','kansas city':'MCI','new orleans':'MSY',raleigh:'RDU',pittsburgh:'PIT',cleveland:'CLE',cincinnati:'CVG',columbus:'CMH',indianapolis:'IND',milwaukee:'MKE',jacksonville:'JAX',memphis:'MEM',honolulu:'HNL',anchorage:'ANC',albuquerque:'ABQ',buffalo:'BUF',tucson:'TUS'}
+const cityCodes=text=>{let rest=' '+words(text).join(' ')+' ',codes=[];for(const name of Object.keys(cities).sort((a,b)=>b.length-a.length))if(rest.includes(' '+name+' ')){rest=rest.replace(' '+name+' ',' | ');codes.push(...cities[name].split(' '))}return codes}
 const FAA='FAA National Airspace System Status'
 const airports=new Set('ATL BOS BWI BNA AUS CLT CLE CVG CMH DCA DEN DFW DAL DTW EWR FLL HNL HOU IAD IAH IND JAX JFK LAS LAX LGA MCI MCO MDW MEM MIA MKE MSP MSY OAK ONT ORD PBI PDX PHL PHX PIT RDU RSW SAN SAT SEA SFO SJC SJU SLC SMF SNA STL TEB TPA TUS ABQ ALB ANC BDL BHM BOI BUF BUR CHS CHA COS DSM ELP GEG GRR GSO GSP HPN ICT ISP LIT LGB MHT OGG OKC OMA ORF PSP PVD RIC RNO ROC SAV SDF SRQ SYR TUL TYS VPS PNS'.split(' '))
 const field=(xml,tag)=>xml.match(new RegExp('<'+tag+'>([\\s\\S]*?)</'+tag+'>'))?.[1].replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').trim()??null
@@ -142,10 +191,11 @@ export const airport={
   slug:'airport',name:'US airport disruption',summary:'Live ground stops, delay programmes and closures at 98 US airports, from the FAA.',
   missions:['consumer-automation'],sources:[{name:FAA,license:'US public domain',terms:'https://nasstatus.faa.gov/'}],
   limitations:['Airport-wide status only. It does not track single flights.','US airports only.'],
-  intents:{TRAVEL_DISRUPTION_GENERAL:{params:{route_or_flight:{type:'string',required:true,minLength:3,maxLength:120,description:'US airport code, or a route such as JFK-LAX'}},
+  intents:{TRAVEL_DISRUPTION_GENERAL:{params:{route_or_flight:{type:'string',required:true,minLength:3,maxLength:120,description:'US airport code, a large US city, or a route such as JFK-LAX'}},
     answer:['route_or_flight','disrupted','status','delay_minutes','reason'],example:{route_or_flight:'JFK-LAX'}}},
   async run(s,q){
     const codes=[...new Set((q.route_or_flight.toUpperCase().match(/\b[A-Z]{3,4}\b/g)??[]).map(c=>c.length===4&&c[0]==='K'?c.slice(1):c).filter(c=>airports.has(c)))]
+    if(!codes.length)codes.push(...cityCodes(q.route_or_flight))
     if(!codes.length)throw invalid(/\b[A-Z]{2}\s?\d{1,4}\b/i.test(q.route_or_flight)?'Single flights are not tracked. Send the airport codes on the route.':'Send a US airport code such as ATL')
     const data=await s.get(FAA,'https://nasstatus.faa.gov/api/airport-status-information',{parse:readStatus,ttl:minute,limit:500000,accept:'application/xml',license:'US public domain'})
     const hits=data.events.filter(e=>codes.includes(e.airport)),worst=['closure','ground stop','ground delay'].map(k=>hits.find(h=>h.kind===k)).find(Boolean)??hits[0]
@@ -172,6 +222,7 @@ const nodeSources=[{name:PN,terms:'https://www.publicnode.com/terms-of-service'}
 // One node saying the contract does not exist tells the caller more than another being busy.
 const firmest=failures=>(failures.find(f=>f.error.status===404)??failures[0]).error
 const pairUp={quorum:2,grace:250}
+const whole=rows=>Array.isArray(rows)&&rows.every(r=>r.result)
 function decodeText(hex){
   const b=Buffer.from(hex.slice(2),'hex')
   if(b.length===32)return b.toString().replace(/\0+$/,'')
@@ -189,7 +240,10 @@ async function finalized(s,chain){
   const {id,nodes:hosts}=chains[chain]
   // Several calls travel in one request, because the nodes count requests.
   const nodes=Object.entries(hosts).map(([source,host])=>({source,calls:async(list,ttl)=>{
-    const rows=await s.get(source,'https://'+host,{body:list.map(([method,params],i)=>({jsonrpc:'2.0',id:i+1,method,params})),ttl,gap:60,timeout:6000,license:'Public blockchain facts'})
+    const ask=()=>s.get(source,'https://'+host,{body:list.map(([method,params],i)=>({jsonrpc:'2.0',id:i+1,method,params})),ttl,gap:60,timeout:6000,keep:whole,license:'Public blockchain facts'})
+    let rows=await ask()
+    // A busy node reports the fault inside a normal reply, so it gets one more try after a short rest.
+    if(!whole(rows)){await new Promise(r=>setTimeout(r,400));rows=await ask()}
     expect(Array.isArray(rows)&&rows.length===list.length,'Node returned an error')
     return list.map((_,i)=>{const r=rows.find(x=>x.id===i+1);return expect(r&&!r.error&&r.result,'Node returned an error')})
   }}))
@@ -202,6 +256,22 @@ async function finalized(s,chain){
   const oldest=heads.answers.map(h=>h.value).reduce((x,y)=>y.number<x.number?y:x)
   return {missed:heads.failures,block:oldest.number,time:oldest.time,tag:'0x'+oldest.number.toString(16),nodes:heads.answers.map(h=>h.value.n)}
 }
+// Tokens that belong to one network are read there when the question names no chain.
+const home={OP:'optimism',ARB:'arbitrum',AERO:'base'}
+// Well-known contracts that the public token list leaves out.
+const extra={ethereum:{stETH:'0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84',wstETH:'0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0',USDe:'0x4c9EDD5852cd905f086C759E8383e09bff1E68B3'}}
+let lists
+function listedToken(chain,symbol){
+  lists??=new Map(listed.split('\n').map(l=>{const [name,rows]=l.split('|');return [name,new Map(rows.split(',').map(r=>{const [k,v]=r.split(':');return [k.toUpperCase(),v]}))]}))
+  const named=Object.entries(extra[chain]??{}).find(([k])=>k.toUpperCase()===symbol)
+  return Object.hasOwn(tokens[chain],symbol)?tokens[chain][symbol]:named?.[1]??lists.get(chain)?.get(symbol)??null
+}
+// The symbol that a short text asks about, without the words around it.
+function symbolIn(text,chain){
+  const rest=text.replace(new RegExp('\\b(?:on|the|of|in|for|total|circulating|supply|token|tokens|coin|chain|network|mainnet|erc-?20|'+chain+')\\b','gi'),' ').match(/[A-Za-z0-9.]+/g)??[]
+  if(rest.length===1&&listedToken(chain,rest[0].toUpperCase()))return rest[0].toUpperCase()
+  return rest.map(w=>w.toUpperCase()).find(w=>Object.hasOwn(tokens[chain],w))??rest.find(w=>/^[A-Z0-9]{3,}$/.test(w)&&listedToken(chain,w))??null
+}
 const decimal=(raw,places)=>{const d=String(raw).padStart(places+1,'0');return places?d.slice(0,-places)+'.'+d.slice(-places):d}
 export const supply={
   slug:'supply',name:'Token total supply',summary:'A token’s total supply read from its contract at one finalized block by at least two node providers.',
@@ -210,12 +280,12 @@ export const supply={
   intents:{TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL:{params:{token:{type:'string',required:true,minLength:2,maxLength:120,description:'Token symbol or contract address, with its chain. For example "USDC on base". The chain defaults to Ethereum.'}},
     answer:['total_supply'],example:{token:'USDC on ethereum'}}},
   async run(s,q){
-    const chain=chainIn(q.token)
+    const own=home[q.token.trim().toUpperCase()],chain=own??chainIn(q.token)
     let address=q.token.match(/0x[0-9a-fA-F]{40}\b/)?.[0],symbol=null
     if(!address){
-      symbol=q.token.toUpperCase().match(/[A-Z0-9]+/g)?.find(w=>tokens[chain][w])
+      symbol=symbolIn(q.token,chain)
       if(!symbol)throw missing('Unknown symbol on '+chain+'. Send the contract address.')
-      address=tokens[chain][symbol]
+      address=listedToken(chain,symbol)
     }
     const {block,tag,nodes,missed}=await finalized(s,chain)
     const reads=await s.consult(nodes.map(n=>({source:n.source,read:async()=>{
@@ -268,7 +338,7 @@ export const wallet={
     if(!named&&!/^0x[0-9a-f]{40}$/i.test(given))throw invalid('An address is 0x followed by 40 hex digits')
     if(named&&!/^(?:[a-z0-9_-]{1,63}\.)+[a-z]{2,20}$/i.test(given))throw invalid('Send a 0x address or an ENS name such as vitalik.eth')
     const symbol=q.token?.trim().toUpperCase(),coin=!symbol||symbol===native[chain]
-    const token=coin?null:/^0x[0-9a-f]{40}$/i.test(symbol)?q.token.trim():Object.hasOwn(tokens[chain],symbol)?tokens[chain][symbol]:null
+    const token=coin?null:/^0x[0-9a-f]{40}$/i.test(symbol)?q.token.trim():listedToken(chain,symbol)
     if(!coin&&!token)throw missing('Unknown token on '+chain+'. Send its contract address.')
     const name=named?await resolveName(s,given.toLowerCase()):null,address=name?.address??given.toLowerCase()
     const {block,time,tag,nodes,missed}=await finalized(s,chain)

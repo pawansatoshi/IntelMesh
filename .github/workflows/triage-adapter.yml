@@ -1,0 +1,79 @@
+name: Vulnerability ranking adapter
+# Opt-in and CPU intensive, about two hours. Trains on rankings and single lookups, then compares three models. Never signs or registers.
+on:
+  push:
+    branches: [claude/project-thread-o246jk]
+permissions:
+  contents: read
+defaults:
+  run: {shell: bash}
+jobs:
+  model:
+    if: contains(github.event.head_commit.message, '[triage-adapter]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        model: [foundation, first-adapter, new-adapter]
+    env: {HF_HUB_OFFLINE: '1', TOKENIZERS_PARALLELISM: 'false', PYTHONPATH: '.'}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/checkout@v4
+        with: {repository: telegraphprotocol/telegraph-wasm-baseline, ref: 702b82c89e62d7811e9764179a8ab7d2333a083a, path: kit, persist-credentials: false}
+      - uses: actions/checkout@v4
+        with: {repository: telegraphprotocol/bounties, ref: 5c8a1ac5d4873844e20d857914013e1755dfb1ff, path: bounties, persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/setup-go@v5
+        with: {go-version-file: kit/go.mod, cache: false}
+      - name: Build pairs from pinned sources
+        run: |
+          bash packages/evaluators/sources.sh "$RUNNER_TEMP/src" > /dev/null
+          bash packages/evaluators/triage.sh "$RUNNER_TEMP/src"
+          mkdir pairs
+          for x in "train 900" "validation 90" "test 240" "confirm 480"; do set -- $x
+            python packages/evaluators/triage.py "$RUNNER_TEMP/src" $1 $2 pairs/ranking-$1.jsonl
+          done
+          for x in "train 300" "test 240"; do set -- $x
+            python packages/evaluators/pairs.py --family VULNERABILITY_TRIAGE --source "$RUNNER_TEMP/src/nvd" --split $1 --count $2 --out pairs/lookup-$1.jsonl
+          done
+          cat pairs/ranking-train.jsonl pairs/lookup-train.jsonl > pairs/train.jsonl
+          sha256sum pairs/*
+      - name: Dependencies and verified foundation
+        working-directory: kit
+        run: |
+          pip install -q torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q -r requirements.txt
+          bash scripts/download-foundation.sh foundation --training-base 2>&1 | grep -v '%'
+      - name: Train and package
+        if: matrix.model == 'new-adapter'
+        working-directory: kit
+        run: |
+          python ../packages/evaluators/train.py --base foundation/training-base --family VULNERABILITY_TRIAGE --train ../pairs/train.jsonl --validation ../pairs/ranking-validation.jsonl --out runs/x
+          python tools/minicheck/export_adapter.py --peft runs/x/adapter --manifest foundation/foundation.json --class judgment --intent VULNERABILITY_TRIAGE --max-tokens 512 --out ../new.safetensors
+          cp runs/x/result.json ../training.json
+      - name: Score the held-out pairs
+        working-directory: kit
+        run: |
+          case ${{ matrix.model }} in foundation) a= ;; first-adapter) a="--adapter ../packages/evaluators/adapters/VULNERABILITY_TRIAGE/VULNERABILITY_TRIAGE.safetensors" ;; *) a="--adapter ../new.safetensors" ;; esac
+          python ../packages/evaluators/measure.py --base foundation/training-base $a --pairs ../pairs/ranking-test.jsonl ../pairs/ranking-confirm.jsonl ../pairs/lookup-test.jsonl --out ../report.json
+          python -c "import json;print('REPORT', json.dumps(json.load(open('../report.json'))))"
+      - name: Load the package in the official engine
+        if: matrix.model == 'new-adapter'
+        working-directory: kit
+        run: |
+          cp ../packages/evaluators/network_classes.go cmd/adapterbuild/
+          export NETWORK_CATALOG="$PWD/../bounties/catalog/intents.json"
+          go run ./cmd/adapterbuild lora --class judgment --intent VULNERABILITY_TRIAGE --package ../new.safetensors --foundation foundation/foundation.json --score --engine foundation/foundation_engine.wasm --engine-hash 7927d9c857e575ac21b3f2a7b6d5b2fa0d1af8f2c8dd68ef75078ff56ef9a5e8 | tee ../package.json
+      - uses: actions/upload-artifact@v4
+        if: matrix.model == 'new-adapter'
+        with:
+          name: triage-adapter
+          path: |
+            report.json
+            training.json
+            package.json
+            new.safetensors
+          retention-days: 30

@@ -12,7 +12,8 @@ Checked 24 December 2026, 04:37 UTC. The Miner entry is otherwise ready.
 
 | Entry | Missing step | Who |
 |---|---|---|
-| All main tracks | Sign in and check for a Part 2 enrolment step. The rules say "Register through the official entry flow", but none of the public Part 2 pages checked on 24 December shows a separate one, and the form is hidden until sign-in. Nothing has been registered | Owner |
+| All main tracks | Follow the [phone workflow](PHONE-WORKFLOW.md). No separate Part 2 enrolment step is visible on the public pages or in the submission API | Owner |
+| Adapters | A trial of the prepared [free server](evaluators/SERVER.md), then registration | Evaluator workstream, then owner |
 | Miners | Corrected files are at new addresses, and Telegraph has not judged them there yet. When the coordinator says to retry, follow [REGISTRATION.md](REGISTRATION.md): register the first file on the Earn page, then send the full file as an update once the Miner is active. The refundable bond is about 1.70 test USDC, then 0.87 more, plus a little Sepolia test ETH. Go by the amount the wallet shows. | Owner |
 | Miners | The registration ID, then one Telegraph request answered by an IntelMesh Miner | Telegraph workstream, after registration |
 | Material | Final counts once Telegraph has checked the pairs. The lookup gives row IDs but no batch ID, so look for one on the evaluation page | Evaluator workstream, owner for the page |
@@ -102,7 +103,7 @@ Seconds per answered request in the 74 of 74 run on `c1903ae`. The samples are s
 **Still needed**
 
 - PENDING: Telegraph's acceptance of the corrected file, the registration ID, and whether the 12 added Intents are active. The rules do not require registration, but it adds identity and usage evidence.
-- PENDING: signed-in check for any Part 2 enrolment step (no separate one is visible publicly)
+
 
 ## Track 2 · Evaluator adapters
 
@@ -111,7 +112,7 @@ Seconds per answered request in the 74 of 74 run on `c1903ae`. The samples are s
 **Eligibility check, 24 December 2026.** Eligible to enter, on these points:
 
 - Telegraph's [Intent catalogue](https://github.com/telegraphprotocol/bounties/blob/main/docs/INTENTS.md) invites an "adapter on `ACADEMIC_SEARCH`" and links the family to Science & Engineering.
-- Section 05 of the [official rules](https://anjoman.ai/dashboard/hackathon/season-2/part-2/rules) lets adapter work qualify before activation on the network, if reviewers can independently establish compatibility and value. The rules name no live server or registration as a condition for adapters.
+- Section 05 of the [official rules](https://anjoman.ai/dashboard/hackathon/season-2/part-2/rules) lets adapter work qualify before activation on the network. **But the way in needs a registration.** Telegraph's [submission API](https://anjoman.ai/docs/using/hackathon-submission-api) refuses an adapter that the signing wallet has not registered, and says the website lists only what the signed-in wallet registered. So this entry is blocked until the adapter is registered.
 - Section 08 asks for a versioned artifact, evaluation method, target, reproducible tests, and baseline or new-coverage evidence. The entry has all of them.
 - Section 03 needs a real Telegraph MCP request. The paid run includes one for this Intent.
 
@@ -122,6 +123,8 @@ The rules were read from a copy stored on 23 December 2026, 21:37 UTC. The main 
 **Artifact.** [ACADEMIC_SEARCH.safetensors](../packages/evaluators/adapters/ACADEMIC_SEARCH/ACADEMIC_SEARCH.safetensors), about 3 MB, format lora-v2, for `minicheck-deberta-v3-large`. SHA-256 `e4d752dfbbdc73518d33f491dc9ebb45f60e41432036b825e8d45e743041bd64`.
 
 **Evidence.** On the same 240 held-out pairs, the unmodified judge got 151 right and the adapter 240. No pair got worse. The best simple rule, most words shared with the reference, got 155. The test uses papers, conference editions and question wording that training did not, although the ACL series is in both. The official builder packaged the file, with the one addition described under known limits, and the official engine scored it twice with identical results. Method and reproduction steps are in the [evaluator notes](evaluators/README.md) and the [guided demo](DEMO-ADAPTER.md).
+
+**Outside data.** [HALLMARK](https://github.com/rpatrik96/hallmark) is a public set of citation errors by other authors. On 889 pairs, the unmodified judge got 744 right and the adapter 859. It fixed 115 and broke none ([run](https://github.com/pawansatoshi/IntelMesh/actions/runs/51551119839)). Call this "tested on outside data", not "independently tested": we chose the layout and ran it. Also state that counting the words shared with the reference gets 835.5, and that the adapter misses 16 of 76 invented DOIs.
 
 **Other adapters, for context.** These are not proposed as entries, because the gain is smaller. The vulnerability adapter also learned single score lookups, while Telegraph wants rankings for that Intent.
 
@@ -134,11 +137,11 @@ The rules were read from a copy stored on 23 December 2026, 21:37 UTC. The main 
 
 **Known limits to disclose.** The same program wrote the training and test answers, so the scores say nothing about accuracy on real Miner answers. None of our real Miner answers in the test are for academic search. Questions cover computational linguistics only. The official builder's built-in catalogue does not know ACADEMIC_SEARCH, so an unmodified builder rejects this family. We load Telegraph's published Intent classes through the kit's own hook, in [network_classes.go](../packages/evaluators/network_classes.go). The rest of the builder and the engine are unchanged. Nobody outside the project has reviewed the adapter.
 
-**Registration.** Not registered. The rules say that adapter work can qualify before activation on the network if reviewers can independently establish its compatibility and value. Registration would need a live server with about 2.7 GB of memory, a $0.10 test USDC bond and the owner's signature. Do not claim any live ranking.
+**Registration.** Not registered, and needed for the entry. The values and steps are in the [phone workflow](PHONE-WORKFLOW.md). It takes a public server that stays up while the check is pending, a $0.10 test USDC bond and the owner's confirmation. Telegraph then tests the adapter on its own hidden pairs. Do not claim any live ranking.
 
 **Still needed**
 
-- PENDING: signed-in check for any Part 2 enrolment step (no separate one is visible publicly)
+
 
 ## Track 3 · Evaluation material
 
@@ -165,6 +168,8 @@ The rules were read from a copy stored on 23 December 2026, 21:37 UTC. The main 
 The accepted pairs are 15 football, 15 fact check, 8 unemployment, 1 vulnerability ranking and 1 CVE lookup. No academic pair is accepted yet. Seven of the 16 reference sources are eligible.
 
 Of the 19 rejected pairs, 17 ask for one CVE's score under VULNERABILITY_TRIAGE_GENERAL, which Telegraph's catalogue wants to rank several CVEs. Expect most of the other vulnerability pairs in the first batch to be rejected too. The second batch has 400 ranking pairs and 400 single CVE lookups that fit the catalogue. [pool_status.py](../packages/evaluation-material/pool_status.py) repeats the lookup without a key.
+
+The [lookup at 09:01 UTC](https://github.com/pawansatoshi/IntelMesh/actions/runs/51551071478) gave the same four totals, and all 40 accepted pairs are now marked eligible. The held pairs show no confirmed common cause. By type they are 19 vulnerability, 19 CVE lookup, 16 academic, 9 unemployment, 1 football and 1 fact check.
 
 **Before submitting.** This track's Telegraph request was an academic question. If no academic pair is accepted, attach a request for the mission of an accepted Intent instead.
 

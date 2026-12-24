@@ -1,0 +1,12 @@
+{
+  // Runs the evaluator adapter while Telegraph checks a registration. Steps: docs/evaluators/SERVER.md
+  "name": "IntelMesh adapter server",
+  "image": "mcr.microsoft.com/devcontainers/go:1.25-bookworm",
+  "features": {"ghcr.io/devcontainers/features/github-cli:1": {}},
+  "hostRequirements": {"cpus": 2, "memory": "8gb", "storage": "32gb"},
+  "forwardPorts": [8080],
+  "portsAttributes": {"8080": {"label": "Adapter", "onAutoForward": "silent"}},
+  "otherPortsAttributes": {"onAutoForward": "ignore"},
+  "postCreateCommand": "bash packages/evaluators/serve.sh setup",
+  "postAttachCommand": "bash packages/evaluators/serve.sh run"
+}

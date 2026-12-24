@@ -1,9 +1,10 @@
 import {expect,invalid,missing,unavailable} from './kernel.mjs'
-import {companyWords,countryCode,countryName,nameScore,words} from './text.mjs'
+import {companyWords,countryCode,countryName,nameScore,similar,words} from './text.mjs'
 const hour=3600000,GLEIF='GLEIF',NO='Brønnøysund Register Centre',FR='Annuaire des Entreprises',VIES='European Commission VIES'
 const line=(...parts)=>parts.flat().filter(Boolean).join(', ')
 const digits=v=>String(v??'').replace(/\D/g,'')
 
+const forms={AG:'Aktiengesellschaft',AB:'Aktiebolaget|Aktiebolag','A/S':'Aktieselskab',Oy:'Osakeyhtiö',Oyj:'Oyj',NV:'Naamloze Vennootschap',BV:'Besloten Vennootschap'}
 async function gleif(s,company,country){
   const o={ttl:hour,stale:24*hour,license:'CC0 1.0',accept:'application/vnd.api+json',absent:[404]},base='https://api.gleif.org/api/v1/lei-records'
   const shape=r=>{
@@ -23,8 +24,13 @@ async function gleif(s,company,country){
     return expect(Array.isArray(data)&&data).map(shape)
   }
   if(digits(company).length>=5&&/^[A-Z]{0,3}[\d .-]+$/i.test(company.trim()))return query({'filter[entity.registeredAs]':company.trim()})
-  const exact=await query({'filter[entity.legalName]':company})
-  return exact.length?exact:query({'filter[fulltext]':company})
+  const exact=await query({'filter[entity.legalName]':company}),wanted=companyWords(company),fits=list=>list.some(r=>nameScore(wanted,companyWords(r.legal_name))>=0.97)
+  if(fits(exact))return exact
+  // Registers often hold the legal form in full: "Siemens Aktiengesellschaft", not "Siemens AG".
+  const wide=company.replace(/\b(AG|AB|A\/S|Oyj?|N\.?V\.?|B\.?V\.?)(?=[\s.,]*$)|^AB(?=\s)/,f=>forms[f.replace(/\./g,'')]??f)
+  const spelled=wide.includes('|')?wide.match(/\S+\|\S+/)[0].split('|').map(f=>wide.replace(/\S+\|\S+/,f)):wide===company?[]:[wide]
+  const more=spelled.length?(await Promise.all(spelled.map(n=>query({'filter[entity.legalName]':n})))).flat():exact.length?[]:await query({'filter[fulltext]':company})
+  return [...exact,...more.filter(r=>!exact.some(x=>x.lei===r.lei))]
 }
 async function norway(s,company){
   const o={ttl:hour,stale:24*hour,license:'NLOD 2.0',absent:[404,410]},base='https://data.brreg.no/enhetsregisteret/api/enheter',id=digits(company)
@@ -48,6 +54,13 @@ export async function findCompany(s,company,country){
     .filter(r=>!country||r.country===country||r.jurisdiction?.startsWith(country))
     // The full name with its legal form breaks ties between a parent and its namesakes.
     .sort((a,b)=>b.score-a.score||nameScore(words(company),words(b.legal_name))-nameScore(words(company),words(a.legal_name))||b.active-a.active)
+  // A namesake with an extra word is another company: "Investor AB" is not "Beltran Investor AB". Only a short name such as "Toyota" may go on.
+  const extra=r=>{
+    const names=[r.legal_name,...(r.other_names??[])].map(companyWords)
+    return !isId&&r.score<0.97&&!names.some(n=>n.length<=wanted.length||(wanted.length===words(company).length&&wanted.every((w,i)=>similar(w,n[i])>=0.85)))
+  }
+  for(let i=all.length-1;i>=0;i--)if(extra(all[i]))all[i].score=Math.min(all[i].score,0.8)
+  all.sort((a,b)=>b.score-a.score)
   if(!all.length||all[0].score<0.82){
     if(!answers.length)throw failures[0].error
     return {best:null,candidates:all.slice(0,5),failures}
