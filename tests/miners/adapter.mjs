@@ -31,6 +31,10 @@ test('every failure is a 503, which Telegraph retries',async()=>{
     'broken file':net(new Response('oops'),()=>assert.fail('must not be called')),'never answers':net(good,({signal})=>new Promise((_,no)=>signal.addEventListener('abort',()=>no(signal.reason))))}
   for(const [name,fetcher] of Object.entries(cases)){const r=await adapter(post(),{fetcher,wait:200});assert.equal(r.status,503,name);assert.ok(r.headers.get('Retry-After'))}
 })
+test('tells a running server that refuses a request from one that is off',async()=>{
+  const text=async server=>(await (await adapter(post('{}'),{fetcher:net(good,server)})).json()).error
+  assert.match(await text(()=>scores(400)),/is running but/);assert.match(await text(()=>scores(400,false)),/not running/)
+})
 test('uses the second copy of the address when the first is refused',async()=>{
   const r=await adapter(post(),{fetcher:async target=>target.includes('raw.')?new Response('',{status:429}):target.includes('jsdelivr')?address(good):scores()})
   assert.equal(r.status,200)
