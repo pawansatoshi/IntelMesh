@@ -85,9 +85,9 @@ We count the four fx Intents as one capability, and the three weather Intents as
 
 **Registration ID:** [[registration ID]] on Ethereum Sepolia, slug intelmesh. Registered Intents: [[8 from the first file, or 20 if the update is active]]. The other Intents are callable at the address but not registered.
 
-**Version:** live service at commit c1903ae10da38f0e91e26c4a3939725e43bb0101, registration files at commit b13a51fcc580cfaf324298e6435ba6eaa7ec831b
+**Version:** commit 2e6b18d501721d6a76bf776fb7efa5c4d1e2c888. Registration files: https://intelmesh.pawansatoshi.workers.dev/miner-v1.yaml (8 Intents) and https://intelmesh.pawansatoshi.workers.dev/miner-v2.yaml (all 20)
 
-**Tests:** 74 of 74 live cases passed at the public address on 24 December 2026, including unknown items and malformed inputs: https://github.com/pawansatoshi/IntelMesh/actions/runs/51513332160. Two deployments the day before failed with 71 and 70 of 72 when outside sources timed out, and we changed two services to cope with that.
+**Tests:** Live cases at the public address on 24 December 2026, including unknown items and malformed inputs. On this commit 73 of 74 passed: https://github.com/pawansatoshi/IntelMesh/actions/runs/51516459274. One paper search missed a well-known title when two sources did not answer. On the previous commit, with the same service code, 74 of 74 passed: https://github.com/pawansatoshi/IntelMesh/actions/runs/51513332160. Two deployments the day before failed with 71 and 70 of 72 when outside sources timed out, and we changed two services to cope with that.
 
 **Demo:** https://github.com/pawansatoshi/IntelMesh/blob/feat/science-workbench/docs/DEMO.md
 
@@ -95,7 +95,7 @@ We count the four fx Intents as one capability, and the three weather Intents as
 
 **Costs:** Serving costs nothing today on Cloudflare's free plan, which allows 100,000 requests a day across the whole account.
 
-**Limits:** Most answers in the cited test took under 3 seconds, but paper searches took 4 to 5, and up to 15 in an earlier test. Block and blockchain lookups sometimes took 7 to 12. Every paper answer rested on one source, because the second often limits our requests. Currency answers use daily central bank rates. Airport status does not track single flights. Several services rest on one official source, and their answers say so. Nobody outside the project has tested the services.
+**Limits:** Most answers in the cited test took under 3 seconds, but paper searches took 4 to 5, and up to 15 in an earlier test. Block and blockchain lookups sometimes took 7 to 12. Every paper answer rested on one source, because the second often limits our requests. When sources do not answer in time, a search can miss a well-known paper. Currency answers use daily central bank rates. Airport status does not track single flights. Several services rest on one official source, and their answers say so. Nobody outside the project has tested the services.
 
 ---
 

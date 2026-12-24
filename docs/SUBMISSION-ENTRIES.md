@@ -13,7 +13,7 @@ Checked 24 December 2026, 04:37 UTC. The Miner entry is otherwise ready.
 | Entry | Missing step | Who |
 |---|---|---|
 | All main tracks | Sign in and check for a Part 2 enrolment step. The rules say "Register through the official entry flow", but none of the public Part 2 pages checked on 24 December shows a separate one, and the form is hidden until sign-in. Nothing has been registered | Owner |
-| Miners | On 24 December Telegraph's page refused the first file because it had no root `input_schema` and `output_schema`. Corrected files are ready, but Telegraph has not judged them yet. When the coordinator says to retry, follow [REGISTRATION.md](REGISTRATION.md): register the first file on the Earn page, then send the full file as an update once the Miner is active. The refundable bond is about 1.70 test USDC, then 0.87 more, plus a little Sepolia test ETH. Go by the amount the wallet shows. | Owner |
+| Miners | Corrected files are at new addresses, and Telegraph has not judged them there yet. When the coordinator says to retry, follow [REGISTRATION.md](REGISTRATION.md): register the first file on the Earn page, then send the full file as an update once the Miner is active. The refundable bond is about 1.70 test USDC, then 0.87 more, plus a little Sepolia test ETH. Go by the amount the wallet shows. | Owner |
 | Miners | The registration ID, then one Telegraph request answered by an IntelMesh Miner | Telegraph workstream, after registration |
 | Material | Final counts once Telegraph has checked the pairs. The lookup gives row IDs but no batch ID, so look for one on the evaluation page | Evaluator workstream, owner for the page |
 | All main tracks | Demo of the submitted revision, final check, form text | Rules workstream |
@@ -60,11 +60,19 @@ Checked 24 December 2026, 04:37 UTC. The Miner entry is otherwise ready.
 
 **Access.** https://intelmesh.pawansatoshi.workers.dev, on a free Cloudflare Worker. No key is needed. `GET /v1/miners` lists the services and their inputs, `GET /v1/<INTENT>` answers, and `GET /v1/health` shows the deployed commit.
 
-**Version.** Commit [`c1903ae`](https://github.com/pawansatoshi/IntelMesh/commit/c1903ae10da38f0e91e26c4a3939725e43bb0101), which also serves the website. If a later commit is deployed, replace this and the run below before submitting.
+**Version.** Commit [`2e6b18d`](https://github.com/pawansatoshi/IntelMesh/commit/2e6b18d501721d6a76bf776fb7efa5c4d1e2c888), which also serves the website. If a later commit is deployed, replace this and the runs below before submitting.
 
-**Evidence.** The [run against the public address](https://github.com/pawansatoshi/IntelMesh/actions/runs/51513332160) passed 74 of 74 cases for the entered services on 24 December 2026, 04:58 UTC. A second script read both registration files from their public addresses, matched their hashes and got an answer from all 8 and all 20 endpoints. That did not test the files against Telegraph's own schema, and its registration page then refused the first one. Corrected files are at commit [`b13a51f`](https://github.com/pawansatoshi/IntelMesh/tree/b13a51fcc580cfaf324298e6435ba6eaa7ec831b/docs/registration), and [their check](https://github.com/pawansatoshi/IntelMesh/actions/runs/51515231918) got answers from all 8 and all 20 endpoints. The live service did not change. Telegraph's validator needs a sign-in, so its verdict on them is still unknown. They include valid questions, unknown items and malformed inputs. Two deployments the day before failed, with 71 and 70 of 72, when outside sources timed out. The hashprice and currency services were changed to cope with that. Company filings is not entered and is no longer listed at the public address. The rules workstream also called five services from a separate client on an earlier commit, and each answer was consistent with its sources. Nobody outside the project has tested them yet.
+**Evidence.** The live cases include valid questions, unknown items and malformed inputs.
 
-Seconds per answered request in that run. The samples are small, may include cached replies, and give no uptime guarantee.
+- [Release run for the live commit](https://github.com/pawansatoshi/IntelMesh/actions/runs/51516459274), 24 December 2026, 05:20 UTC: 73 of 74 cases passed, so the run is marked failed. A search for the paper "Attention is all you need" returned other papers, because two sources did not answer. Two of 10 checks of the new registration file addresses also met a 404 seconds after the release.
+- [Repeat of the downloads](https://github.com/pawansatoshi/IntelMesh/actions/runs/51516871527): 120 of 120 requests per file succeeded, and the hashes matched.
+- [Run on the previous commit](https://github.com/pawansatoshi/IntelMesh/actions/runs/51513332160), `c1903ae`, with the same service code: 74 of 74 cases passed.
+- Two deployments on 23 December failed, with 71 and 70 of 72, when outside sources timed out. The hashprice and currency services were changed to cope with that.
+- The rules workstream called five services from a separate client on an earlier commit, and each answer was consistent with its sources. Nobody outside the project has tested the services yet.
+
+**Registration files.** [Version 1](https://intelmesh.pawansatoshi.workers.dev/miner-v1.yaml) has 8 Intents and [version 2](https://intelmesh.pawansatoshi.workers.dev/miner-v2.yaml) has all 20. [A check](https://github.com/pawansatoshi/IntelMesh/actions/runs/51515231918) got answers from every endpoint in both. Telegraph's page refused an earlier file for missing schemas, then could not download the corrected one from GitHub, for a reason we could not reproduce. It has not judged the files at the new addresses yet. Company filings is not entered.
+
+Seconds per answered request in the 74 of 74 run on `c1903ae`. The samples are small, may include cached replies, and give no uptime guarantee.
 
 | Service | Answers | Median | Slowest |
 |---|---:|---:|---:|
@@ -89,7 +97,7 @@ Seconds per answered request in that run. The samples are small, may include cac
 
 **MCP evidence for this track.** Use the ACADEMIC_SEARCH_GENERAL request for mission 18. It shows a real gap: both top-listed Miners for that Intent searched only PubMed and missed a named computer science paper. Our papers service found that paper at the public address. This compares one question only and is not a ranking.
 
-**Known limits to disclose.** FX answers use daily central bank reference rates, which can lag a market rate. Airport status does not track single flights. Several services rest on one official source, and their answers say so. In the cited run every papers answer was marked single source. OpenAlex, the second source, often limits requests from Cloudflare's shared addresses. Public blockchain nodes can also limit or slow requests. In the cited run one of three supply answers and one of four wallet answers rested on one node. Paper searches are slow: they took 4 to 5 seconds in that run, and up to 15 in the one before.
+**Known limits to disclose.** FX answers use daily central bank reference rates, which can lag a market rate. Airport status does not track single flights. Several services rest on one official source, and their answers say so. In that run every papers answer was marked single source. OpenAlex, the second source, often limits requests from Cloudflare's shared addresses. Public blockchain nodes can also limit or slow requests. In that run one of three supply answers and one of four wallet answers rested on one node. Paper searches are slow: they took 4 to 5 seconds in that run, and up to 15 in others. When sources do not answer in time, a search can miss a well-known paper, as in the release run.
 
 **Still needed**
 
