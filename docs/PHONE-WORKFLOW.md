@@ -51,7 +51,7 @@ Telegraph's queue is long. Its guide says up to about 3.5 hours, but recent deci
    - Server address: `https://intelmesh.pawansatoshi.workers.dev/adapter/runnable`
    - File hash, only if the page asks or shows one: `0x6a2be4dadba8e0afd271e4eb695bba5e4d3e266cb52eb50db980f29102583b07`
 5. Confirm, and send us the registration ID.
-6. Stop the codespace at [github.com/codespaces](https://github.com/codespaces), but don't delete it. It can't run for the whole wait, because it stops after 12 hours at most and the free hours are limited. We will tell you when to start it again for Telegraph's check. While it is off, the server address answers "try again later", which Telegraph's guide says it does up to three times.
+6. Stop the codespace at [github.com/codespaces](https://github.com/codespaces), but don't delete it. It can't run for the whole wait, because it stops after 12 hours at most and the free hours are limited. We will tell you when to start it again for Telegraph's check. While it is off, the server address answers "try again later", and Telegraph then retries. After three failed tries it refuses the adapter.
 
 GitHub gives free accounts 120 core-hours of codespaces a month. Without a payment method on the account, it stops at the limit and cannot charge. If a payment method is on file, first set the codespaces budget to $0 at [github.com/settings/billing/budgets](https://github.com/settings/billing/budgets), with usage stopped at the limit.
 
