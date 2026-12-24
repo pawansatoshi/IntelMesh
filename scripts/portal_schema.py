@@ -4,7 +4,7 @@ Usage: python scripts/portal_schema.py <output.json>
 Reads public pages, the form's own public scripts and the files of registered miners. It signs in nowhere and sends nothing but
 one of our own files to the validator that Telegraph documents as public.
 """
-import collections, json, re, sys, time
+import collections, json, sys, time
 import urllib.error, urllib.request
 from pathlib import Path
 import yaml
@@ -25,12 +25,29 @@ def get(url, body=None):
         return 0, str(e)
 
 
+def shape(value, path=""):
+    """Paths with their types. Names chosen by the author (question types, inputs, answers) become *."""
+    free = path.endswith((".properties", "intent_mapping", ".input", ".output"))
+    if isinstance(value, dict):
+        yield path + " object"
+        for k, v in value.items():
+            yield from shape(v, f"{path}.{'*' if free else k}")
+    elif isinstance(value, list):
+        yield path + " list"
+        for v in value:
+            yield from shape(v, path + "[]")
+    else:
+        yield f"{path} {type(value).__name__}"
+
+
 def main(out):
-    status, page = get(SITE + "/dashboard/earn")
-    for src in sorted(set(re.findall(r'(/_next/static/[^"\'\\ ]+?\.js)', page))):
-        _, text = get(SITE + src)
-        for m in re.finditer(r'"registrationsPost"|registrations/validate|registrationsPost=|/registrations', text):
-            print("JS", src.rsplit("/", 1)[-1], "::", text[max(0, m.start() - 700):m.end() + 1200].replace("\n", " "))
+    # The address the portal's own form posts to. It is tried without any account: a refusal is recorded and left alone.
+    for name in ("tests/fixtures/rejected-by-portal.yaml", "docs/registration/intelmesh-first.yaml", "docs/registration/intelmesh-all.yaml"):
+        status, reply = get(SITE + "/api/registrations/validate", json.dumps({"yaml": Path(name).read_text()}).encode())
+        print("VALIDATE", name, status, reply[:6000])
+        if status in (401, 403, 404, 405, 429):
+            break
+        time.sleep(5)
     status, body = get(NODE + "/api/miners")
     miners = json.loads(body)
     print("MINERS", status, len(miners), "KEYS", sorted(miners[0]))
@@ -80,9 +97,15 @@ def main(out):
     for k, n in sorted(inner.items(), key=str):
         print("INNER", k, n)
     print("MANY", many)
-    pick = [r for r in saved if active[r["id"]] == "active"][:1] + [r for r in saved if r["id"] in {m[0] for m in many}][:2]
-    for row in pick:
-        print("EXAMPLE", row["id"], active[row["id"]], row["url"], json.dumps(row["text"][:9000]))
+    # Every key we use, with its place and type, should also appear in files Telegraph accepted.
+    seen = collections.Counter()
+    for r in saved:
+        seen.update(set(shape(yaml.safe_load(r["text"]))))
+    for name in ("intelmesh-first", "intelmesh-all"):
+        ours = set(shape(yaml.safe_load(Path(f"docs/registration/{name}.yaml").read_text())))
+        print("OURS", name, len(ours), "kinds of field, not in any accepted file:", sorted(ours - set(seen)))
+        print("RARE", sorted((seen[k], k) for k in ours if 0 < seen[k] < 5))
+        print("COMMON ELSEWHERE", [(k, n) for k, n in seen.most_common() if n > 60 and k not in ours])
     Path(out).write_text(json.dumps(saved, indent=1) + "\n")
 
 
