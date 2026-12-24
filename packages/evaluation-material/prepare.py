@@ -4,7 +4,8 @@
 
 Refuses a row that was uploaded before, is too close to an earlier question, or is incomplete. Skips an intent where Telegraph
 has checked at least 20 of our rows and accepted fewer than half, because more of the same would only wait. Writes one file per
-intent and a list of the hashes. The owner uploads the files in Anjoman. Keep batches private until then.
+intent, or several with --size, and a list of the hashes. Telegraph has checked only the first 16 to 20 rows of each file at upload,
+so files of 16 get a verdict in seconds while the rest of a long file waits. The owner uploads the files in Anjoman. Keep batches private until then.
 """
 import argparse
 import difflib
@@ -53,14 +54,16 @@ def select(rows, earlier, listed):
     return kept, dropped
 
 
-def write(rows, out):
+def write(rows, out, size=0):
     out.mkdir(parents=True)          # never overwrites a batch that may be uploaded already
     report = []
     for intent in sorted({r['intent_id'] for r in rows}):
         lines = [json.dumps({k: r[k] for k in FIELDS}, ensure_ascii=False) + '\n' for r in rows if r['intent_id'] == intent]
-        body = ''.join(lines).encode()
-        (out / f'{intent}.jsonl').write_bytes(body)
-        report.append(dict(file=f'{intent}.jsonl', rows=len(lines), sha256=hashlib.sha256(body).hexdigest()))
+        for start in range(0, len(lines), size or len(lines)):
+            part = lines[start:start + (size or len(lines))]
+            name, body = f'{intent}{f"-{start // size + 1}" if size else ""}.jsonl', ''.join(part).encode()
+            (out / name).write_bytes(body)
+            report.append(dict(file=name, rows=len(part), sha256=hashlib.sha256(body).hexdigest()))
     (out / 'files.json').write_text(json.dumps(report, indent=1) + '\n')
     return report
 
@@ -75,9 +78,10 @@ if __name__ == '__main__':
     p.add_argument('--earlier', nargs='*', default=[])
     p.add_argument('--wallet', required=True)
     p.add_argument('--out', type=Path, required=True)
+    p.add_argument('--size', type=int, default=0, help='rows in each file')
     o = p.parse_args()
     new = load(o.rows)
     kept, dropped = select(new, load(o.earlier), {i: pool.mine(o.wallet, i) for i in {r['intent_id'] for r in new}})
     print(len(kept), 'new rows,', dict(dropped) or 'none dropped')
-    for x in write(kept, o.out) if kept else []:
+    for x in write(kept, o.out, o.size) if kept else []:
         print(x['file'], x['rows'], 'rows', x['sha256'])

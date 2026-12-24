@@ -4,7 +4,7 @@ Telegraph checks a new adapter by calling a public address that runs it. The ser
 
 ## What it needs
 
-The adapter runs in Telegraph's own runtime, unchanged. It used 2.6 GB of memory and took 216 seconds for a validator-sized batch of 30 texts on four cores.
+The adapter runs in Telegraph's own runtime, unchanged. On a clean GitHub machine it used 2.7 GB of memory and took 144 seconds for a validator-sized batch of 30 texts ([run 51552671355](https://github.com/pawansatoshi/IntelMesh/actions/runs/51552671355), whose last step then failed on a log command). All 15 pairs came back in the right order. The codespace itself has not been started yet.
 
 | Host | Fits | Why |
 |---|---|---|

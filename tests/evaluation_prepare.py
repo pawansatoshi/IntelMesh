@@ -37,6 +37,9 @@ with tempfile.TemporaryDirectory() as tmp:
         raise SystemExit('an existing batch was overwritten')
     except FileExistsError:
         pass
+with tempfile.TemporaryDirectory() as tmp:
+    parts = prepare.write([row('GAME', f'q{n}') for n in range(5)], Path(tmp) / 'b', 2)
+    assert [x['rows'] for x in parts] == [2, 2, 1] and len({x['sha256'] for x in parts}) == 3
 board = pool_status.dashboard([r for v in state.values() for r in v], '2026-12-24T00:00:00Z')
 figures = {f['id']: f['value'] for f in board['figures']}
 assert figures['submitted'] == 341 == sum(figures[k] for k in ('accepted', 'waiting', 'review', 'rejected', 'superseded')), figures

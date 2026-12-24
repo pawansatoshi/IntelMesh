@@ -24,8 +24,9 @@ jobs:
       - run: |
           pip install -q torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
           pip install -q -r ~/adapter-server/kit/requirements.txt pycryptodome
-          mkdir none; python packages/evaluators/hallmark.py hallmark none all.jsonl
-          shuf --random-source=<(yes) -n 15 all.jsonl > pairs.jsonl
+          mkdir none
+          python packages/evaluators/hallmark.py hallmark none all.jsonl
+          awk "NR % 59 == 1" all.jsonl | head -n 15 > pairs.jsonl
           curl -s localhost:8080/health; ps -C adapterexec -o rss=
           PYTHONPATH=~/adapter-server/kit python packages/evaluators/check_server.py http://localhost:8080/runnable packages/evaluators/adapters/ACADEMIC_SEARCH/ACADEMIC_SEARCH.safetensors ~/adapter-server/foundation pairs.jsonl
-          ps -C adapterexec -o rss=; tail -3 ~/adapter-server/adapter.log ~/adapter-server/relay.log
+          ps -C adapterexec -o rss=; tail -n 3 ~/adapter-server/adapter.log ~/adapter-server/relay.log
