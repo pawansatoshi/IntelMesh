@@ -36,6 +36,10 @@ jobs:
               node -e 'const r=JSON.parse(require("fs").readFileSync("report.json"));console.log("LIGHTHOUSE",process.argv[1],process.argv[2]||"home",Object.values(r.categories).map(c=>c.id+" "+Math.round(c.score*100)).join(", "),r.audits["largest-contentful-paint"].displayValue,"shift",r.audits["cumulative-layout-shift"].displayValue)' $form "$page"
             done
           done
+      # Last, because it uses up this machine's allowance for a minute.
+      - name: Caller limit
+        if: success() || failure()
+        run: python tests/limit.py "$SITE"
       # Also in the log, for reviewers who cannot open artifact storage.
       - if: always()
         run: for f in pictures/phone-answer.jpg pictures/desktop-ask.jpg; do [ -f $f ] && echo "PICTURE $f $(base64 -w0 $f)"; done; true
