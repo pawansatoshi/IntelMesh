@@ -26,7 +26,7 @@ A codespace stops after 12 hours at most and has to be started again. The free a
 
 1. In [GitHub's codespace settings](https://github.com/settings/codespaces), set the default idle timeout to 240 minutes. The default is 30. This applies to codespaces created afterwards.
 2. Open [a new codespace](https://codespaces.new/pawansatoshi/IntelMesh/tree/feat/science-workbench?devcontainer_path=.devcontainer%2Fadapter%2Fdevcontainer.json) and choose the 2-core machine.
-3. Wait for the setup, about 10 minutes. The terminal then prints `READY` and the server address.
+3. Wait for the setup, about 10 minutes. The terminal prints `READY` once the fixed address below reaches this server. Do not register before that.
 4. If it says that port 8080 is not public, open the Ports tab, press and hold 8080, then choose Port Visibility and Public.
 5. Leave the page open. The terminal prints one line a minute, and [GitHub counts terminal output as activity](https://docs.github.com/en/codespaces/setting-your-user-preferences/setting-your-timeout-period-for-github-codespaces). We have not tested this with a phone browser in the background, so do not rely on it without step 1.
 6. After the registration, stop the codespace at [github.com/codespaces](https://github.com/codespaces). Don't delete it, because a new one gets another address.
@@ -37,6 +37,14 @@ A codespace stops after 12 hours at most and has to be started again. The free a
 - Family: `ACADEMIC_SEARCH`
 - File: `https://raw.githubusercontent.com/pawansatoshi/IntelMesh/6e19cb32ebe782e140ef2ef4e42263c1fed47916/packages/evaluators/adapters/ACADEMIC_SEARCH/ACADEMIC_SEARCH.safetensors`
 - keccak256: `0x6a2be4dadba8e0afd271e4eb695bba5e4d3e266cb52eb50db980f29102583b07`
-- Server: the address the terminal prints, ending in `/runnable`
+- Server: `https://intelmesh.pawansatoshi.workers.dev/adapter/runnable`
+
+## The fixed address
+
+Telegraph rejects a registration at once when the server answers with a 4xx, but tries again after a 503, and a stopped codespace may well answer 404. So we register an address on our own Worker (`miners/adapter.mjs`). It passes each batch to the codespace and returns the scores unchanged. When the codespace is off, unreachable or shows a login page, it answers 503.
+
+On start, `serve.sh` writes the codespace's address to `adapter-server.json` on the branch `adapter-server`, which holds only that file. The Worker reads it from there and accepts only port 8080 of a GitHub codespace. If the codespace is replaced, the registered address stays the same.
+
+The Worker's part passes offline tests. The whole path, from the Worker to a codespace and back, has not been tried yet.
 
 `relay.py` stands in front of Telegraph's `adapterexec`. It sends a space every 10 seconds while a batch is scored, because public tunnels drop silent connections. It passes scores through unchanged. `check_server.py` sends a server the same kind of batch a validator sends.
