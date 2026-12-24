@@ -1,21 +1,21 @@
 # Entry drafts · 23 December 2026
 
+The paste-ready versions are in [FORM-TEXT.md](FORM-TEXT.md). This file keeps the evidence, limits and open steps behind them.
+
 Text for the [official form](https://anjoman.ai/dashboard/submit). **PENDING** marks evidence that does not exist yet. Do not submit a section that still contains it. The form's exact fields are behind sign-in, so match these to it once it is open. Contact details are given in the form only and never stored here.
 
 ## What each entry still lacks
 
 In the order they can be finished. Submit each track once its rows are done, without waiting for the others.
 
-Checked 23 December 2026, 23:37 UTC. The Miner entry is otherwise ready.
+Checked 24 December 2026, 04:37 UTC. The Miner entry is otherwise ready.
 
 | Entry | Missing step | Who |
 |---|---|---|
-| All main tracks | Part 2 registration, contact details, showcase choice | Owner |
-| Miners | Test and sign two registrations on the Earn page. About 3.50 test USDC of refundable bond, plus a little Sepolia test ETH. A third file, about 1.20 more, is optional. | Owner |
+| All main tracks | Sign in and check for a Part 2 enrolment step. The rules say "Register through the official entry flow", but none of the public Part 2 pages checked on 24 December shows a separate one, and the form is hidden until sign-in. Nothing has been registered | Owner |
+| Miners | Test and sign two registrations on the Earn page. About 2.36 test USDC of refundable bond by the published contract code, plus a little Sepolia test ETH. A third file, about 0.21 more, is optional. Go by the amount the wallet shows. | Owner |
 | Miners | Registration IDs, then one Telegraph request answered by an IntelMesh Miner | Telegraph workstream, after registration |
-| Material | Sign the upload of the final files. It costs nothing and needs no test ETH. | Owner |
-| Material | Eligible and rejected counts after upload, independent review evidence | Evaluator workstream |
-| Adapters | Confirm the academic search entry without a live server. It is prepared that way, and can still be hosted or skipped | Owner |
+| Material | Final counts once Telegraph has checked the pairs. The lookup gives row IDs but no batch ID, so look for one on the evaluation page | Evaluator workstream, owner for the page |
 | All main tracks | Demo of the submitted revision, final check, form text | Rules workstream |
 | All entries | Press Submit on the signed-in form, or approve another supported route | Owner |
 
@@ -29,8 +29,8 @@ Checked 23 December 2026, 23:37 UTC. The Miner entry is otherwise ready.
 - **Real MCP requests:** [paid run, 23 December 2026, 23:02 UTC](https://github.com/pawansatoshi/IntelMesh/actions/runs/51459229728), commit `db00011`. All 5 routed questions and 8 of 10 questions to named Miners were answered, with receipts. The balance fell by $0.14 of test USDC. The [record](telegraph/paid-run-2026-12-23T2302Z.json) and [summary](telegraph/PAID-RUN.md) are in this repository.
 - **What it shows:** 4 of the 5 routed answers agreed with a source outside Telegraph. The academic answer did not, because it gave PubMed links where DOIs belong. The named-Miner answers were not checked against an outside source in that run.
 - **What it does not show:** every answer came from other providers' Miners, not ours. The network sent no completion status, so never call the answers confirmed complete.
-- **Demo:** the [guided demo](DEMO.md), about four minutes, is the accessible equivalent for the Miner track. The adapter track has [its own](DEMO-ADAPTER.md). The material track still needs one.
-- **Showcase consent:** PENDING, owner's choice.
+- **Demo:** the [guided demo](DEMO.md), about four minutes, is the accessible equivalent for the Miner track. The adapter track has [its own](DEMO-ADAPTER.md). The material track has [its own](DEMO-MATERIAL.md) too.
+- **Showcase consent:** yes, decided by the owner on 24 December 2026.
 
 ## Track 1 · Miners
 
@@ -60,45 +60,54 @@ Checked 23 December 2026, 23:37 UTC. The Miner entry is otherwise ready.
 
 **Access.** https://intelmesh.pawansatoshi.workers.dev, on a free Cloudflare Worker. No key is needed. `GET /v1/miners` lists the services and their inputs, `GET /v1/<INTENT>` answers, and `GET /v1/health` shows the deployed commit.
 
-**Version.** Commit [`0721419`](https://github.com/pawansatoshi/IntelMesh/commit/07214192fd338d17f8ea94bf87ecf10fd27172a7), which also serves the website. If a later commit is deployed, replace this and the run below before submitting.
+**Version.** Commit [`d7fe5c9`](https://github.com/pawansatoshi/IntelMesh/commit/d7fe5c98df633bf841f0085e43320a18322fa1fa), which also serves the website. If a later commit is deployed, replace this and the run below before submitting.
 
-**Evidence.** The [run against the public address](https://github.com/pawansatoshi/IntelMesh/actions/runs/51465813084) passed 72 of 72 cases for the entered services on 23 December 2026, 23:43 UTC. They include valid questions, unknown items and malformed inputs. Two deployments earlier the same day failed, with 71 and 70 of 72, when outside sources timed out. The hashprice and currency services were changed to cope with that. Company filings is not entered and is no longer listed at the public address. The rules workstream also called five services from a separate client on an earlier commit, and each answer was consistent with its sources. Nobody outside the project has tested them yet.
+**Evidence.** The [run against the public address](https://github.com/pawansatoshi/IntelMesh/actions/runs/51510415978) passed 72 of 72 cases for the entered services on 24 December 2026, 04:37 UTC. They include valid questions, unknown items and malformed inputs. Two deployments the day before failed, with 71 and 70 of 72, when outside sources timed out. The hashprice and currency services were changed to cope with that. Company filings is not entered and is no longer listed at the public address. The rules workstream also called five services from a separate client on an earlier commit, and each answer was consistent with its sources. Nobody outside the project has tested them yet.
 
 Seconds per answered request in that run. The samples are small, may include cached replies, and give no uptime guarantee.
 
 | Service | Answers | Median | Slowest |
 |---|---:|---:|---:|
-| fx | 4 | 0.04 | 0.84 |
-| dns | 6 | 0.05 | 0.17 |
-| macro | 3 | 0.24 | 0.25 |
-| weather, forecast and temperature | 6 | 0.28 | 1.06 |
-| cve | 3 | 0.32 | 0.76 |
-| airport | 1 | 0.38 | 0.38 |
-| hashprice | 3 | 0.40 | 0.55 |
-| observed | 3 | 0.43 | 3.26 |
-| weather, storm risk | 3 | 0.44 | 0.92 |
-| power | 3 | 0.61 | 5.43 |
-| triage | 2 | 0.66 | 0.69 |
-| registry | 4 | 0.67 | 1.05 |
-| supply | 3 | 0.70 | 0.77 |
-| wallet | 4 | 0.94 | 6.76 |
-| vendor | 3 | 1.85 | 2.43 |
-| papers | 5 | 4.88 | 8.33 |
+| fx | 4 | 0.04 | 0.68 |
+| dns | 6 | 0.07 | 0.18 |
+| cve | 3 | 0.20 | 0.36 |
+| weather, storm risk | 3 | 0.23 | 4.42 |
+| macro | 3 | 0.23 | 0.37 |
+| weather, forecast and temperature | 6 | 0.48 | 1.06 |
+| supply | 3 | 0.50 | 6.48 |
+| observed | 3 | 0.52 | 0.70 |
+| registry | 4 | 0.56 | 1.14 |
+| vendor | 3 | 1.18 | 1.20 |
+| power | 3 | 1.21 | 2.05 |
+| triage | 2 | 2.15 | 4.01 |
+| hashprice | 3 | 2.38 | 10.50 |
+| wallet | 4 | 2.64 | 6.53 |
+| airport | 1 | 3.30 | 3.30 |
+| papers | 5 | 8.72 | 14.69 |
 
 **Cost and licences.** Serving costs nothing today on Cloudflare's free plan, which allows 100,000 requests a day across the whole account. Every answer names the licence of each source it used.
 
 **MCP evidence for this track.** Use the ACADEMIC_SEARCH_GENERAL request for mission 18. It shows a real gap: both top-listed Miners for that Intent searched only PubMed and missed a named computer science paper. Our papers service found that paper at the public address. This compares one question only and is not a ranking.
 
-**Known limits to disclose.** FX answers use daily central bank reference rates, which can lag a market rate. Airport status does not track single flights. Several services rest on one official source, and their answers say so. In the cited run every papers answer was marked single source. OpenAlex, the second source, often limits requests from Cloudflare's shared addresses. Public blockchain nodes can also limit or slow requests. In the cited run one of three supply answers and two of four wallet answers rested on one node, and one wallet answer took 6.8 seconds.
+**Known limits to disclose.** FX answers use daily central bank reference rates, which can lag a market rate. Airport status does not track single flights. Several services rest on one official source, and their answers say so. In the cited run every papers answer was marked single source. OpenAlex, the second source, often limits requests from Cloudflare's shared addresses. Public blockchain nodes can also limit or slow requests. In the cited run one of three supply answers and one of four wallet answers rested on one node. Paper searches are slow: they took 4 to 15 seconds in that run.
 
 **Still needed**
 
 - PENDING: registration IDs. The rules do not require registration, but it adds identity and usage evidence.
-- PENDING: entrant contact details and showcase choice, given in the form only
+- PENDING: signed-in check for any Part 2 enrolment step (no separate one is visible publicly)
 
 ## Track 2 · Evaluator adapters
 
-**Status.** Prepared as one entry, ACADEMIC_SEARCH, without a live server. The project coordinator chose this. The owner has not confirmed it and can still change it.
+**Status.** One entry, ACADEMIC_SEARCH, without a live server. The owner approved it on 24 December 2026, provided that eligibility is verified.
+
+**Eligibility check, 24 December 2026.** Eligible to enter, on these points:
+
+- Telegraph's [Intent catalogue](https://github.com/telegraphprotocol/bounties/blob/main/docs/INTENTS.md) invites an "adapter on `ACADEMIC_SEARCH`" and links the family to Science & Engineering.
+- Section 05 of the [official rules](https://anjoman.ai/dashboard/hackathon/season-2/part-2/rules) lets adapter work qualify before activation on the network, if reviewers can independently establish compatibility and value. The rules name no live server or registration as a condition for adapters.
+- Section 08 asks for a versioned artifact, evaluation method, target, reproducible tests, and baseline or new-coverage evidence. The entry has all of them.
+- Section 03 needs a real Telegraph MCP request. The paid run includes one for this Intent.
+
+The rules were read from a copy stored on 23 December 2026, 21:37 UTC. The main risk is compatibility: an unmodified official builder rejects this family, so judges may score that point low. Being eligible does not mean the entry passes the 70/100 and 28/40 gates.
 
 **Summary.** A small adapter for Telegraph's own judge model, for the ACADEMIC_SEARCH family. It corrects a measured weakness: the unmodified judge prefers long answers and answers that copy the reference, even when the DOI is wrong.
 
@@ -106,7 +115,7 @@ Seconds per answered request in that run. The samples are small, may include cac
 
 **Evidence.** On the same 240 held-out pairs, the unmodified judge got 151 right and the adapter 240. No pair got worse. The best simple rule, most words shared with the reference, got 155. The test uses papers, conference editions and question wording that training did not, although the ACL series is in both. The official builder packaged the file, with the one addition described under known limits, and the official engine scored it twice with identical results. Method and reproduction steps are in the [evaluator notes](evaluators/README.md) and the [guided demo](DEMO-ADAPTER.md).
 
-**Other adapters, for context.** These are not proposed as entries, because the gain is smaller.
+**Other adapters, for context.** These are not proposed as entries, because the gain is smaller. The vulnerability adapter also learned single score lookups, while Telegraph wants rankings for that Intent.
 
 | Family | Unmodified judge | Adapter |
 |---|---:|---:|
@@ -121,20 +130,31 @@ Seconds per answered request in that run. The samples are small, may include cac
 
 **Still needed**
 
-- PENDING: the owner's confirmation of this entry
-- PENDING: entrant contact details and showcase choice, given in the form only
+- PENDING: signed-in check for any Part 2 enrolment step (no separate one is visible publicly)
 
 ## Track 3 · Evaluation material
 
 **Summary.** Question pairs for five Intents, built from openly licensed records, and 16 reference sources for Intents scored against a value.
 
-| Intent | Record | Pairs ready to upload |
+| Intent | Record | Pairs prepared |
 |---|---|---:|
 | ACADEMIC_SEARCH_GENERAL | ACL Anthology | 800 |
 | FACT_CHECK_GENERAL | World Bank, 16 series | 380 |
 | GAME_RESULT_GENERAL | openfootball, checked against a second dataset | 718 |
 | VULNERABILITY_TRIAGE_GENERAL | NVD CVSS v3.1 scores | 670 |
 | MACRO_ECONOMIC_INDICATOR_GENERAL | World Bank unemployment rate | 31 |
+
+**Upload.** The owner reported on 24 December 2026 that all ten files were submitted on the evaluation page. The evaluator workstream then found all 2,599 pairs and 16 reference sources listed by Telegraph under the owner's wallet. Most still wait for the first check, so these counts are not final:
+
+| Status on 24 December 2026, 04:41 UTC | Question pairs | Reference sources |
+|---|---:|---:|
+| Accepted | 38 | 7 |
+| Waiting for the first check | 2,513 | 0 |
+| Held for review | 29 | 0 |
+| Rejected | 19 | 5 |
+| Duplicate of an existing source | 0 | 4 |
+
+All 19 rejected pairs were marked "off intent", and 17 of them are vulnerability questions. They ask for one CVE's score, while Telegraph's catalogue wants this Intent to rank several CVEs. Expect most of the other vulnerability pairs in this batch to be rejected too. Counts by Intent are in the [evaluator notes](evaluators/README.md), and [pool_status.py](../packages/evaluation-material/pool_status.py) repeats the lookup without a key. A second batch that fits the catalogue is prepared but not uploaded.
 
 **What the counts mean.** These 2,599 pairs have been checked only by us. The rules count distinct accepted items and exclude duplicate, paraphrased and superficial ones, so claim only the number Telegraph accepts. An earlier draft of 2,940 pairs was withdrawn because filler sentences made similar questions look different. The current questions have no filler, and within each Intent no two reach a text similarity of 0.80. Unemployment has few pairs because its questions vary only by country and year.
 
@@ -146,9 +166,8 @@ Seconds per answered request in that run. The samples are small, may include cac
 
 **Still needed**
 
-- PENDING: independent review evidence. Our own scripts do not count as review.
-- PENDING: upload with the owner's wallet signature, batch IDs, and eligible and rejected counts
-- PENDING: demo for this track
+- PENDING: review evidence, which the rules list for this track. Our own scripts are not independent review.
+- PENDING: batch IDs, and final accepted and rejected counts
 
 ## Track 4 · Contract security
 
