@@ -9,7 +9,7 @@ Written 24 December 2026. Nothing is registered or submitted yet. The deadline i
 | 1 | Claim test USDC | 0 | Nothing |
 | 2 | Register the Miner, 8 question types | about 1.70 | One registration |
 | 3 | Add the other 12 question types | about 0.87 | One update |
-| 4 | Register the academic search adapter | 0.10 | One approval and one registration |
+| 4 | Register the academic search adapter | 0.10 | One registration |
 | 5 | Submit the evaluation material entry | 0 | One entry |
 | 6 | Submit the Miner entry | 0 | One entry |
 | 7 | Submit the adapter entry | 0 | One entry |
@@ -20,7 +20,7 @@ The total is about 2.67 test USDC. The amounts are refundable bonds, worked out 
 
 ## Step 1: test USDC
 
-Open the [faucet](https://anjoman.ai/dashboard/faucet), sign in and claim. It allows one claim per account every 24 hours. The page shows the amount only after sign-in.
+Open the [faucet](https://anjoman.ai/dashboard/faucet), sign in and claim. It allows one claim per account every 24 hours. The page shows the amount only after sign-in. The coins should go to the "Account wallet" that the page fills in, because the bonds are paid from it.
 
 ## Step 2: register the Miner
 
@@ -38,18 +38,15 @@ If the account shows "gas sponsored", you need no test ETH. Details are in [REGI
 
 ## Step 4: register the adapter
 
-**Not ready yet.** Two things are missing:
+**Not ready yet.** We still need a free public server for the adapter. It must stay up while Telegraph checks it, which Telegraph estimates at about 3.5 hours.
 
-- A free public server for the adapter. It must stay up while Telegraph checks it, which Telegraph estimates at about 3.5 hours.
-- A way for your account to register it. Anjoman's form has no box for the server's address, so this registration goes directly to Telegraph's contract and may need a phone wallet.
+When the server runs, you register on the [evaluation page](https://anjoman.ai/dashboard/eval) with your normal sign-in. Its form asks for the adapter file's address, the question type and the server's address. We will put the exact values here. The $0.10 bond comes from the "Account wallet" shown on the page. Gas is sponsored for email accounts. We read this in the page's public code and have not tried it.
 
-We will add the exact steps here when both are settled. If they are not, this track is not entered.
+If no free server is found, this track is not entered.
 
 ## Steps 5 to 7: submit the entries
 
 We finish each text first and tell you when it is complete. Never submit a text that still contains `[[ ]]`.
-
-**Route A, the form.** Use this one unless we tell you otherwise.
 
 1. Open the [submission page](https://anjoman.ai/dashboard/submit) and sign in.
 2. Choose the track and the registered item.
@@ -57,7 +54,7 @@ We finish each text first and tell you when it is complete. Never submit a text 
 4. Read it once, then submit.
 5. Open My submissions and send us a screenshot of the entry.
 
-**Route B, signature only.** Telegraph's [submission API](https://anjoman.ai/docs/using/hackathon-submission-api) accepts a complete entry with one wallet signature. Our [entry tool](../packages/submission/entry.py) prepares it, you sign a short message within 10 minutes, and we send it. This works only if your account's wallet can sign a message on the phone, which is still being checked. We have not sent a real entry this way.
+No wallet signature is needed here. We can't send the entry for you: Telegraph's [submission API](https://anjoman.ai/docs/using/hackathon-submission-api) needs a signed message, and an email account's wallet works only inside Anjoman's website.
 
 | Entry | Can be submitted when |
 |---|---|
