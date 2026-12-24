@@ -1,5 +1,7 @@
 # Register the Miner on Telegraph
 
+> **Do not use these files yet.** Telegraph's page rejected the first file on 24 December 2026. A corrected version is being prepared. See [PROGRESS.md](PROGRESS.md).
+
 One miner, `intelmesh`, in two steps on the Ethereum Sepolia testnet. Only free test tokens are used. The owner signs. Nothing is registered until then.
 
 Checked on 24 December 2026 against Telegraph's pages on [registration](https://anjoman.ai/docs/miners/miner-registration), [validation](https://anjoman.ai/docs/miners/miner-validation), the [file format](https://anjoman.ai/docs/miners/yaml-config) and [addresses](https://anjoman.ai/docs/protocol/addresses-and-params).
