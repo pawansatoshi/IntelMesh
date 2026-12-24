@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto'
 // Deterministic tests with fixed upstream replies. No network.
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
@@ -285,6 +286,36 @@ test('miner files use only keys the Telegraph schema allows',async()=>{
   assert.deepEqual([...every].sort(),miners.filter(m=>!(m.slug in held)).flatMap(m=>Object.keys(m.intents)).sort())
   // An update replaces the whole list, so it has to keep everything the first file registered.
   assert.equal(first.length,8);assert.ok(first.every(i=>every.includes(i)));assert.throws(()=>manifest('intelmesh-first','http://x'))
+})
+test('the portal rule refuses the file Telegraph refused, and passes both corrected files',async()=>{
+  const {portalErrors}=await import('../../miners/portal.mjs'),read=p=>readFileSync(new URL(p,import.meta.url),'utf8')
+  // The exact file and the exact messages from Telegraph's portal on 24 December 2026.
+  const rejected=read('../fixtures/rejected-by-portal.yaml')
+  assert.equal(createHash('sha256').update(rejected).digest('hex'),'6a2e5a9360e11fce2ce7667d1dc4a812ff7bd25d0453d75a56e3a15e06345865')
+  assert.deepEqual(portalErrors(rejected),['(root): Must validate "then" as "if" was valid','(root): input_schema is required','(root): output_schema is required'])
+  for(const f of ['intelmesh-first','intelmesh-all']){
+    const text=read('../../docs/registration/'+f+'.yaml');assert.deepEqual(portalErrors(text),[],f)
+    assert.deepEqual(portalErrors(text.replace(/^input_schema:/m,'x:')),['(root): Must validate "then" as "if" was valid','(root): input_schema is required'],f)
+    // A schema inside an endpoint is refused too, so each key appears once, in the first column.
+    for(const k of ['input_schema','output_schema'])assert.equal(text.match(new RegExp(k+':','g')).length,1)
+  }
+})
+test('the public copies are the exact registration files, and a published version never changes',()=>{
+  const read=p=>readFileSync(new URL(p,import.meta.url)),hash=b=>createHash('sha256').update(b).digest('hex')
+  for(const [copy,file,sha] of [['miner-v1','intelmesh-first','fb29947e80d11e5135925ab71ef9ac7a4206ed58532a27913d2286aed1c492a5'],['miner-v2','intelmesh-all','bee859e410ddba4689ad2a7c8c317a10d8f8e7d73ce117aaf1506a776b91dc71']]){
+    assert.equal(hash(read('../../web/'+copy+'.yaml')),sha,copy);assert.equal(hash(read('../../docs/registration/'+file+'.yaml')),sha,file)
+  }
+})
+test('the two schemas describe every input and every answer field',async()=>{
+  const {manifest,bundles}=await import('../../miners/manifest.mjs')
+  for(const f of Object.keys(bundles)){
+    const m=manifest(f,'https://miners.example.com'),{input_schema:i,output_schema:o}=m
+    assert.deepEqual([i.type,o.type],['object','object'])
+    for(const e of m.endpoints)for(const p of Object.values(e.params.query).flat())assert.equal(i.properties[p.name].type,p.type,p.name)
+    for(const x of Object.values(m.intent_mapping))for(const {path} of Object.values(x.output))assert.ok(o.properties.result.properties[path.replace('result.','')],path)
+    // The types match what the services really answered in the recorded live run.
+    for(const r of JSON.parse(readFileSync(new URL('../fixtures/answer-types.json',import.meta.url),'utf8')))for(const [k,t] of Object.entries(r.types))if(m.semantics.supported_intents.includes(r.intent)&&o.properties.result.properties[k])assert.ok(o.properties.result.properties[k].type.includes(t),r.intent+' '+k)
+  }
 })
 test('an intent name works as an endpoint',async()=>{
   const app=service(network([['ecb.europa',json(ecb(1.1,1.5))]]).options),r=await app.handle(new Request('http://x/v1/FX_NOW_CAD')),b=await r.json()
