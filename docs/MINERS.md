@@ -25,9 +25,9 @@ The interface is in `GET /v1/miners`. Each file in [docs/miners](miners) holds o
 | fx | FX_NOW_EUR, FX_NOW_CAD, FX_NOW_SEK, CURRENCY_EXCHANGE_CONVERT | ECB, Bank of Canada, Norges Bank, and the National Bank of Poland for rarer currencies | Invoicing and accounting rates |
 | power | GRID_POWER_PRICE_GENERAL | California ISO, ERCOT, Elexon, SMARD, Energy-Charts | Scheduling mining, charging and compute |
 | hashprice | MINING_HASHPRICE_VERIFY_GENERAL | mempool.space, Blockstream | Mining revenue at any block |
-| supply | TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL | PublicNode, dRPC and one spare per chain | Supply at one finalized block |
-| wallet | WALLET_BALANCE_CHECK_GENERAL | PublicNode, dRPC and one spare per chain | One address or ENS name, read at one finalized block |
-| observed | WEATHER_FORECAST_VERIFY_GENERAL | NOAA station reports, NASA POWER | Whether a past forecast held |
+| supply | TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL | PublicNode, dRPC, Tenderly and more spares per chain | Supply at one finalized block, or at a recent one, which the answer then says |
+| wallet | WALLET_BALANCE_CHECK_GENERAL | PublicNode, dRPC, Tenderly and more spares per chain | One address or ENS name, read as above |
+| observed | WEATHER_FORECAST_VERIFY_GENERAL | NOAA station reports, US National Weather Service as a spare, NASA POWER | Whether a past forecast held |
 | airport | TRAVEL_DISRUPTION_GENERAL | FAA | Travel and delivery replanning |
 | dns | DNS_RECORD_LOOKUP_GENERAL | Cloudflare and Google public resolvers | Checking mail, domain and certificate set-up |
 

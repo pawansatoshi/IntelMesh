@@ -97,7 +97,10 @@ export const papers={
     }
     const found=[...merged.values()]
     let removed=found.filter(m=>m.retracted).length
-    const top=found.filter(m=>!m.retracted&&m.match>=0.34).sort((a,b)=>b.rank-a.rank).filter((m,i,all)=>all.findIndex(o=>o.key===m.key)===i).slice(0,10)
+    // One title can have several DOIs, such as a talk and the later article. The most cited one stands for all.
+    const cited=m=>m.cited??0
+    const top=found.filter(m=>!m.retracted&&m.match>=0.34).sort((a,b)=>b.rank-a.rank).filter((m,i,all)=>all.findIndex(o=>o.key===m.key)===i)
+      .map(m=>found.filter(o=>o.key===m.key&&!o.retracted).reduce((x,y)=>cited(y)>2*cited(x)?y:x,m)).slice(0,10)
     // Look up papers found in only one index by DOI in another, so each identifier is checked twice where possible.
     const confirm=async(source,list)=>{
       const ask=list.filter(m=>!m.indexes.includes(source)&&!/[,|]/.test(m.doi))
@@ -112,8 +115,8 @@ export const papers={
       }
     }
     const lone=()=>top.filter(m=>m.indexes.length===1)
-    // Crossref is the slower of the two, so it is left out when it has just failed to answer the search.
-    await Promise.all([confirm(OA,lone()).catch(()=>{}),failures.some(f=>f.source===CR&&/slow|timeout|429|paused/.test(f.error.code))?null:confirm(CR,lone()).catch(()=>{})])
+    // Crossref is the slower of the two, so it is left out when it has just failed, or when the named paper is already found.
+    await Promise.all([confirm(OA,lone()).catch(()=>{}),(want.titled&&!want.held&&top[0]?.key===asked)||failures.some(f=>f.source===CR&&/slow|timeout|429|paused/.test(f.error.code))?null:confirm(CR,lone()).catch(()=>{})])
     for(let i=top.length-1;i>=0;i--)if(top[i].retracted){top.splice(i,1);removed++}
     // Crossref counts papers matching any word. The other two need every word, so their count means more.
     const counted=[OA,PMC,AX,CR].map(n=>answers.find(a=>a.source===n)).find(Boolean),total=counted.value.total,shared=top.filter(m=>m.indexes.length>1).length
@@ -159,7 +162,9 @@ export function findPlace(text,{wide=true}={}){
     return {name:lat+', '+lon,lat,lon}
   }
   const parts=text.split(',').map(p=>p.trim()).filter(Boolean),raw=words(parts[0]??'').join(' '),key=known[raw]??raw,tail=parts.slice(1)
-  const narrow=list=>tail.reduce((left,part)=>{
+  // "Korea, Republic of" is one country, although it holds a comma.
+  const land=tail.length>1?countryCode(tail.slice(-2).join(', ')):null,limits=land?[...tail.slice(0,-2),land]:tail
+  const narrow=list=>limits.reduce((left,part)=>{
     const state=states[words(part).join(' ')],country=countryCode(part)
     return left.filter(p=>(state&&p.country==='US'&&p.state===state)||(country&&p.country===country))
   },list)
