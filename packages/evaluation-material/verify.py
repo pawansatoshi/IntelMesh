@@ -129,7 +129,7 @@ _ACL = {}
 
 def judge_acl(src, row, text):
     if not _ACL:
-        for f in Path(f'{src}/acl/data/xml').glob('202[3-6].*.xml'):
+        for f in Path(f'{src}/acl/data/xml').glob('20[12]?.*.xml'):
             for p in ET.parse(f).getroot().iter('paper'):
                 doi = p.findtext('doi')
                 if doi:
