@@ -103,13 +103,13 @@ We count the four fx Intents as one capability, and the three weather Intents as
 
 **Title:** IntelMesh question pairs and reference sources
 
-**Missions:** Science & Engineering, Institutional Markets, Model Economy
+**Missions:** [[keep only missions whose Intents have accepted pairs]] Science & Engineering, Institutional Markets, Model Economy
 
-**Intents:** ACADEMIC_SEARCH_GENERAL, FACT_CHECK_GENERAL, GAME_RESULT_GENERAL, VULNERABILITY_TRIAGE_GENERAL, MACRO_ECONOMIC_INDICATOR_GENERAL. Reference sources for FX_NOW_EUR, FX_NOW_CAD, FX_NOW_SEK, CURRENCY_EXCHANGE_CONVERT and CVE_LOOKUP_CVSS.
+**Intents:** ACADEMIC_SEARCH_GENERAL, FACT_CHECK_GENERAL, GAME_RESULT_GENERAL, VULNERABILITY_TRIAGE_GENERAL, CVE_LOOKUP_CVSS, MACRO_ECONOMIC_INDICATOR_GENERAL. Reference sources for FX_NOW_EUR, FX_NOW_CAD, FX_NOW_SEK, CURRENCY_EXCHANGE_CONVERT and CVE_LOOKUP_CVSS.
 
 **Batch IDs:** [[batch IDs, if the evaluation page shows any]]. The public lookup gives a row hash and case ID for each row. To repeat it, use https://github.com/pawansatoshi/IntelMesh/blob/feat/science-workbench/packages/evaluation-material/pool_status.py with the wallet in https://github.com/pawansatoshi/IntelMesh/blob/feat/science-workbench/.github/workflows/pool-status.yml
 
-**Counts:** We uploaded 2,599 question pairs and 16 reference sources. Telegraph accepted [[accepted]], held [[held]] and rejected [[rejected]]. Please count only the accepted items.
+**Counts:** We uploaded 3,399 question pairs and 16 reference sources. Telegraph accepted [[accepted]], held [[held]] and rejected [[rejected]]. Please count only the accepted items.
 
 **Summary:** Each pair has a question, a reference from a public record, one right answer and one plausible wrong answer. The wrong answers cover specific errors, such as a wrong year, a half-time score, a misplaced decimal point, or a verdict that contradicts its own evidence.
 

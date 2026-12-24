@@ -134,29 +134,33 @@ The rules were read from a copy stored on 23 December 2026, 21:37 UTC. The main 
 
 ## Track 3 · Evaluation material
 
-**Summary.** Question pairs for five Intents, built from openly licensed records, and 16 reference sources for Intents scored against a value.
+**Summary.** Question pairs for six Intents, built from openly licensed records, and 16 reference sources for Intents scored against a value.
 
 | Intent | Record | Pairs prepared |
 |---|---|---:|
 | ACADEMIC_SEARCH_GENERAL | ACL Anthology | 800 |
 | FACT_CHECK_GENERAL | World Bank, 16 series | 380 |
 | GAME_RESULT_GENERAL | openfootball, checked against a second dataset | 718 |
-| VULNERABILITY_TRIAGE_GENERAL | NVD CVSS v3.1 scores | 670 |
+| VULNERABILITY_TRIAGE_GENERAL | NVD CVSS v3.1 scores, and CISA's exploited list for 20 rankings | 1,070 |
+| CVE_LOOKUP_CVSS | NVD CVSS v3.1 scores | 400 |
 | MACRO_ECONOMIC_INDICATOR_GENERAL | World Bank unemployment rate | 31 |
 
-**Upload.** The owner reported on 24 December 2026 that all ten files were submitted on the evaluation page. The evaluator workstream then found all 2,599 pairs and 16 reference sources listed by Telegraph under the owner's wallet. Most still wait for the first check, so these counts are not final:
+**Upload.** The owner uploaded two batches on 24 December 2026. Telegraph's public lookup lists all 3,399 pairs and 16 reference sources under the owner's wallet. Most pairs still wait for the first check, so these counts are not final ([run](https://github.com/pawansatoshi/IntelMesh/actions/runs/51515538344)):
 
-| Status on 24 December 2026, 04:41 UTC | Question pairs | Reference sources |
-|---|---:|---:|
-| Accepted | 38 | 7 |
-| Waiting for the first check | 2,513 | 0 |
-| Held for review | 29 | 0 |
-| Rejected | 19 | 5 |
-| Duplicate of an existing source | 0 | 4 |
+| Status on 24 December 2026, 05:13 UTC | Question pairs |
+|---|---:|
+| Accepted: 38 eligible, 2 admitted | 40 |
+| Waiting for the first check | 3,275 |
+| Held for review | 65 |
+| Rejected as off intent | 19 |
 
-All 19 rejected pairs were marked "off intent", and 17 of them are vulnerability questions. They ask for one CVE's score, while Telegraph's catalogue wants this Intent to rank several CVEs. Expect most of the other vulnerability pairs in this batch to be rejected too. Counts by Intent are in the [evaluator notes](evaluators/README.md), and [pool_status.py](../packages/evaluation-material/pool_status.py) repeats the lookup without a key. A second batch that fits the catalogue is prepared but not uploaded.
+The accepted pairs are 15 football, 15 fact check, 8 unemployment, 1 vulnerability ranking and 1 CVE lookup. No academic pair is accepted yet. Seven of the 16 reference sources are eligible.
 
-**What the counts mean.** These 2,599 pairs have been checked only by us. The rules count distinct accepted items and exclude duplicate, paraphrased and superficial ones, so claim only the number Telegraph accepts. An earlier draft of 2,940 pairs was withdrawn because filler sentences made similar questions look different. The current questions have no filler, and within each Intent no two reach a text similarity of 0.80. Unemployment has few pairs because its questions vary only by country and year.
+Of the 19 rejected pairs, 17 ask for one CVE's score under VULNERABILITY_TRIAGE_GENERAL, which Telegraph's catalogue wants to rank several CVEs. Expect most of the other vulnerability pairs in the first batch to be rejected too. The second batch has 400 ranking pairs and 400 single CVE lookups that fit the catalogue. [pool_status.py](../packages/evaluation-material/pool_status.py) repeats the lookup without a key.
+
+**Before submitting.** This track's Telegraph request was an academic question. If no academic pair is accepted, attach a request for the mission of an accepted Intent instead.
+
+**What the counts mean.** Apart from Telegraph's own checks, these pairs have been checked only by us. The rules count distinct accepted items and exclude duplicate, paraphrased and superficial ones, so claim only the number Telegraph accepts. An earlier draft of 2,940 pairs was withdrawn because filler sentences made similar questions look different. The current questions have no filler, and within each Intent no two reach a text similarity of 0.80. Unemployment has few pairs because its questions vary only by country and year.
 
 **Evidence.** Our verifier re-reads each source record and decides which answer is right. In a control it flagged all 1,115 deliberately swapped test pairs. The reference sources agreed with the comparison values on all 36 questions in two runs about seven hours apart ([first](https://github.com/pawansatoshi/IntelMesh/actions/runs/51402375662), [second](https://github.com/pawansatoshi/IntelMesh/actions/runs/51462317828)). Those runs covered 23 documents, of which 16 are offered.
 
