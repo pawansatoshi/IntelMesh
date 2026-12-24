@@ -1,13 +1,16 @@
 # IntelMesh progress
 
-Last checked 24 December 2026, 05:25 UTC (10:55 AM IST). This is the only current status document. Older handoffs and checkpoints are history. The newest copy is on [`feat/science-workbench`](https://github.com/pawansatoshi/IntelMesh/blob/feat/science-workbench/docs/PROGRESS.md).
+Last checked 24 December 2026, 05:50 UTC (11:20 AM IST). This is the only current status document. Older handoffs and checkpoints are history. The newest copy is on [`feat/science-workbench`](https://github.com/pawansatoshi/IntelMesh/blob/feat/science-workbench/docs/PROGRESS.md).
 
-> **Registration: ready to retry, Telegraph's verdict still open.** Use [miner-v1.yaml](https://intelmesh.pawansatoshi.workers.dev/miner-v1.yaml), SHA-256 `0xfb29947e80d11e5135925ab71ef9ac7a4206ed58532a27913d2286aed1c492a5`. Telegraph's page has refused two attempts on 24 December:
+> **Registration is still blocked. Nothing is registered, and Telegraph has not yet read the corrected file.** To retry, empty the address box, paste `https://intelmesh.pawansatoshi.workers.dev/miner-v1.yaml` and check that the box ends in `miner-v1.yaml`. Its SHA-256 is `0xfb29947e80d11e5135925ab71ef9ac7a4206ed58532a27913d2286aed1c492a5`. Telegraph's page refused these attempts on 24 December:
 >
 > 1. **Missing schemas.** The file from commit `c1903ae` gave `input_schema is required`, `output_schema is required` and `Must validate "then" as "if" was valid`. Our live checks test the services, not Telegraph's file rules, so they missed this. The corrected file has both, and a test reproduces the three errors on the old one.
-> 2. **`Link is not publicly downloadable (HTTP 404).`** This was the corrected file at its GitHub address. We could not reproduce or explain it: that address answered every request we made without signing in. The same bytes are now on our own site at a short address. In [120 requests without sign-in](https://github.com/pawansatoshi/IntelMesh/actions/runs/51516871527), all returned HTTP 200, and all 60 downloads matched the hash.
+> 2. **`Link is not publicly downloadable (HTTP 404)` at the short address: cause found.** Our Cloudflare log shows that at 05:26:35 and 05:27:31 UTC the page was asked for `/miner-v1.yamlirst.yamlfirst.yaml`. Pieces of the old address were still in the box behind the new one. Two workstreams read the log separately and found the same two requests. The log holds no failed request for the correct address after the release settled.
+> 3. **The same error at the earlier GitHub address: cause unknown.** We have no log for GitHub. That address answered every request of ours.
 >
-> The same run found that every key and type we use also occurs in 500 active registered files, and that all 8 and all 20 endpoints answered in the declared format. Telegraph's own validator needs the owner's sign-in, so its page is still the first official check. Do not deploy until the Miner is active, because the site gives a few 404 replies for some seconds after a release.
+> The file itself passed [120 requests without sign-in](https://github.com/pawansatoshi/IntelMesh/actions/runs/51516871527). Every key and type in it also occurs in 500 active registered files, and all its endpoints answered in the declared format. Telegraph's own validator needs the owner's sign-in, so its page is still the first official check. Do not deploy until the Miner is active, because the site gives a few 404 replies for some seconds after a release.
+>
+> **The "Build a YAML" form** is only a fallback. It also asks for a hosted file at the end, and it leaves out `intent_mapping`. The [values for it](BUILDER-FALLBACK.md) were compared by script with the registration file: all 8 endpoints, question types, inputs and both schemas are the same. Its Integration ID is optional and ignored by Telegraph, so there is no ID to find.
 
 **In short:** the website and 15 Miner services are live and pass our checks. No competition entry has been submitted, and no Miner is registered on Telegraph. The critical path is Telegraph's acceptance of the corrected file, then Miner registration, then one Telegraph request answered by our own Miner, then the entry form. The official deadline is 1 January 2027, 23:59 UTC (2 January, 5:29 AM IST).
 
@@ -18,12 +21,12 @@ Last checked 24 December 2026, 05:25 UTC (10:55 AM IST). This is the only curren
 | # | Item | State | Evidence or next step |
 |---|---|---|---|
 | 1 | One progress document and dependency map | Done | This page |
-| 2 | Pull requests reconciled | Verified. 1 to 37 merged, no conflicts | [Pull requests](https://github.com/pawansatoshi/IntelMesh/pulls?q=is%3Apr) |
+| 2 | Pull requests reconciled | Verified. 1 to 41 merged, no open conflicts | [Pull requests](https://github.com/pawansatoshi/IntelMesh/pulls?q=is%3Apr) |
 | 3 | Miners at a public address | Commit `2e6b18d` is live. 73 of 74 live checks passed: one paper search missed a title when two sources did not answer. The services' code is the same as in `c1903ae`, which passed 74 of 74 | [Newest run](https://github.com/pawansatoshi/IntelMesh/actions/runs/51516459274), [earlier run](https://github.com/pawansatoshi/IntelMesh/actions/runs/51513332160) |
 | 4 | Limit of 300 calls a minute per caller | Verified. Of 700 calls in 1.6 seconds, 125 were refused, and calls worked again after a minute. The limit is approximate | [Production test](https://github.com/pawansatoshi/IntelMesh/actions/runs/51513793010) |
 | 5 | Company filings service | Held back. Reported: the SEC still refuses requests that name only the project and its repository, because it wants an email address | None, unless the owner chooses to share one |
-| 6 | Miner registration files | Corrected, at a new address and ready to retry. Not yet judged by Telegraph. One Miner, `intelmesh`, with 8 question types first and 20 after an update | [Steps](REGISTRATION.md), [audit](https://github.com/pawansatoshi/IntelMesh/actions/runs/51516871527) |
-| 7 | Miner registration | Not done | Needs the owner: test the corrected file on the page, then sign |
+| 6 | Miner registration files | Corrected and downloadable. Not yet judged by Telegraph. One Miner, `intelmesh`, with 8 question types first and 20 after an update | [Steps](REGISTRATION.md), [audit](https://github.com/pawansatoshi/IntelMesh/actions/runs/51516871527) |
+| 7 | Miner registration | Blocked, not done | Needs the owner: retry with an emptied address box, then sign |
 | 8 | Telegraph request answered by our Miner | Not done | Needs item 7 |
 | 9 | Telegraph MCP requests to other Miners | Verified. 13 of 15 answered, $0.14 of test USDC | [Paid run](telegraph/PAID-RUN.md) |
 | 10 | Evaluation material | Uploaded, being checked by Telegraph. See the counts below | [Entry draft](SUBMISSION-ENTRIES.md) |
@@ -34,7 +37,7 @@ Last checked 24 December 2026, 05:25 UTC (10:55 AM IST). This is the only curren
 | 15 | Six-hour backup on GitHub | **Not working yet.** Runs started by a push pass. No scheduled run had appeared by 04:42 UTC | Check after the 06:23 UTC slot |
 | 16 | Contract security | Closed. No new in-scope vulnerability found, so no entry | [Audit log](security) |
 | 17 | Full production test | Passed on `c1903ae`. Repeat if a later release changes the served code | [Run](https://github.com/pawansatoshi/IntelMesh/actions/runs/51513793010) |
-| 18 | Working branch merged into `main` | Approved by the owner, after integration and testing succeed | In progress |
+| 18 | Working branch merged into `main` | Done at 05:33 UTC with the owner's approval, checks passed. Later document changes follow in batches | [Pull request 39](https://github.com/pawansatoshi/IntelMesh/pull/39) |
 | 19 | Entries submitted | None | Needs the rows above for each track |
 
 **Evaluation counts** at 05:13 UTC, from [Telegraph's own status](https://github.com/pawansatoshi/IntelMesh/actions/runs/51515538344) and not final:
@@ -53,7 +56,7 @@ Of the 16 reference sources, 7 were accepted, 5 rejected and 4 were duplicates o
 ```mermaid
 flowchart TD
   F[Corrected registration file] --> K[Our audit, passed]
-  K --> M[Merge into main]
+  K --> M[Merged into main]
   T[Production test, passed] --> M
   K --> O[Telegraph's page accepts the file]
   O --> S[Owner signs registration]
@@ -85,7 +88,7 @@ The text to paste is in [FORM-TEXT.md](FORM-TEXT.md), and its evidence and open 
 These are the actions we know of. The project chat carries the single current list, with steps when each one is ready.
 
 1. Confirm registration for [Part 2](https://anjoman.ai/dashboard/hackathon/season-2/part-2).
-2. Test the corrected Miner file on Telegraph's page by following [these steps](REGISTRATION.md). If it passes, sign. If it shows any error, stop and send it to us. By Telegraph's published prices the refundable bond is 1.70 test USDC for the first 8 question types and 0.87 more for all 20, plus a little Sepolia test ETH. Go by the amount the wallet shows.
+2. Retry the Miner file on Telegraph's page by following [these steps](REGISTRATION.md). Empty the address box before pasting. If it passes, sign. If it shows any error, stop and send it to us. By Telegraph's published prices the refundable bond is 1.70 test USDC for the first 8 question types and 0.87 more for all 20, plus a little Sepolia test ETH. Go by the amount the wallet shows.
 3. Submit each finished entry on the [official form](https://anjoman.ai/dashboard/submit).
 
 ## Architecture

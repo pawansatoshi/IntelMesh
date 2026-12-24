@@ -8,7 +8,7 @@ Checked on 24 December 2026 against Telegraph's pages on [registration](https://
 
 ## What you need
 
-- A wallet on Ethereum Sepolia (chain ID 11155111) with about 0.01 test ETH.
+- A wallet on Ethereum Sepolia (chain ID 11155111) with about 0.01 test ETH, or an Anjoman account that shows "gas sponsored", which needs none.
 - About 3 test USDC from the [faucet](https://anjoman.ai/dashboard/faucet). The refundable bond is 1.70 for step 1 and 0.87 more for step 2, by the published prices. Go by the amount your wallet shows.
 - The same wallet for both steps. Only the wallet that registers can update the miner.
 
@@ -31,7 +31,11 @@ Checked on 24 December 2026 against Telegraph's pages on [registration](https://
 
 **What went wrong before.** On 24 December the portal refused the first version of this file (commit c1903ae, hash `0x6a2e5a93…5865`) because `input_schema` and `output_schema` were missing. Telegraph's [format page](https://anjoman.ai/docs/miners/yaml-config) calls both optional. All 120 of the newest registered files have them, and now ours do. Don't use the old address.
 
-The portal then answered "Link is not publicly downloadable (HTTP 404)" for the corrected file's GitHub address. We could not reproduce that: the address gave HTTP 200 and the right bytes on every download without signing in, so the cause isn't known. The files now also have the short addresses above, on our own Worker. [This run](https://github.com/pawansatoshi/IntelMesh/actions/runs/51516844405) downloaded both without a token, with GET and HEAD and five kinds of client, and every hash matched. A published version never changes. Don't deploy while a registration is waiting: for a few seconds after a release, some requests got a 404.
+The portal then answered "Link is not publicly downloadable (HTTP 404)". For the short address, our Cloudflare request log shows why: at 05:26:35 and 05:27:31 UTC the portal asked for `/miner-v1.yamlirst.yamlfirst.yaml`. The new address had been pasted in front of pieces of the old one, and the narrow box hides the end. Empty the box before pasting, and check that it ends in `miner-v1.yaml`. We have no log for the same error on the earlier GitHub address, which gave HTTP 200 in every test of ours.
+
+[This run](https://github.com/pawansatoshi/IntelMesh/actions/runs/51516844405) downloaded both files without a token, and every hash matched. A published version never changes. Don't deploy while a registration is waiting: for a few seconds after a release, some requests got a 404.
+
+**The "Build a YAML" form** doesn't avoid the download and leaves out a part we need. If it is ever wanted, the values are in [BUILDER-FALLBACK.md](BUILDER-FALLBACK.md).
 
 **What is and isn't checked.** Telegraph's own validator needs a signed-in account, so we could not run it on the new file. We checked that a test gives the portal's three messages for the old file and none for the new one, and that every kind of field we use appears in files Telegraph accepted.
 
