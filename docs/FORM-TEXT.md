@@ -85,9 +85,9 @@ We count the four fx Intents as one capability, and the three weather Intents as
 
 **Registration ID:** [[registration ID]] on Ethereum Sepolia, slug intelmesh. Registered Intents: [[8 from the first file, or 20 if the update is active]]. The other Intents are callable at the address but not registered.
 
-**Version:** commit a8c75e2d8e0993a063a281eaf64a2ff8954fff17. Registration files: https://intelmesh.pawansatoshi.workers.dev/miner-v1.yaml (8 Intents) and https://intelmesh.pawansatoshi.workers.dev/miner-v3.yaml (all 20)
+**Version:** commit 41584ed7999021700b86b52081f6eccb5d0307d5. Registration files: https://intelmesh.pawansatoshi.workers.dev/miner-v1.yaml (8 Intents) and https://intelmesh.pawansatoshi.workers.dev/miner-v3.yaml (all 20)
 
-**Tests:** Live cases at the public address on 24 December 2026, including unknown items and malformed inputs. On this commit 84 of 84 passed: https://github.com/pawansatoshi/IntelMesh/actions/runs/51603337346. We chose these cases ourselves. Earlier releases had failures: 73 of 74, when one paper search missed a well-known title, and 83 of 84, when the dns service answered for a full web address. Two deployments the day before failed with 71 and 70 of 72 when outside sources timed out, and we changed two services to cope with that.
+**Tests:** Live cases at the public address on 24 December 2026, including unknown items and malformed inputs. On this commit 82 of 84 passed: https://github.com/pawansatoshi/IntelMesh/actions/runs/51604763371. In both misses an outside source did not reply and the service returned an error instead of an answer. On the release just before, 84 of 84 passed: https://github.com/pawansatoshi/IntelMesh/actions/runs/51603337346. We chose these cases ourselves. Earlier releases had failures: 73 of 74, when one paper search missed a well-known title, and 83 of 84, when the dns service answered for a full web address. Two deployments the day before failed with 71 and 70 of 72 when outside sources timed out, and we changed two services to cope with that.
 
 **Demo:** https://github.com/pawansatoshi/IntelMesh/blob/feat/science-workbench/docs/DEMO.md
 
