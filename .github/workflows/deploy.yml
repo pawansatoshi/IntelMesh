@@ -38,7 +38,11 @@ jobs:
           # A token limited to this one Worker, so it cannot touch the owner's other projects.
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           WRANGLER_SEND_METRICS: 'false'
+      # First, because the owner is waiting for this address. Sends no token.
+      - name: Download the registration files without signing in
+        run: python3 scripts/link_check.py "$SITE"
       - name: Check the Miners in the registration files at the public address
+        if: ${{ !cancelled() }}
         run: node tests/miners/live.mjs live.json "$SITE"
         env:
           MINERS: entered

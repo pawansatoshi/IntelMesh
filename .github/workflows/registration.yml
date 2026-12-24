@@ -59,3 +59,30 @@ jobs:
           persist-credentials: false
       - run: python3 -m pip install --user pyyaml jsonschema==4.23.0
       - run: python3 tests/registration_audit.py docs/registration/intelmesh-first.yaml docs/registration/intelmesh-all.yaml
+      - name: Download the published files repeatedly as a stranger
+        run: |
+          check(){
+            for i in $(seq 1 60); do
+              for method in GET HEAD; do
+                [ $method = HEAD ] && flag=--head || flag=
+                code=$(env -u GITHUB_TOKEN curl -q -sS $flag -o body -w '%{http_code} %{num_redirects} %{content_type}' "$1") || true
+                sum=$(sha256sum < body | cut -c1-64)
+                echo "$method $code $([ $method = GET ] && echo "$sum")"
+              done
+              sleep 1
+            done | sort | uniq -c | tee seen
+            # Exactly two kinds of reply may occur: one good GET and one good HEAD.
+            [ $(wc -l < seen) = 2 ] && [ $(grep -c ' 200 0 text/plain' seen) = 2 ] && grep -q "GET 200 .*$2" seen
+          }
+          check https://intelmesh.pawansatoshi.workers.dev/miner-v1.yaml fb29947e80d11e5135925ab71ef9ac7a4206ed58532a27913d2286aed1c492a5
+          check https://intelmesh.pawansatoshi.workers.dev/miner-v2.yaml bee859e410ddba4689ad2a7c8c317a10d8f8e7d73ce117aaf1506a776b91dc71
+  link:
+    # Downloads the public registration files with no token, as the portal does.
+    if: contains(github.event.head_commit.message, '[link-check]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 scripts/link_check.py
