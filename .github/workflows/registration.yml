@@ -48,6 +48,9 @@ jobs:
           persist-credentials: false
       - run: python3 -c 'import yaml' || python3 -m pip install --user pyyaml
       - run: python3 scripts/portal_schema.py portal.json
+        if: ${{ !contains(github.event.head_commit.message, '[portal-schema] [builder]') }}
+      - run: python3 scripts/portal_builder.py
+        if: contains(github.event.head_commit.message, '[builder]')
   audit:
     # A second opinion that shares no code with the miners.
     if: contains(github.event.head_commit.message, '[registration-audit]')
