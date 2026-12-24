@@ -6,8 +6,8 @@ Public showcase: yes for every track, decided by the owner on 24 December 2026. 
 
 | Track | Ready to submit? | Still missing |
 |---|---|---|
-| Evaluator adapters | **Yes, once Part 2 registration is confirmed** | Part 2 registration |
-| Miners | Text ready except registration IDs | Part 2 registration, two Miner registrations, one Telegraph request answered by our Miner |
+| Evaluator adapters | Text ready | Sign in, complete any Part 2 enrolment, and check that the form accepts an adapter that is not registered |
+| Miners | Text ready except the registration ID | Part 2 registration, the Miner registration, one Telegraph request answered by our Miner |
 | Evaluation material | Text ready except final counts | Part 2 registration, Telegraph's final counts, a batch ID if one exists |
 | Contract security | No entry | No new in-scope vulnerability was found |
 
@@ -83,11 +83,11 @@ Format lora-v2, about 3 MB, for minicheck-deberta-v3-large. SHA-256 e4d752dfbbdc
 
 We count the four fx Intents as one capability, and the three weather Intents as one. The weather, cve, wallet and dns services answer published Intents, but the official catalogue links those Intents to no mission.
 
-**Registration IDs:** [[records]] and [[measures]] on Ethereum Sepolia, covering 12 services and 17 pairs. The wallet, dns and observed services are callable but not registered.
+**Registration ID:** [[registration ID]] on Ethereum Sepolia, slug intelmesh. Registered Intents: [[8 from the first file, or 20 if the update is active]]. The other Intents are callable at the address but not registered.
 
-**Version:** commit d7fe5c98df633bf841f0085e43320a18322fa1fa
+**Version:** commit c1903ae10da38f0e91e26c4a3939725e43bb0101
 
-**Tests:** 72 of 72 live cases passed at the public address on 24 December 2026, including unknown items and malformed inputs: https://github.com/pawansatoshi/IntelMesh/actions/runs/51510415978. Two deployments the day before failed with 71 and 70 of 72 when outside sources timed out, and we changed two services to cope with that.
+**Tests:** 74 of 74 live cases passed at the public address on 24 December 2026, including unknown items and malformed inputs: https://github.com/pawansatoshi/IntelMesh/actions/runs/51513332160. Two deployments the day before failed with 71 and 70 of 72 when outside sources timed out, and we changed two services to cope with that.
 
 **Demo:** https://github.com/pawansatoshi/IntelMesh/blob/feat/science-workbench/docs/DEMO.md
 
@@ -95,7 +95,7 @@ We count the four fx Intents as one capability, and the three weather Intents as
 
 **Costs:** Serving costs nothing today on Cloudflare's free plan, which allows 100,000 requests a day across the whole account.
 
-**Limits:** Most answers in the cited test took under 3 seconds, but paper searches took 4 to 15. Every paper answer rested on one source, because the second often limits our requests. Currency answers use daily central bank rates. Airport status does not track single flights. Several services rest on one official source, and their answers say so. Nobody outside the project has tested the services.
+**Limits:** Most answers in the cited test took under 3 seconds, but paper searches took 4 to 5, and up to 15 in an earlier test. Block and blockchain lookups sometimes took 7 to 12. Every paper answer rested on one source, because the second often limits our requests. Currency answers use daily central bank rates. Airport status does not track single flights. Several services rest on one official source, and their answers say so. Nobody outside the project has tested the services.
 
 ---
 

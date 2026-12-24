@@ -13,8 +13,8 @@ Checked 24 December 2026, 04:37 UTC. The Miner entry is otherwise ready.
 | Entry | Missing step | Who |
 |---|---|---|
 | All main tracks | Sign in and check for a Part 2 enrolment step. The rules say "Register through the official entry flow", but none of the public Part 2 pages checked on 24 December shows a separate one, and the form is hidden until sign-in. Nothing has been registered | Owner |
-| Miners | Test and sign two registrations on the Earn page. About 2.36 test USDC of refundable bond by the published contract code, plus a little Sepolia test ETH. A third file, about 0.21 more, is optional. Go by the amount the wallet shows. | Owner |
-| Miners | Registration IDs, then one Telegraph request answered by an IntelMesh Miner | Telegraph workstream, after registration |
+| Miners | Follow [REGISTRATION.md](REGISTRATION.md): register the first file on the Earn page, then send the full file as an update once the Miner is active. The refundable bond is about 1.70 test USDC, then 0.87 more, plus a little Sepolia test ETH. Go by the amount the wallet shows. | Owner |
+| Miners | The registration ID, then one Telegraph request answered by an IntelMesh Miner | Telegraph workstream, after registration |
 | Material | Final counts once Telegraph has checked the pairs. The lookup gives row IDs but no batch ID, so look for one on the evaluation page | Evaluator workstream, owner for the page |
 | All main tracks | Demo of the submitted revision, final check, form text | Rules workstream |
 | All entries | Press Submit on the signed-in form, or approve another supported route | Owner |
@@ -36,7 +36,7 @@ Checked 24 December 2026, 04:37 UTC. The Miner entry is otherwise ready.
 
 **Summary.** IntelMesh answers business questions from official and openly available records. Where more than one source exists, it compares them and shows any conflict. Each answer lists its sources, times, licences and content hashes. When no source can answer, it returns an error instead of a guess.
 
-**Inventory.** 15 services with 20 Miner–Intent pairs, all callable at the public address. The four FX Intents are one capability, and so are the first three weather Intents. The first two registration files cover 12 services and 17 pairs. A third, optional file covers wallet, dns and observed.
+**Inventory.** 15 services with 20 Miner–Intent pairs, all callable at the public address. The four FX Intents are one capability, and so are the first three weather Intents. They will be registered as one Telegraph Miner, `intelmesh`. The first file covers cve, triage, macro, fx and the temperature question: 8 Intents. An update then adds the other 12.
 
 | Service | Canonical Intents | Main mission |
 |---|---|---|
@@ -60,40 +60,40 @@ Checked 24 December 2026, 04:37 UTC. The Miner entry is otherwise ready.
 
 **Access.** https://intelmesh.pawansatoshi.workers.dev, on a free Cloudflare Worker. No key is needed. `GET /v1/miners` lists the services and their inputs, `GET /v1/<INTENT>` answers, and `GET /v1/health` shows the deployed commit.
 
-**Version.** Commit [`d7fe5c9`](https://github.com/pawansatoshi/IntelMesh/commit/d7fe5c98df633bf841f0085e43320a18322fa1fa), which also serves the website. If a later commit is deployed, replace this and the run below before submitting.
+**Version.** Commit [`c1903ae`](https://github.com/pawansatoshi/IntelMesh/commit/c1903ae10da38f0e91e26c4a3939725e43bb0101), which also serves the website. If a later commit is deployed, replace this and the run below before submitting.
 
-**Evidence.** The [run against the public address](https://github.com/pawansatoshi/IntelMesh/actions/runs/51510415978) passed 72 of 72 cases for the entered services on 24 December 2026, 04:37 UTC. They include valid questions, unknown items and malformed inputs. Two deployments the day before failed, with 71 and 70 of 72, when outside sources timed out. The hashprice and currency services were changed to cope with that. Company filings is not entered and is no longer listed at the public address. The rules workstream also called five services from a separate client on an earlier commit, and each answer was consistent with its sources. Nobody outside the project has tested them yet.
+**Evidence.** The [run against the public address](https://github.com/pawansatoshi/IntelMesh/actions/runs/51513332160) passed 74 of 74 cases for the entered services on 24 December 2026, 04:58 UTC. A second script read both registration files from their public addresses, matched their hashes and got an answer from all 8 and all 20 endpoints. They include valid questions, unknown items and malformed inputs. Two deployments the day before failed, with 71 and 70 of 72, when outside sources timed out. The hashprice and currency services were changed to cope with that. Company filings is not entered and is no longer listed at the public address. The rules workstream also called five services from a separate client on an earlier commit, and each answer was consistent with its sources. Nobody outside the project has tested them yet.
 
 Seconds per answered request in that run. The samples are small, may include cached replies, and give no uptime guarantee.
 
 | Service | Answers | Median | Slowest |
 |---|---:|---:|---:|
-| fx | 4 | 0.04 | 0.68 |
-| dns | 6 | 0.07 | 0.18 |
-| cve | 3 | 0.20 | 0.36 |
-| weather, storm risk | 3 | 0.23 | 4.42 |
-| macro | 3 | 0.23 | 0.37 |
-| weather, forecast and temperature | 6 | 0.48 | 1.06 |
-| supply | 3 | 0.50 | 6.48 |
-| observed | 3 | 0.52 | 0.70 |
-| registry | 4 | 0.56 | 1.14 |
-| vendor | 3 | 1.18 | 1.20 |
-| power | 3 | 1.21 | 2.05 |
-| triage | 2 | 2.15 | 4.01 |
-| hashprice | 3 | 2.38 | 10.50 |
-| wallet | 4 | 2.64 | 6.53 |
-| airport | 1 | 3.30 | 3.30 |
-| papers | 5 | 8.72 | 14.69 |
+| fx | 4 | 0.04 | 0.78 |
+| dns | 8 | 0.06 | 0.21 |
+| airport | 1 | 0.16 | 0.16 |
+| macro | 3 | 0.21 | 0.25 |
+| power | 3 | 0.45 | 5.62 |
+| cve | 3 | 0.57 | 0.80 |
+| triage | 2 | 0.64 | 0.64 |
+| hashprice | 3 | 0.65 | 11.62 |
+| observed | 3 | 0.70 | 4.77 |
+| weather, storm risk | 3 | 0.72 | 1.09 |
+| weather, forecast and temperature | 6 | 0.77 | 2.38 |
+| supply | 3 | 0.81 | 6.83 |
+| registry | 4 | 0.91 | 1.62 |
+| vendor | 3 | 1.17 | 2.02 |
+| wallet | 4 | 2.57 | 6.64 |
+| papers | 5 | 4.81 | 5.33 |
 
 **Cost and licences.** Serving costs nothing today on Cloudflare's free plan, which allows 100,000 requests a day across the whole account. Every answer names the licence of each source it used.
 
 **MCP evidence for this track.** Use the ACADEMIC_SEARCH_GENERAL request for mission 18. It shows a real gap: both top-listed Miners for that Intent searched only PubMed and missed a named computer science paper. Our papers service found that paper at the public address. This compares one question only and is not a ranking.
 
-**Known limits to disclose.** FX answers use daily central bank reference rates, which can lag a market rate. Airport status does not track single flights. Several services rest on one official source, and their answers say so. In the cited run every papers answer was marked single source. OpenAlex, the second source, often limits requests from Cloudflare's shared addresses. Public blockchain nodes can also limit or slow requests. In the cited run one of three supply answers and one of four wallet answers rested on one node. Paper searches are slow: they took 4 to 15 seconds in that run.
+**Known limits to disclose.** FX answers use daily central bank reference rates, which can lag a market rate. Airport status does not track single flights. Several services rest on one official source, and their answers say so. In the cited run every papers answer was marked single source. OpenAlex, the second source, often limits requests from Cloudflare's shared addresses. Public blockchain nodes can also limit or slow requests. In the cited run one of three supply answers and one of four wallet answers rested on one node. Paper searches are slow: they took 4 to 5 seconds in that run, and up to 15 in the one before.
 
 **Still needed**
 
-- PENDING: registration IDs. The rules do not require registration, but it adds identity and usage evidence.
+- PENDING: the registration ID, and whether the 12 added Intents are active. The rules do not require registration, but it adds identity and usage evidence.
 - PENDING: signed-in check for any Part 2 enrolment step (no separate one is visible publicly)
 
 ## Track 2 · Evaluator adapters

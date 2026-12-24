@@ -12,4 +12,4 @@ Base address: https://intelmesh.pawansatoshi.workers.dev
 6. **Forecast.** [Mumbai, next 24 hours](https://intelmesh.pawansatoshi.workers.dev/v1/WEATHER_FORECAST_GENERAL?location=Mumbai&window_hours=24). Rain probability is empty because the source does not give it there. The service says so instead of guessing.
 7. **Refusals.** [log4shell](https://intelmesh.pawansatoshi.workers.dev/v1/CVE_LOOKUP_CVSS?cve_id=log4shell) is not a CVE number and returns a 400 with the reason. [CVE-1999-99999](https://intelmesh.pawansatoshi.workers.dev/v1/CVE_LOOKUP_CVSS?cve_id=CVE-1999-99999) does not exist and returns a 404.
 
-For all 72 checks on the entered Miners, see the [run for the deployed commit](https://github.com/pawansatoshi/IntelMesh/actions/runs/51510415978).
+For all 74 checks on the entered Miners, see the [run for the deployed commit](https://github.com/pawansatoshi/IntelMesh/actions/runs/51513332160).
