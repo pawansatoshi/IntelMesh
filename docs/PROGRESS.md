@@ -39,7 +39,7 @@ Last checked 24 December 2026, 09:30 UTC (3:00 PM IST). This is the only current
 | 17 | Full production test | Passed on `c1903ae`. Repeat if a later release changes the served code | [Run](https://github.com/pawansatoshi/IntelMesh/actions/runs/51513793010) |
 | 18 | Working branch merged into `main` | Done at 05:33 UTC with the owner's approval, checks passed. Later document changes follow in batches | [Pull request 39](https://github.com/pawansatoshi/IntelMesh/pull/39) |
 | 19 | Entries submitted | None | Needs the rows above for each track |
-| 20 | Automatic cycle without a person or AI | Every four hours it asks all 20 question types, records each result, runs all checks and merges the record. [Fixed rules](../scripts/low_risk.py) stop every other kind of change. Not yet proven: it counts only after three scheduled runs in a row | [Workflow](../.github/workflows/cycle.yml), [record](live-record/README.md) |
+| 20 | Automatic cycle without a person or AI | Every four hours it asks all 20 question types, records each result, runs all checks and merges the record. In the second test everything passed, but GitHub refused the pull request until the owner allows Actions to open one. [Fixed rules](../scripts/low_risk.py) stop every other kind of change. Not yet proven: it counts only after three scheduled runs in a row | [Workflow](../.github/workflows/cycle.yml), [record](live-record/README.md) |
 | 21 | Automatic return to the previous version after a bad release | Written, not yet tried on the live site | [Release workflow](../.github/workflows/deploy.yml) |
 
 **Evaluation counts** at 05:13 UTC, from [Telegraph's own status](https://github.com/pawansatoshi/IntelMesh/actions/runs/51515538344) and not final:
