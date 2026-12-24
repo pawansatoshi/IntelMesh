@@ -41,8 +41,7 @@ jobs:
           done
           python packages/evaluators/human_judged.py ae test pairs/human.jsonl
           python packages/evaluators/human_judged.py ae train pairs/human-train.jsonl
-          shuf -n 350 --random-source=<(yes) pairs/human-train.jsonl > pairs/some.jsonl
-          cat pairs/some.jsonl >> pairs/train.jsonl
+          cat pairs/human-train.jsonl >> pairs/train.jsonl
           sha256sum pairs/*
       - name: Dependencies and verified foundation
         working-directory: kit
