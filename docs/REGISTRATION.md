@@ -48,11 +48,13 @@ Then open [My registrations](https://anjoman.ai/dashboard/registrations) with th
 | Field | Value |
 |---|---|
 | Registration ID | from step 1 |
-| YAML URL | `https://intelmesh.pawansatoshi.workers.dev/miner-v2.yaml` |
-| YAML hash (SHA-256) | `0xbee859e410ddba4689ad2a7c8c317a10d8f8e7d73ce117aaf1506a776b91dc71` |
+| YAML URL | `https://intelmesh.pawansatoshi.workers.dev/miner-v3.yaml` |
+| YAML hash (SHA-256) | `0xdd90cc1b8f8aac0612adc358be74beaeb813f98388fe65087fd92ed013d19f61` |
 | Fee address | your wallet |
 | Minimum price | `10000` |
 | Question types | `["CVE_LOOKUP_CVSS","VULNERABILITY_TRIAGE_GENERAL","MACRO_ECONOMIC_INDICATOR_GENERAL","WEATHER_CHECK_TEMPERATURE","FX_NOW_EUR","FX_NOW_CAD","FX_NOW_SEK","CURRENCY_EXCHANGE_CONVERT","ACADEMIC_SEARCH_GENERAL","WEATHER_FORECAST_GENERAL","STORM_ALERT_GENERAL","CORPORATE_REGISTRY_LOOKUP_GENERAL","VENDOR_VERIFY_GENERAL","GRID_POWER_PRICE_GENERAL","MINING_HASHPRICE_VERIFY_GENERAL","TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL","WALLET_BALANCE_CHECK_GENERAL","WEATHER_FORECAST_VERIFY_GENERAL","TRAVEL_DISRUPTION_GENERAL","DNS_RECORD_LOOKUP_GENERAL"]` |
+
+**Which file.** `miner-v3.yaml` replaces `miner-v2.yaml`. It has the same 20 question types and inputs. It also says that power prices cover Texas and Great Britain, and that airports can be named by city. Don't use `miner-v2.yaml`.
 
 **Why not all at once.** Telegraph refuses a whole new miner if one question type fails its check. See [MINERS.md](MINERS.md#entered-and-held-back).
 
