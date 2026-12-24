@@ -144,22 +144,25 @@ async function paid(client){
 // True when two answers agree on every field, allowing 2% on numbers that move between the two calls.
 const agrees=(a,b)=>typeof a==='number'&&typeof b==='number'?Math.abs(a-b)<=Math.abs(b)*.02:
   a&&b&&typeof a==='object'&&typeof b==='object'?[...new Set([...Object.keys(a),...Object.keys(b)])].every(k=>agrees(a[k],b[k])):(a??null)===(b??null)
+// Telegraph declares no parameters for this one, so it can only be asked in words.
+const IN_WORDS={CVE_LOOKUP_CVSS:'What is the CVSS v3 base score of CVE-2021-44228?'}
 async function ours(client){
   evidence.ours=[]
   for(const [slug,[,,parts]] of Object.entries(bundles))for(const part of parts)
     for(const [intent,{example,answer}] of Object.entries(miners.find(m=>m.slug===part).intents)){
       const row={miner:slug,intent,params:example}
       evidence.ours.push(row)
+      let schema
       try{
-        const schema=(await client.intent(intent)).data
+        schema=(await client.intent(intent)).data
         const fields=(schema.answer_fields??[]).map(f=>f.name)
         const listed=(await client.miners({intent,limit:100})).data.miners.find(m=>m.slug===slug)
-        Object.assign(row,{schema_params:schema.params,schema_fields:schema.answer_fields,param_problems:paramProblems(schema,example),fields_we_miss:fields.filter(f=>!answer.includes(f)),
+        Object.assign(row,{schema_params:schema.params,schema_fields:schema.answer_fields,param_problems:schema.params.length?paramProblems(schema,example):IN_WORDS[intent]?[]:['Telegraph declares no parameters'],fields_we_miss:fields.filter(f=>!answer.includes(f)),
           fields_not_in_schema:answer.filter(f=>!fields.includes(f)),listed:!!listed,rank:listed?.rank??null,score:listed?.score??null,price_usd:listed?.price_usd??null})
       }catch(error){row.error={stage:'discovery',message:error.message};continue}
       if(!row.listed||row.param_problems.length)continue
       try{
-        const reply=await client.askMiner({miner:slug,intent,params:example})
+        const reply=await client.askMiner({miner:slug,intent,...(schema.params.length?{params:example}:{question:IN_WORDS[intent]})})
         Object.assign(row,{ask:reply})
         // The same question straight to our address shows whether Telegraph passed the answer on unchanged. It is not a check of the facts.
         const direct=(await get(`${WORKER}/v1/${intent}?${new URLSearchParams(example)}`)).result
