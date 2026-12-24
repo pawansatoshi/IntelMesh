@@ -1,7 +1,9 @@
 """Read the public rules pages and print their text, so a change can be found. No sign-in, no key."""
 import hashlib, html, re, sys, urllib.request
 
-PAGES = ['dashboard/hackathon/season-2/part-2/rules', 'docs/using/hackathon-submission-api']
+PAGES = ['dashboard/hackathon/season-2/part-2/rules', 'dashboard/hackathon/season-2/part-2',
+         'docs/using/hackathon-submission-api', 'docs/scoring/build-a-scoring-module',
+         'docs/protocol/addresses-and-params', 'docs/miners/miner-registration', 'dashboard/faucet']
 
 
 def text(page):
@@ -15,7 +17,10 @@ if __name__ == '__main__':
     for path in PAGES:
         url = 'https://anjoman.ai/' + path
         with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'rules-check'}), timeout=30) as r:
-            plain, date = text(r.read().decode()), r.headers.get('Date')
+            page, date = r.read().decode(), r.headers.get('Date')
+        plain = text(page)
         print(f'##### {url} {date} sha256 {hashlib.sha256(plain.encode()).hexdigest()}\n{plain}')
-        if len(plain) < 2000:
-            sys.exit('The page has almost no text. It may need a browser.')
+        links = sorted(set(re.findall(r'href="(https?://[^"]+|/[^"]*(?:rule|term|prize|bount|faucet)[^"]*)"', page)))
+        print('LINKS', *links, sep='\n')
+        if path == PAGES[0] and len(plain) < 2000:
+            sys.exit('The rules page has almost no text. It may need a browser.')
