@@ -1,5 +1,5 @@
 // Name matching shared by the company and screening miners.
-const legal=new Set('inc incorporated corp corporation co company ltd limited llc llp lp plc gmbh ag sa sas sarl srl spa bv nv ab as asa oy oyj aps kg se the'.split(' '))
+const legal=new Set('inc incorporated corp corporation co company ltd limited llc llp lp plc gmbh ag sa sas sarl srl spa bv nv ab as asa oy oyj aps kg se the aktiengesellschaft aktiebolaget aktiebolag aktieselskab aktieselskabet osakeyhtio aksjeselskap allmennaksjeselskap naamloze besloten vennootschap'.split(' '))
 export function words(text){
   return String(text).normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase()
     .replace(/ø/g,'o').replace(/æ/g,'ae').replace(/ß/g,'ss').replace(/ł/g,'l').replace(/đ/g,'d')

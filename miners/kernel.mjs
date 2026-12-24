@@ -74,7 +74,9 @@ export function kernel({request=fetch,clock=Date.now,sleep=ms=>new Promise(r=>se
         const value=text===null?null:o.parse?o.parse(text):JSON.parse(text)
         const now=clock()
         record(source,true,now-began)
-        const entry={value,fetched:now,until:now+(o.ttl??300000),keep:now+(o.stale??0),ms:now-began,
+        // A reply that reports a fault is passed on once, but not kept for the next caller.
+        const good=o.keep?.(value)??true
+        const entry={value,fetched:now,until:good?now+(o.ttl??300000):0,keep:good?now+(o.stale??0):0,ms:now-began,
           sha256:text===null?null:createHash('sha256').update(text).digest('hex')}
         if(cache.size>=maxEntries)cache.delete(cache.keys().next().value)
         cache.delete(key)
@@ -126,11 +128,19 @@ export function kernel({request=fetch,clock=Date.now,sleep=ms=>new Promise(r=>se
     }
     // Ask every source at once. Once one has answered, give the rest `patience` ms, then answer without them.
     // A late source still finishes in the background and fills the cache for the next caller.
-    async function consult(options,{patience=4000,grace=patience,needs,quorum=1}={}){
+    async function consult(options,{patience=4000,grace=patience,needs,quorum=1,settled}={}){
       const began=clock(),answers=[],failures=[],waiting=new Set(options.map(o=>o.source))
       await new Promise(done=>{
         if(!waiting.size)return done()
         let timer=null,firm=false
+        const leave=early=>{
+          clearTimeout(timer)
+          for(const late of waiting){
+            if(!early)failures.push({source:late,error:new MinerError(503,'source_slow',late+' was too slow to include')})
+            provenance.push({source:late,url:null,license:null,retrieved_at:new Date(clock()).toISOString(),cache:'miss',ms:clock()-began,sha256:null,ok:false,error:early?'not_needed':'source_slow'})
+          }
+          waiting.clear();done()
+        }
         for(const {source,read} of rank(options)){
           Promise.resolve().then(read).then(value=>{
             if(!waiting.delete(source))return
@@ -139,15 +149,11 @@ export function kernel({request=fetch,clock=Date.now,sleep=ms=>new Promise(r=>se
             // `grace` is how long to hold a sufficient answer for the remaining sources.
             // Below the quorum, wait twice as long before giving up on the rest.
             const enough=answers.length>=quorum
+            // `settled` recognises an answer that later sources cannot improve, so nobody waits for them.
+            if(enough&&waiting.size&&settled?.(answers))return leave(true)
             if(!answers.length||!waiting.size||firm||waiting.has(needs)||(timer!==null&&!enough))return
             clearTimeout(timer);firm=enough
-            timer=setTimeout(()=>{
-              for(const late of waiting){
-                failures.push({source:late,error:new MinerError(503,'source_slow',late+' was too slow to include')})
-                provenance.push({source:late,url:null,license:null,retrieved_at:new Date(clock()).toISOString(),cache:'miss',ms:clock()-began,sha256:null,ok:false,error:'source_slow'})
-              }
-              waiting.clear();done()
-            },enough?grace:patience*2)
+            timer=setTimeout(()=>leave(false),enough?grace:patience*2)
           },error=>{
             if(waiting.delete(source))failures.push({source,error:error instanceof MinerError?error:new MinerError(502,'bad_source_data',source+' returned unexpected data')})
           }).finally(()=>{if(!waiting.size){clearTimeout(timer);done()}})
