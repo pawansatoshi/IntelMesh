@@ -11,7 +11,7 @@ HISTORY, PAGE = FOLDER + 'history.jsonl', FOLDER + 'README.md'
 
 
 def row(hour, intent='FX_NOW_EUR', **more):
-    return {'at': f'2026-12-24T{hour:02}:00:00+00:00', 'run': '1', 'commit': 'abc', 'intent': intent, 'question': QUESTIONS[intent][0], 'status': 200, 'answered': True,
+    return {'at': f'2026-12-20T{hour:02}:00:00+00:00', 'run': '1', 'commit': 'abc', 'intent': intent, 'question': QUESTIONS[intent][0], 'status': 200, 'answered': True,
             'ms': 500, 'service_ms': 400, 'stored': 0, 'sources': 2, 'verification': 'corroborated', 'error': None, **more}
 
 
