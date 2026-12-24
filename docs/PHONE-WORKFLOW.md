@@ -38,7 +38,7 @@ If the account shows "gas sponsored", you need no test ETH. Details are in [REGI
 
 ## Step 4: register the adapter
 
-**You can do this right after step 2, early on 25 December.** It doesn't need the Miner to be active. The server is a free GitHub codespace, and nobody has started it yet, so stop and send a screenshot if something looks different. The details are in [SERVER.md](evaluators/SERVER.md).
+**Plan this for right after step 2, early on 25 December, once we confirm the server address.** We are checking a fixed address that keeps working while the codespace is off. This step doesn't need the Miner to be active. The server is a free GitHub codespace, and nobody has started it yet, so stop and send a screenshot if something looks different. The details are in [SERVER.md](evaluators/SERVER.md).
 
 Telegraph's queue is long. Its guide says up to about 3.5 hours, but recent decisions took about two days, and an adapter registered on 25 December may be decided around 30 December or still be pending at the deadline. So register early in the day.
 
@@ -53,9 +53,16 @@ Telegraph's queue is long. Its guide says up to about 3.5 hours, but recent deci
 5. Confirm, and send us the registration ID.
 6. Stop the codespace at [github.com/codespaces](https://github.com/codespaces), but don't delete it. It can't run for the whole wait, because it stops after 12 hours at most and the free hours are limited. We will tell you when to start it again for Telegraph's check. Its address should stay the same.
 
-GitHub gives free accounts 120 core-hours of codespaces a month. Without a payment method on the account, it stops at the limit and cannot charge. If a payment method is on file, check first that the codespaces spending limit is $0.
+GitHub gives free accounts 120 core-hours of codespaces a month. Without a payment method on the account, it stops at the limit and cannot charge. If a payment method is on file, first set the codespaces budget to $0 at [github.com/settings/billing/budgets](https://github.com/settings/billing/budgets), with usage stopped at the limit.
 
-The $0.10 bond comes from the "Account wallet" shown on the page. Gas is sponsored for email accounts. We read the page's steps in its public code and have not tried them. Telegraph can still refuse the adapter after its own test. Then this track is not entered. Don't deregister the adapter to get the bond back before the judging ends, because the entry depends on the registration.
+**Stop without confirming, and send a screenshot, if:**
+
+- the form has no field for the server address. Telegraph's [guide](https://anjoman.ai/docs/scoring/build-a-scoring-module) says the form doesn't ask for it, while the site's current code has the field. Without that address the adapter would be refused.
+- the network shown isn't Ethereum Sepolia, the amount isn't 0.10 test USDC, or anything asks for real money or a card.
+
+**What it costs.** Nothing real. Telegraph's [parameters page](https://anjoman.ai/docs/protocol/addresses-and-params) sets the bond at $0.10 in test USDC on Ethereum Sepolia. It comes back in full if you deregister, and is never taken as a penalty. It is paid from the "Account wallet" shown on the page. Gas is sponsored for email accounts, as far as the site's code shows.
+
+Telegraph can still refuse the adapter after its own test. Then this track is not entered. Don't deregister the adapter to get the bond back before the judging ends, because the entry depends on the registration.
 
 ## Steps 5 to 7: submit the entries
 
@@ -75,7 +82,7 @@ No wallet signature is needed here. We can't send the entry for you: Telegraph's
 | Miners | The Miner is active, and one Telegraph request has been answered by it |
 | Evaluator adapters | Step 4 is done. If Telegraph has not decided by 30 December, submit it as pending |
 
-**A pending adapter.** The [official rules](https://anjoman.ai/dashboard/hackathon/season-2/part-2/rules) say adapter work can qualify before activation on the network, if reviewers can confirm compatibility and value themselves. The [submission guide](https://anjoman.ai/docs/using/hackathon-submission-api) asks for a registered adapter and names no required status. Neither says what happens to one still pending at the deadline, so a pending entry is allowed as we read it, but not guaranteed to count. Entries close at the deadline, so submit before it.
+**A pending adapter.** The live [official rules](https://anjoman.ai/dashboard/hackathon/season-2/part-2/rules), read on 24 December, say: "Material and adapter work can qualify before canonical activation if reviewers can independently establish compatibility and value." The [submission guide](https://anjoman.ai/docs/using/hackathon-submission-api) asks for a registered adapter and names no required status. So registering while undecided breaks no rule we found, but nothing promises that a pending adapter will qualify. Submit it before the deadline either way.
 
 ## Contract security
 
