@@ -1,0 +1,957 @@
+{
+ "level": "network",
+ "mode": "ours",
+ "network": "Telegraph testnet, Ethereum Sepolia",
+ "started_at": "2026-12-24T04:43:50.535Z",
+ "commit": "365181573de695d7025bd0b61e66d12159096c52",
+ "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51511472003",
+ "server": {
+  "version": "2.4.4",
+  "protocol": "2025-06-18",
+  "tools": [
+   "telegraph_ask",
+   "telegraph_ask_miner",
+   "telegraph_find_intents",
+   "telegraph_intent",
+   "telegraph_find_miners",
+   "telegraph_ranking",
+   "telegraph_account",
+   "telegraph_docs"
+  ],
+  "node": "https://devnode.telegraphprotocol.com"
+ },
+ "ours": [
+  {
+   "miner": "intelmesh-records",
+   "intent": "ACADEMIC_SEARCH_GENERAL",
+   "params": {
+    "query": "peer-reviewed papers on perovskite solar cell stability since 2023"
+   },
+   "schema_params": [
+    {
+     "name": "query",
+     "type": "string",
+     "required": true,
+     "description": "Topic or question to search scholarly papers for"
+    }
+   ],
+   "schema_fields": [
+    {
+     "name": "answer",
+     "type": "string",
+     "description": "The written answer naming the papers found"
+    },
+    {
+     "name": "paper_titles",
+     "type": "list",
+     "description": "Titles of the papers found, in relevance order"
+    },
+    {
+     "name": "dois",
+     "type": "list",
+     "description": "DOIs of the papers found, in the same order"
+    },
+    {
+     "name": "total_matches",
+     "type": "integer",
+     "description": "How many matching papers were found in total"
+    },
+    {
+     "name": "brief",
+     "type": "string",
+     "description": "The answer to the request in one plain sentence of at most 80 characters"
+    }
+   ],
+   "param_problems": [],
+   "fields_we_miss": [],
+   "fields_not_in_schema": [],
+   "listed": false,
+   "rank": null,
+   "score": null,
+   "price_usd": null
+  },
+  {
+   "miner": "intelmesh-records",
+   "intent": "CVE_LOOKUP_CVSS",
+   "params": {
+    "cve_id": "CVE-2021-44228"
+   },
+   "schema_params": [],
+   "schema_fields": [
+    {
+     "name": "cvss_score",
+     "type": "number",
+     "unit": "points out of 10",
+     "description": "CVSS v3 base score of {key}"
+    }
+   ],
+   "param_problems": [
+    "cve_id is not a parameter"
+   ],
+   "fields_we_miss": [],
+   "fields_not_in_schema": [
+    "cve_id",
+    "severity",
+    "description",
+    "published",
+    "references"
+   ],
+   "listed": false,
+   "rank": null,
+   "score": null,
+   "price_usd": null
+  },
+  {
+   "miner": "intelmesh-records",
+   "intent": "VULNERABILITY_TRIAGE_GENERAL",
+   "params": {
+    "cve_id": "CVE-2021-44228"
+   },
+   "schema_params": [
+    {
+     "name": "cve_id",
+     "type": "string",
+     "required": true,
+     "description": "CVE identifier"
+    }
+   ],
+   "schema_fields": [
+    {
+     "name": "cvss_base_score",
+     "type": "number",
+     "unit": "CVSS score (0-10)",
+     "description": "CVSS v3.1 base score (0.0 to 10.0) of vulnerability {key}, the NVD primary score (not an EPSS probability or percentile)"
+    }
+   ],
+   "param_problems": [],
+   "fields_we_miss": [],
+   "fields_not_in_schema": [],
+   "listed": false,
+   "rank": null,
+   "score": null,
+   "price_usd": null
+  },
+  {
+   "miner": "intelmesh-records",
+   "intent": "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+   "params": {
+    "company": "Equinor ASA",
+    "jurisdiction": "Norway"
+   },
+   "schema_params": [
+    {
+     "name": "company",
+     "type": "string",
+     "required": true,
+     "description": "Company name or registry identifier"
+    },
+    {
+     "name": "jurisdiction",
+     "type": "string",
+     "required": true,
+     "description": "Country or jurisdiction of registration"
+    }
+   ],
+   "schema_fields": [
+    {
+     "name": "legal_name",
+     "type": "string",
+     "description": "Registered legal name"
+    },
+    {
+     "name": "registration_id",
+     "type": "string",
+     "description": "Registry identifier (LEI, company number, org number)"
+    },
+    {
+     "name": "active",
+     "type": "bool",
+     "description": "Whether the company is active / in good standing"
+    },
+    {
+     "name": "jurisdiction",
+     "type": "string",
+     "description": "Jurisdiction of registration"
+    },
+    {
+     "name": "registered_address",
+     "type": "string",
+     "description": "Registered address"
+    },
+    {
+     "name": "incorporated",
+     "type": "date",
+     "description": "Date of incorporation or registration"
+    }
+   ],
+   "param_problems": [],
+   "fields_we_miss": [],
+   "fields_not_in_schema": [],
+   "listed": false,
+   "rank": null,
+   "score": null,
+   "price_usd": null
+  },
+  {
+   "miner": "intelmesh-records",
+   "intent": "VENDOR_VERIFY_GENERAL",
+   "params": {
+    "vendor": "Google Ireland Limited",
+    "vat_number": "IE6388047V"
+   },
+   "schema_params": [
+    {
+     "name": "vendor",
+     "type": "string",
+     "required": true,
+     "description": "Vendor or company"
+    },
+    {
+     "name": "vat_number",
+     "type": "string",
+     "required": true,
+     "description": "VAT or tax identifier"
+    }
+   ],
+   "schema_fields": [
+    {
+     "name": "vendor",
+     "type": "string",
+     "description": "The vendor or company checked"
+    },
+    {
+     "name": "vat_number",
+     "type": "string",
+     "description": "VAT or tax identifier checked"
+    },
+    {
+     "name": "valid",
+     "type": "bool",
+     "description": "Whether the vendor's registration / VAT number is valid (not whether the vendor is sanctioned or flagged)"
+    },
+    {
+     "name": "registered_name",
+     "type": "string",
+     "description": "Registered legal name"
+    },
+    {
+     "name": "registered_address",
+     "type": "string",
+     "description": "Registered address"
+    }
+   ],
+   "param_problems": [],
+   "fields_we_miss": [],
+   "fields_not_in_schema": [],
+   "listed": false,
+   "rank": null,
+   "score": null,
+   "price_usd": null
+  },
+  {
+   "miner": "intelmesh-records",
+   "intent": "MACRO_ECONOMIC_INDICATOR_GENERAL",
+   "params": {
+    "indicator": "unemployment rate",
+    "country": "India"
+   },
+   "schema_params": [
+    {
+     "name": "indicator",
+     "type": "enum",
+     "required": true,
+     "description": "The indicator: unemployment rate, % of the total labour force (World Bank SL.UEM.TOTL.ZS)",
+     "allowed": [
+      "unemployment rate"
+     ]
+    },
+    {
+     "name": "country",
+     "type": "string",
+     "required": true,
+     "description": "Country"
+    },
+    {
+     "name": "year",
+     "type": "integer",
+     "description": "Year; absent for the latest"
+    }
+   ],
+   "schema_fields": [
+    {
+     "name": "rate_pct",
+     "type": "number",
+     "unit": "percent",
+     "description": "Unemployment rate (% of total labour force, World Bank indicator {indicator}) for {country_name} ({country}) in {year}, in percent"
+    }
+   ],
+   "param_problems": [],
+   "fields_we_miss": [],
+   "fields_not_in_schema": [],
+   "listed": false,
+   "rank": null,
+   "score": null,
+   "price_usd": null
+  },
+  {
+   "miner": "intelmesh-records",
+   "intent": "TRAVEL_DISRUPTION_GENERAL",
+   "params": {
+    "route_or_flight": "JFK-LAX"
+   },
+   "schema_params": [
+    {
+     "name": "route_or_flight",
+     "type": "string",
+     "required": true,
+     "description": "Flight, route or station"
+    }
+   ],
+   "schema_fields": [
+    {
+     "name": "route_or_flight",
+     "type": "string",
+     "description": "The flight, route or station checked"
+    },
+    {
+     "name": "disrupted",
+     "type": "bool",
+     "description": "Whether there is a delay, cancellation or disruption"
+    },
+    {
+     "name": "status",
+     "type": "string",
+     "description": "Status as stated (on time, delayed, cancelled)"
+    },
+    {
+     "name": "delay_minutes",
+     "type": "number",
+     "unit": "minutes",
+     "description": "Delay in minutes"
+    },
+    {
+     "name": "reason",
+     "type": "string",
+     "description": "Stated cause of the disruption"
+    }
+   ],
+   "param_problems": [],
+   "fields_we_miss": [],
+   "fields_not_in_schema": [],
+   "listed": false,
+   "rank": null,
+   "score": null,
+   "price_usd": null
+  },
+  {
+   "miner": "intelmesh-records",
+   "intent": "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+   "params": {
+    "token": "USDC on ethereum"
+   },
+   "schema_params": [
+    {
+     "name": "token",
+     "type": "string",
+     "required": true,
+     "description": "Token symbol or contract address, and its chain"
+    }
+   ],
+   "schema_fields": [
+    {
+     "name": "total_supply",
+     "type": "number",
+     "unit": "whole tokens",
+     "description": "Current total supply of the token, in whole tokens (decimals applied)"
+    }
+   ],
+   "param_problems": [],
+   "fields_we_miss": [],
+   "fields_not_in_schema": [],
+   "listed": false,
+   "rank": null,
+   "score": null,
+   "price_usd": null
+  },
+  {
+   "miner": "intelmesh-measures",
+   "intent": "WEATHER_CHECK_TEMPERATURE",
+   "params": {
+    "location": "London"
+   },
+   "schema_params": [
+    {
+     "name": "location",
+     "type": "string",
+     "required": true,
+     "description": "City or place name, or latitude,longitude"
+    }
+   ],
+   "schema_fields": [
+    {
+     "name": "temperature_c",
+     "type": "number",
+     "unit": "degrees Celsius",
+     "description": "Current air temperature in {key}, in degrees Celsius"
+    }
+   ],
+   "param_problems": [],
+   "fields_we_miss": [],
+   "fields_not_in_schema": [],
+   "listed": false,
+   "rank": null,
+   "score": null,
+   "price_usd": null
+  },
+  {
+   "miner": "intelmesh-measures",
+   "intent": "WEATHER_FORECAST_GENERAL",
+   "params": {
+    "location": "Boston, US",
+    "window_hours": 24
+   },
+   "schema_params": [
+    {
+     "name": "location",
+     "type": "string",
+     "required": true,
+     "description": "City or place name"
+    },
+    {
+     "name": "window_hours",
+     "type": "integer",
+     "description": "Forecast window"
+    }
+   ],
+   "schema_fields": [
+    {
+     "name": "location",
+     "type": "string",
+     "description": "The place the forecast is for"
+    },
+    {
+     "name": "when",
+     "type": "string",
+     "description": "The day or window the forecast covers"
+    },
+    {
+     "name": "temp_max_c",
+     "type": "number",
+     "unit": "degrees Celsius",
+     "description": "Forecast high temperature, degrees Celsius"
+    },
+    {
+     "name": "temp_min_c",
+     "type": "number",
+     "unit": "degrees Celsius",
+     "description": "Forecast low temperature, degrees Celsius"
+    },
+    {
+     "name": "precipitation_probability_pct",
+     "type": "number",
+     "unit": "percent",
+     "description": "Peak chance of precipitation, percent"
+    },
+    {
+     "name": "condition",
+     "type": "string",
+     "description": "Expected weather condition in plain words"
+    }
+   ],
+   "param_problems": [],
+   "fields_we_miss": [],
+   "fields_not_in_schema": [],
+   "listed": false,
+   "rank": null,
+   "score": null,
+   "price_usd": null
+  },
+  {
+   "miner": "intelmesh-measures",
+   "intent": "STORM_ALERT_GENERAL",
+   "params": {
+    "location": "Miami, Florida"
+   },
+   "schema_params": [
+    {
+     "name": "location",
+     "type": "string",
+     "required": true,
+     "description": "The place"
+    },
+    {
+     "name": "window_hours",
+     "type": "integer",
+     "description": "Window to assess"
+    }
+   ],
+   "schema_fields": [
+    {
+     "name": "location",
+     "type": "string",
+     "description": "The place the storm risk is for"
+    },
+    {
+     "name": "risk_score",
+     "type": "number",
+     "unit": "fraction (0-1)",
+     "description": "Overall storm or weather-disruption risk from 0 to 1"
+    },
+    {
+     "name": "risk_level",
+     "type": "enum",
+     "description": "Named storm risk grade"
+    },
+    {
+     "name": "peak_gust_kmh",
+     "type": "number",
+     "unit": "km/h",
+     "description": "Strongest wind gust in the window, km/h"
+    },
+    {
+     "name": "precipitation_mm",
+     "type": "number",
+     "unit": "mm",
+     "description": "Total precipitation in the window, millimetres"
+    },
+    {
+     "name": "window",
+     "type": "string",
+     "description": "The time window assessed"
+    }
+   ],
+   "param_problems": [],
+   "fields_we_miss": [],
+   "fields_not_in_schema": [],
+   "listed": false,
+   "rank": null,
+   "score": null,
+   "price_usd": null
+  },
+  {
+   "miner": "intelmesh-measures",
+   "intent": "FX_NOW_EUR",
+   "params": {
+    "currency": "EUR"
+   },
+   "schema_params": [
+    {
+     "name": "currency",
+     "type": "string",
+     "required": true,
+     "description": "Currency code, quoted per US dollar: how many of it one US dollar buys, e.g. EUR"
+    }
+   ],
+   "schema_fields": [
+    {
+     "name": "rate",
+     "type": "number",
+     "unit": "{key} per USD",
+     "description": "Current USD/{key} mid-market exchange rate: how many {key} one US dollar buys"
+    }
+   ],
+   "param_problems": [],
+   "fields_we_miss": [],
+   "fields_not_in_schema": [],
+   "listed": false,
+   "rank": null,
+   "score": null,
+   "price_usd": null
+  },
+  {
+   "miner": "intelmesh-measures",
+   "intent": "FX_NOW_CAD",
+   "params": {
+    "currency": "CAD"
+   },
+   "schema_params": [
+    {
+     "name": "currency",
+     "type": "string",
+     "required": true,
+     "description": "Currency code, quoted per US dollar: how many of it one US dollar buys, e.g. EUR"
+    }
+   ],
+   "schema_fields": [
+    {
+     "name": "rate",
+     "type": "number",
+     "unit": "{key} per USD",
+     "description": "Current USD/{key} mid-market exchange rate: how many {key} one US dollar buys"
+    }
+   ],
+   "param_problems": [],
+   "fields_we_miss": [],
+   "fields_not_in_schema": [],
+   "listed": false,
+   "rank": null,
+   "score": null,
+   "price_usd": null
+  },
+  {
+   "miner": "intelmesh-measures",
+   "intent": "FX_NOW_SEK",
+   "params": {
+    "currency": "SEK"
+   },
+   "schema_params": [
+    {
+     "name": "currency",
+     "type": "string",
+     "required": true,
+     "description": "Currency code, quoted per US dollar: how many of it one US dollar buys, e.g. EUR"
+    }
+   ],
+   "schema_fields": [
+    {
+     "name": "rate",
+     "type": "number",
+     "unit": "{key} per USD",
+     "description": "Current USD/{key} mid-market exchange rate: how many {key} one US dollar buys"
+    }
+   ],
+   "param_problems": [],
+   "fields_we_miss": [],
+   "fields_not_in_schema": [],
+   "listed": false,
+   "rank": null,
+   "score": null,
+   "price_usd": null
+  },
+  {
+   "miner": "intelmesh-measures",
+   "intent": "CURRENCY_EXCHANGE_CONVERT",
+   "params": {
+    "from_currency": "USD",
+    "to_currency": "INR",
+    "amount": 250
+   },
+   "schema_params": [
+    {
+     "name": "from_currency",
+     "type": "string",
+     "required": true,
+     "description": "Currency code to convert from, e.g. USD"
+    },
+    {
+     "name": "to_currency",
+     "type": "string",
+     "required": true,
+     "description": "Currency code to convert into, e.g. EUR"
+    },
+    {
+     "name": "amount",
+     "type": "number",
+     "description": "Amount to convert, in the source currency"
+    }
+   ],
+   "schema_fields": [
+    {
+     "name": "converted_amount",
+     "type": "number",
+     "unit": "{key}",
+     "description": "What 100 US dollars convert to in {key}"
+    }
+   ],
+   "param_problems": [],
+   "fields_we_miss": [],
+   "fields_not_in_schema": [],
+   "listed": false,
+   "rank": null,
+   "score": null,
+   "price_usd": null
+  },
+  {
+   "miner": "intelmesh-measures",
+   "intent": "GRID_POWER_PRICE_GENERAL",
+   "params": {
+    "node_or_zone": "SP15"
+   },
+   "schema_params": [
+    {
+     "name": "node_or_zone",
+     "type": "string",
+     "required": true,
+     "description": "Pricing node or bidding zone"
+    },
+    {
+     "name": "interval_start",
+     "type": "datetime",
+     "required": true,
+     "description": "Start of the settlement interval"
+    }
+   ],
+   "schema_fields": [
+    {
+     "name": "lmp_usd_per_mwh",
+     "type": "number",
+     "unit": "USD per MWh",
+     "description": "Wholesale electricity price that answers this request, per MWh: {query}"
+    },
+    {
+     "name": "node_or_zone",
+     "type": "string",
+     "description": "Pricing node or bidding zone"
+    },
+    {
+     "name": "market",
+     "type": "string",
+     "description": "Market (day-ahead, real-time)"
+    },
+    {
+     "name": "interval_start",
+     "type": "datetime",
+     "description": "Start of the settlement interval"
+    },
+    {
+     "name": "currency",
+     "type": "string",
+     "description": "Currency of the price"
+    }
+   ],
+   "param_problems": [
+    "interval_start is required"
+   ],
+   "fields_we_miss": [],
+   "fields_not_in_schema": [],
+   "listed": false,
+   "rank": null,
+   "score": null,
+   "price_usd": null
+  },
+  {
+   "miner": "intelmesh-measures",
+   "intent": "MINING_HASHPRICE_VERIFY_GENERAL",
+   "params": {
+    "block_height": 900000
+   },
+   "schema_params": [
+    {
+     "name": "block_height",
+     "type": "integer",
+     "required": true,
+     "description": "Bitcoin block height"
+    }
+   ],
+   "schema_fields": [
+    {
+     "name": "hashprice_sats_per_ph_day",
+     "type": "number",
+     "unit": "sats per PH/s per day",
+     "description": "Bitcoin hashprice that answers this request, in satoshis per PH/s per day: {query}"
+    },
+    {
+     "name": "block_height",
+     "type": "integer",
+     "description": "The block height the hashprice is computed at"
+    },
+    {
+     "name": "hashrate_eh_s",
+     "type": "number",
+     "unit": "EH/s",
+     "description": "Implied network hashrate, EH/s"
+    },
+    {
+     "name": "hashprice_usd_per_ph_day",
+     "type": "number",
+     "unit": "USD per PH/s per day",
+     "description": "Hashprice in US dollars per PH/s per day, when given"
+    }
+   ],
+   "param_problems": [],
+   "fields_we_miss": [
+    "hashprice_usd_per_ph_day"
+   ],
+   "fields_not_in_schema": [],
+   "listed": false,
+   "rank": null,
+   "score": null,
+   "price_usd": null
+  },
+  {
+   "miner": "intelmesh-checks",
+   "intent": "WALLET_BALANCE_CHECK_GENERAL",
+   "params": {
+    "address": "vitalik.eth",
+    "chain": "ethereum"
+   },
+   "schema_params": [
+    {
+     "name": "address",
+     "type": "string",
+     "required": true,
+     "description": "Address or ENS name"
+    },
+    {
+     "name": "chain",
+     "type": "string",
+     "required": true,
+     "description": "Chain"
+    },
+    {
+     "name": "token",
+     "type": "string",
+     "description": "Token symbol or contract address; empty for the chain's native coin"
+    }
+   ],
+   "schema_fields": [
+    {
+     "name": "address",
+     "type": "string",
+     "description": "The blockchain address whose balance is reported"
+    },
+    {
+     "name": "chain",
+     "type": "string",
+     "description": "The chain the balance is on"
+    },
+    {
+     "name": "balance",
+     "type": "number",
+     "unit": "whole token units",
+     "description": "Balance held, in whole units of the coin or token (not wei)"
+    },
+    {
+     "name": "token_symbol",
+     "type": "string",
+     "description": "Symbol of the coin or token the balance is in"
+    },
+    {
+     "name": "as_of",
+     "type": "string",
+     "description": "Timestamp of the balance reading"
+    }
+   ],
+   "param_problems": [],
+   "fields_we_miss": [
+    "as_of"
+   ],
+   "fields_not_in_schema": [],
+   "listed": false,
+   "rank": null,
+   "score": null,
+   "price_usd": null
+  },
+  {
+   "miner": "intelmesh-checks",
+   "intent": "DNS_RECORD_LOOKUP_GENERAL",
+   "params": {
+    "name": "cloudflare.com",
+    "record_type": "MX"
+   },
+   "schema_params": [
+    {
+     "name": "name",
+     "type": "string",
+     "required": true,
+     "description": "Domain name"
+    },
+    {
+     "name": "record_type",
+     "type": "enum",
+     "required": true,
+     "description": "DNS record type",
+     "allowed": [
+      "A",
+      "AAAA",
+      "CNAME",
+      "MX",
+      "NS",
+      "TXT",
+      "SOA",
+      "CAA",
+      "SRV",
+      "PTR"
+     ]
+    }
+   ],
+   "schema_fields": [
+    {
+     "name": "has_record",
+     "type": "bool",
+     "description": "Whether the DNS {type} lookup for {name} returned at least one record: 1 or true means yes, 0 or false means no"
+    }
+   ],
+   "param_problems": [],
+   "fields_we_miss": [],
+   "fields_not_in_schema": [],
+   "listed": false,
+   "rank": null,
+   "score": null,
+   "price_usd": null
+  },
+  {
+   "miner": "intelmesh-checks",
+   "intent": "WEATHER_FORECAST_VERIFY_GENERAL",
+   "params": {
+    "location": "Chicago",
+    "date": "2026-12-21"
+   },
+   "schema_params": [
+    {
+     "name": "location",
+     "type": "string",
+     "required": true,
+     "description": "City or place name"
+    },
+    {
+     "name": "date",
+     "type": "date",
+     "required": true,
+     "description": "Past date to verify"
+    }
+   ],
+   "schema_fields": [
+    {
+     "name": "location",
+     "type": "string",
+     "description": "The place the recorded weather is for"
+    },
+    {
+     "name": "date",
+     "type": "date",
+     "description": "The past date verified"
+    },
+    {
+     "name": "temp_max_c",
+     "type": "number",
+     "unit": "degrees Celsius",
+     "description": "Recorded high temperature on that date, degrees Celsius"
+    },
+    {
+     "name": "temp_min_c",
+     "type": "number",
+     "unit": "degrees Celsius",
+     "description": "Recorded low temperature on that date, degrees Celsius"
+    },
+    {
+     "name": "precipitation_mm",
+     "type": "number",
+     "unit": "mm",
+     "description": "Recorded precipitation on that date, millimetres"
+    },
+    {
+     "name": "condition",
+     "type": "string",
+     "description": "Recorded weather condition"
+    }
+   ],
+   "param_problems": [],
+   "fields_we_miss": [],
+   "fields_not_in_schema": [],
+   "listed": false,
+   "rank": null,
+   "score": null,
+   "price_usd": null
+  }
+ ],
+ "summary": {
+  "intents": 20,
+  "listed": 0,
+  "example_fits": 18,
+  "answered": 0,
+  "passed_on_unchanged": 0,
+  "paid_usd": 0
+ },
+ "finished_at": "2026-12-24T04:44:01.859Z"
+}

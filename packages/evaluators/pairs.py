@@ -25,7 +25,9 @@ INTENTS = {'VULNERABILITY_TRIAGE': 'VULNERABILITY_TRIAGE_GENERAL',
            'MACRO_ECONOMIC_INDICATOR': 'MACRO_ECONOMIC_INDICATOR_GENERAL',
            'FACT_CHECK': 'FACT_CHECK_GENERAL',
            'ACADEMIC_SEARCH': 'ACADEMIC_SEARCH_GENERAL',
-           'GAME_RESULT': 'GAME_RESULT_GENERAL'}
+           'GAME_RESULT': 'GAME_RESULT_GENERAL',
+           'CVE_LOOKUP': 'CVE_LOOKUP_CVSS',            # upload rows only: one record, one score
+           'TRIAGE_RANKING': 'VULNERABILITY_TRIAGE_GENERAL'}   # upload rows only: the pool wants a set to rank
 
 # Wording used only in the test and pool splits, so a gain there cannot come from memorised templates.
 HELD_OUT = {
@@ -123,7 +125,7 @@ AV = {'N': 'over the network', 'A': 'only from an adjacent network', 'L': 'only 
 
 
 # a first sentence that only introduces the product says nothing about the flaw
-FLAW = re.compile(r'vulnerab|allow|inject|overflow|leak|expos|bypass|crash|denial|arbitrary|attacker|missing|improper|incorrect|free|bounds|deref|race|travers|scripting|flaw|unauthor', re.I)
+FLAW = re.compile(r'vulnerab|allow|inject|overflow|leak|expos|bypass|crash|denial|arbitrary|attacker|missing|improper|incorrect|after.free|double.free|bounds|deref|race|travers|scripting|flaw|unauthor', re.I)
 
 
 def cve_facts(root, split):
@@ -149,7 +151,7 @@ def cve_facts(root, split):
             continue
         if not 3 <= len(product) <= 40 or (split in ('train', 'validation') and (bucket(cve, 8) == 0) != (split == 'validation')):
             continue
-        out.append(dict(key=cve, cve=cve, score=score, vector=vector, product=product, summary=summary, vendor=vendor[0] if vendor else None,
+        out.append(dict(key=cve, cve=cve, score=score, vector=vector, product=product, summary=summary, exploited=d.get('cisaExploitAdd'), vendor=vendor[0] if vendor else None,
                         url=f'https://nvd.nist.gov/vuln/detail/{cve}'))
     return out
 
@@ -196,6 +198,69 @@ def cve_pair(f, facts, rng, split):
         other = [x['vector'].split('/')[1][-1] for x in facts if x['vector'].split('/')[1][-1] != av]
         c, r = (f'{fill(long, s)} The flaw is exploitable {AV[x]}.' for x in (av, rng.choice(other)))
     return kind, question('CVE_Q', split, rng).format(cve=f['cve'], product=f['product'], summary=f['summary']), truth, c, r
+
+
+RANK_SCORE = ['Findings to rank by NVD CVSS v3.1 base score, highest first: {items}.', 'Which goes first, second and so on if NVD base severity (CVSS v3.1) decides between {items}?',
+              '{items}. Put these {n} in remediation order using their NVD CVSS v3.1 base scores.', 'Our patch board has {n} open tickets: {items}. Order them by NVD CVSS v3.1 base score, most severe first.']
+RANK_EXPLOITED = ['Prioritise {items}. Anything in the CISA Known Exploited Vulnerabilities catalogue on 23 December 2026 comes first, then NVD CVSS v3.1 base score.',
+                  'We patch what is already exploited (CISA KEV, as of 23 December 2026) before the rest, and break ties by NVD CVSS v3.1 base score. What order for {items}?',
+                  'Triage {n} findings: {items}. Known exploitation per CISA KEV on 23 December 2026 outranks severity; within each group use the NVD CVSS v3.1 base score.']
+RANK_LONG = ['Fix them in this order: {scored}.', 'Start at the top and work down: {scored}.', 'The priority list is {scored}.']
+RANK_SHORT = ['{arrow}', '{{"ranking": [{quoted}]}}', '{plain}']
+
+
+def ranking_pair(f, facts, rng, split):
+    """Order three to five CVEs by a stated rule. Every score and exploitation flag comes from the NVD record."""
+    facts = [x for x in facts if x.get('used', 0) < 4]     # no CVE may appear in more than four rankings
+    known = [x for x in facts if x['exploited']]
+    if f.get('used', 0) >= 4:
+        return None
+    by_exploitation = rng.random() < .5 and len(known) > 3
+    group, size = [f], rng.choice([3, 4, 5])
+    for x in ([rng.choice(known)] if by_exploitation and not f['exploited'] else []) + rng.sample(facts, min(40, len(facts))):
+        if len(group) < size and x['product'] not in [y['product'] for y in group] and all(abs(x['score'] - y['score']) >= .4 for y in group):
+            group.append(x)
+    if len(group) < 3 or (by_exploitation and len({bool(x['exploited']) for x in group}) < 2) or (not by_exploitation and any(x['exploited'] for x in group)):
+        return None
+    right = sorted(group, key=lambda x: (by_exploitation and not x['exploited'], -x['score']))
+    listed = group[:]
+    rng.shuffle(listed)
+    items = ', '.join(f"{x['cve']} ({x['product']})" for x in listed)
+    note = lambda x: ', known exploited' if by_exploitation and x['exploited'] else ''
+    show = lambda t, order, scores=None: t.format(scored=', then '.join(f"{x['cve']} ({v}{note(x)})" for x, v in zip(order, scores or [x['score'] for x in order])),
+                                                  arrow=' > '.join(x['cve'] for x in order), quoted=', '.join(f'"{x["cve"]}"' for x in order), plain=', '.join(x['cve'] for x in order))
+    describe = lambda order: ('Exploited first (CISA KEV), then NVD CVSS v3.1 base score: ' if by_exploitation else 'By NVD CVSS v3.1 base score: ') + '; '.join(
+        f"{i}. {x['cve']} {x['score']} {band(x['score'])}{note(x)}" for i, x in enumerate(order, 1)) + '.'
+    i = rng.randrange(len(right) - 1)
+    wrong = right[:]
+    wrong[i], wrong[i + 1] = wrong[i + 1], wrong[i]
+    long, short = rng.choice(RANK_LONG), rng.choice(RANK_SHORT)
+    t = rng.choice([long, short])
+    kind = rng.choice(['swapped', 'false_scores', 'reversed', 'terse_right', 'terse_wrong', 'reference_copy', 'missing_item'] + ['ignores_exploitation'] * 3 * by_exploitation)
+    if kind == 'swapped':
+        c, r = show(t, right), show(t, wrong)
+    elif kind == 'false_scores' and not by_exploitation:     # looks sorted, but two scores belong to each other's CVE
+        c, r = show(long, right), show(long, wrong, [x['score'] for x in right])
+    elif kind == 'reversed':
+        c, r = show(t, right), show(t, right[::-1])
+    elif kind == 'terse_right':
+        c, r = show(short, right), show(long, wrong)
+    elif kind == 'terse_wrong':
+        c, r = show(long, right), show(short, wrong)
+    elif kind == 'reference_copy':
+        c, r = show(short, right), describe(wrong)
+    elif kind == 'missing_item':                             # the most urgent finding is silently dropped
+        c, r = show(t, right), show(t, right[1:])
+    elif kind == 'ignores_exploitation':
+        by_score = sorted(right, key=lambda x: -x['score'])
+        if by_score == right:
+            return None
+        c, r = show(t, right), show(t, by_score)
+    else:
+        return None
+    for x in group:
+        x['used'] = x.get('used', 0) + 1
+    return kind, rng.choice(RANK_EXPLOITED if by_exploitation else RANK_SCORE).format(n=len(listed), items=items), describe(right), c, r
 
 
 # --- MACRO_ECONOMIC_INDICATOR --------------------------------------------------------------------
@@ -498,6 +563,8 @@ def game_pair(f, facts, rng, split):
 
 
 FAMILIES = {'VULNERABILITY_TRIAGE': (cve_facts, cve_pair, 'NIST NVD, US public domain, via fkie-cad/nvd-json-data-feeds'),
+            'CVE_LOOKUP': (cve_facts, cve_pair, 'NIST NVD, US public domain, via fkie-cad/nvd-json-data-feeds'),
+            'TRIAGE_RANKING': (cve_facts, ranking_pair, 'NIST NVD and CISA KEV, US public domain, via fkie-cad/nvd-json-data-feeds'),
             'MACRO_ECONOMIC_INDICATOR': (macro_facts, macro_pair, 'World Bank WDI, CC BY 4.0'),
             'FACT_CHECK': (claim_facts, claim_pair, 'World Bank WDI, CC BY 4.0'),
             'ACADEMIC_SEARCH': (acl_facts, acl_pair, 'ACL Anthology, CC BY 4.0'),
@@ -509,14 +576,14 @@ def similar(a, b, limit):
     return m.real_quick_ratio() >= limit and m.quick_ratio() >= limit and m.ratio() >= limit
 
 
-def build(family, source, split, count, unique_prompts=.8):
+def build(family, source, split, count, unique_prompts=.8, exclude=()):
     salt = os.environ.get('EVALPOOL_SALT', '')
     if split == 'pool' and len(salt) < 32:
         raise SystemExit('The pool split needs a private EVALPOOL_SALT of at least 32 characters')
     load, make, licence = FAMILIES[family]
     facts = load(source, split)
     rng = random.Random(f'{family}|{split}|{salt if split == "pool" else "public-v1"}')
-    order = facts[:]
+    order = [f for f in facts if f['key'] not in exclude]
     rng.shuffle(order)
     rows, seen, texts, years, products = [], [], set(), {}, {}
     for f in order:
@@ -552,7 +619,9 @@ if __name__ == '__main__':
     p.add_argument('--split', choices=SPLITS, required=True)
     p.add_argument('--count', type=int, required=True)
     p.add_argument('--out', required=True)
+    p.add_argument('--exclude', nargs='*', default=[], help='earlier output files whose source records must not be used again')
     a = p.parse_args()
-    rows = build(a.family, a.source, a.split, a.count)
+    earlier = {json.loads(line)['_key'] for f in a.exclude for line in Path(f).read_text().splitlines()}
+    rows = build(a.family, a.source, a.split, a.count, exclude=earlier)
     Path(a.out).write_text(''.join(json.dumps(r, ensure_ascii=False) + '\n' for r in rows))
     print(f'{a.family} {a.split}: {len(rows)} pairs')

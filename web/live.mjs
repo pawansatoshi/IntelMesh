@@ -276,7 +276,7 @@ export async function readiness(){
       table(['Question','First provider','Second provider'],named.map(k=>[k,...q.named.filter(x=>x.about===k).map(x=>{const s=el('span',x.said??'No usable answer');s.append(el('small',x.miner));return s})])),
       el('p','The test balance fell from '+money(q.before)+' to '+money(q.after)+' for the whole run. Telegraph did not state whether any answer was complete.','hint'))
     const seen=el('p','','links');seen.append(out('Telegraph run with every answer and receipt',q.run));paid.append(seen)
-    a.append(el('h2','Readiness to answer on Telegraph'),el('p','No question has been routed to IntelMesh yet, because it is not registered. On '+day(d.at)+' the official Telegraph server returned these published contracts, and IntelMesh’s sample answers matched their fields.'),
+    a.append(el('h2','Readiness to answer on Telegraph'),el('p','IntelMesh was not registered when this was measured, so no question had been routed to it. On '+day(d.at)+' the official Telegraph server returned these published contracts, and IntelMesh’s sample answers matched their fields.'),
       table(['Contract','Local response'],d.contracts.map(c=>[breakable(c.name),c.p50_ms.toFixed(2)+' ms'])),
       el('p','Local response is the median of '+d.contracts[0].n+' requests on one machine with synthetic source data. It excludes internet time.','hint'))
     b.append(el('h2','Exchange rates against a second source'),el('p','Four European Central Bank rates for 18 December 2026, compared with Bank of Canada rates. A basis point is one hundredth of a percent, and our limit is 50.'),
