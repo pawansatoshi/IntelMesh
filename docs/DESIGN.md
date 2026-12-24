@@ -101,3 +101,4 @@ The [first check](https://github.com/pawansatoshi/IntelMesh/actions/runs/5146278
 - A long list drawn after its page costs layout shift. Pages hide what follows until the data is ready.
 - Real recorded answers found an overflow that invented samples did not (long reference links in a CVE record).
 - `scripts/offline.py` joins several modules into one scope, so their top-level names must differ.
+- A web font that swaps in late can rewrap a row and move every button below it, by up to 68 px here. The fallback fonts are scaled to the same width, and a test holds the font back to prove nothing moves.
