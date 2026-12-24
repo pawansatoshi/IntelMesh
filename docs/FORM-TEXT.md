@@ -1,14 +1,14 @@
 # Text for the official form
 
-Copy one track at a time into the [official form](https://anjoman.ai/dashboard/submit). The form's exact fields are behind sign-in, so match these headings to it. The background is in [SUBMISSION-ENTRIES.md](SUBMISSION-ENTRIES.md).
+Copy one track at a time into the [official form](https://anjoman.ai/dashboard/submit). Telegraph's [submission API](https://anjoman.ai/docs/using/hackathon-submission-api) names the fields, and [our tool](../packages/submission/entry.py) maps these headings to them. The order of steps is in the [phone workflow](PHONE-WORKFLOW.md). The background is in [SUBMISSION-ENTRIES.md](SUBMISSION-ENTRIES.md).
 
 Public showcase: yes for every track, decided by the owner on 24 December 2026. The owner has the entrant details. They go in the form only, never here.
 
 | Track | Ready to submit? | Still missing |
 |---|---|---|
-| Evaluator adapters | Text ready | Sign in, complete any Part 2 enrolment, and check that the form accepts an adapter that is not registered |
-| Miners | Text ready except the registration ID | Part 2 registration, Telegraph's acceptance of the corrected registration file, one Telegraph request answered by our Miner |
-| Evaluation material | Text ready except final counts | Part 2 registration, Telegraph's final counts, a batch ID if one exists |
+| Evaluator adapters | Text ready, entry blocked | A registered adapter, which first needs a public server for Telegraph's check |
+| Miners | Text ready except the registration ID | Telegraph's acceptance of the corrected registration file, one Telegraph request answered by our Miner |
+| Evaluation material | Text ready except final counts | Telegraph's final counts, a batch ID if one exists |
 | Contract security | No entry | No new in-scope vulnerability was found |
 
 Do not submit a track while its text contains `[[ ]]`.
