@@ -252,7 +252,7 @@ endpoints:
   - path: "/v1/GRID_POWER_PRICE_GENERAL"
     external_path: "/v1/GRID_POWER_PRICE_GENERAL"
     method: "GET"
-    description: "Hourly day-ahead electricity prices for Californian grid nodes and European zones, in US dollars. Day-ahead market only, not real-time prices."
+    description: "Hourly electricity prices for Californian and Texan grid nodes, Great Britain and European zones, in US dollars. Day-ahead prices, except the intraday market index for Great Britain. ERCOT answers without a time also carry the newest real-time price."
     intents:
       - "GRID_POWER_PRICE_GENERAL"
     params:
@@ -262,7 +262,7 @@ endpoints:
             type: "string"
             intents:
               - "*"
-            description: "CAISO node or hub such as SP15, or a European zone such as DE-LU"
+            description: "CAISO node or hub such as SP15, ERCOT hub or load zone such as HB_HOUSTON, GB, or a European zone such as DE-LU"
         optional:
           - name: "interval_start"
             type: "string"
@@ -370,7 +370,7 @@ endpoints:
             type: "string"
             intents:
               - "*"
-            description: "US airport code, or a route such as JFK-LAX"
+            description: "US airport code, a large US city, or a route such as JFK-LAX"
   - path: "/v1/DNS_RECORD_LOOKUP_GENERAL"
     external_path: "/v1/DNS_RECORD_LOOKUP_GENERAL"
     method: "GET"
@@ -449,7 +449,7 @@ input_schema:
       description: "VAT number with its country prefix, for example IE6388047V. Used by VENDOR_VERIFY_GENERAL."
     node_or_zone:
       type: "string"
-      description: "CAISO node or hub such as SP15, or a European zone such as DE-LU. Used by GRID_POWER_PRICE_GENERAL."
+      description: "CAISO node or hub such as SP15, ERCOT hub or load zone such as HB_HOUSTON, GB, or a European zone such as DE-LU. Used by GRID_POWER_PRICE_GENERAL."
     interval_start:
       type: "string"
       description: "Start of the hour in ISO 8601. Defaults to the current hour, UTC. Used by GRID_POWER_PRICE_GENERAL."
@@ -479,7 +479,7 @@ input_schema:
       description: "Optional. The rainfall that was forecast, in mm. Send it to get a verdict. Used by WEATHER_FORECAST_VERIFY_GENERAL."
     route_or_flight:
       type: "string"
-      description: "US airport code, or a route such as JFK-LAX. Used by TRAVEL_DISRUPTION_GENERAL."
+      description: "US airport code, a large US city, or a route such as JFK-LAX. Used by TRAVEL_DISRUPTION_GENERAL."
     name:
       type: "string"
       description: "Domain name, for example example.com or _dmarc.example.com. For PTR, an IPv4 address also works. Used by DNS_RECORD_LOOKUP_GENERAL."
@@ -1045,7 +1045,7 @@ intent_mapping:
     input:
       node_or_zone:
         from: "node_or_zone"
-        how: "CAISO node or hub such as SP15, or a European zone such as DE-LU"
+        how: "CAISO node or hub such as SP15, ERCOT hub or load zone such as HB_HOUSTON, GB, or a European zone such as DE-LU"
       interval_start:
         from: "interval_start"
         how: "Start of the hour in ISO 8601. Defaults to the current hour, UTC."
@@ -1132,7 +1132,7 @@ intent_mapping:
     input:
       route_or_flight:
         from: "route_or_flight"
-        how: "US airport code, or a route such as JFK-LAX"
+        how: "US airport code, a large US city, or a route such as JFK-LAX"
     output:
       route_or_flight:
         path: "result.route_or_flight"

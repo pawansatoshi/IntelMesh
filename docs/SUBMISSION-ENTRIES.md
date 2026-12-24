@@ -169,7 +169,7 @@ The accepted pairs are 15 football, 15 fact check, 8 unemployment, 1 vulnerabili
 
 Of the 19 rejected pairs, 17 ask for one CVE's score under VULNERABILITY_TRIAGE_GENERAL, which Telegraph's catalogue wants to rank several CVEs. Expect most of the other vulnerability pairs in the first batch to be rejected too. The second batch has 400 ranking pairs and 400 single CVE lookups that fit the catalogue. [pool_status.py](../packages/evaluation-material/pool_status.py) repeats the lookup without a key.
 
-The [lookup at 09:01 UTC](https://github.com/pawansatoshi/IntelMesh/actions/runs/51551071478) gave the same four totals, and all 40 accepted pairs are now marked eligible. The held pairs show no confirmed common cause. By type they are 19 vulnerability, 19 CVE lookup, 16 academic, 9 unemployment, 1 football and 1 fact check.
+**Third batch, 14:08 UTC.** The owner uploaded seven small files with 112 new football and fact-check pairs. The public lookup then listed 3,511 pairs under the wallet: **147 accepted**, 3,275 waiting, 70 held and 19 rejected. The accepted pairs are 75 football, 62 fact check, 8 unemployment, 1 vulnerability ranking and 1 CVE lookup. Seven reference sources are also accepted. The held pairs show no confirmed common cause. By type they are 19 vulnerability, 19 CVE lookup, 16 academic, 9 unemployment, 5 football and 2 fact check. The 09:01 UTC lookup, before this batch, still had 40 accepted ([run](https://github.com/pawansatoshi/IntelMesh/actions/runs/51551071478)).
 
 **Before submitting.** This track's Telegraph request was an academic question. If no academic pair is accepted, attach a request for the mission of an accepted Intent instead.
 

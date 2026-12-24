@@ -8,7 +8,8 @@ from pathlib import Path
 
 SITE = sys.argv[1] if len(sys.argv) > 1 else "https://intelmesh.pawansatoshi.workers.dev"
 RAW = "https://raw.githubusercontent.com/pawansatoshi/IntelMesh/b13a51fcc580cfaf324298e6435ba6eaa7ec831b/docs/registration/"
-FILES = {"miner-v1.yaml": "intelmesh-first.yaml", "miner-v2.yaml": "intelmesh-all.yaml"}
+# Each public file, and its copy on GitHub at the commit above where there is one.
+FILES = {"miner-v1.yaml": "intelmesh-first.yaml", "miner-v2.yaml": "intelmesh-all.yaml", "miner-v3.yaml": None}
 CLIENTS = [None, "node", "axios/1.7.9", "Go-http-client/2.0", "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131 Mobile Safari/537.36"]
 
 
@@ -34,8 +35,8 @@ def main():
     settle()
     failed = 0
     for short, name in FILES.items():
-        want = hashlib.sha256((Path("docs/registration") / name).read_bytes()).hexdigest()
-        for url in (f"{SITE}/{short}", RAW + name):
+        want = hashlib.sha256((Path("web") / short).read_bytes()).hexdigest()
+        for url in [f"{SITE}/{short}"] + ([RAW + name] if name else []):
             for agent in CLIENTS:
                 status, body, kind, _ = ask(url, agent=agent)
                 head = ask(url, "HEAD", agent)

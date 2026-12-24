@@ -1,6 +1,10 @@
 # Adapter server
 
-Telegraph checks a new adapter by calling a public address that runs it. The server must answer until the registration leaves `pending`, about 3.5 hours at most by [Telegraph's estimate](https://anjoman.ai/docs/scoring/build-a-scoring-module). After that the validators run the file themselves.
+Telegraph checks a new adapter by calling a public address that runs it. The guide asks for the server until the registration leaves `pending`, and plans for [up to about three and a half hours](https://anjoman.ai/docs/scoring/build-a-scoring-module). After that the validators run the file themselves.
+
+**It takes much longer now.** In Telegraph's public registry at 14:03 UTC on 24 December 2026, the 25 decisions of the last 24 hours had a median wait of 43 hours, and 174 entries were waiting. An entry made on 25 December may still be pending at the deadline, 23:59 UTC on 1 January.
+
+**The server need not run all that time.** The guide says that the server is not called until the first epoch after the registration has settled. A call that fails with a server error is retried at the next epoch or within the hour, and three failures reject the entry. So start the server to get its address, register, stop it, and start the same codespace again shortly before decisions reach entries of the same age. We have not tried this sequence yet.
 
 ## What it needs
 
@@ -16,7 +20,7 @@ The adapter runs in Telegraph's own runtime, unchanged. On a clean GitHub machin
 | Modal | No | Needs a payment method on file |
 | **GitHub Codespaces** | **Yes** | 8 GB, public HTTPS address, 120 core-hours a month free. Without a payment method it stops at the limit and cannot charge |
 
-A codespace stops after 12 hours at most, so it covers a registration, not the whole judging period. GitHub does not allow codespaces as production hosting.
+A codespace stops after 12 hours at most and has to be started again. The free allowance is 60 hours a month on 2 cores, so it can't run through the whole wait or the judging period. GitHub does not allow codespaces as production hosting.
 
 ## Start it
 
@@ -25,12 +29,13 @@ A codespace stops after 12 hours at most, so it covers a registration, not the w
 3. Wait for the setup, about 10 minutes. The terminal then prints `READY` and the server address.
 4. If it says that port 8080 is not public, open the Ports tab, press and hold 8080, then choose Port Visibility and Public.
 5. Leave the page open. The terminal prints one line a minute, and [GitHub counts terminal output as activity](https://docs.github.com/en/codespaces/setting-your-user-preferences/setting-your-timeout-period-for-github-codespaces). We have not tested this with a phone browser in the background, so do not rely on it without step 1.
-6. After the registration, stop the codespace at [github.com/codespaces](https://github.com/codespaces).
+6. After the registration, stop the codespace at [github.com/codespaces](https://github.com/codespaces). Don't delete it, because a new one gets another address.
+7. When the server is needed, open the same codespace there and wait for `READY`. Check that the address is the registered one and that port 8080 is still public. Repeat after 12 hours if the entry is still `pending`.
 
 ## Registration values
 
 - Family: `ACADEMIC_SEARCH`
-- File: `packages/evaluators/adapters/ACADEMIC_SEARCH/ACADEMIC_SEARCH.safetensors`, by its raw address at a fixed commit
+- File: `https://raw.githubusercontent.com/pawansatoshi/IntelMesh/6e19cb32ebe782e140ef2ef4e42263c1fed47916/packages/evaluators/adapters/ACADEMIC_SEARCH/ACADEMIC_SEARCH.safetensors`
 - keccak256: `0x6a2be4dadba8e0afd271e4eb695bba5e4d3e266cb52eb50db980f29102583b07`
 - Server: the address the terminal prints, ending in `/runnable`
 
