@@ -38,3 +38,13 @@ jobs:
           name: validation-survey
           path: survey.json
           retention-days: 30
+  portal:
+    if: contains(github.event.head_commit.message, '[portal-schema]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -c 'import yaml' || python3 -m pip install --user pyyaml
+      - run: python3 scripts/portal_schema.py portal.json
