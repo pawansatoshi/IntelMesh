@@ -1,6 +1,6 @@
 # Evaluators
 
-Work for the Telegraph adapter and evaluation material tracks. **State: local checks only.** Nothing here has been independently reviewed, uploaded, registered or admitted by Telegraph.
+Work for the Telegraph adapter and evaluation material tracks. **State.** The question pairs are uploaded and Telegraph has accepted 40 so far. No adapter is registered. Nobody outside the project has reviewed this work.
 
 ## Question pairs
 
@@ -24,19 +24,25 @@ Work for the Telegraph adapter and evaluation material tracks. **State: local ch
 
 **First upload batch.** 2,599 pairs: 800 for academic search, 718 for football, 670 for vulnerabilities, 380 for fact check and 31 for unemployment. Every question passes a similarity limit of 0.80, stricter than Telegraph's 0.85. Pairs on one country and series are at least four years apart, and one product has at most 25 vulnerability pairs. The rows stay out of this repository because published questions stop being a fair test. The owner uploaded the batch on 2026-12-24, and Telegraph's public lookup returned every row.
 
-**What Telegraph decided so far** (its own status, 2026-12-24 04:41 UTC, [run 51510869484](https://github.com/pawansatoshi/IntelMesh/actions/runs/51510869484)). Most rows still wait for its check, so these are not final counts.
+**Second upload batch.** 400 ranking pairs for VULNERABILITY_TRIAGE (three to five CVEs, ordered by NVD score or with CISA's exploited list first) and 400 single lookups for CVE_LOOKUP_CVSS, on CVEs that had no question in the first batch. `verify.py` confirmed all 800 against the NVD records and refused all 800 with the answers swapped. Only 20 ranking pairs use the exploited list. The owner uploaded it on 2026-12-24.
 
-| Intent | Pairs | Admitted | Waiting | Held for a person | Rejected as off intent |
+**What Telegraph decided so far** (its own status, 2026-12-24 09:01 UTC, [run 51551071478](https://github.com/pawansatoshi/IntelMesh/actions/runs/51551071478)). These are not final counts.
+
+| Intent | Pairs | Accepted | Waiting | Held for a person | Rejected as off intent |
 |---|---:|---:|---:|---:|---:|
 | ACADEMIC_SEARCH_GENERAL | 800 | 0 | 782 | 16 | 2 |
-| GAME_RESULT_GENERAL | 718 | 15 | 702 | 1 | 0 |
-| VULNERABILITY_TRIAGE_GENERAL | 670 | 0 | 651 | 2 | 17 |
+| CVE_LOOKUP_CVSS | 400 | 1 | 380 | 19 | 0 |
 | FACT_CHECK_GENERAL | 380 | 15 | 364 | 1 | 0 |
+| GAME_RESULT_GENERAL | 718 | 15 | 702 | 1 | 0 |
 | MACRO_ECONOMIC_INDICATOR_GENERAL | 31 | 8 | 14 | 9 | 0 |
+| VULNERABILITY_TRIAGE_GENERAL | 1,070 | 1 | 1,033 | 19 | 17 |
+| **Total** | **3,399** | **40** | **3,275** | **65** | **19** |
 
-**Why vulnerability pairs were rejected.** They ask for the score of one CVE. Telegraph's catalogue wants VULNERABILITY_TRIAGE to rank a set of CVEs and assigns a single score lookup to CVE_LOOKUP_CVSS. Expect most of the 651 waiting pairs to be rejected too.
+- **Why most rows wait.** Telegraph judged only the first 16 to 20 rows of each file, about 20 seconds after upload. No other row had been judged by 09:01 UTC, about four hours after the last upload. [prepare.py](../../packages/evaluation-material/prepare.py) can now write files of 16 rows.
+- **Why vulnerability pairs were rejected.** They ask for the score of one CVE. Telegraph's catalogue wants VULNERABILITY_TRIAGE to rank a set and assigns single lookups to CVE_LOOKUP_CVSS. None of the 18 ranking pairs judged was off intent.
+- **Why rows are held.** Telegraph gives no reason beyond `needs_review`. All nine held unemployment questions name neither the source nor the definition of the rate, but three accepted ones do not either. We have no confirmed cause for the CVE and academic rows.
 
-**Second batch, not uploaded.** 400 ranking pairs for VULNERABILITY_TRIAGE (three to five CVEs, ordered by NVD score or with CISA's exploited list first) and 400 single lookups for CVE_LOOKUP_CVSS, on CVEs that had no question in the first batch. `verify.py` confirmed all 800 against the NVD records and refused all 800 with the answers swapped. Only 20 ranking pairs use the exploited list. Telegraph has not judged either file.
+[pool_status.py](../../packages/evaluation-material/pool_status.py) repeats this lookup without a key.
 
 **Correction.** The first version had 2,940 pairs, and 2,095 of its questions carried filler sentences that helped similar questions pass the limit. An internal check caught this. The filler is gone and rows that then read alike were dropped. That version was withdrawn before we had any report of an upload.
 
@@ -62,18 +68,31 @@ Run `python packages/evaluators/adapters/summary.py` to rebuild this table. "Fix
 
 **Why perfect scores need caution.** Test questions use new records and new wording, but the same program writes the answers. A perfect score shows the adapter learned these error types. It does not show the same accuracy on real Miner answers.
 
+**Errors we did not write.** [HALLMARK](https://github.com/rpatrik96/hallmark) is a public benchmark of corrupted citations by other authors ([paper](https://arxiv.org/abs/2607.18360)). We paired each corrupted citation with the real one for the same title: 889 pairs on 584 papers, none from our source collection. Both answers have the same layout, so only HALLMARK's error separates them. No adapter was trained or tuned on it.
+
+| Error | Pairs | Unmodified | Adapter |
+|---|---:|---:|---:|
+| Invented DOI | 76 | 14 | 60 |
+| Venue that does not exist | 86 | 25 | 75 |
+| Preprint given as published | 77 | 69 | 76 |
+| Wrong venue | 92 | 83 | 92 |
+| Seven other types | 558 | 553 | 556 |
+| **All** | **889** | **744 (83.7%)** | **859 (96.6%)** |
+
+The adapter fixed 115 pairs and broke none. A random 30-pair draw shows two extra correct pairs 91% of the time. The gain is almost all in invented DOIs and venues, and it still misses 16 of 76 invented DOIs. Counting the words shared with the reference gets 835.5 of 889, so this test is easy for a rule that sees the reference. We wrote the question and the layout, and we ran the test ourselves, so it is outside data but not an outside review. [Run 51551119839](https://github.com/pawansatoshi/IntelMesh/actions/runs/51551119839), [all margins](../../packages/evaluators/adapters/ACADEMIC_SEARCH/hallmark.json).
+
 **Repeatability.** All five packages gave identical score bits in two engine runs. The file hash of each stored package matches the one the engine scored.
 
 **Disclosure.** The kit's built-in catalogue predates some live intents. [network_classes.go](../../packages/evaluators/network_classes.go) loads the classes Telegraph publishes, using a function the kit provides for tools. The rest of the builder and the engine are unchanged.
 
 **Real answers.** Both the unmodified model and the adapters got all 9 right, so they show no gain there. [miner-answers.jsonl](../../packages/evaluators/miner-answers.jsonl) has 9 pairs from our [paid testnet run](https://github.com/pawansatoshi/IntelMesh/actions/runs/51459229728). Three compare two miners. Six compare a real answer with a copy whose number we changed. This is too few to support a claim about live accuracy.
 
-**Still needed to register.** A public file address, a live `/runnable` endpoint, a $0.10 test USDC bond and the owner's signature. In our local test the official server used about 2.7 GB of memory and took 4 to 8 seconds per answer on this machine, so it does not fit a free Cloudflare Worker.
+**Still needed to register.** A running server, a $0.10 test USDC bond and the owner's approval. [SERVER.md](SERVER.md) has the free server and the exact values.
 
 ## Limits
 
 - The VULNERABILITY_TRIAGE adapter was trained and tested on single score lookups, not on rankings. It does not fit what Telegraph's catalogue asks of that intent, so it should not be entered.
-- Pairs come from templates, so results may not carry over to freely written answers.
+- Our own pairs come from templates, so results may not carry over to freely written answers.
 - One program author wrote both the generator and the verifier. That is not independent review.
 - Public records can be wrong or revised. Values match the pinned revisions only.
 - Academic questions cover computational linguistics only, and football covers five European leagues.
