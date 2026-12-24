@@ -28,7 +28,7 @@ The prize-payment terms that govern eligibility, identity checks and tax were no
 | 1 | Miners | Six awards, working code exists, and breadth of distinct services counts | Passing run at the public address, independent tests |
 | 2 | Evaluation material | Three awards, no fee, and public reference data can be checked by anyone | Independently sourced rows and review evidence |
 | 3 | Contract security | Separate award that needs no Miner or MCP evidence | A verified in-scope finding |
-| 4 | Evaluator adapter | Three awards, but the existing adapter tied its baseline at 82/144 and failed the 65% gate | A measured improvement and a hosted runnable endpoint |
+| 4 | Evaluator adapter | Three awards. The academic search adapter got 240 of 240 generated pairs right, against 151 for the unmodified judge | The owner's confirmation. It is prepared without a live server. A server is needed only for registration |
 
 ### Miner services
 
