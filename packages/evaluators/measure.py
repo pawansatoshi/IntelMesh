@@ -23,10 +23,31 @@ def load(base, adapter=None):
         return model.eval(), kit.load_foundation_tokenizer(base)
     from peft import set_peft_model_state_dict
     from safetensors.torch import load_file
+    if Path(adapter).is_file():
+        return load_package(base, adapter)
     cfg = json.loads((Path(adapter) / 'adapter_config.json').read_text())
     hp = kit.Hyperparams(lora_rank=cfg['r'], lora_alpha=cfg['lora_alpha'], grad_checkpointing=False)
     model, tok = kit.build_model(base, hp)
     assert not set_peft_model_state_dict(model, load_file(Path(adapter) / 'adapter_model.safetensors')).unexpected_keys
+    return model.eval(), tok
+
+
+def load_package(base, package):
+    """Load the exported lora-v2 file itself, the one an entry would name."""
+    from safetensors import safe_open
+    with safe_open(package, 'pt') as f:
+        meta, tensors = f.metadata(), {k: f.get_tensor(k).float() for k in f.keys()}
+    model, tok = kit.build_model(base, kit.Hyperparams(lora_rank=int(meta['rank']), lora_alpha=float(meta['alpha']), grad_checkpointing=False))
+    filled = 0
+    with torch.no_grad():
+        for name, p in model.named_parameters():
+            m = re.search(r'layer\.(\d+)\.attention\.self\.(query|value)_proj\.lora_([AB])\.', name)
+            key = f'lora.{m[1]}.attn.{m[2]}.{m[3]}' if m else f'head.{name.rsplit(".", 1)[1]}' if 'classifier' in name and 'original_module' not in name else None
+            if key:
+                value = tensors[key]
+                p.copy_(value if value.shape == p.shape else value.T)
+                filled += 1
+    assert filled == len(tensors), (filled, len(tensors))
     return model.eval(), tok
 
 

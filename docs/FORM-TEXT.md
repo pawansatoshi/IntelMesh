@@ -6,7 +6,7 @@ Public showcase: yes for every track, decided by the owner on 24 December 2026. 
 
 | Track | Ready to submit? | Still missing |
 |---|---|---|
-| Evaluator adapters | Text ready, entry blocked | A registered adapter, which first needs a public server for Telegraph's check |
+| Evaluator adapters | Text ready, entry blocked | A registered adapter. The free server for Telegraph's check is prepared but not started |
 | Miners | Text ready except the registration ID | Telegraph's acceptance of the corrected registration file, one Telegraph request answered by our Miner |
 | Evaluation material | Text ready except final counts | Telegraph's final counts, a batch ID if one exists |
 | Contract security | No entry | No new in-scope vulnerability was found |
@@ -33,7 +33,7 @@ Format lora-v2, about 3 MB, for minicheck-deberta-v3-large. SHA-256 e4d752dfbbdc
 
 **Evaluation method:** Each pair has a question about a real paper, a reference, one right answer and one wrong answer. The judge must score the right one higher. Test papers, conference editions and question wording do not appear in training. The ACL conference series appears in both. Both models scored the same file.
 
-**Baselines:** Unmodified judge 151 of 240. Always choosing the shorter answer 148.5. Choosing the answer that shares most words with the reference 155. No pair got worse with the adapter.
+**Baselines:** Unmodified judge 151 of 240. Always choosing the shorter answer 148.5. Choosing the answer that shares most words with the reference 155. No pair got worse with the adapter. On HALLMARK, a public set of citation errors by other authors, the unmodified judge got 744 of 889 and the adapter 859. It fixed 115 pairs and broke none. Counting words shared with the reference got 835.5, so a simple rule also does well there. Record: https://github.com/pawansatoshi/IntelMesh/actions/runs/51551119839
 
 **How to repeat it:** Follow https://github.com/pawansatoshi/IntelMesh/blob/feat/science-workbench/docs/evaluators/README.md. Every source and tool version is pinned in https://github.com/pawansatoshi/IntelMesh/blob/feat/science-workbench/.github/workflows/adapters.yml
 
@@ -49,7 +49,7 @@ Format lora-v2, about 3 MB, for minicheck-deberta-v3-large. SHA-256 e4d752dfbbdc
 
 **Costs:** None to use the file. We did not pay for training.
 
-**Limits:** Our own program wrote the training and test answers, so the scores say nothing about accuracy on real Miner answers. The papers cover computational linguistics only. The adapter is not registered with Telegraph and is not running on a server. Nobody outside the project has reviewed it.
+**Limits:** Our own program wrote the training answers and the 240-pair test. HALLMARK's errors are by other authors, but we chose the layout and ran the test. The adapter still misses 16 of 76 invented DOIs there. None of this shows accuracy on real Miner answers. The papers cover computational linguistics only. The adapter is not registered with Telegraph and is not running on a server. Nobody outside the project has reviewed it.
 
 ---
 

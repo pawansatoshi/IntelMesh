@@ -1,0 +1,100 @@
+name: Automatic cycle
+# Every four hours, with no person and no AI: ask the live service, record every result, propose the change,
+# run all checks on it, and merge it only if scripts/low_risk.py allows it. Anything else stays open for a person.
+#
+# Cost: nothing. The repository is public, and one cycle makes at most 20 calls to our own service.
+# To stop it: Actions, Automatic cycle, Disable workflow.
+# Recovery: the state is in the repository. If a run fails, its results stay on the auto/ branch and the next run continues there.
+on:
+  schedule:
+    - cron: '47 1-23/4 * * *'
+  push:
+    branches-ignore: [main, 'auto/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: cycle
+env:
+  FOLDER: docs/live-record
+jobs:
+  propose:
+    if: github.event_name != 'push' || contains(github.event.head_commit.message, '[cycle]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    outputs:
+      head: ${{ steps.save.outputs.head }}
+      branch: ${{ steps.save.outputs.branch }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+      - run: python3 -c 'import yaml' || python3 -m pip install --user pyyaml
+      - id: save
+        run: |
+          branch="auto/live-record-${GITHUB_REF_NAME//\//-}"
+          mkdir -p "$FOLDER" && touch "$FOLDER/history.jsonl"
+          # Results that an earlier run could not merge are continued, not lost.
+          if git fetch -q origin "$branch" 2>/dev/null && git cat-file -e "FETCH_HEAD:$FOLDER/history.jsonl"; then
+            git show "FETCH_HEAD:$FOLDER/history.jsonl" > "$RUNNER_TEMP/kept"
+            if [ "$(wc -l < "$RUNNER_TEMP/kept")" -gt "$(wc -l < "$FOLDER/history.jsonl")" ]; then
+              echo "Continuing from $branch"
+              cp "$RUNNER_TEMP/kept" "$FOLDER/history.jsonl"
+            fi
+          fi
+          python3 scripts/service_record.py ask "$FOLDER/history.jsonl"
+          python3 scripts/service_record.py report "$FOLDER/history.jsonl" > "$FOLDER/README.md"
+          cat "$FOLDER/README.md" >> "$GITHUB_STEP_SUMMARY"
+          git add "$FOLDER"
+          if git diff --cached --quiet; then echo 'Nothing new'; exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -qm "Record the live service, run $GITHUB_RUN_ID"
+          git push -q --force origin "HEAD:refs/heads/$branch"
+          echo "head=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "branch=$branch" >> "$GITHUB_OUTPUT"
+  checks:
+    needs: propose
+    if: needs.propose.outputs.head
+    uses: ./.github/workflows/verify.yml
+    with:
+      ref: ${{ needs.propose.outputs.head }}
+  merge:
+    needs: [propose, checks]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      HEAD: ${{ needs.propose.outputs.head }}
+      BRANCH: ${{ needs.propose.outputs.branch }}
+    steps:
+      # The rules come from the base branch, never from the proposal.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+      - name: Open the pull request
+        id: open
+        run: |
+          number=$(gh pr list --head "$BRANCH" --base "$GITHUB_REF_NAME" --json number --jq '.[0].number // empty')
+          [ -n "$number" ] || gh pr create --head "$BRANCH" --base "$GITHUB_REF_NAME" --title 'Record the live service' \
+            --body "Made by the automatic cycle, without a person or an AI. All checks passed in [this run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)." 2> refused || {
+              cat refused
+              grep -q 'not permitted to create' refused || exit 1
+              # The owner has not allowed this yet. The results stay on the branch, and a later run merges them.
+              echo '::warning::NOT MERGED. GitHub Actions may not open pull requests in this repository yet (Settings, Actions, General).'
+              echo 'NOT MERGED: GitHub Actions may not open pull requests in this repository yet.' >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            }
+          echo "ready=yes" >> "$GITHUB_OUTPUT"
+      - name: Merge only if every change is low-risk
+        if: steps.open.outputs.ready
+        run: |
+          git fetch -q origin "$HEAD"
+          python3 scripts/low_risk.py "$(git merge-base HEAD "$HEAD")" "$HEAD"
+          gh pr merge "$BRANCH" --merge --match-head-commit "$HEAD" --subject "Record the live service (automatic, run $GITHUB_RUN_ID)" --delete-branch

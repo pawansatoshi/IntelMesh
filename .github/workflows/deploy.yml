@@ -17,6 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -33,23 +34,53 @@ jobs:
           echo "CF_API_TOKEN, CLOUDFLARE_TOKEN or CLOUDFLARE_KEY present: $ALTERNATE"
           test "$TOKEN" = true
       - run: node --test tests/miners/offline.mjs
-      - run: npx --yes wrangler@4.177.0 deploy --message "$GITHUB_SHA" --var "COMMIT:$GITHUB_SHA"
+      - run: python3 -c 'import yaml' || python3 -m pip install --user pyyaml
+      - name: Remember the version that is live now
+        id: before
+        run: |
+          version=$(npx --yes wrangler@4.177.0 deployments status --json | jq -er '.versions[]|select(.percentage==100)|.version_id')
+          commit=$(curl -fsS "$SITE/v1/health" | jq -er .commit)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+          echo "Live now: version $version, commit $commit"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          WRANGLER_SEND_METRICS: 'false'
+      - id: release
+        run: npx --yes wrangler@4.177.0 deploy --message "$GITHUB_SHA" --var "COMMIT:$GITHUB_SHA"
         env:
           # A token limited to this one Worker, so it cannot touch the owner's other projects.
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          WRANGLER_SEND_METRICS: 'false'
+      - name: Health of the new version
+        id: health
+        run: |
+          python3 scripts/release_health.py "$SITE" "$GITHUB_SHA"
+          # A rehearsal releases a healthy version and then treats it as a faulty one.
+          ${{ !contains(github.event.head_commit.message, '[rollback-test]') }}
+      - name: Return to the previous version
+        id: rollback
+        if: failure() && steps.before.outcome == 'success' && steps.release.outcome != 'skipped'
+        run: |
+          npx --yes wrangler@4.177.0 rollback "$VERSION" --yes --message "Automatic return from $GITHUB_SHA"
+          git checkout -q "$COMMIT" -- web/miner-v1.yaml web/miner-v2.yaml
+          python3 scripts/release_health.py "$SITE" "$COMMIT"
+        env:
+          VERSION: ${{ steps.before.outputs.version }}
+          COMMIT: ${{ steps.before.outputs.commit }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           WRANGLER_SEND_METRICS: 'false'
       # First, because the owner is waiting for this address. Sends no token.
       - name: Download the registration files without signing in
         run: python3 scripts/link_check.py "$SITE"
       - name: Check the Miners in the registration files at the public address
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.health.outcome == 'success' }}
         run: node tests/miners/live.mjs live.json "$SITE"
         env:
           MINERS: entered
-      - run: python3 -c 'import yaml' || python3 -m pip install --user pyyaml
       # Reads the public files and calls the address exactly as they describe it, sharing no code with the miners.
       - name: Check the registration files against the public address
-        if: always()
+        if: ${{ !cancelled() && steps.health.outcome == 'success' }}
         run: python3 scripts/registration_check.py "$GITHUB_SHA" registration.json
       - uses: actions/upload-artifact@v4
         if: always()
