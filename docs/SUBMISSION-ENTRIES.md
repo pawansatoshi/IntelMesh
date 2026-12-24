@@ -116,7 +116,7 @@ Seconds per answered request in the 74 of 74 run on `c1903ae`. The samples are s
 - Section 08 asks for a versioned artifact, evaluation method, target, reproducible tests, and baseline or new-coverage evidence. The entry has all of them.
 - Section 03 needs a real Telegraph MCP request. The paid run includes one for this Intent.
 
-The rules were read from a copy stored on 23 December 2026, 21:37 UTC. The main risk is compatibility: an unmodified official builder rejects this family, so judges may score that point low. Being eligible does not mean the entry passes the 70/100 and 28/40 gates.
+The live rules page was read again on 24 December 2026, 14:08 UTC ([text](https://github.com/pawansatoshi/IntelMesh/actions/runs/51601497028)). The main risk is compatibility: an unmodified official builder rejects this family, so judges may score that point low. Being eligible does not mean the entry passes the 70/100 and 28/40 gates.
 
 **Summary.** A small adapter for Telegraph's own judge model, for the ACADEMIC_SEARCH family. It corrects a measured weakness: the unmodified judge prefers long answers and answers that copy the reference, even when the DOI is wrong.
 
