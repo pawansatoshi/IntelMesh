@@ -15,7 +15,7 @@ Checked 24 December 2026, 04:37 UTC. The Miner entry is otherwise ready.
 | All main tracks | Confirm Part 2 registration | Owner |
 | Miners | Test and sign two registrations on the Earn page. About 2.36 test USDC of refundable bond by the published contract code, plus a little Sepolia test ETH. A third file, about 0.21 more, is optional. Go by the amount the wallet shows. | Owner |
 | Miners | Registration IDs, then one Telegraph request answered by an IntelMesh Miner | Telegraph workstream, after registration |
-| Material | Batch IDs, and final counts once Telegraph has checked the pairs | Evaluator workstream |
+| Material | Final counts once Telegraph has checked the pairs. The lookup gives row IDs but no batch ID, so look for one on the evaluation page | Evaluator workstream, owner for the page |
 | All main tracks | Demo of the submitted revision, final check, form text | Rules workstream |
 | All entries | Press Submit on the signed-in form, or approve another supported route | Owner |
 
@@ -115,7 +115,7 @@ The rules were read from a copy stored on 23 December 2026, 21:37 UTC. The main 
 
 **Evidence.** On the same 240 held-out pairs, the unmodified judge got 151 right and the adapter 240. No pair got worse. The best simple rule, most words shared with the reference, got 155. The test uses papers, conference editions and question wording that training did not, although the ACL series is in both. The official builder packaged the file, with the one addition described under known limits, and the official engine scored it twice with identical results. Method and reproduction steps are in the [evaluator notes](evaluators/README.md) and the [guided demo](DEMO-ADAPTER.md).
 
-**Other adapters, for context.** These are not proposed as entries, because the gain is smaller.
+**Other adapters, for context.** These are not proposed as entries, because the gain is smaller. The vulnerability adapter also learned single score lookups, while Telegraph wants rankings for that Intent.
 
 | Family | Unmodified judge | Adapter |
 |---|---:|---:|
@@ -146,7 +146,7 @@ The rules were read from a copy stored on 23 December 2026, 21:37 UTC. The main 
 
 **Upload.** The owner reported on 24 December 2026 that all ten files were submitted on the evaluation page. The evaluator workstream then found all 2,599 pairs and 16 reference sources listed by Telegraph under the owner's wallet. Most still wait for the first check, so these counts are not final:
 
-| Status on 24 December 2026, 04:37 UTC | Question pairs | Reference sources |
+| Status on 24 December 2026, 04:41 UTC | Question pairs | Reference sources |
 |---|---:|---:|
 | Accepted | 38 | 7 |
 | Waiting for the first check | 2,513 | 0 |
@@ -154,7 +154,7 @@ The rules were read from a copy stored on 23 December 2026, 21:37 UTC. The main 
 | Rejected | 19 | 5 |
 | Duplicate of an existing source | 0 | 4 |
 
-Of the 19 rejected pairs, 17 are vulnerability questions marked "off intent". The cause is being investigated.
+All 19 rejected pairs were marked "off intent", and 17 of them are vulnerability questions. They ask for one CVE's score, while Telegraph's catalogue wants this Intent to rank several CVEs. Expect most of the other vulnerability pairs in this batch to be rejected too. Counts by Intent are in the [evaluator notes](evaluators/README.md), and [pool_status.py](../packages/evaluation-material/pool_status.py) repeats the lookup without a key. A second batch that fits the catalogue is prepared but not uploaded.
 
 **What the counts mean.** These 2,599 pairs have been checked only by us. The rules count distinct accepted items and exclude duplicate, paraphrased and superficial ones, so claim only the number Telegraph accepts. An earlier draft of 2,940 pairs was withdrawn because filler sentences made similar questions look different. The current questions have no filler, and within each Intent no two reach a text similarity of 0.80. Unemployment has few pairs because its questions vary only by country and year.
 

@@ -8,7 +8,7 @@ Public showcase: yes for every track, decided by the owner on 24 December 2026. 
 |---|---|---|
 | Evaluator adapters | **Yes, once Part 2 registration is confirmed** | Part 2 registration |
 | Miners | Text ready except registration IDs | Part 2 registration, two Miner registrations, one Telegraph request answered by our Miner |
-| Evaluation material | Text ready except final counts | Part 2 registration, Telegraph's checks, batch IDs |
+| Evaluation material | Text ready except final counts | Part 2 registration, Telegraph's final counts, a batch ID if one exists |
 | Contract security | No entry | No new in-scope vulnerability was found |
 
 Do not submit a track while its text contains `[[ ]]`.
@@ -107,7 +107,7 @@ We count the four fx Intents as one capability, and the three weather Intents as
 
 **Intents:** ACADEMIC_SEARCH_GENERAL, FACT_CHECK_GENERAL, GAME_RESULT_GENERAL, VULNERABILITY_TRIAGE_GENERAL, MACRO_ECONOMIC_INDICATOR_GENERAL. Reference sources for FX_NOW_EUR, FX_NOW_CAD, FX_NOW_SEK, CURRENCY_EXCHANGE_CONVERT and CVE_LOOKUP_CVSS.
 
-**Batch IDs:** [[batch IDs]]
+**Batch IDs:** [[batch IDs, if the evaluation page shows any]]. The public lookup gives a row hash and case ID for each row. To repeat it, use https://github.com/pawansatoshi/IntelMesh/blob/feat/science-workbench/packages/evaluation-material/pool_status.py with the wallet in https://github.com/pawansatoshi/IntelMesh/blob/feat/science-workbench/.github/workflows/pool-status.yml
 
 **Counts:** We uploaded 2,599 question pairs and 16 reference sources. Telegraph accepted [[accepted]], held [[held]] and rejected [[rejected]]. Please count only the accepted items.
 
