@@ -77,7 +77,9 @@ async function prices(s,e,core){
     return times.length?{period:times[0][0],value:d.value[times[0][1]],index:'harmonised index of consumer prices'}:null
   }})
   if(!options.length)return null
-  const {answers}=await s.consult(options),fresh=answers.filter(a=>s.now()-Date.parse(a.value.period+'-01')<200*day)
+  const {answers,failures}=await s.consult(options),fresh=answers.filter(a=>s.now()-Date.parse(a.value.period+'-01')<200*day)
+  // Headline inflation falls back to the annual series. Core inflation has no other source, so an outage must not read as "not published".
+  if(!fresh.length&&core&&failures.length)throw failures[0].error
   if(!fresh.length)return null
   // The national and the harmonised index weigh goods differently, so a gap of half a point is normal.
   const {source,value:v}=fresh[0],checks=fresh.map(a=>({source:a.source,index:a.value.index,value:+a.value.value.toFixed(2),period:a.value.period,agrees:a.value.period!==v.period||Math.abs(a.value.value-v.value)<=0.75})),pair=fresh.length>1&&fresh[1].value.period===v.period

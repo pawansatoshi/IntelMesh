@@ -22,23 +22,29 @@ export function readQuery(text,now){
   if(span){from=year-(numbers[span[1]?.toLowerCase()]??+(span[1]??1));rest=rest.replace(span[0],' ')}
   else if(since){from=+since[1]+(/after/i.test(since[0])?1:0);rest=rest.replace(since[0],' ')}
   const terms=[...new Set(words(rest).filter(w=>!stop.has(w)))]
-  return {terms,from,reviewed:/peer[- ]?reviewed|journal/i.test(text),title,held}
+  const reviewed=/peer[- ]?reviewed|journal/i.test(text)
+  // Several words with no dates and no instructions read like the title of one paper.
+  return {terms,from,reviewed,title,held,titled:!from&&!reviewed&&terms.length>=4&&!/\?|\b(papers?|studies|articles|literature|research on|review of)\b/i.test(text)}
 }
 const doi=v=>typeof v==='string'?v.replace(/^https?:\/\/(dx\.)?doi\.org\//i,'').trim().toLowerCase():''
 const plain=v=>String(v??'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/<\/?(?:sub|sup|i|b|em|strong|scp|mml:[\w-]+|jats:[\w-]+|span|p)\b[^>]*>/gi,'').replace(/\s+/g,' ').trim().replace(/\.$/,'')
 const indexes={
   [CR]:async(s,q)=>{
     const filter=[q.from&&'from-pub-date:'+q.from,q.reviewed&&'type:journal-article'].filter(Boolean).join(',')
-    const {message:m}=await s.get(CR,'https://api.crossref.org/works?'+new URLSearchParams({rows:'20',select:'DOI,title,issued,container-title,type,is-referenced-by-count','query.bibliographic':q.terms.join(' '),...(filter?{filter}:{})}),
+    const {message:m}=await s.get(CR,'https://api.crossref.org/works?'+new URLSearchParams({rows:'20',select:'DOI,title,issued,container-title,type,is-referenced-by-count',[q.titled?'query.title':'query.bibliographic']:q.titled?q.title:q.terms.join(' '),...(filter?{filter}:{})}),
       {ttl:hour,stale:24*hour,timeout:10000,gap:1000,limit:3000000,license:'Bibliographic facts, no restriction claimed'})
     return {total:m['total-results'],items:expect(Array.isArray(m.items)&&m.items).map(x=>({doi:doi(x.DOI),title:plain(x.title?.[0]),year:x.issued?.['date-parts']?.[0]?.[0]??null,venue:plain(x['container-title']?.[0])||null,cited:x['is-referenced-by-count']??null,
       retracted:/^\W*retracted/i.test(x.title?.[0]??''),part:['component','peer-review','journal-issue'].includes(x.type)}))}
   },
   [PMC]:async(s,q)=>{
-    const title=q.terms.length>=4?q.title.replace(/["\\]/g,' ').trim():''
-    const query=(title?'(TITLE:"'+title+'" OR ('+q.terms.join(' AND ')+'))':q.terms.join(' AND '))+(q.from?' AND FIRST_PDATE:['+q.from+'-01-01 TO 3000-12-31]':'')+(q.reviewed?' NOT SRC:PPR':'')
-    const d=await s.get(PMC,'https://www.ebi.ac.uk/europepmc/webservices/rest/search?'+new URLSearchParams({query,format:'json',pageSize:'20',resultType:'lite'}),{ttl:hour,stale:24*hour,timeout:10000,limit:3000000,license:'EMBL-EBI terms of use'})
-    return {total:d.hitCount,items:(d.resultList?.result??[]).map(x=>({doi:doi(x.doi),title:plain(x.title),year:+x.pubYear||null,venue:x.journalTitle??null,cited:x.citedByCount??null,retracted:/retract/i.test((x.pubType??'')+' '+x.title.slice(0,12))}))}
+    const ask=async(query,pageSize)=>{
+      const d=await s.get(PMC,'https://www.ebi.ac.uk/europepmc/webservices/rest/search?'+new URLSearchParams({query,format:'json',pageSize,resultType:'lite'}),{ttl:hour,stale:24*hour,timeout:8000,gap:60,limit:3000000,license:'EMBL-EBI terms of use'})
+      return {total:d.hitCount,items:(d.resultList?.result??[]).map(x=>({doi:doi(x.doi),title:plain(x.title),year:+x.pubYear||null,venue:x.journalTitle??null,cited:x.citedByCount??null,retracted:/retract/i.test((x.pubType??'')+' '+x.title.slice(0,12))}))}
+    }
+    const limits=(q.from?' AND FIRST_PDATE:['+q.from+'-01-01 TO 3000-12-31]':'')+(q.reviewed?' NOT SRC:PPR':'')
+    // A known title can rank below hundreds of papers that share its words, so it is also asked for as a phrase.
+    const [named,broad]=await Promise.all([q.titled?ask('TITLE:"'+q.title.replace(/["\\]/g,' ').trim()+'"','5').catch(()=>null):null,ask(q.terms.join(' AND ')+limits,'20')])
+    return {total:broad.total,items:[...(named?.items??[]),...broad.items.filter(x=>!named?.items.some(n=>n.doi===x.doi))]}
   },
   [OA]:async(s,q)=>{
     const filter=[q.from&&'from_publication_date:'+q.from+'-01-01',q.reviewed&&'type:article'].filter(Boolean).join(',')
@@ -74,7 +80,7 @@ export const papers={
     if(!answers.length)throw failures[0].error
     const merged=new Map()
     for(const {source,value} of answers)value.items.forEach((item,i)=>{
-      if(!/^10\.\d{4,9}\/\S+$/.test(item.doi)||!item.title||item.part||(want.from&&item.year&&item.year<want.from))return
+      if(!/^10\.\d{4,9}\/\S+$/.test(item.doi)||!item.title||item.part||/^faculty opinions recommendation of/i.test(item.title)||(want.from&&item.year&&item.year<want.from))return
       const m=merged.get(item.doi)??{...item,indexes:[],titles:[],rank:0}
       m.indexes.push(source);m.titles.push(item.title);m.rank+=1/(20+i);m.retracted||=item.retracted;m.venue??=item.venue;m.year??=item.year;m.cited=Math.max(m.cited??0,item.cited??0)
       merged.set(item.doi,m)
@@ -95,7 +101,7 @@ export const papers={
       const ask=list.filter(m=>!m.indexes.includes(source)&&!/[,|]/.test(m.doi))
       if(!ask.length)return
       const rows=source===CR
-        ?(await s.get(CR,'https://api.crossref.org/works?'+new URLSearchParams({rows:'20',select:'DOI,title',filter:ask.map(m=>'doi:'+m.doi).join(',')}),{ttl:24*hour,timeout:4000,retries:0,gap:1000,license:'Bibliographic facts, no restriction claimed'})).message.items.map(x=>[x.DOI,x.title?.[0]])
+        ?(await s.get(CR,'https://api.crossref.org/works?'+new URLSearchParams({rows:'20',select:'DOI,title',filter:ask.map(m=>'doi:'+m.doi).join(',')}),{ttl:24*hour,timeout:3000,retries:0,gap:1000,license:'Bibliographic facts, no restriction claimed'})).message.items.map(x=>[x.DOI,x.title?.[0]])
         :(await s.get(OA,'https://api.openalex.org/works?'+new URLSearchParams({filter:'doi:'+ask.map(m=>m.doi).join('|'),'per-page':'20',select:'doi,display_name,is_retracted'}),{ttl:24*hour,timeout:4000,retries:0,license:'CC0 1.0'})).results.map(x=>[x.doi,x.display_name,x.is_retracted])
       for(const [id,title,retracted] of rows){
         const m=ask.find(m=>m.doi===doi(id))
@@ -104,8 +110,8 @@ export const papers={
       }
     }
     const lone=()=>top.filter(m=>m.indexes.length===1)
-    await confirm(CR,lone()).catch(()=>{})
-    await confirm(OA,lone()).catch(()=>{})
+    // Crossref is the slower of the two, so it is left out when it has just failed to answer the search.
+    await Promise.all([confirm(OA,lone()).catch(()=>{}),failures.some(f=>f.source===CR&&/slow|timeout|429|paused/.test(f.error.code))?null:confirm(CR,lone()).catch(()=>{})])
     for(let i=top.length-1;i>=0;i--)if(top[i].retracted){top.splice(i,1);removed++}
     // Crossref counts papers matching any word. The other two need every word, so their count means more.
     const counted=[OA,PMC,AX,CR].map(n=>answers.find(a=>a.source===n)).find(Boolean),total=counted.value.total,shared=top.filter(m=>m.indexes.length>1).length
