@@ -1,5 +1,5 @@
 name: Vulnerability ranking adapter
-# Opt-in and CPU intensive, about 90 minutes. Trains on rankings and single lookups, then compares three models. Never signs or registers.
+# Opt-in and CPU intensive, about two hours. Trains on rankings and single lookups, then compares three models. Never signs or registers.
 on:
   push:
     branches: [claude/project-thread-o246jk]
@@ -33,10 +33,10 @@ jobs:
           bash packages/evaluators/sources.sh "$RUNNER_TEMP/src" > /dev/null
           bash packages/evaluators/triage.sh "$RUNNER_TEMP/src"
           mkdir pairs
-          for x in "train 450" "validation 90" "test 240"; do set -- $x
+          for x in "train 900" "validation 90" "test 240" "confirm 480"; do set -- $x
             python packages/evaluators/triage.py "$RUNNER_TEMP/src" $1 $2 pairs/ranking-$1.jsonl
           done
-          for x in "train 450" "test 240"; do set -- $x
+          for x in "train 300" "test 240"; do set -- $x
             python packages/evaluators/pairs.py --family VULNERABILITY_TRIAGE --source "$RUNNER_TEMP/src/nvd" --split $1 --count $2 --out pairs/lookup-$1.jsonl
           done
           cat pairs/ranking-train.jsonl pairs/lookup-train.jsonl > pairs/train.jsonl
@@ -58,7 +58,7 @@ jobs:
         working-directory: kit
         run: |
           case ${{ matrix.model }} in foundation) a= ;; first-adapter) a="--adapter ../packages/evaluators/adapters/VULNERABILITY_TRIAGE/VULNERABILITY_TRIAGE.safetensors" ;; *) a="--adapter ../new.safetensors" ;; esac
-          python ../packages/evaluators/measure.py --base foundation/training-base $a --pairs ../pairs/ranking-test.jsonl ../pairs/lookup-test.jsonl --out ../report.json
+          python ../packages/evaluators/measure.py --base foundation/training-base $a --pairs ../pairs/ranking-test.jsonl ../pairs/ranking-confirm.jsonl ../pairs/lookup-test.jsonl --out ../report.json
           python -c "import json;print('REPORT', json.dumps(json.load(open('../report.json'))))"
       - name: Load the package in the official engine
         if: matrix.model == 'new-adapter'

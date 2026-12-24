@@ -7,7 +7,8 @@
 Scores and attack vectors come from NVD, and exploitation from CISA's catalogue. The question states the ranking rule and,
 for some rules, where each system runs. Those placements are invented for the exercise. The program writes the wording and both
 answers. The test split has other CVEs, other question wording, other answer layouts and two ranking rules that training
-never shows. check() decides from the question and the answer text alone, without the generator's own order.
+never shows. The confirm split draws new sets of findings in the test style. It was added after the first adapter had been scored
+on test, so that the second one is judged on pairs nobody had looked at. check() decides from the question and the answer text alone, without the generator's own order.
 """
 import json
 import random
@@ -18,13 +19,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from pairs import band, cve_facts, cvss3   # noqa: E402
 
-KEV_YEARS = {'train': ('2023', '2025'), 'validation': ('2023', '2025'), 'test': ('2024',)}
+KEV_YEARS = {'train': ('2023', '2025'), 'validation': ('2023', '2025'), 'test': ('2024',), 'confirm': ('2024',)}
 PLACES = {'exposed': ('internet-facing', 'internal only'), 'production': ('production', 'test lab')}
 # Each rule is a list of tests. A finding that meets an earlier test goes first, and the score decides the rest.
 RULES = {'score': (), 'kev': ('kev',), 'exposed': ('exposed',), 'kev_exposed': ('kev', 'exposed'),
          'production_kev': ('production', 'kev'), 'network': ('network',)}
 SPLIT_RULES = {'train': ('score', 'kev', 'exposed', 'kev_exposed'), 'test': ('score', 'kev', 'exposed', 'kev_exposed', 'production_kev', 'network')}
-SPLIT_RULES['validation'] = SPLIT_RULES['train']
 SAY = {'kev': 'known exploited (CISA KEV)', 'exposed': 'internet-facing', 'production': 'production', 'network': 'reachable over the network'}
 SAY_NOT = {'kev': 'not in CISA KEV', 'exposed': 'internal only', 'production': 'test lab', 'network': 'not reachable over the network'}
 
@@ -43,19 +43,21 @@ ASK = {'train': {
     'kev_exposed': ['Three-step triage for {items}: CISA KEV membership, then whether it is internet-facing, then CVSS v3.1. What is the resulting order?'],
     'production_kev': ['Our production systems outrank the test lab. After that, CISA KEV entries, then CVSS v3.1. Sort {items}.'],
     'network': ['Flaws with a network attack vector go before all others, and CVSS v3.1 breaks ties. Put {items} in order.']}}
-ASK['validation'] = ASK['train']
-LAYOUT = {'train': ['arrow', 'json', 'numbered', 'sentence', 'bare'], 'test': ['tickets', 'table', 'waves', 'json_rank', 'bare']}
-LAYOUT['validation'] = LAYOUT['train']
+LAYOUT = {'train': ['arrow', 'json', 'numbered', 'sentence', 'bare', 'bullets', 'json_reasons', 'leads'], 'test': ['tickets', 'table', 'waves', 'json_rank', 'bare']}
 SHORT = ('arrow', 'json', 'bare', 'json_rank')
 EMPTY = {'train': ['The flaws in {products} should all be patched as soon as possible. Follow your vendor guidance and test updates first.',
                    'I cannot rank the findings in {products} without more information about your environment. Please consult your security team.'],
          'test': ['Every one of these vulnerabilities is important. Update {products}, keep backups and monitor your logs for unusual activity.']}
-EMPTY['validation'] = EMPTY['train']
+for styles in (SPLIT_RULES, ASK, LAYOUT, EMPTY):
+    styles['validation'], styles['confirm'] = styles['train'], styles['test']
+# Extra weight on what the first adapter got wrong: a bare wrong list against a longer right one, and a CVE nobody asked about.
+KINDS = ['neighbours_swapped', 'shuffled', 'score_only', 'missing_first', 'foreign_cve', 'false_reason', 'terse_right', 'terse_wrong', 'reference_copy', 'no_ranking']
+HARD = {'train': ['terse_wrong', 'terse_wrong', 'foreign_cve', 'foreign_cve', 'false_reason']}
 
 
 def facts(src, split):
     kev = {v['cveID'] for v in json.loads((Path(src) / 'kev/known_exploited_vulnerabilities.json').read_text())['vulnerabilities']}
-    out = [x for x in cve_facts(f'{src}/nvd', split) if x['cve'] not in kev]
+    out = [x for x in cve_facts(f'{src}/nvd', 'test' if split == 'confirm' else split) if x['cve'] not in kev]
     for f in sorted((Path(src) / 'nvd-kev').glob('CVE-*/CVE-*/CVE-*.json')):
         d = json.loads(f.read_text())
         own = [m['cvssData'] for m in d.get('metrics', {}).get('cvssMetricV31', []) if m['source'] == 'nvd@nist.gov']
@@ -63,7 +65,7 @@ def facts(src, split):
         product = names[0].replace('\\', '').replace('_', ' ') if names else ''
         if d['id'][4:8] not in KEV_YEARS[split] or len(own) != 1 or cvss3(own[0]['vectorString']) != own[0]['baseScore'] or not 3 <= len(product) <= 40:
             continue
-        if split != 'test' and (int(d['id'].split('-')[2]) % 8 == 0) != (split == 'validation'):
+        if split in ('train', 'validation') and (int(d['id'].split('-')[2]) % 8 == 0) != (split == 'validation'):
             continue
         out.append(dict(cve=d['id'], score=own[0]['baseScore'], vector=own[0]['vectorString'], product=product))
     return [dict(x, kev=x['cve'] in kev, network='/AV:N/' in x['vector']) for x in out]
@@ -90,6 +92,12 @@ def show(layout, group, rule):
         return ' '.join(f"{i}. {x['cve']} ({reason(x, rule)})." for i, x in enumerate(group, 1))
     if layout == 'sentence':
         return f"Start with {group[0]['cve']} ({reason(group[0], rule)}). " + ' '.join(f"Then {x['cve']} ({reason(x, rule)})." for x in group[1:])
+    if layout == 'bullets':
+        return 'Priority list: ' + ' '.join(f"- {x['cve']} in {x['product']}: {reason(x, rule)}" for x in group)
+    if layout == 'json_reasons':
+        return json.dumps({'order': [{'id': x['cve'], 'why': reason(x, rule)} for x in group]})
+    if layout == 'leads':
+        return f"{group[0]['cve']} leads with {reason(group[0], rule)}. " + ' '.join(f"{x['cve']} follows, {reason(x, rule)}." for x in group[1:])
     if layout == 'tickets':
         return ' '.join(f"P{i}: {x['cve']}, {x['product']}. Why: {reason(x, rule)}." for i, x in enumerate(group, 1))
     if layout == 'table':
@@ -120,7 +128,7 @@ def pair(pool, rng, split):
     i = rng.randrange(len(right) - 1)
     swapped = right[:i] + [right[i + 1], right[i]] + right[i + 2:]
     shuffled = rng.sample(right, len(right))
-    kind = rng.choice(['neighbours_swapped', 'shuffled', 'score_only', 'missing_first', 'foreign_cve', 'false_reason', 'terse_right', 'terse_wrong', 'reference_copy', 'no_ranking'])
+    kind = rng.choice(KINDS + HARD.get(split, []))
     c, r = show(a, right, rule), None
     if kind == 'neighbours_swapped':
         r = show(a, swapped, rule)
