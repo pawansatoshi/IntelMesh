@@ -44,7 +44,7 @@ Telegraph's queue is long. Its guide says up to about 3.5 hours, but recent deci
 
 1. In [GitHub's codespaces settings](https://github.com/settings/codespaces), set the default idle timeout to 240 minutes. Do this before you create the codespace.
 2. Open [a new codespace](https://codespaces.new/pawansatoshi/IntelMesh/tree/feat/science-workbench?devcontainer_path=.devcontainer%2Fadapter%2Fdevcontainer.json), signed in to GitHub, and choose the 2-core machine. The setup takes about 10 minutes.
-3. Wait until the terminal prints `READY. Register with this server address`. **If it prints `NOT READY`, don't register. Send a screenshot.** If it says that port 8080 is not public, open the Ports tab, press and hold 8080, and choose Port Visibility, then Public.
+3. Wait until the terminal prints `READY. Register with this server address`. Then tell us, and **wait for our go**: we send one full test batch through the address first, which should take a few minutes. **If it prints `NOT READY`, don't register. Send a screenshot.** If it says that port 8080 is not public, open the Ports tab, press and hold 8080, and choose Port Visibility, then Public.
 4. Open Anjoman's [evaluation page](https://anjoman.ai/dashboard/eval) and register an adapter with these values:
    - Question type: `ACADEMIC_SEARCH`
    - Adapter file: `https://raw.githubusercontent.com/pawansatoshi/IntelMesh/6e19cb32ebe782e140ef2ef4e42263c1fed47916/packages/evaluators/adapters/ACADEMIC_SEARCH/ACADEMIC_SEARCH.safetensors`
