@@ -1,0 +1,35 @@
+name: Record adapters
+# Copies the packages and measurements of the training runs named in runs.txt into this branch.
+on:
+  push:
+    branches: [claude/project-thread-o246jk]
+    paths: [packages/evaluators/adapters/runs.txt]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download, check and commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir "$RUNNER_TEMP/packages"
+          grep -E '^[0-9]+$' packages/evaluators/adapters/runs.txt | while read -r run; do
+            gh run download "$run" --pattern 'adapter-*' --dir "$RUNNER_TEMP/packages"
+          done
+          for d in "$RUNNER_TEMP"/packages/adapter-*; do
+            family=$(basename "$d"); family=${family#adapter-}
+            [ -s "$d/package.json" ] || continue
+            grep -q "$(sha256sum "$d/$family.safetensors" | cut -d' ' -f1)" "$d/package.json"   # the file the engine scored
+            mkdir -p "packages/evaluators/adapters/$family"
+            cp "$d"/* "packages/evaluators/adapters/$family/"
+          done
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add packages/evaluators/adapters
+          git commit -m "Record trained adapters and measurements"
+          git pull --rebase
+          git push

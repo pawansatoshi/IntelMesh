@@ -32,13 +32,29 @@ Work for the Telegraph adapter and evaluation material tracks. **State: local ch
 
 ## Adapters
 
-[adapters.yml](../../.github/workflows/adapters.yml) trains one LoRA adapter per family with the official kit, measures it against the unmodified foundation model on the same held-out pairs, and loads the package twice in the official engine. Completed packages and measurements are committed to `packages/evaluators/adapters`. **No result is claimed until that folder holds it.** An adapter is worth entering only if it beats the foundation model there.
+[adapters.yml](../../.github/workflows/adapters.yml) trains one LoRA adapter per family with the official kit on 600 pairs. It measures the adapter and the unmodified foundation model on the same held-out pairs, then loads the package in the official engine and scores it twice. Packages and measurements are in [adapters](../../packages/evaluators/adapters), from runs [51461839532](https://github.com/pawansatoshi/IntelMesh/actions/runs/51461839532) and [51462317685](https://github.com/pawansatoshi/IntelMesh/actions/runs/51462317685).
+
+| Family | Pairs | Unmodified | Adapter | Fixed | Broken | p | Best trivial rule | Chance |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| ACADEMIC_SEARCH | 240 | 151 | 240 | 89 | 0 | 3.2e-27 | 155 | 100% |
+| FACT_CHECK | 240 | 232 | 240 | 8 | 0 | 0.0078 | 154.5 | 27% |
+| GAME_RESULT | 240 | 229 | 240 | 11 | 0 | 0.00098 | 142 | 41% |
+| MACRO_ECONOMIC_INDICATOR | 240 | 230 | 238 | 8 | 0 | 0.0078 | 167.5 | 26% |
+| VULNERABILITY_TRIAGE | 155 | 133 | 146 | 13 | 0 | 0.00024 | 116 | 77% |
+
+Run `python packages/evaluators/adapters/summary.py` to rebuild this table. "Fixed" and "Broken" count pairs that only the adapter or only the unmodified model gets right. p is a two-sided sign test. The trivial rules are longer, shorter, and most words shared with the reference. "Chance" is how often a random 30-pair draw from this test shows the two extra correct pairs that registration asks for. Telegraph's hidden pairs may be very different.
+
+**Reading.** Only ACADEMIC_SEARCH shows a large gain. The unmodified model got 0 of 40 short correct answers and 0 of 45 pairs where the wrong answer copied the reference with another DOI. The adapter got all of them. VULNERABILITY_TRIAGE is a moderate gain, and it still misses 9 of 35 pairs with a wrong attack route. The other three start above 95%, so little room is left to show a gain.
+
+**Why perfect scores need caution.** Test questions use new records and new wording, but the same program writes the answers. A perfect score shows the adapter learned these error types. It does not show the same accuracy on real Miner answers.
+
+**Repeatability.** All five packages gave identical score bits in two engine runs. The file hash of each stored package matches the one the engine scored.
 
 **Disclosure.** The kit's built-in catalogue predates some live intents. [network_classes.go](../../packages/evaluators/network_classes.go) loads the classes Telegraph publishes, using a function the kit provides for tools. The rest of the builder and the engine are unchanged.
 
-**Real answers.** [miner-answers.jsonl](../../packages/evaluators/miner-answers.jsonl) has 9 pairs from our [paid testnet run](https://github.com/pawansatoshi/IntelMesh/actions/runs/51459229728). Three compare two miners. Six compare a real answer with a copy whose number we changed. This is too few to support a claim about live accuracy.
+**Real answers.** Both the unmodified model and the adapters got all 9 right, so they show no gain there. [miner-answers.jsonl](../../packages/evaluators/miner-answers.jsonl) has 9 pairs from our [paid testnet run](https://github.com/pawansatoshi/IntelMesh/actions/runs/51459229728). Three compare two miners. Six compare a real answer with a copy whose number we changed. This is too few to support a claim about live accuracy.
 
-**Still needed to register.** A public file address, a live `/runnable` endpoint, a $0.10 test USDC bond and the owner's signature.
+**Still needed to register.** A public file address, a live `/runnable` endpoint, a $0.10 test USDC bond and the owner's signature. In our local test the official server used about 2.7 GB of memory and took 4 to 8 seconds per answer on this machine, so it does not fit a free Cloudflare Worker.
 
 ## Limits
 
