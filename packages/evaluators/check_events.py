@@ -46,11 +46,16 @@ def truth(q):
     shapes = {'pens': r'Will (.+?) win the penalty shoot-out against (.+?) in ', 'margin': r'Will (.+?) beat (.+?) by at least (\d+) \w+ in ', 'win': r'Will (.+?) beat (.+?) in ', 'draw': r'Will (.+?) and (.+?) draw in ',
               'total': r'Will there be more than (\d+) \w+ in the match between (.+?) and (.+?) in ', 'both': r'Will (.+?) and (.+?) both score at least (\d+) '}
     for shape, pattern in shapes.items():
-        # names can hold "and" or "in", so try every split that names a real match
-        for m in [re.match(pattern, q)] if shape not in ('draw', 'both', 'total') else [re.match(pattern, q), re.match(pattern.replace('(.+?) and (.+?)', '(.+) and (.+?)'), q)]:
-            if not m:
+        # names can hold "and", so try every split of the two teams until one names a real match
+        first = re.match(pattern.replace('(.+?) and (.+?)', '(.+) and (.+)'), q)
+        tries = [first and first.groups()]
+        if first and ' and ' in pattern:
+            at = 1 if shape == 'total' else 0
+            words = f'{first[at + 1]} and {first[at + 2]}'.split(' and ')
+            tries = [(*first.groups()[:at], ' and '.join(words[:i]), ' and '.join(words[i:]), *first.groups()[at + 2:]) for i in range(1, len(words))]
+        for g in tries:
+            if not g:
                 continue
-            g = m.groups()
             x, y, n = (g[1], g[2], int(g[0])) if shape == 'total' else (g[0], g[1], int(g[2]) if len(g) > 2 else 0)
             k = day, frozenset((x, y))
             if k in score:
@@ -75,13 +80,13 @@ def facts_hold(row, text):
             pair = [int(x) for x in m.groups() if x]
             here = [t for t in sorted(teams, key=lambda t: text.lower().find(t.lower()))]
             named = all(t.lower() in text.lower() for t in teams) and iso(text) == day
-            won = re.search(r', and (.+?) won on penalties', text)
+            won = re.search(r', and ([^.]+?) won on penalties', text)
             found.append(named and pair == [score[day, teams][t] for t in here] and (not won or won[1] == pens[day, teams]))
     return all(found) if found else None
 
 
 def good(row, text):
-    if re.search(r'not been settled|no final result|too early|No side can|probably|Most observers|forecast|would guess', text):
+    if re.search(r'not been settled|no final result|nothing final|too early|No side can|probably|Most observers|past form|forecast|would guess', text):
         return False
     said = {x.upper() for x in re.findall(r'\b(YES|NO)\b|answer is (yes|no)', text) for x in x if x} | {'YES' if x == 'true' else 'NO' for x in re.findall(r'"resolved_yes": (true|false)', text)}
     met = re.search(r'was therefore (not )?met', text)

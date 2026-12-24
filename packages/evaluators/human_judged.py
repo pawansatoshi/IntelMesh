@@ -21,12 +21,14 @@ def build(root, split):
         for line in (Path(root) / f'v1/{name}.jsonl').read_text().splitlines():
             r = json.loads(line)
             seen[r['question'], r['reference']][r['candidate']].add(r['label'])
-    rows = []
+    rows, used = [], set()
     for (q, truth), answers in sorted(seen.items()):
-        right = sorted(a for a, s in answers.items() if s == {'equivalent'} and a.lower() != truth.lower())
-        wrong = sorted(a for a, s in answers.items() if s == {'not equivalent'})
+        # no answer text is used twice
+        right = sorted(a for a, s in answers.items() if s == {'equivalent'} and a.lower() != truth.lower() and a not in used)
+        wrong = sorted(a for a, s in answers.items() if s == {'not equivalent'} and a not in used)
         half = 'train' if int(hashlib.sha256(q.encode()).hexdigest(), 16) % 2 else 'test'
         if right and wrong and len(q) >= 16 and half == split:
+            used |= {right[0], wrong[0]}
             rows.append(dict(intent_id='EVENT_OUTCOME_RESOLUTION_GENERAL', prompt=q, truth=truth, chosen=right[0], rejected=wrong[0], _kind='human_judged', _key=q))
     return rows
 
