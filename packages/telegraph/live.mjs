@@ -154,7 +154,7 @@ async function ours(client){
         const schema=(await client.intent(intent)).data
         const fields=(schema.answer_fields??[]).map(f=>f.name)
         const listed=(await client.miners({intent,limit:100})).data.miners.find(m=>m.slug===slug)
-        Object.assign(row,{param_problems:paramProblems(schema,example),fields_we_miss:fields.filter(f=>!answer.includes(f)),
+        Object.assign(row,{schema_params:schema.params,schema_fields:schema.answer_fields,param_problems:paramProblems(schema,example),fields_we_miss:fields.filter(f=>!answer.includes(f)),
           fields_not_in_schema:answer.filter(f=>!fields.includes(f)),listed:!!listed,rank:listed?.rank??null,score:listed?.score??null,price_usd:listed?.price_usd??null})
       }catch(error){row.error={stage:'discovery',message:error.message};continue}
       if(!row.listed||row.param_problems.length)continue
