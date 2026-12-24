@@ -13,7 +13,7 @@ Checked 24 December 2026, 04:37 UTC. The Miner entry is otherwise ready.
 | All main tracks | Part 2 registration, contact details, showcase choice | Owner |
 | Miners | Test and sign two registrations on the Earn page. About 2.36 test USDC of refundable bond by the published contract code, plus a little Sepolia test ETH. A third file, about 0.21 more, is optional. Go by the amount the wallet shows. | Owner |
 | Miners | Registration IDs, then one Telegraph request answered by an IntelMesh Miner | Telegraph workstream, after registration |
-| Material | Batch IDs, plus eligible and rejected counts from the evaluation page | Owner, or the evaluator workstream if they are public |
+| Material | Batch IDs, and final counts once Telegraph has checked the pairs | Evaluator workstream |
 | Adapters | Confirm the academic search entry without a live server. It is prepared that way, and can still be hosted or skipped | Owner |
 | All main tracks | Demo of the submitted revision, final check, form text | Rules workstream |
 | All entries | Press Submit on the signed-in form, or approve another supported route | Owner |
@@ -135,7 +135,17 @@ Seconds per answered request in that run. The samples are small, may include cac
 | VULNERABILITY_TRIAGE_GENERAL | NVD CVSS v3.1 scores | 670 |
 | MACRO_ECONOMIC_INDICATOR_GENERAL | World Bank unemployment rate | 31 |
 
-**Upload.** The owner reported on 24 December 2026 that all ten files were submitted on the evaluation page. We have no batch IDs and no acceptance status from Telegraph yet.
+**Upload.** The owner reported on 24 December 2026 that all ten files were submitted on the evaluation page. The evaluator workstream then found all 2,599 pairs and 16 reference sources listed by Telegraph under the owner's wallet. Most still wait for the first check, so these counts are not final:
+
+| Status on 24 December 2026, 04:37 UTC | Question pairs | Reference sources |
+|---|---:|---:|
+| Accepted | 38 | 7 |
+| Waiting for the first check | 2,513 | 0 |
+| Held for review | 29 | 0 |
+| Rejected | 19 | 5 |
+| Duplicate of an existing source | 0 | 4 |
+
+Of the 19 rejected pairs, 17 are vulnerability questions marked "off intent". The cause is being investigated.
 
 **What the counts mean.** These 2,599 pairs have been checked only by us. The rules count distinct accepted items and exclude duplicate, paraphrased and superficial ones, so claim only the number Telegraph accepts. An earlier draft of 2,940 pairs was withdrawn because filler sentences made similar questions look different. The current questions have no filler, and within each Intent no two reach a text similarity of 0.80. Unemployment has few pairs because its questions vary only by country and year.
 
@@ -148,7 +158,7 @@ Seconds per answered request in that run. The samples are small, may include cac
 **Still needed**
 
 - PENDING: review evidence, which the rules list for this track. Our own scripts are not independent review.
-- PENDING: batch IDs, and eligible and rejected counts
+- PENDING: batch IDs, and final accepted and rejected counts
 
 ## Track 4 · Contract security
 
