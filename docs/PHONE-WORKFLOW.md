@@ -38,9 +38,9 @@ If the account shows "gas sponsored", you need no test ETH. Details are in [REGI
 
 ## Step 4: register the adapter
 
-**You can do this right after step 2, early on 25 December.** It doesn't need the Miner to be active. The server is a free GitHub codespace, and nobody has started it yet, so stop and send a screenshot if something looks different. The details are in [SERVER.md](evaluators/SERVER.md).
+**Don't pay the bond yet.** This step is ready, but it waits for the final go-ahead in the project chat, as the owner's directive of 24 December asks. It doesn't need the Miner to be active. The server is a free GitHub codespace, and nobody has started it yet, so stop and send a screenshot if something looks different. The details are in [SERVER.md](evaluators/SERVER.md).
 
-Telegraph's queue is long. Its guide says up to about 3.5 hours, but recent decisions took about two days, and an adapter registered on 25 December may be decided around 30 December or still be pending at the deadline. So register early in the day.
+Telegraph's queue is long. Its guide says up to about 3.5 hours, but recent decisions took about two days, and an adapter registered on 25 December may be decided around 30 December or still be pending at the deadline. So once it is cleared, register early in the day.
 
 1. In [GitHub's codespaces settings](https://github.com/settings/codespaces), set the default idle timeout to 240 minutes. Do this before you create the codespace.
 2. Open [a new codespace](https://codespaces.new/pawansatoshi/IntelMesh/tree/feat/science-workbench?devcontainer_path=.devcontainer%2Fadapter%2Fdevcontainer.json), signed in to GitHub, and choose the 2-core machine. The setup takes about 10 minutes.
@@ -85,7 +85,7 @@ There is no entry and nothing to do. Two reviews found no new vulnerability. If 
 
 | By | Done |
 |---|---|
-| 25 December | Steps 1, 2 and 4 |
+| 25 December | Steps 1 and 2, and step 4 once we clear it |
 | 27 December | Step 3 |
 | 30 December | All entries submitted and seen in My submissions |
 | 2 January, 5:29 AM | Official deadline. Leave it as a reserve |

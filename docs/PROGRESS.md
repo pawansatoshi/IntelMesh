@@ -1,6 +1,6 @@
 # IntelMesh progress
 
-Last checked 24 December 2026, 14:20 UTC (7:50 PM IST). This is the only current status document. Older handoffs and checkpoints are history. The newest copy is on [`feat/science-workbench`](https://github.com/pawansatoshi/IntelMesh/blob/feat/science-workbench/docs/PROGRESS.md).
+Last checked 24 December 2026, 14:09 UTC (7:39 PM IST). This is the only current status document. Older handoffs and checkpoints are history. The newest copy is on [`feat/science-workbench`](https://github.com/pawansatoshi/IntelMesh/blob/feat/science-workbench/docs/PROGRESS.md).
 
 > **Registration is still blocked. Nothing is registered, and Telegraph has not yet read the corrected file.** To retry, empty the address box, paste `https://intelmesh.pawansatoshi.workers.dev/miner-v1.yaml` and check that the box ends in `miner-v1.yaml`. Its SHA-256 is `0xfb29947e80d11e5135925ab71ef9ac7a4206ed58532a27913d2286aed1c492a5`. Telegraph's page refused these attempts on 24 December:
 >
@@ -21,8 +21,8 @@ Last checked 24 December 2026, 14:20 UTC (7:50 PM IST). This is the only current
 | # | Item | State | Evidence or next step |
 |---|---|---|---|
 | 1 | One progress document and dependency map | Done | This page |
-| 2 | Pull requests reconciled | Verified. 1 to 52 merged except 49, which 52 replaced | [Pull requests](https://github.com/pawansatoshi/IntelMesh/pulls?q=is%3Apr) |
-| 3 | Miners at a public address | Commit `fa2ad42` is live since 09:29 UTC. All 20 question types answered at the addresses in the registration files. In the wider test 83 of 84 checks passed. The failed one expected an error for a web address given as a domain name, but the new version answers it correctly, so the test was corrected | [Release and tests](https://github.com/pawansatoshi/IntelMesh/actions/runs/51555813590) |
+| 2 | Pull requests reconciled | Verified. 1 to 54 are merged | [Pull requests](https://github.com/pawansatoshi/IntelMesh/pulls?q=is%3Apr) |
+| 3 | Miners at a public address | Commit `ddaffaf` is live since 14:04 UTC and stays until the Miner is active. All 20 question types answered at the addresses in the registration files. In the wider test 83 of 84 checks passed: the past weather for Chicago failed because its station source could not be reached. The release before it, `fa2ad42`, also passed 83 of 84, with a different failure | [Release and tests](https://github.com/pawansatoshi/IntelMesh/actions/runs/51600662520), [the one before](https://github.com/pawansatoshi/IntelMesh/actions/runs/51555813590) |
 | 4 | Limit of 300 calls a minute per caller | Verified. Of 700 calls in 1.6 seconds, 125 were refused, and calls worked again after a minute. The limit is approximate | [Production test](https://github.com/pawansatoshi/IntelMesh/actions/runs/51513793010) |
 | 5 | Company filings service | Held back. Reported: the SEC still refuses requests that name only the project and its repository, because it wants an email address | None, unless the owner chooses to share one |
 | 6 | Miner registration files | Corrected and downloadable. Not yet judged by Telegraph. One Miner, `intelmesh`, with 8 question types first and 20 after an update | [Steps](REGISTRATION.md), [audit](https://github.com/pawansatoshi/IntelMesh/actions/runs/51516871527) |
@@ -36,7 +36,7 @@ Last checked 24 December 2026, 14:20 UTC (7:50 PM IST). This is the only current
 | 14 | Daily copy to Google Drive | Reported. The first copy matched its SHA-256 | [Recovery guide](RECOVERY.md) |
 | 15 | Six-hour backup on GitHub | Working, but GitHub skips slots: 06:23 UTC ran, 00:23 and 12:23 did not. It is now offered every three hours | [Run](https://github.com/pawansatoshi/IntelMesh/actions/runs/51526913179) |
 | 16 | Contract security | Closed. No new in-scope vulnerability found, so no entry | [Audit log](security) |
-| 17 | Full production test | Passed on `c1903ae`. The page checks have not been repeated on `fa2ad42`, which changed only the Miners and the registration files | [Run](https://github.com/pawansatoshi/IntelMesh/actions/runs/51513793010) |
+| 17 | Full production test | Passed on `c1903ae`. The page checks have not been repeated on `ddaffaf`, which changed only the Miners and the registration files | [Run](https://github.com/pawansatoshi/IntelMesh/actions/runs/51513793010) |
 | 18 | Working branch merged into `main` | Done at 05:33 UTC with the owner's approval, checks passed. Later document changes follow in batches | [Pull request 39](https://github.com/pawansatoshi/IntelMesh/pull/39) |
 | 19 | Entries submitted | None | Needs the rows above for each track |
 | 20 | Automatic cycle without a person or AI | Once every four hours it asks all 20 question types, records each result, runs all checks and merges the record. GitHub skips many scheduled runs, so it is offered every hour and stops early if the record is there. A test run opened, checked and merged [pull request 50](https://github.com/pawansatoshi/IntelMesh/pull/50) by itself. [Fixed rules](../scripts/low_risk.py) stop every other kind of change. Not yet proven: it counts only after three scheduled runs in a row | [Workflow](../.github/workflows/cycle.yml), [record](live-record/README.md) |
