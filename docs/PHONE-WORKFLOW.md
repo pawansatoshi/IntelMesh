@@ -38,11 +38,21 @@ If the account shows "gas sponsored", you need no test ETH. Details are in [REGI
 
 ## Step 4: register the adapter
 
-**Not ready yet.** We still need a free public server for the adapter. It must stay up while Telegraph checks it, which Telegraph estimates at about 3.5 hours.
+**Wait until we say the server works.** It is a free GitHub codespace, and nobody has started it yet. The details are in [SERVER.md](evaluators/SERVER.md).
 
-When the server runs, you register on the [evaluation page](https://anjoman.ai/dashboard/eval) with your normal sign-in. Its form asks for the adapter file's address, the question type and the server's address. We will put the exact values here. The $0.10 bond comes from the "Account wallet" shown on the page. Gas is sponsored for email accounts. We read this in the page's public code and have not tried it.
+1. Open [a new codespace](https://codespaces.new/pawansatoshi/IntelMesh/tree/feat/science-workbench?devcontainer_path=.devcontainer%2Fadapter%2Fdevcontainer.json), signed in to GitHub, and choose the 2-core machine. The setup takes about 10 minutes.
+2. When the page prints `READY`, copy the server address. It ends in `/runnable`. If it says that port 8080 is not public, open the Ports tab, press and hold 8080, and choose Port Visibility, then Public.
+3. Open Anjoman's [evaluation page](https://anjoman.ai/dashboard/eval) and register an adapter with these values:
+   - Question type: `ACADEMIC_SEARCH`
+   - Adapter file: `https://raw.githubusercontent.com/pawansatoshi/IntelMesh/6e19cb32ebe782e140ef2ef4e42263c1fed47916/packages/evaluators/adapters/ACADEMIC_SEARCH/ACADEMIC_SEARCH.safetensors`
+   - Server address: the one you copied
+   - File hash, only if the page asks or shows one: `0x6a2be4dadba8e0afd271e4eb695bba5e4d3e266cb52eb50db980f29102583b07`
+4. Confirm, and send us the registration ID.
+5. Keep the codespace open until we say that Telegraph's check is finished. Telegraph estimates up to about 3.5 hours. Then stop it at [github.com/codespaces](https://github.com/codespaces).
 
-If no free server is found, this track is not entered.
+GitHub gives free accounts 120 core-hours of codespaces a month. Without a payment method on the account, it stops at the limit and cannot charge. If a payment method is on file, check first that the codespaces spending limit is $0.
+
+The $0.10 bond comes from the "Account wallet" shown on the page. Gas is sponsored for email accounts. We read the page's steps in its public code and have not tried them. Telegraph can still refuse the adapter after its own test. Then this track is not entered.
 
 ## Steps 5 to 7: submit the entries
 
