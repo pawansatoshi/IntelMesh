@@ -104,7 +104,7 @@ Seconds per answered request in that run. The samples are small, may include cac
 
 **Artifact.** [ACADEMIC_SEARCH.safetensors](../packages/evaluators/adapters/ACADEMIC_SEARCH/ACADEMIC_SEARCH.safetensors), about 3 MB, format lora-v2, for `minicheck-deberta-v3-large`. SHA-256 `e4d752dfbbdc73518d33f491dc9ebb45f60e41432036b825e8d45e743041bd64`.
 
-**Evidence.** On the same 240 held-out pairs, the unmodified judge got 151 right and the adapter 240. No pair got worse. The best simple rule, most words shared with the reference, got 155. The test uses papers, conferences and question wording that training did not. The official builder packaged the file, and the official engine scored it twice with identical results. Method and reproduction steps are in the [evaluator notes](evaluators/README.md) and the [guided demo](DEMO-ADAPTER.md).
+**Evidence.** On the same 240 held-out pairs, the unmodified judge got 151 right and the adapter 240. No pair got worse. The best simple rule, most words shared with the reference, got 155. The test uses papers, conference editions and question wording that training did not, although the ACL series is in both. The official builder packaged the file, with the one addition described under known limits, and the official engine scored it twice with identical results. Method and reproduction steps are in the [evaluator notes](evaluators/README.md) and the [guided demo](DEMO-ADAPTER.md).
 
 **Other adapters, for context.** These are not proposed as entries, because the gain is smaller.
 
@@ -115,7 +115,7 @@ Seconds per answered request in that run. The samples are small, may include cac
 | FACT_CHECK | 232/240 | 240/240 |
 | MACRO_ECONOMIC_INDICATOR | 230/240 | 238/240 |
 
-**Known limits to disclose.** The same program wrote the training and test answers, so the scores say nothing about accuracy on real Miner answers. None of our real Miner answers in the test are for academic search. Questions cover computational linguistics only. The kit's built-in catalogue predates some live Intents, so we load Telegraph's published classes through a function the kit provides. Nobody outside the project has reviewed the adapter.
+**Known limits to disclose.** The same program wrote the training and test answers, so the scores say nothing about accuracy on real Miner answers. None of our real Miner answers in the test are for academic search. Questions cover computational linguistics only. The official builder's built-in catalogue does not know ACADEMIC_SEARCH, so an unmodified builder rejects this family. We load Telegraph's published Intent classes through the kit's own hook, in [network_classes.go](../packages/evaluators/network_classes.go). The rest of the builder and the engine are unchanged. Nobody outside the project has reviewed the adapter.
 
 **Registration.** Not registered. The rules say that adapter work can qualify before activation on the network if reviewers can independently establish its compatibility and value. Registration would need a live server with about 2.7 GB of memory, a $0.10 test USDC bond and the owner's signature. Do not claim any live ranking.
 
