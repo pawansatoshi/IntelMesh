@@ -29,3 +29,6 @@ for wallet in sys.argv[1:]:
         rows = answer.get('rows') or []
         tally = Counter((r.get('status'), r.get('reason_code'), r.get('provenance_class')) for r in rows)
         print('MINE', wallet[:10], intent, answer.get('count', answer), [[*k, n] for k, n in tally.most_common()], min((r['created_at'] for r in rows), default=''), flush=True)
+        for r in rows:
+            if r.get('reason_code') not in ('material_check_pending', 'material_completion_pending'):
+                print('ROW', intent, r['status'], r.get('reason_code'), r['row_hash'], r.get('case_id'), flush=True)
