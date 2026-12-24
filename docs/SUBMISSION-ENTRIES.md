@@ -13,7 +13,7 @@ Checked 24 December 2026, 04:37 UTC. The Miner entry is otherwise ready.
 | Entry | Missing step | Who |
 |---|---|---|
 | All main tracks | Sign in and check for a Part 2 enrolment step. The rules say "Register through the official entry flow", but none of the public Part 2 pages checked on 24 December shows a separate one, and the form is hidden until sign-in. Nothing has been registered | Owner |
-| Miners | Follow [REGISTRATION.md](REGISTRATION.md): register the first file on the Earn page, then send the full file as an update once the Miner is active. The refundable bond is about 1.70 test USDC, then 0.87 more, plus a little Sepolia test ETH. Go by the amount the wallet shows. | Owner |
+| Miners | **Wait for a corrected file.** On 24 December Telegraph's page refused the first file because it has no root `input_schema` and `output_schema`. After the fix, follow [REGISTRATION.md](REGISTRATION.md): register the first file on the Earn page, then send the full file as an update once the Miner is active. The refundable bond is about 1.70 test USDC, then 0.87 more, plus a little Sepolia test ETH. Go by the amount the wallet shows. | Owner |
 | Miners | The registration ID, then one Telegraph request answered by an IntelMesh Miner | Telegraph workstream, after registration |
 | Material | Final counts once Telegraph has checked the pairs. The lookup gives row IDs but no batch ID, so look for one on the evaluation page | Evaluator workstream, owner for the page |
 | All main tracks | Demo of the submitted revision, final check, form text | Rules workstream |
@@ -62,7 +62,7 @@ Checked 24 December 2026, 04:37 UTC. The Miner entry is otherwise ready.
 
 **Version.** Commit [`c1903ae`](https://github.com/pawansatoshi/IntelMesh/commit/c1903ae10da38f0e91e26c4a3939725e43bb0101), which also serves the website. If a later commit is deployed, replace this and the run below before submitting.
 
-**Evidence.** The [run against the public address](https://github.com/pawansatoshi/IntelMesh/actions/runs/51513332160) passed 74 of 74 cases for the entered services on 24 December 2026, 04:58 UTC. A second script read both registration files from their public addresses, matched their hashes and got an answer from all 8 and all 20 endpoints. They include valid questions, unknown items and malformed inputs. Two deployments the day before failed, with 71 and 70 of 72, when outside sources timed out. The hashprice and currency services were changed to cope with that. Company filings is not entered and is no longer listed at the public address. The rules workstream also called five services from a separate client on an earlier commit, and each answer was consistent with its sources. Nobody outside the project has tested them yet.
+**Evidence.** The [run against the public address](https://github.com/pawansatoshi/IntelMesh/actions/runs/51513332160) passed 74 of 74 cases for the entered services on 24 December 2026, 04:58 UTC. A second script read both registration files from their public addresses, matched their hashes and got an answer from all 8 and all 20 endpoints. That did not test the files against Telegraph's own schema, and its registration page then refused the first one. The services work, but the files at this commit are not final. They include valid questions, unknown items and malformed inputs. Two deployments the day before failed, with 71 and 70 of 72, when outside sources timed out. The hashprice and currency services were changed to cope with that. Company filings is not entered and is no longer listed at the public address. The rules workstream also called five services from a separate client on an earlier commit, and each answer was consistent with its sources. Nobody outside the project has tested them yet.
 
 Seconds per answered request in that run. The samples are small, may include cached replies, and give no uptime guarantee.
 
@@ -93,7 +93,7 @@ Seconds per answered request in that run. The samples are small, may include cac
 
 **Still needed**
 
-- PENDING: the registration ID, and whether the 12 added Intents are active. The rules do not require registration, but it adds identity and usage evidence.
+- PENDING: a registration file that Telegraph accepts, the registration ID, and whether the 12 added Intents are active. The rules do not require registration, but it adds identity and usage evidence.
 - PENDING: signed-in check for any Part 2 enrolment step (no separate one is visible publicly)
 
 ## Track 2 · Evaluator adapters

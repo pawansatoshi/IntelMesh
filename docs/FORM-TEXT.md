@@ -7,7 +7,7 @@ Public showcase: yes for every track, decided by the owner on 24 December 2026. 
 | Track | Ready to submit? | Still missing |
 |---|---|---|
 | Evaluator adapters | Text ready | Sign in, complete any Part 2 enrolment, and check that the form accepts an adapter that is not registered |
-| Miners | Text ready except the registration ID | Part 2 registration, the Miner registration, one Telegraph request answered by our Miner |
+| Miners | Text ready except the registration ID | Part 2 registration, a corrected registration file and the Miner registration, one Telegraph request answered by our Miner |
 | Evaluation material | Text ready except final counts | Part 2 registration, Telegraph's final counts, a batch ID if one exists |
 | Contract security | No entry | No new in-scope vulnerability was found |
 
@@ -85,9 +85,9 @@ We count the four fx Intents as one capability, and the three weather Intents as
 
 **Registration ID:** [[registration ID]] on Ethereum Sepolia, slug intelmesh. Registered Intents: [[8 from the first file, or 20 if the update is active]]. The other Intents are callable at the address but not registered.
 
-**Version:** commit c1903ae10da38f0e91e26c4a3939725e43bb0101
+**Version:** commit [[final commit; c1903ae's registration file was refused]]
 
-**Tests:** 74 of 74 live cases passed at the public address on 24 December 2026, including unknown items and malformed inputs: https://github.com/pawansatoshi/IntelMesh/actions/runs/51513332160. Two deployments the day before failed with 71 and 70 of 72 when outside sources timed out, and we changed two services to cope with that.
+**Tests:** [[update if the final commit differs]] 74 of 74 live cases passed at the public address on 24 December 2026, including unknown items and malformed inputs: https://github.com/pawansatoshi/IntelMesh/actions/runs/51513332160. Two deployments the day before failed with 71 and 70 of 72 when outside sources timed out, and we changed two services to cope with that.
 
 **Demo:** https://github.com/pawansatoshi/IntelMesh/blob/feat/science-workbench/docs/DEMO.md
 
