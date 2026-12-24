@@ -1,0 +1,156 @@
+import {expect,invalid,missing,unavailable} from './kernel.mjs'
+import {companyWords,countryCode,countryName,nameScore,words} from './text.mjs'
+const hour=3600000,GLEIF='GLEIF',NO='Brønnøysund Register Centre',FR='Annuaire des Entreprises',VIES='European Commission VIES'
+const line=(...parts)=>parts.flat().filter(Boolean).join(', ')
+const digits=v=>String(v??'').replace(/\D/g,'')
+
+async function gleif(s,company,country){
+  const o={ttl:hour,stale:24*hour,license:'CC0 1.0',accept:'application/vnd.api+json',absent:[404]},base='https://api.gleif.org/api/v1/lei-records'
+  const shape=r=>{
+    const e=r.attributes.entity,a=e.legalAddress
+    return {source:GLEIF,lei:r.attributes.lei,legal_name:e.legalName.name,other_names:(e.otherNames??[]).map(n=>n.name),number:e.registeredAs,active:e.status==='ACTIVE',jurisdiction:e.jurisdiction??a.country,
+      country:a.country,address:line(a.addressLines,a.city,a.postalCode,a.country),incorporated:e.creationDate?.slice(0,10)??null,record_updated:r.attributes.registration?.lastUpdateDate}
+  }
+  const lei=company.trim().toUpperCase()
+  if(/^[A-Z0-9]{18}\d\d$/.test(lei)){
+    const d=await s.get(GLEIF,base+'/'+lei,o)
+    return d?.data?[shape(d.data)]:[]
+  }
+  const query=async filter=>{
+    const p=new URLSearchParams({'page[size]':'15',...filter})
+    if(country)p.set('filter[entity.legalAddress.country]',country)
+    const {data}=expect(await s.get(GLEIF,base+'?'+p,o))
+    return expect(Array.isArray(data)&&data).map(shape)
+  }
+  if(digits(company).length>=5&&/^[A-Z]{0,3}[\d .-]+$/i.test(company.trim()))return query({'filter[entity.registeredAs]':company.trim()})
+  const exact=await query({'filter[entity.legalName]':company})
+  return exact.length?exact:query({'filter[fulltext]':company})
+}
+async function norway(s,company){
+  const o={ttl:hour,stale:24*hour,license:'NLOD 2.0',absent:[404,410]},base='https://data.brreg.no/enhetsregisteret/api/enheter',id=digits(company)
+  const shape=e=>({source:NO,legal_name:e.navn,number:e.organisasjonsnummer,active:!e.slettedato&&!e.konkurs&&!e.underAvvikling&&!e.underTvangsavviklingEllerTvangsopplosning,
+    country:'NO',jurisdiction:'NO',address:line(e.forretningsadresse?.adresse,e.forretningsadresse?.postnummer,e.forretningsadresse?.poststed,'NO'),incorporated:e.stiftelsesdato??e.registreringsdatoEnhetsregisteret??null})
+  if(id.length===9&&!/[a-z]{2}/i.test(company)){const e=await s.get(NO,base+'/'+id,o);return e?[shape(e)]:[]}
+  return ((await s.get(NO,base+'?size=10&navn='+encodeURIComponent(company),o))?._embedded?.enheter??[]).map(shape)
+}
+async function france(s,company){
+  const d=await s.get(FR,'https://recherche-entreprises.api.gouv.fr/search?per_page=10&q='+encodeURIComponent(company),{ttl:hour,stale:24*hour,license:'Licence Ouverte 2.0'})
+  return expect(Array.isArray(d.results)&&d.results).map(e=>({source:FR,legal_name:e.nom_raison_sociale??e.nom_complet,other_names:[e.nom_complet,e.sigle].filter(Boolean),number:e.siren,active:e.etat_administratif==='A',
+    country:'FR',jurisdiction:'FR',address:e.siege?.adresse??null,incorporated:e.date_creation??null}))
+}
+const national={NO:[NO,norway],FR:[FR,france]}
+export async function findCompany(s,company,country){
+  const isId=/^[A-Z0-9]{18}\d\d$/i.test(company.trim())||(digits(company).length>=5&&!/\p{L}{4}/u.test(company)),wanted=companyWords(company)
+  const options=[{source:GLEIF,read:()=>gleif(s,company,country)}]
+  if(national[country])options.push({source:national[country][0],read:()=>national[country][1](s,company)})
+  const {answers,failures}=await s.consult(options)
+  const all=answers.flatMap(a=>a.value).map(r=>({...r,score:isId?1:Math.max(...[r.legal_name,...(r.other_names??[])].map(n=>nameScore(wanted,companyWords(n))))}))
+    .filter(r=>!country||r.country===country||r.jurisdiction?.startsWith(country))
+    // The full name with its legal form breaks ties between a parent and its namesakes.
+    .sort((a,b)=>b.score-a.score||nameScore(words(company),words(b.legal_name))-nameScore(words(company),words(a.legal_name))||b.active-a.active)
+  if(!all.length||all[0].score<0.82){
+    if(!answers.length)throw failures[0].error
+    return {best:null,candidates:all.slice(0,5),failures}
+  }
+  const best=all[0]
+  const peer=all.find(r=>r.source!==best.source&&(digits(r.number)&&digits(r.number)===digits(best.number)||(!digits(r.number)&&r.score>=0.97)))
+  return {best,peer,candidates:all.filter(r=>r!==best&&r!==peer).slice(0,4),failures}
+}
+const brief=r=>({legal_name:r.legal_name,registration_id:r.number??r.lei,active:r.active,jurisdiction:r.jurisdiction,match_score:r.score,source:r.source})
+export const registry={
+  slug:'registry',name:'Company register lookup',summary:'Official registration details for a company, from the global LEI register and national registers.',
+  missions:['institutional-markets','legal','asset-management','business-commerce'],
+  sources:[{name:GLEIF,license:'CC0 1.0',terms:'https://www.gleif.org/en/meta/lei-data-terms-of-use'},{name:NO,license:'NLOD 2.0',terms:'https://data.norge.no/nlod/en/2.0'},{name:FR,license:'Licence Ouverte 2.0',terms:'https://www.etalab.gouv.fr/licence-ouverte-open-licence'}],
+  limitations:['Outside Norway and France, only entities with a Legal Entity Identifier are covered.','An active registration does not show financial health.'],
+  intents:{CORPORATE_REGISTRY_LOOKUP_GENERAL:{params:{company:{type:'string',required:true,minLength:2,maxLength:200,description:'Company name, company number or LEI'},
+    jurisdiction:{type:'string',maxLength:80,description:'Country of registration, as a name or ISO code'}},
+    answer:['legal_name','registration_id','active','jurisdiction','registered_address','incorporated'],example:{company:'Equinor ASA',jurisdiction:'Norway'}}},
+  async run(s,q){
+    const country=q.jurisdiction?countryCode(q.jurisdiction):null
+    if(q.jurisdiction&&!country)throw invalid('Jurisdiction was not recognised. Use a country name or ISO code.')
+    const {best,peer,candidates}=await findCompany(s,q.company,country)
+    if(!best){
+      const near=candidates.map(c=>c.legal_name).slice(0,3)
+      throw missing('No confident match'+(country?' in '+countryName(country):'')+(near.length?'. Closest: '+near.join('; '):'')+'. This does not prove that the company is unregistered.')
+    }
+    const checks=peer?[{check:'registration number',source:peer.source,value:peer.number,agrees:!digits(best.number)||digits(peer.number)===digits(best.number)},
+      {check:'active status',source:peer.source,value:peer.active,agrees:peer.active===best.active},
+      {check:'legal name',source:peer.source,value:peer.legal_name,agrees:nameScore(companyWords(peer.legal_name),companyWords(best.legal_name))>=0.9}]:[]
+    // A national register is the authority for its own companies. The LEI record follows it.
+    const lead=peer&&best.source===GLEIF?peer:best,lei=best.lei??peer?.lei??null
+    return {result:{legal_name:lead.legal_name,registration_id:lead.number??best.lei,lei,active:lead.active,jurisdiction:lead.jurisdiction,registered_address:lead.address,
+      incorporated:lead.incorporated??best.incorporated,match_score:best.score,other_candidates:candidates.map(brief)},
+      verification:{status:!checks.length?'single_source':checks.every(c=>c.agrees)?'corroborated':'conflict',method:'register records compared',checks}}
+  }
+}
+
+const vat=/^(AT|BE|BG|CY|CZ|DE|DK|EE|EL|ES|FI|FR|HR|HU|IE|IT|LT|LU|LV|MT|NL|PL|PT|RO|SE|SI|SK|XI)([A-Z0-9+*]{2,12})$/
+export const vendor={
+  slug:'vendor',name:'EU supplier check',summary:'Confirms an EU VAT number and compares the registered name with the supplier’s name.',
+  missions:['business-commerce'],sources:[{name:VIES,terms:'https://ec.europa.eu/taxation_customs/vies/#/disclaimer'},{name:GLEIF,license:'CC0 1.0',terms:'https://www.gleif.org/en/meta/lei-data-terms-of-use'}],
+  limitations:['EU and Northern Ireland VAT numbers only.','Some countries do not disclose the trader’s name, so the name cannot be compared.','Does not check bank accounts, certifications or sanctions.'],
+  intents:{VENDOR_VERIFY_GENERAL:{params:{vendor:{type:'string',required:true,minLength:2,maxLength:200,description:'Supplier name'},
+    vat_number:{type:'string',required:true,maxLength:24,description:'VAT number with its country prefix, for example IE6388047V'}},
+    answer:['vendor','vat_number','valid','registered_name','registered_address'],example:{vendor:'Google Ireland Limited',vat_number:'IE6388047V'}}},
+  async run(s,q){
+    const number=q.vat_number.toUpperCase().replace(/[\s.-]/g,'').replace(/^GR/,'EL'),m=number.match(vat)
+    if(!m)throw invalid('Give an EU VAT number that starts with its country code')
+    const d=await s.get(VIES,'https://ec.europa.eu/taxation_customs/vies/rest-api/check-vat-number',{body:{countryCode:m[1],vatNumber:m[2]},ttl:hour,timeout:12000,gap:500,license:'European Commission, source attribution'})
+    if(typeof d.valid!=='boolean'||(d.userError&&!['VALID','INVALID'].includes(d.userError)))throw unavailable('The national VAT register did not answer. This says nothing about the number.')
+    const known=v=>v&&!/^-+$/.test(v.trim())?v.trim().replace(/\s*\n\s*/g,', '):null,name=known(d.name)
+    const parts=name?name.split('||').map(x=>x.trim()).filter(Boolean):[]
+    const score=parts.length?Math.max(...parts.map(p=>nameScore(companyWords(q.vendor),companyWords(p)))):null,checks=[]
+    if(score!==null)checks.push({check:'supplier name against VAT register',source:VIES,value:name,score,agrees:score>=0.82})
+    if(d.valid){
+      const lei=await findCompany(s,name??q.vendor,m[1]==='EL'?'GR':m[1]==='XI'?'GB':m[1]).catch(()=>null)
+      if(lei?.best)checks.push({check:'active company in the register',source:lei.best.source,value:lei.best.legal_name,lei:lei.best.lei??null,agrees:lei.best.active})
+    }
+    const nameOk=score===null?null:score>=0.82
+    return {result:{vendor:q.vendor,vat_number:number,valid:d.valid,registered_name:name,registered_address:known(d.address),name_matches:nameOk,
+      decision:!d.valid?'reject':nameOk===false?'review':nameOk===null?'review':'pass',
+      reason:!d.valid?'The VAT number is not valid.':nameOk===false?'The VAT number belongs to a different name.':nameOk===null?'The number is valid, but the register does not disclose the name.':'The VAT number is valid and the name matches.'},
+      verification:{status:checks.some(c=>!c.agrees)?'conflict':new Set(checks.map(c=>c.source)).size>1?'corroborated':'single_source',method:'VAT register, name comparison and company register',checks}}
+  }
+}
+
+const SEC='US Securities and Exchange Commission'
+export const filings={
+  slug:'filings',name:'SEC filing monitor',summary:'Recent SEC filings for a US-listed company, with acceptance dates and direct links.',
+  missions:['legal','asset-management','business-commerce'],sources:[{name:SEC,license:'US public domain',terms:'https://www.sec.gov/privacy#dissemination'}],
+  limitations:['US issuers on EDGAR only.','Lists filings and links. It does not summarise their contents.'],
+  intents:{REGULATORY_FILING_MONITOR_GENERAL:{params:{entity:{type:'string',required:true,maxLength:160,description:'Ticker, company name or CIK'},
+    period:{type:'string',maxLength:40,description:'A year, a quarter such as 2026-Q3, or a number of days such as 90 days. Defaults to 365 days.'},
+    form:{type:'string',maxLength:20,description:'Form type such as 10-K, 10-Q or 8-K'}},answer:['entity','filing_count','filings','urls'],example:{entity:'TSLA',period:'365 days',form:'10-Q'}}},
+  async run(s,q){
+    const o={ttl:600000,stale:24*hour,gap:150,limit:12000000,license:'US public domain'}
+    const list=Object.values(await s.get(SEC,'https://www.sec.gov/files/company_tickers.json',{...o,ttl:24*hour,stale:7*24*hour}))
+    const text=q.entity.trim(),cik=/^\d{1,10}$/.test(text)?+text:null
+    let hit=cik?list.find(x=>x.cik_str===cik)??{cik_str:cik}:list.find(x=>x.ticker===text.toUpperCase().replace(/^\$/,'').replace('.','-'))
+    if(!hit){
+      const want=companyWords(text),stem=want.reduce((a,b)=>b.length>a.length?b:a).slice(0,4)
+      // Score only titles that share the start of the longest word. Scoring all 10,000 is needlessly slow.
+      const best=list.filter(x=>x.title.toLowerCase().includes(stem)).map(x=>({x,score:nameScore(want,companyWords(x.title))})).reduce((a,b)=>b.score>a.score?b:a,{score:0})
+      if(best.score<0.88)throw missing('No SEC registrant matches that name or ticker')
+      hit=best.x
+    }
+    const data=await s.get(SEC,'https://data.sec.gov/submissions/CIK'+String(hit.cik_str).padStart(10,'0')+'.json',{...o,absent:[404]})
+    if(!data)throw missing('No SEC registrant has that number')
+    const now=new Date(s.now()).toISOString().slice(0,10),period=q.period?.trim()??''
+    let from,to=now
+    const year=period.match(/^(\d{4})$/),quarter=period.match(/^(\d{4})[- ]?Q([1-4])$/i)??period.match(/^Q([1-4])[- ]?(\d{4})$/i)?.toSpliced(1,2,period.slice(-4),period[1]),days=period.match(/(\d{1,4})\s*(day|week|month|year)/i)
+    if(year)[from,to]=[year[1]+'-01-01',year[1]+'-12-31']
+    else if(quarter){const k=+quarter[2];from=quarter[1]+'-'+String(k*3-2).padStart(2,'0')+'-01';to=new Date(Date.UTC(+quarter[1],k*3,0)).toISOString().slice(0,10)}
+    else if(days||!period)from=new Date(s.now()-86400000*(days?+days[1]*{day:1,week:7,month:31,year:366}[days[2].toLowerCase()]:365)).toISOString().slice(0,10)
+    else throw invalid('Use a year, a quarter such as 2026-Q3, or a span such as 90 days')
+    const r=data.filings.recent,form=q.form?.trim().toUpperCase(),rows=[]
+    r.accessionNumber.forEach((id,i)=>{
+      if(r.filingDate[i]<from||r.filingDate[i]>to||(form&&r.form[i].toUpperCase().replace(/\/A$/,'')!==form))return
+      rows.push({form:r.form[i],filed:r.filingDate[i],accepted:r.acceptanceDateTime[i],report_period:r.reportDate[i]||null,description:r.primaryDocDescription[i]||null,accession:id,
+        url:'https://www.sec.gov/Archives/edgar/data/'+hit.cik_str+'/'+id.replaceAll('-','')+'/'+r.primaryDocument[i]})
+    })
+    // EDGAR keeps older filings in separate files, so a count that reaches past them would be wrong.
+    const complete=!data.filings.files?.length||r.filingDate.at(-1)<from
+    return {result:{entity:data.name,cik:hit.cik_str,tickers:data.tickers,period:from+' to '+to,filing_count:rows.length,complete,filings:rows.slice(0,25),urls:rows.slice(0,25).map(x=>x.url)},
+      verification:{status:'single_source',method:'official EDGAR record',checks:[{check:'period is fully covered by the recent filings index',agrees:complete}]}}
+  }
+}

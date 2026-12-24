@@ -1,0 +1,2470 @@
+{
+ "level": "network",
+ "mode": "free",
+ "network": "Telegraph testnet, Ethereum Sepolia",
+ "started_at": "2026-12-23T15:08:15.967Z",
+ "commit": "08b6aaf6164f309cbd65cb6c663f292f4cc4e9cc",
+ "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51364563122",
+ "server": {
+  "version": "2.4.4",
+  "protocol": "2025-06-18",
+  "tools": [
+   "telegraph_ask",
+   "telegraph_ask_miner",
+   "telegraph_find_intents",
+   "telegraph_intent",
+   "telegraph_find_miners",
+   "telegraph_ranking",
+   "telegraph_account",
+   "telegraph_docs"
+  ],
+  "node": "https://devnode.telegraphprotocol.com"
+ },
+ "checks": {
+  "intents_match_direct_read": true,
+  "same_epoch": true,
+  "ranking_mismatches": []
+ },
+ "epoch": 258,
+ "next_ranking_in": "1h42m56s",
+ "samples": [
+  {
+   "intent": "WEATHER_CHECK_TEMPERATURE",
+   "kind": "deterministic",
+   "miners": 46,
+   "params": [
+    {
+     "name": "location",
+     "type": "string",
+     "required": true,
+     "description": "City or place name, or latitude,longitude"
+    }
+   ],
+   "answer_fields": [
+    {
+     "name": "temperature_c",
+     "type": "number",
+     "unit": "degrees Celsius",
+     "description": "Current air temperature in {key}, in degrees Celsius"
+    }
+   ],
+   "at": "2026-12-23T15:08:19.202Z",
+   "latency_ms": 527
+  },
+  {
+   "intent": "CRYPTO_PRICE_USD",
+   "kind": "deterministic",
+   "miners": 82,
+   "params": [
+    {
+     "name": "symbol",
+     "type": "string",
+     "required": true,
+     "description": "Asset symbol, e.g. BTC"
+    }
+   ],
+   "answer_fields": [
+    {
+     "name": "price_usd",
+     "type": "number",
+     "unit": "US dollars",
+     "description": "Current price of {key}, in US dollars"
+    }
+   ],
+   "at": "2026-12-23T15:08:19.729Z",
+   "latency_ms": 353
+  },
+  {
+   "intent": "CURRENCY_EXCHANGE_CONVERT",
+   "kind": "deterministic",
+   "miners": 35,
+   "params": [
+    {
+     "name": "from_currency",
+     "type": "string",
+     "required": true,
+     "description": "Currency code to convert from, e.g. USD"
+    },
+    {
+     "name": "to_currency",
+     "type": "string",
+     "required": true,
+     "description": "Currency code to convert into, e.g. EUR"
+    },
+    {
+     "name": "amount",
+     "type": "number",
+     "description": "Amount to convert, in the source currency"
+    }
+   ],
+   "answer_fields": [
+    {
+     "name": "converted_amount",
+     "type": "number",
+     "unit": "{key}",
+     "description": "What 100 US dollars convert to in {key}"
+    }
+   ],
+   "at": "2026-12-23T15:08:20.082Z",
+   "latency_ms": 183
+  },
+  {
+   "intent": "ONCHAIN_METRIC_VERIFY_GENERAL",
+   "kind": "judgment",
+   "miners": 50,
+   "params": [
+    {
+     "name": "address",
+     "type": "string",
+     "required": true,
+     "description": "Wallet address"
+    },
+    {
+     "name": "block",
+     "type": "integer",
+     "required": true,
+     "description": "Block number to read the balance at"
+    },
+    {
+     "name": "chain",
+     "type": "enum",
+     "description": "Chain to read: ethereum (mainnet), polygon (PoS) or arbitrum (One)",
+     "allowed": [
+      "ethereum",
+      "polygon",
+      "arbitrum"
+     ]
+    },
+    {
+     "name": "metric",
+     "type": "enum",
+     "description": "What to read for the address at the block: balance (native-coin balance, in Gwei) or tx_count (its nonce)",
+     "allowed": [
+      "balance",
+      "tx_count"
+     ]
+    }
+   ],
+   "answer_fields": [
+    {
+     "name": "balance_gwei",
+     "type": "number",
+     "unit": "Gwei",
+     "description": "Native-coin balance that answers this request, in Gwei: {query}"
+    },
+    {
+     "name": "address",
+     "type": "string",
+     "description": "The address whose balance is reported"
+    },
+    {
+     "name": "block",
+     "type": "string",
+     "description": "The block the balance was read at"
+    },
+    {
+     "name": "chain",
+     "type": "string",
+     "description": "The chain the balance is on"
+    },
+    {
+     "name": "tx_count",
+     "type": "integer",
+     "description": "Transactions sent by the address (its nonce) that answers this request: {query}"
+    }
+   ],
+   "at": "2026-12-23T15:08:20.264Z",
+   "latency_ms": 179
+  },
+  {
+   "intent": "ACADEMIC_SEARCH_GENERAL",
+   "kind": "judgment",
+   "miners": 35,
+   "params": [
+    {
+     "name": "query",
+     "type": "string",
+     "required": true,
+     "description": "Topic or question to search scholarly papers for"
+    }
+   ],
+   "answer_fields": [
+    {
+     "name": "answer",
+     "type": "string",
+     "description": "The written answer naming the papers found"
+    },
+    {
+     "name": "paper_titles",
+     "type": "list",
+     "description": "Titles of the papers found, in relevance order"
+    },
+    {
+     "name": "dois",
+     "type": "list",
+     "description": "DOIs of the papers found, in the same order"
+    },
+    {
+     "name": "total_matches",
+     "type": "integer",
+     "description": "How many matching papers were found in total"
+    },
+    {
+     "name": "brief",
+     "type": "string",
+     "description": "The answer to the request in one plain sentence of at most 80 characters"
+    }
+   ],
+   "at": "2026-12-23T15:08:20.443Z",
+   "latency_ms": 178
+  },
+  {
+   "intent": "WEATHER_FORECAST_GENERAL",
+   "kind": "judgment",
+   "miners": 38,
+   "params": [
+    {
+     "name": "location",
+     "type": "string",
+     "required": true,
+     "description": "City or place name"
+    },
+    {
+     "name": "window_hours",
+     "type": "integer",
+     "description": "Forecast window"
+    }
+   ],
+   "answer_fields": [
+    {
+     "name": "location",
+     "type": "string",
+     "description": "The place the forecast is for"
+    },
+    {
+     "name": "when",
+     "type": "string",
+     "description": "The day or window the forecast covers"
+    },
+    {
+     "name": "temp_max_c",
+     "type": "number",
+     "unit": "degrees Celsius",
+     "description": "Forecast high temperature, degrees Celsius"
+    },
+    {
+     "name": "temp_min_c",
+     "type": "number",
+     "unit": "degrees Celsius",
+     "description": "Forecast low temperature, degrees Celsius"
+    },
+    {
+     "name": "precipitation_probability_pct",
+     "type": "number",
+     "unit": "percent",
+     "description": "Peak chance of precipitation, percent"
+    },
+    {
+     "name": "condition",
+     "type": "string",
+     "description": "Expected weather condition in plain words"
+    }
+   ],
+   "at": "2026-12-23T15:08:20.621Z",
+   "latency_ms": 178
+  }
+ ],
+ "intents": [
+  {
+   "intent": "ACADEMIC_SEARCH_GENERAL",
+   "kind": "judgment",
+   "miners": 35,
+   "top": []
+  },
+  {
+   "intent": "AGENT_TASK_GENERAL",
+   "kind": "judgment",
+   "miners": 18,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "asuraproof-agent-task",
+     "score": 0.9903,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "a1-preflight",
+     "score": 0.8574,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "txlens",
+     "score": 0.5,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "AIR_QUALITY_INDEX_GENERAL",
+   "kind": "judgment",
+   "miners": 27,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "metricwire-air-quality-index",
+     "score": 0.3932,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "asuraproof-air-quality",
+     "score": 0.2565,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "a1-preflight",
+     "score": 0,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "AI_TEXT_DETECTION_GENERAL",
+   "kind": "judgment",
+   "miners": 23,
+   "top": []
+  },
+  {
+   "intent": "API_HEALTH_CHECK_GENERAL",
+   "kind": "judgment",
+   "miners": 27,
+   "top": []
+  },
+  {
+   "intent": "ASSET_RESERVE_ATTESTATION_GENERAL",
+   "kind": "judgment",
+   "miners": 28,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "txlens",
+     "score": 0.8801,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "a1-preflight",
+     "score": 0.254,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "por-attest",
+     "score": 0.2197,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "B2B_IDENTITY_ENRICHMENT_GENERAL",
+   "kind": "judgment",
+   "miners": 22,
+   "top": []
+  },
+  {
+   "intent": "CARRIER_SERVICEABILITY_GENERAL",
+   "kind": "judgment",
+   "miners": 30,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "a1-preflight",
+     "score": 0.9962,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "carr-port",
+     "score": 0.0039,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "txlens",
+     "score": 0,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "CHATBOT_CONVERSATION_GENERAL",
+   "kind": "judgment",
+   "miners": 15,
+   "top": []
+  },
+  {
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "kind": "judgment",
+   "miners": 20,
+   "top": []
+  },
+  {
+   "intent": "CLOUD_RESOURCE_USAGE_GENERAL",
+   "kind": "judgment",
+   "miners": 17,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "a1-preflight",
+     "score": 0,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "cloud-discord",
+     "score": 0,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "cloud-ipify",
+     "score": 0,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "CODE_GENERATION_GENERAL",
+   "kind": "judgment",
+   "miners": 15,
+   "top": []
+  },
+  {
+   "intent": "CODE_PATCH_VERIFY_GENERAL",
+   "kind": "judgment",
+   "miners": 30,
+   "top": []
+  },
+  {
+   "intent": "CODE_REVIEW_GENERAL",
+   "kind": "judgment",
+   "miners": 23,
+   "top": []
+  },
+  {
+   "intent": "COMMERCE_PURCHASE_VERIFY_GENERAL",
+   "kind": "judgment",
+   "miners": 18,
+   "top": []
+  },
+  {
+   "intent": "CONTENT_EXTRACTION_GENERAL",
+   "kind": "judgment",
+   "miners": 26,
+   "top": []
+  },
+  {
+   "intent": "CONTENT_MODERATION_GENERAL",
+   "kind": "judgment",
+   "miners": 20,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "praman-compliance-miner",
+     "score": 0.9976,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "txlens",
+     "score": 0.9871,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "asuraproof-content-mod",
+     "score": 0.1454,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "CONTENT_VERIFICATION_GENERAL",
+   "kind": "judgment",
+   "miners": 22,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "txlens",
+     "score": 0.9976,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "factwire-content-verification",
+     "score": 0.9975,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "a1-preflight",
+     "score": 0.9968,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "CONTRACT_OBLIGATION_AUDIT_GENERAL",
+   "kind": "judgment",
+   "miners": 18,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "praman-compliance-miner",
+     "score": 0.0133,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "osuwon-covenant",
+     "score": 0,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "contract-fedreg-agencies",
+     "score": 0,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+   "kind": "judgment",
+   "miners": 39,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "praman-compliance-miner",
+     "score": 1,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "praman-corporate-registry",
+     "score": 1,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "sentinel-risk-oracle",
+     "score": 0.9999,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "CREDIT_SCORE_VERIFY_GENERAL",
+   "kind": "judgment",
+   "miners": 14,
+   "top": []
+  },
+  {
+   "intent": "CROSS_CHAIN_STATE_VERIFY_GENERAL",
+   "kind": "judgment",
+   "miners": 32,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "asuraproof-crosschain-state",
+     "score": 1,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "verireceipt",
+     "score": 0.5,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "a1-preflight",
+     "score": 0.5,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "CRYPTO_PRICE_USD",
+   "kind": "deterministic",
+   "miners": 82,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "nightshift-crypto",
+     "score": 0.9888,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "bc-s2p2-crypto-okx",
+     "score": 0.9838,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "bc-s2p2-crypto-kraken",
+     "score": 0.9813,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "CRYPTO_TRANSFER_VERIFY_GENERAL",
+   "kind": "judgment",
+   "miners": 28,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "truvian-onchain-truth",
+     "score": 1,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "por-attest",
+     "score": 1,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "zk-xfer-verified",
+     "score": 1,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "CRYPTO_YIELD_RATE_GENERAL",
+   "kind": "judgment",
+   "miners": 36,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "0-zk-yield-llama",
+     "score": 1,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "a1-preflight",
+     "score": 0.9984,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "praman-compliance-miner",
+     "score": 0.5,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "CURRENCY_EXCHANGE_CONVERT",
+   "kind": "deterministic",
+   "miners": 35,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "a1-preflight",
+     "score": 0.98,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "asuraproof-fx-convert",
+     "score": 0.98,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "bc-s2p2-fx-frankfurter",
+     "score": 0.98,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "CUSTOMER_TICKET_RESOLUTION_GENERAL",
+   "kind": "judgment",
+   "miners": 15,
+   "top": []
+  },
+  {
+   "intent": "CVE_LOOKUP_CVSS",
+   "kind": "deterministic",
+   "miners": 33,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "0-zk-cve-nvd",
+     "score": 1,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "a1-preflight",
+     "score": 1,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "aegis-guard-miner",
+     "score": 1,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "DATACENTER_TELEMETRY_VERIFY_GENERAL",
+   "kind": "judgment",
+   "miners": 15,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "txlens",
+     "score": 1,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "telewire-datacenter-telemetry-verify",
+     "score": 0.9999,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "a1-preflight",
+     "score": 0.9992,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "DEEPFAKE_DETECTION_GENERAL",
+   "kind": "judgment",
+   "miners": 14,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "txlens",
+     "score": 0.1499,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "df-crossref",
+     "score": 0.0042,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "df-epic-enh",
+     "score": 0,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "DELIVERY_WINDOW_VERIFY_GENERAL",
+   "kind": "judgment",
+   "miners": 22,
+   "top": []
+  },
+  {
+   "intent": "DNS_RECORD_LOOKUP_GENERAL",
+   "kind": "judgment",
+   "miners": 43,
+   "top": []
+  },
+  {
+   "intent": "DOCUMENT_AUTHENTICITY_GENERAL",
+   "kind": "judgment",
+   "miners": 22,
+   "top": []
+  },
+  {
+   "intent": "EMAIL_SECURITY_GENERAL",
+   "kind": "judgment",
+   "miners": 32,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "praman-compliance-miner",
+     "score": 0.9473,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "a1-preflight",
+     "score": 0.9418,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "verireceipt",
+     "score": 0.9359,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "EMBEDDING_GENERATION_GENERAL",
+   "kind": "judgment",
+   "miners": 17,
+   "top": []
+  },
+  {
+   "intent": "ENTITY_EXTRACTION_GENERAL",
+   "kind": "judgment",
+   "miners": 17,
+   "top": []
+  },
+  {
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "kind": "judgment",
+   "miners": 47,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "zk-event-oracle",
+     "score": 0.9928,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "praman-compliance-miner",
+     "score": 0.9912,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "tradewire-event-outcome-resolution",
+     "score": 0.5,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "FACT_CHECK_GENERAL",
+   "kind": "judgment",
+   "miners": 28,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "sentinel-risk-oracle",
+     "score": 0.9978,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "wikipedia-fact-check",
+     "score": 0.9975,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "praman-fact-check",
+     "score": 0.9947,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "FARE_RULE_VERIFY_GENERAL",
+   "kind": "judgment",
+   "miners": 19,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "txlens",
+     "score": 0.1289,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "tripwire-fare-rule-verify",
+     "score": 0,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "fare-port",
+     "score": 0,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "FINANCIAL_DATA_GENERAL",
+   "kind": "judgment",
+   "miners": 27,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "a1-preflight",
+     "score": 0.5,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "fin-stablecoins",
+     "score": 0.0035,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "agbe-treasury-rates",
+     "score": 0,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "FLIGHT_AVAILABILITY_GENERAL",
+   "kind": "judgment",
+   "miners": 14,
+   "top": []
+  },
+  {
+   "intent": "FRAUD_DETECTION_GENERAL",
+   "kind": "judgment",
+   "miners": 33,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "txlens",
+     "score": 0.9969,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "telegraph-sentinel",
+     "score": 0.9968,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "livecert",
+     "score": 0.9957,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "FRAUD_RISK_GENERAL",
+   "kind": "judgment",
+   "miners": 24,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "sentinel-risk-oracle",
+     "score": 0.9908,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "txlens",
+     "score": 0.898,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "riskwire-fraud-risk",
+     "score": 0.6475,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "FX_NOW_CAD",
+   "kind": "deterministic",
+   "miners": 40,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "a1-preflight",
+     "score": 1,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "agbe-fx-ecb",
+     "score": 1,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "atlas-telegraph",
+     "score": 1,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "FX_NOW_EUR",
+   "kind": "deterministic",
+   "miners": 41,
+   "top": []
+  },
+  {
+   "intent": "FX_NOW_SEK",
+   "kind": "deterministic",
+   "miners": 39,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "a1-preflight",
+     "score": 1,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "agbe-fx-ecb",
+     "score": 1,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "atlas-telegraph",
+     "score": 1,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "GAME_RESULT_GENERAL",
+   "kind": "judgment",
+   "miners": 21,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "txlens",
+     "score": 0.9998,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "sportwire-game-result",
+     "score": 0.9998,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "praman-compliance-miner",
+     "score": 0.9997,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "GAS_PRICE_GENERAL",
+   "kind": "judgment",
+   "miners": 42,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "praman-compliance-miner",
+     "score": 0.5,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "webin-evm-gas",
+     "score": 0.5,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "txlens",
+     "score": 0.5,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "GRAMMAR_SPELL_CHECK_GENERAL",
+   "kind": "judgment",
+   "miners": 21,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "txlens",
+     "score": 0.8714,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "a1-preflight",
+     "score": 0.5626,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "textwire-grammar-spell-check",
+     "score": 0.0089,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "GRID_POWER_PRICE_GENERAL",
+   "kind": "judgment",
+   "miners": 44,
+   "top": []
+  },
+  {
+   "intent": "HOTEL_AVAILABILITY_GENERAL",
+   "kind": "judgment",
+   "miners": 17,
+   "top": []
+  },
+  {
+   "intent": "IMAGE_CAPTIONING_GENERAL",
+   "kind": "judgment",
+   "miners": 14,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "txlens",
+     "score": 0.0182,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "zk-caption-epic",
+     "score": 0.0018,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "imgc-usgs-day",
+     "score": 0,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "IMAGE_VERIFICATION_GENERAL",
+   "kind": "judgment",
+   "miners": 16,
+   "top": []
+  },
+  {
+   "intent": "INVOICE_LEDGER_RECONCILE_GENERAL",
+   "kind": "judgment",
+   "miners": 22,
+   "top": []
+  },
+  {
+   "intent": "IP_GEOLOCATION_GENERAL",
+   "kind": "judgment",
+   "miners": 27,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "ipgeo-countryis",
+     "score": 0.9772,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "verireceipt",
+     "score": 0.9239,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "sadio-ip-geolocation",
+     "score": 0.9215,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "KEYWORD_EXTRACTION_GENERAL",
+   "kind": "judgment",
+   "miners": 18,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "a1-preflight",
+     "score": 0.9803,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "txlens",
+     "score": 0.9031,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "zk-keyphrase",
+     "score": 0.5481,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "KYC_BIOMETRIC_LIVENESS_GENERAL",
+   "kind": "judgment",
+   "miners": 14,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "txlens",
+     "score": 0.9468,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "a1-preflight",
+     "score": 0,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "kyc-geojs",
+     "score": 0,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "LANGUAGE_GENERATION_GENERAL",
+   "kind": "judgment",
+   "miners": 17,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "a1-preflight",
+     "score": 0.9899,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "txlens",
+     "score": 0.9773,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "lang-hn-show",
+     "score": 0,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "LANGUAGE_TRANSLATION_GENERAL",
+   "kind": "judgment",
+   "miners": 30,
+   "top": []
+  },
+  {
+   "intent": "LIQUIDITY_DEPTH_VERIFY_GENERAL",
+   "kind": "judgment",
+   "miners": 54,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "tacitum-pool-depth",
+     "score": 0.5,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "liq-dex-search",
+     "score": 0.5,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "liq-dexscreener-search-btc",
+     "score": 0.5,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "LIVE_PORT_CONGESTION_GENERAL",
+   "kind": "judgment",
+   "miners": 19,
+   "top": []
+  },
+  {
+   "intent": "LIVE_SHELF_PRICE_GENERAL",
+   "kind": "judgment",
+   "miners": 29,
+   "top": []
+  },
+  {
+   "intent": "LLM_OUTPUT_EVALUATION_GENERAL",
+   "kind": "judgment",
+   "miners": 18,
+   "top": []
+  },
+  {
+   "intent": "LOAN_INTEREST_RATE_QUOTE_GENERAL",
+   "kind": "judgment",
+   "miners": 29,
+   "top": []
+  },
+  {
+   "intent": "MACRO_ECONOMIC_INDICATOR_GENERAL",
+   "kind": "judgment",
+   "miners": 39,
+   "top": []
+  },
+  {
+   "intent": "MALWARE_DETECTION_HASH",
+   "kind": "hybrid",
+   "miners": 21,
+   "top": []
+  },
+  {
+   "intent": "MEDIA_AUTHENTICITY_CHECK_GENERAL",
+   "kind": "judgment",
+   "miners": 19,
+   "top": []
+  },
+  {
+   "intent": "MEDIA_FORENSIC_VERIFY_GENERAL",
+   "kind": "judgment",
+   "miners": 18,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "txlens",
+     "score": 0.9944,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "visionwire-media-forensic",
+     "score": 0.9831,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "zk-byte-forensic",
+     "score": 0.9797,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "MINING_HASHPRICE_VERIFY_GENERAL",
+   "kind": "judgment",
+   "miners": 39,
+   "top": []
+  },
+  {
+   "intent": "NEWS_HEADLINES_GENERAL",
+   "kind": "judgment",
+   "miners": 24,
+   "top": []
+  },
+  {
+   "intent": "NEWS_SEARCH_GENERAL",
+   "kind": "judgment",
+   "miners": 26,
+   "top": []
+  },
+  {
+   "intent": "ONCHAIN_METRIC_VERIFY_GENERAL",
+   "kind": "judgment",
+   "miners": 50,
+   "top": []
+  },
+  {
+   "intent": "ONCHAIN_TX_LOOKUP_GENERAL",
+   "kind": "judgment",
+   "miners": 35,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "zk-txcontext",
+     "score": 0.9943,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "zk-txbrief",
+     "score": 0.9941,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "verireceipt",
+     "score": 0.994,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "OPTIMAL_EXECUTION_ROUTE_GENERAL",
+   "kind": "judgment",
+   "miners": 46,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "a1-preflight",
+     "score": 0.0826,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "route-paraswap-tokens",
+     "score": 0.0061,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "route-lifi-tools",
+     "score": 0.0034,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "PACKAGE_STATUS_GENERAL",
+   "kind": "judgment",
+   "miners": 14,
+   "top": []
+  },
+  {
+   "intent": "PAYMENT_METHOD_VERIFY_GENERAL",
+   "kind": "judgment",
+   "miners": 24,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "0-zk-payment-check",
+     "score": 0.9972,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "txlens",
+     "score": 0.9898,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "a1-preflight",
+     "score": 0.5,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "PLAGIARISM_DETECTION_GENERAL",
+   "kind": "judgment",
+   "miners": 17,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "textwire-plagiarism-detection",
+     "score": 0.9999,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "txlens",
+     "score": 0.5,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "a1-preflight",
+     "score": 0,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "PORT_SCAN_AUDIT_GENERAL",
+   "kind": "judgment",
+   "miners": 17,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "a1-preflight",
+     "score": 0.9935,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "sentinel-risk-oracle",
+     "score": 0.9867,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "praman-compliance-miner",
+     "score": 0.9818,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "PRODUCT_AUTHENTICITY_GENERAL",
+   "kind": "judgment",
+   "miners": 14,
+   "top": []
+  },
+  {
+   "intent": "PURCHASE_ORDER_VERIFY_GENERAL",
+   "kind": "judgment",
+   "miners": 21,
+   "top": []
+  },
+  {
+   "intent": "QUESTION_ANSWERING_GENERAL",
+   "kind": "judgment",
+   "miners": 20,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "wikipedia-question-answering",
+     "score": 0.9976,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "textwire-question-answering",
+     "score": 0.5,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "asuraproof-qa-solver",
+     "score": 0.5,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "REGRESSION_VERIFY_GENERAL",
+   "kind": "judgment",
+   "miners": 24,
+   "top": []
+  },
+  {
+   "intent": "REGULATORY_FILING_MONITOR_GENERAL",
+   "kind": "judgment",
+   "miners": 38,
+   "top": []
+  },
+  {
+   "intent": "RESEARCH_QUERY_GENERAL",
+   "kind": "judgment",
+   "miners": 57,
+   "top": []
+  },
+  {
+   "intent": "RESEARCH_SYNTHESIS_GENERAL",
+   "kind": "judgment",
+   "miners": 27,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "asuraproof-evidence-synth",
+     "score": 0.9998,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "a1-preflight",
+     "score": 0.9913,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "telegraph-verity-intelligence",
+     "score": 0.9835,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "RETURN_POLICY_VERIFY_GENERAL",
+   "kind": "judgment",
+   "miners": 24,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "txlens",
+     "score": 0.5,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "zk-policy-src",
+     "score": 0.0013,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "a1-preflight",
+     "score": 0,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "ROUTE_ETA_GENERAL",
+   "kind": "judgment",
+   "miners": 23,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "asuraproof-route-eta",
+     "score": 0.994,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "a1-preflight",
+     "score": 0.9128,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "bc-s2p2-route-osrm",
+     "score": 0.2963,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "SANCTIONS_SCREENING_MATCH_GENERAL",
+   "kind": "judgment",
+   "miners": 42,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "0-official-sanctions-check",
+     "score": 0.9999,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "counterproof-sanctions-screener",
+     "score": 0.9997,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "san-ofac-entity",
+     "score": 0.9994,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "SATELLITE_IMAGERY_ANALYSIS_GENERAL",
+   "kind": "judgment",
+   "miners": 15,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "sat-usgs-sig-week",
+     "score": 0,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "sat-nasa-epic",
+     "score": 0,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "sat-usgs-query",
+     "score": 0,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "SECURITY_REVIEW_GENERAL",
+   "kind": "judgment",
+   "miners": 45,
+   "top": []
+  },
+  {
+   "intent": "SEMANTIC_SIMILARITY_GENERAL",
+   "kind": "judgment",
+   "miners": 17,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "txlens",
+     "score": 0.9967,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "a1-preflight",
+     "score": 0.9961,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "sem-hn-best",
+     "score": 0.7461,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "SENSOR_TELEMETRY_VERIFY_GENERAL",
+   "kind": "judgment",
+   "miners": 26,
+   "top": []
+  },
+  {
+   "intent": "SENTIMENT_ANALYSIS_GENERAL",
+   "kind": "judgment",
+   "miners": 24,
+   "top": []
+  },
+  {
+   "intent": "SERVER_UPTIME_MONITOR_GENERAL",
+   "kind": "judgment",
+   "miners": 26,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "up-gh-sum",
+     "score": 0,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "up-discord",
+     "score": 0,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "up-cf-sum",
+     "score": 0,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "SHIPMENT_DELAY_RISK_GENERAL",
+   "kind": "judgment",
+   "miners": 21,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "shipwire-shipment-delay-risk",
+     "score": 0.0716,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "txlens",
+     "score": 0.0213,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "a1-preflight",
+     "score": 0.0084,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "SHIP_RATE_ETA_GENERAL",
+   "kind": "judgment",
+   "miners": 22,
+   "top": []
+  },
+  {
+   "intent": "SKU_IN_STOCK_GENERAL",
+   "kind": "judgment",
+   "miners": 18,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "a1-preflight",
+     "score": 0.9999,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "txlens",
+     "score": 0.9514,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "zkasuran-s2-digital-stock",
+     "score": 0.3654,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "SLA_COMPLIANCE_GENERAL",
+   "kind": "judgment",
+   "miners": 30,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "sensei-sla-check",
+     "score": 0.9891,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "telegraph-intent-miner",
+     "score": 0.5993,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "shipwire-sla-compliance",
+     "score": 0.5,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "SMART_CONTRACT_AUDIT_GENERAL",
+   "kind": "judgment",
+   "miners": 26,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "asuraproof-solidity-audit",
+     "score": 0.9393,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "a1-preflight",
+     "score": 0.9344,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "praman-compliance-miner",
+     "score": 0.9222,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "SOCIAL_BOT_DETECTION_GENERAL",
+   "kind": "judgment",
+   "miners": 19,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "tradewire-social-bot-detection",
+     "score": 0.5,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "a1-preflight",
+     "score": 0.5,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "asuraproof-bot-detector",
+     "score": 0.5,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "SPEECH_TO_TEXT_GENERAL",
+   "kind": "judgment",
+   "miners": 14,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "zk-audioasr",
+     "score": 0.9954,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "stt-bbc",
+     "score": 0,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "stt-crossref2",
+     "score": 0,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "SPORTS_SCORE_GENERAL",
+   "kind": "judgment",
+   "miners": 21,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "asuraproof-sports-score",
+     "score": 0.5,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "sportwire-score",
+     "score": 0.5,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "zk-scoreproof",
+     "score": 0.5,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "SSL_VERIFICATION_CERT",
+   "kind": "deterministic",
+   "miners": 39,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "0-sslmix-handshake",
+     "score": 1,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "a1-preflight",
+     "score": 1,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "certcheck-dias",
+     "score": 1,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "STOCK_PRICE_US_EQUITY",
+   "kind": "deterministic",
+   "miners": 36,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "a1-preflight",
+     "score": 1,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "agbe-stock-cnbc",
+     "score": 1,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "asuraproof-us-equity",
+     "score": 1,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "STORM_ALERT_GENERAL",
+   "kind": "judgment",
+   "miners": 24,
+   "top": []
+  },
+  {
+   "intent": "TASK_COMPLETION_GENERAL",
+   "kind": "judgment",
+   "miners": 17,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "a1-preflight",
+     "score": 0.9912,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "txlens",
+     "score": 0.5,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "tcomp-hn",
+     "score": 0,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "TASK_EXECUTION_QUALITY_GENERAL",
+   "kind": "judgment",
+   "miners": 17,
+   "top": []
+  },
+  {
+   "intent": "TELEGRAPH_KNOWLEDGE_GENERAL",
+   "kind": "judgment",
+   "miners": 18,
+   "top": []
+  },
+  {
+   "intent": "TEXT_AUTHENTICITY_CHECK_GENERAL",
+   "kind": "judgment",
+   "miners": 19,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "a1-preflight",
+     "score": 0.9953,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "factwire-text-authenticity",
+     "score": 0.9944,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "zk-trustrev",
+     "score": 0.9532,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "TEXT_CLASSIFICATION_GENERAL",
+   "kind": "judgment",
+   "miners": 25,
+   "top": []
+  },
+  {
+   "intent": "TEXT_GENERATION_GENERAL",
+   "kind": "judgment",
+   "miners": 19,
+   "top": []
+  },
+  {
+   "intent": "TEXT_SUMMARIZATION_GENERAL",
+   "kind": "judgment",
+   "miners": 22,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "vulnrank-triage",
+     "score": 0.9596,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "praman-compliance-miner",
+     "score": 0.9437,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "a1-preflight",
+     "score": 0.9303,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "TEXT_TO_SPEECH_GENERAL",
+   "kind": "judgment",
+   "miners": 16,
+   "top": []
+  },
+  {
+   "intent": "THREAT_INTELLIGENCE_INDICATOR",
+   "kind": "hybrid",
+   "miners": 28,
+   "top": []
+  },
+  {
+   "intent": "THREAT_IP_REPUTATION_GENERAL",
+   "kind": "judgment",
+   "miners": 27,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "guardwire-threat-ip-reputation",
+     "score": 0.9939,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "a1-preflight",
+     "score": 0.0131,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "praman-compliance-miner",
+     "score": 0,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "TOKEN_HOLDER_COUNT_GENERAL",
+   "kind": "judgment",
+   "miners": 28,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "praman-compliance-miner",
+     "score": 0.9972,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "sentinel-risk-oracle",
+     "score": 0.9883,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "a1-preflight",
+     "score": 0.8097,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+   "kind": "judgment",
+   "miners": 37,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "tsup-llama",
+     "score": 0.0028,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "tsup-circle",
+     "score": 0,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "truvian-onchain-truth",
+     "score": 0,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "TRANSACTION_RISK_GENERAL",
+   "kind": "judgment",
+   "miners": 23,
+   "top": []
+  },
+  {
+   "intent": "TRAVEL_DISRUPTION_GENERAL",
+   "kind": "judgment",
+   "miners": 21,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "zk-travel-events",
+     "score": 0.9967,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "zk-travel-nas",
+     "score": 0.996,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "travelwire-travel-disruption",
+     "score": 0.9946,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "TRAVEL_TRANSIT_LOCK_GENERAL",
+   "kind": "judgment",
+   "miners": 15,
+   "top": []
+  },
+  {
+   "intent": "TVL_LOOKUP_GENERAL",
+   "kind": "judgment",
+   "miners": 33,
+   "top": []
+  },
+  {
+   "intent": "TWITTER_SEARCH_GENERAL",
+   "kind": "judgment",
+   "miners": 15,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "tw-hn-top",
+     "score": 0.0509,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "asuraproof-social-pulse",
+     "score": 0.0027,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "zkasuran-s2-x-search",
+     "score": 0.0011,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "URL_SAFE_GENERAL",
+   "kind": "judgment",
+   "miners": 26,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "ruse",
+     "score": 0.9715,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "txlens",
+     "score": 0.888,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "zk-url-guard",
+     "score": 0.8312,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "URL_SCAN_VERDICT",
+   "kind": "hybrid",
+   "miners": 32,
+   "top": []
+  },
+  {
+   "intent": "VALIDATOR_PERFORMANCE_VERIFY_GENERAL",
+   "kind": "judgment",
+   "miners": 35,
+   "top": []
+  },
+  {
+   "intent": "VENDOR_VERIFY_GENERAL",
+   "kind": "judgment",
+   "miners": 34,
+   "top": []
+  },
+  {
+   "intent": "VESSEL_TELEMETRY_VERIFY_GENERAL",
+   "kind": "judgment",
+   "miners": 20,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "txlens",
+     "score": 0.5,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "zk-vessel-area",
+     "score": 0.3547,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "zk-vessel-v2",
+     "score": 0.0397,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "VIDEO_VERIFICATION_GENERAL",
+   "kind": "judgment",
+   "miners": 16,
+   "top": []
+  },
+  {
+   "intent": "VULNERABILITY_TRIAGE_GENERAL",
+   "kind": "judgment",
+   "miners": 54,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "praman-compliance-miner",
+     "score": 1,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "txlens",
+     "score": 1,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "webin-vuln-cve",
+     "score": 0.5,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "WALLET_BALANCE_CHECK_GENERAL",
+   "kind": "judgment",
+   "miners": 31,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "verireceipt",
+     "score": 0.5,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "a1-preflight",
+     "score": 0.5,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "paydate-solana-pool-depth",
+     "score": 0.4605,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "WAREHOUSE_INVENTORY_GENERAL",
+   "kind": "judgment",
+   "miners": 18,
+   "top": []
+  },
+  {
+   "intent": "WASH_TRADING_DETECTION_GENERAL",
+   "kind": "judgment",
+   "miners": 22,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "zk-wash-evidence",
+     "score": 0.5,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "praman-compliance-miner",
+     "score": 0,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "verireceipt",
+     "score": 0,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "WEATHER_CHECK_TEMPERATURE",
+   "kind": "deterministic",
+   "miners": 46,
+   "top": [
+    {
+     "rank": 1,
+     "miner": "livecert",
+     "score": 0.9875,
+     "status": "active"
+    },
+    {
+     "rank": 2,
+     "miner": "0-wxmix-metno",
+     "score": 0.8625,
+     "status": "active"
+    },
+    {
+     "rank": 3,
+     "miner": "amanat-weather-risk",
+     "score": 0.8625,
+     "status": "active"
+    }
+   ]
+  },
+  {
+   "intent": "WEATHER_FORECAST_GENERAL",
+   "kind": "judgment",
+   "miners": 38,
+   "top": []
+  },
+  {
+   "intent": "WEATHER_FORECAST_VERIFY_GENERAL",
+   "kind": "judgment",
+   "miners": 36,
+   "top": []
+  },
+  {
+   "intent": "WEB_SEARCH_GENERAL",
+   "kind": "judgment",
+   "miners": 32,
+   "top": []
+  },
+  {
+   "intent": "STOCK_PRICE_ASX_EQUITY",
+   "kind": "deterministic",
+   "miners": 0,
+   "top": []
+  }
+ ],
+ "finished_at": "2026-12-23T15:08:20.799Z"
+}

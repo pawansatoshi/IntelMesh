@@ -1,0 +1,156 @@
+{
+ "miner": "macro",
+ "name": "Country economic indicators",
+ "version": "1.0.0",
+ "status": "tested at https://intelmesh.pawansatoshi.workers.dev, not registered",
+ "missions": [
+  "institutional-markets",
+  "conflict-intelligence",
+  "commodities",
+  "mining-power",
+  "asset-management",
+  "business-commerce"
+ ],
+ "pairs": [
+  {
+   "intent": "MACRO_ECONOMIC_INDICATOR_GENERAL",
+   "endpoint": "/v1/MACRO_ECONOMIC_INDICATOR_GENERAL",
+   "method": "GET or POST",
+   "params": [
+    {
+     "name": "indicator",
+     "required": false,
+     "type": "string",
+     "default": "unemployment rate",
+     "maxLength": 80,
+     "description": "unemployment rate, inflation or gdp growth"
+    },
+    {
+     "name": "country",
+     "required": true,
+     "type": "string",
+     "maxLength": 80,
+     "description": "Country name or ISO code"
+    },
+    {
+     "name": "year",
+     "required": false,
+     "type": "integer",
+     "min": 1960,
+     "max": 2100,
+     "description": "Calendar year. Omit for the latest."
+    }
+   ],
+   "answer_fields": [
+    "rate_pct"
+   ],
+   "live_cases": 3
+  }
+ ],
+ "evidence": {
+  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51513332160",
+  "commit": "c1903ae10da38f0e91e26c4a3939725e43bb0101",
+  "at": "2026-12-24T04:57:35.997Z",
+  "cases": 4,
+  "passed": 4,
+  "valid_requests": 3,
+  "answered": 3,
+  "latency_ms": {
+   "samples": 3,
+   "p50": 214,
+   "p95": 246,
+   "max": 246,
+   "note": "Small sample from one GitHub runner. Includes cached answers. Not an uptime measurement."
+  },
+  "sources": {}
+ },
+ "results": [
+  {
+   "input": {
+    "indicator": "unemployment rate",
+    "country": "Kenya"
+   },
+   "intent": "MACRO_ECONOMIC_INDICATOR_GENERAL",
+   "ms": 187,
+   "result": {
+    "rate_pct": 5.449
+   },
+   "verification": "single_source",
+   "sources": [
+    {
+     "source": "World Bank",
+     "url": "https://api.worldbank.org/v2/country/KE/indicator/SL.UEM.TOTL.ZS?format=json&mrnev=1",
+     "ok": true,
+     "sha256": "7c51bd1034b65251fd6f6a836a15036571e3b926654f5869137a3381cbe450ae"
+    }
+   ]
+  },
+  {
+   "input": {
+    "country": "India",
+    "year": 2020
+   },
+   "intent": "MACRO_ECONOMIC_INDICATOR_GENERAL",
+   "ms": 214,
+   "result": {
+    "rate_pct": 7.859
+   },
+   "verification": "single_source",
+   "sources": [
+    {
+     "source": "World Bank",
+     "url": "https://api.worldbank.org/v2/country/IN/indicator/SL.UEM.TOTL.ZS?format=json&date=2020",
+     "ok": true,
+     "sha256": "cc55b1c686dad7fefaf133f0a88b8ba9de982ac9c9819f5784c23e2cd5c4f337"
+    }
+   ]
+  },
+  {
+   "input": {
+    "indicator": "inflation",
+    "country": "United States",
+    "year": 2022
+   },
+   "intent": "MACRO_ECONOMIC_INDICATOR_GENERAL",
+   "ms": 246,
+   "result": {
+    "rate_pct": 8.0028
+   },
+   "verification": "single_source",
+   "sources": [
+    {
+     "source": "World Bank",
+     "url": "https://api.worldbank.org/v2/country/US/indicator/FP.CPI.TOTL.ZG?format=json&date=2022",
+     "ok": true,
+     "sha256": "1d21f9f47faf0b03e3b858df90e929de76bc7fe73f99f018da73ef90d8b1cede"
+    }
+   ]
+  }
+ ],
+ "refusals": [
+  {
+   "input": {
+    "indicator": "moon phase",
+    "country": "India"
+   },
+   "status": 400,
+   "error": {
+    "code": "invalid_input",
+    "message": "Supported indicators: unemployment rate, inflation, gdp growth",
+    "retryable": false
+   }
+  }
+ ],
+ "data_licences": [
+  {
+   "name": "World Bank",
+   "license": "CC BY 4.0",
+   "terms": "https://datacatalog.worldbank.org/public-licenses"
+  }
+ ],
+ "limitations": [
+  "Annual figures. The latest year can trail the current year by one or two.",
+  "One official source, so results are marked single_source."
+ ],
+ "serving_cost": "No paid upstream. Hosted on the free Cloudflare Workers plan."
+}

@@ -1,0 +1,272 @@
+{
+ "miner": "power",
+ "name": "Day-ahead power prices",
+ "version": "1.0.0",
+ "status": "tested at https://intelmesh.pawansatoshi.workers.dev, not registered",
+ "missions": [
+  "resources-agriculture",
+  "autonomous-systems",
+  "mining-power",
+  "science-engineering"
+ ],
+ "pairs": [
+  {
+   "intent": "GRID_POWER_PRICE_GENERAL",
+   "endpoint": "/v1/GRID_POWER_PRICE_GENERAL",
+   "method": "GET or POST",
+   "params": [
+    {
+     "name": "node_or_zone",
+     "required": true,
+     "type": "string",
+     "minLength": 2,
+     "maxLength": 60,
+     "description": "CAISO node or hub such as SP15, or a European zone such as DE-LU"
+    },
+    {
+     "name": "interval_start",
+     "required": false,
+     "type": "string",
+     "maxLength": 40,
+     "description": "Start of the hour in ISO 8601. Defaults to the current hour, UTC."
+    }
+   ],
+   "answer_fields": [
+    "lmp_usd_per_mwh",
+    "node_or_zone",
+    "market",
+    "interval_start",
+    "currency"
+   ],
+   "live_cases": 3
+  }
+ ],
+ "evidence": {
+  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51513332160",
+  "commit": "c1903ae10da38f0e91e26c4a3939725e43bb0101",
+  "at": "2026-12-24T04:57:35.997Z",
+  "cases": 4,
+  "passed": 4,
+  "valid_requests": 3,
+  "answered": 3,
+  "latency_ms": {
+   "samples": 3,
+   "p50": 452,
+   "p95": 5622,
+   "max": 5622,
+   "note": "Small sample from one GitHub runner. Includes cached answers. Not an uptime measurement."
+  },
+  "sources": {
+   "California ISO": {
+    "requests": 1,
+    "succeeded": 1,
+    "success_rate": 1,
+    "latency_ms": 278,
+    "paused": false,
+    "last_error": null
+   },
+   "SMARD, Bundesnetzagentur": {
+    "requests": 4,
+    "succeeded": 4,
+    "success_rate": 1,
+    "latency_ms": 531,
+    "paused": false,
+    "last_error": null
+   },
+   "Energy-Charts": {
+    "requests": 1,
+    "succeeded": 1,
+    "success_rate": 1,
+    "latency_ms": 675,
+    "paused": false,
+    "last_error": null
+   },
+   "European Central Bank": {
+    "requests": 1,
+    "succeeded": 1,
+    "success_rate": 1,
+    "latency_ms": 572,
+    "paused": false,
+    "last_error": null
+   },
+   "Bank of Canada": {
+    "requests": 1,
+    "succeeded": 1,
+    "success_rate": 1,
+    "latency_ms": 33,
+    "paused": false,
+    "last_error": null
+   },
+   "Norges Bank": {
+    "requests": 1,
+    "succeeded": 1,
+    "success_rate": 1,
+    "latency_ms": 607,
+    "paused": false,
+    "last_error": null
+   }
+  }
+ },
+ "results": [
+  {
+   "input": {
+    "node_or_zone": "SP15",
+    "interval_start": "2026-12-22T20:00:00Z"
+   },
+   "intent": "GRID_POWER_PRICE_GENERAL",
+   "ms": 430,
+   "result": {
+    "lmp_usd_per_mwh": 2.11934,
+    "node_or_zone": "TH_SP15_GEN-APND",
+    "market": "day-ahead",
+    "interval_start": "2026-12-22T20:00:00.000Z",
+    "currency": "USD"
+   },
+   "verification": "single_source",
+   "sources": [
+    {
+     "source": "California ISO",
+     "url": "https://oasis.caiso.com/oasisapi/SingleZip?queryname=PRC_LMP&market_run_id=DAM&version=12&resultformat=6&node=TH_SP15_GEN-APND&startdatetime=20261222T20%3A00-0000&enddatetime=20261222T21%3A00-0000",
+     "ok": true,
+     "sha256": "98fb0d2cab5528abaf9197f3bd4a8822dcba87dccdf68cf9a39f8a98bbfc156e"
+    }
+   ]
+  },
+  {
+   "input": {
+    "node_or_zone": "DE-LU",
+    "interval_start": "2026-12-22T12:00:00Z"
+   },
+   "intent": "GRID_POWER_PRICE_GENERAL",
+   "ms": 5622,
+   "result": {
+    "lmp_usd_per_mwh": 198.69553,
+    "node_or_zone": "DE-LU",
+    "market": "day-ahead",
+    "interval_start": "2026-12-22T12:00:00.000Z",
+    "currency": "USD"
+   },
+   "verification": "corroborated",
+   "sources": [
+    {
+     "source": "SMARD, Bundesnetzagentur",
+     "url": "https://www.smard.de/app/chart_data/4169/DE/index_hour.json",
+     "ok": true,
+     "sha256": "e3fee7ac045af8ae888592f886581143c7d016391d1067da5902819f6358ad0d"
+    },
+    {
+     "source": "SMARD, Bundesnetzagentur",
+     "url": "https://www.smard.de/app/chart_data/4169/DE/4169_DE_hour_1797807600000.json",
+     "ok": true,
+     "sha256": "b2e9fb6dc97340c93ffd91db7f9b6858d1a646021f5952c6d2701bdbc880767f"
+    },
+    {
+     "source": "Energy-Charts",
+     "url": "https://api.energy-charts.info/price?bzn=DE-LU&start=2026-12-22&end=2026-12-22",
+     "ok": true,
+     "sha256": "6784bc470a4847855b1ae5a02aca9c1ae36a07e43976427f411f18b4a6c605a5"
+    },
+    {
+     "source": "Bank of Canada",
+     "url": "https://www.bankofcanada.ca/valet/observations/group/FX_RATES_DAILY/json?recent=3",
+     "ok": true,
+     "sha256": "5001c48ef436d95a8536850f3154ac47e5a72e37c8a0491692b8f4665e50dd38"
+    },
+    {
+     "source": "European Central Bank",
+     "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml",
+     "ok": true,
+     "sha256": "8b717ebe98c4860ddb22df848a0d08d0ef6189651c896cd489479fe3baaae748"
+    },
+    {
+     "source": "Norges Bank",
+     "url": "https://data.norges-bank.no/api/data/EXR/B..NOK.SP?format=csv&locale=en&lastNObservations=1",
+     "ok": true,
+     "sha256": "98899c20d690ef819a1218d35eb657ad932a558c2868a117a46e47fb45e57ad2"
+    }
+   ]
+  },
+  {
+   "input": {
+    "node_or_zone": "France",
+    "interval_start": "2026-12-22T12:00:00Z"
+   },
+   "intent": "GRID_POWER_PRICE_GENERAL",
+   "ms": 452,
+   "result": {
+    "lmp_usd_per_mwh": 175.03316,
+    "node_or_zone": "FR",
+    "market": "day-ahead",
+    "interval_start": "2026-12-22T12:00:00.000Z",
+    "currency": "USD"
+   },
+   "verification": "single_source",
+   "sources": [
+    {
+     "source": "SMARD, Bundesnetzagentur",
+     "url": "https://www.smard.de/app/chart_data/254/DE/index_hour.json",
+     "ok": true,
+     "sha256": "247d5232ea3bf86e2ec443e5eb6187ec5e8928a43b728e1267e450ea36cfdcd7"
+    },
+    {
+     "source": "SMARD, Bundesnetzagentur",
+     "url": "https://www.smard.de/app/chart_data/254/DE/254_DE_hour_1797807600000.json",
+     "ok": true,
+     "sha256": "f2cd7f0d01aea1f2995de1499a10a31f2fbf059c77faebdb998597b1452cc023"
+    },
+    {
+     "source": "European Central Bank",
+     "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml",
+     "ok": true,
+     "sha256": "8b717ebe98c4860ddb22df848a0d08d0ef6189651c896cd489479fe3baaae748"
+    },
+    {
+     "source": "Bank of Canada",
+     "url": "https://www.bankofcanada.ca/valet/observations/group/FX_RATES_DAILY/json?recent=3",
+     "ok": true,
+     "sha256": "5001c48ef436d95a8536850f3154ac47e5a72e37c8a0491692b8f4665e50dd38"
+    },
+    {
+     "source": "Norges Bank",
+     "url": "https://data.norges-bank.no/api/data/EXR/B..NOK.SP?format=csv&locale=en&lastNObservations=1",
+     "ok": true,
+     "sha256": "98899c20d690ef819a1218d35eb657ad932a558c2868a117a46e47fb45e57ad2"
+    }
+   ]
+  }
+ ],
+ "refusals": [
+  {
+   "input": {
+    "node_or_zone": "NOWHERE"
+   },
+   "status": 404,
+   "error": {
+    "code": "not_found",
+    "message": "Unknown node or zone. Use a CAISO node, NP15, SP15, ZP26 or a European zone such as DE-LU.",
+    "retryable": false
+   }
+  }
+ ],
+ "data_licences": [
+  {
+   "name": "California ISO",
+   "terms": "https://www.caiso.com/legal-privacy"
+  },
+  {
+   "name": "SMARD, Bundesnetzagentur",
+   "license": "CC BY 4.0",
+   "terms": "https://www.smard.de/en/datennutzung"
+  },
+  {
+   "name": "Energy-Charts",
+   "license": "CC BY 4.0, checked on every response",
+   "terms": "https://api.energy-charts.info/"
+  }
+ ],
+ "limitations": [
+  "Day-ahead market only, not real-time prices.",
+  "European prices are converted from euros at a central bank reference rate."
+ ],
+ "serving_cost": "No paid upstream. Hosted on the free Cloudflare Workers plan."
+}

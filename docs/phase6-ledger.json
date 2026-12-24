@@ -1,0 +1,58 @@
+{
+  "manifest_version": 1,
+  "submitted": false,
+  "officially_admitted": false,
+  "observations": [
+    {
+      "run_id": 50338616456,
+      "commit": "f64e3aa0a3af04b32023ea38e82f4a2ecc38b195",
+      "utc": "2026-12-18T16:31:25Z",
+      "conclusion": "success",
+      "scope": "locally verified on GitHub runner",
+      "commands": [
+        "python scripts/preview.py /tmp/studio",
+        "python -m http.server 8766 --bind 127.0.0.1 --directory /tmp/studio &",
+        "STATIC_PREVIEW=yes python tests/ui.py"
+      ],
+      "widths": [
+        390,
+        1440,
+        360,
+        768,
+        1024
+      ],
+      "tools": 15,
+      "reference_cases": 300,
+      "limitations": "Chromium emulation, synthetic tests covering five tools with numerical references. No human review."
+    },
+    {
+      "run_id": 50338902120,
+      "commit": "14bd332ecefe18972757d227ef33b4c3e2af5f02",
+      "utc": "2026-12-18T16:31:51Z",
+      "conclusion": "success",
+      "scope": "network verified for discovery only",
+      "commands": [
+        "node scripts/discover.mjs \"$RUNNER_TEMP/mcp/node_modules/@telegraphprotocol/telegraph-protocol-mcp/dist/index.js\"",
+        "node tests/preflight.mjs discovery.json"
+      ],
+      "mcp_version": "2.4.2",
+      "discovery_calls": 6,
+      "synthetic_http_checks": 6,
+      "limitations": "No provider calls on the Telegraph network. No validation or registration."
+    },
+    {
+      "run_id": 50300434911,
+      "commit": "57fbab7f40aae2a6e99e90d72ac7773d832a8c4a",
+      "utc": "2026-12-18T13:00:48Z",
+      "conclusion": "success",
+      "scope": "network verified for discovery only",
+      "commands": [
+        "node scripts/discover.mjs \"$RUNNER_TEMP/mcp/node_modules/@telegraphprotocol/telegraph-protocol-mcp/dist/index.js\""
+      ],
+      "mcp_version": "2.4.2",
+      "discovery_calls": 6,
+      "synthetic_http_checks": 0,
+      "limitations": "No provider calls on the Telegraph network. No validation or registration."
+    }
+  ]
+}

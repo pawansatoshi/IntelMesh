@@ -1,0 +1,57 @@
+{
+  "version": "1",
+  "kind": "miner",
+  "id": "REPLACE_WITH_UNUSED_INTEGER",
+  "slug": "intelmesh-usd-price",
+  "name": "IntelMesh USD ticker",
+  "base_url": "https://intelmesh.invalid",
+  "auth": {
+    "type": "none"
+  },
+  "endpoints": [
+    {
+      "path": "/api/price",
+      "external_path": "/api/price",
+      "method": "GET",
+      "description": "Latest Coinbase USD trade for BTC, ETH, SOL, XRP or BNB within two minutes.",
+      "intents": [
+        "CRYPTO_PRICE_USD"
+      ],
+      "params": {
+        "query": {
+          "required": [
+            {
+              "name": "symbol",
+              "type": "string",
+              "description": "Asset symbol, e.g. BTC",
+              "intents": [
+                "*"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "CRYPTO_PRICE_USD"
+    ]
+  },
+  "intent_mapping": {
+    "CRYPTO_PRICE_USD": {
+      "endpoint": "/api/price",
+      "input": {
+        "symbol": {
+          "from": "symbol",
+          "how": "Uppercase code"
+        }
+      },
+      "output": {
+        "price_usd": {
+          "path": "price_usd"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,89 @@
+name: Verify IntelMesh
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: node --check web/app.mjs && node --check web/live.mjs && node --check web/network.mjs && node tests/check.mjs && node tests/http.mjs && node tests/find.mjs && node scripts/evidence.mjs --check
+      - run: node --test tests/miners/offline.mjs
+      - run: node tests/quality.mjs
+      - run: python tests/quality_stress.py
+      - run: python tests/evaluation_material.py
+      - run: python tests/quality_metrics.py docs/quality-evidence.json
+      - run: python tests/quality_replay.py docs/quality-matched.json
+      - run: python tests/quality_matched.py
+      - run: python -m unittest test_review
+      - run: python tests/qualification.py --test
+      - run: python tests/score_regression.py
+      - run: python tests/robustness.py
+      - run: python tests/transition_metrics.py
+      - run: python tests/transition_metrics.py docs/transitions-evidence.json
+      - run: python tests/boundary_metrics.py docs/boundary-evidence.json
+      - run: python tests/ci_history.py
+      - run: python tests/trace_cases.py
+      - run: python tests/trace_replay.py docs/trace-evidence.json
+      - name: Check public regression intent metadata
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[regression-intent]')
+        run: node tests/regression-intent.mjs
+      - run: node tests/crosscheck.mjs && python tests/review_packet.py
+      - run: node tests/named-check.mjs
+      - run: python tests/regression_pairs.py | python review.py REGRESSION_VERIFY_GENERAL
+      - run: bash scripts/package.sh
+      - run: node tests/weather.mjs
+      - run: node tests/ethereum.mjs
+      - run: node tests/preflight.mjs
+      - run: node tests/upstream.mjs
+      - run: node tests/overlap-check.mjs
+      - run: node tests/markets.mjs
+      - name: Research tools
+        env:
+          PUBLIC_RESEARCH: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[research]') && 'yes' || 'no' }}
+        run: node tests/research.mjs
+      - name: Independent market observations and discovery
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[benchmark]')
+        run: node tests/benchmark.mjs
+      - name: Public market data and intent discovery
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[check-markets]')
+        run: |
+          node tests/catalog.mjs
+          PUBLIC_MARKETS=yes node tests/markets.mjs
+      - name: Two public Ethereum reads (opt-in)
+        if: (success() || failure()) && github.event_name == 'push' && contains(github.event.head_commit.message, '[check-eth]')
+        run: PUBLIC_ETH=yes node tests/ethereum.mjs
+      - name: Public NWS sample (explicit opt-in)
+        if: (success() || failure()) && github.event_name == 'push' && contains(github.event.head_commit.message, '[check-nws]')
+        run: PUBLIC_OBSERVATION=yes node tests/weather.mjs
+      - run: python -m pip install playwright==1.55.0
+      - run: python tests/review_ui.py
+      - run: |
+          node server.mjs &
+          python tests/ui.py
+          python tests/perf.py
+      - name: Synthetic-only preview
+        run: |
+          python scripts/preview.py /tmp/studio
+          python -m http.server 8766 --bind 127.0.0.1 --directory /tmp/studio &
+          STATIC_PREVIEW=yes python tests/ui.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: synthetic-workspace
+          path: /tmp/intel*.png
+          retention-days: 3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: intelmesh-local-runtime
+          path: dist/
+          retention-days: 14

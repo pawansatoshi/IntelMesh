@@ -1,0 +1,61 @@
+name: Deploy the Worker
+on:
+  push:
+    branches: [claude/project-thread-fkj1qp]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: deploy
+jobs:
+  deploy:
+    # Deploys only when a commit message or a person asks for it, never on every push.
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[deploy]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SITE: https://intelmesh.${{ github.repository_owner }}.workers.dev
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      # Says whether each name exists. Never prints a value.
+      - name: Check for the deployment token
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+          ALTERNATE: ${{ secrets.CF_API_TOKEN != '' || secrets.CLOUDFLARE_TOKEN != '' || secrets.CLOUDFLARE_KEY != '' }}
+        run: |
+          echo "CLOUDFLARE_API_TOKEN present: $TOKEN"
+          echo "CLOUDFLARE_ACCOUNT_ID present: $ACCOUNT"
+          echo "CF_API_TOKEN, CLOUDFLARE_TOKEN or CLOUDFLARE_KEY present: $ALTERNATE"
+          test "$TOKEN" = true
+      - run: node --test tests/miners/offline.mjs
+      - run: npx --yes wrangler@4.177.0 deploy --message "$GITHUB_SHA" --var "COMMIT:$GITHUB_SHA"
+        env:
+          # A token limited to this one Worker, so it cannot touch the owner's other projects.
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          WRANGLER_SEND_METRICS: 'false'
+      # First, because the owner is waiting for this address. Sends no token.
+      - name: Download the registration files without signing in
+        run: python3 scripts/link_check.py "$SITE"
+      - name: Check the Miners in the registration files at the public address
+        if: ${{ !cancelled() }}
+        run: node tests/miners/live.mjs live.json "$SITE"
+        env:
+          MINERS: entered
+      - run: python3 -c 'import yaml' || python3 -m pip install --user pyyaml
+      # Reads the public files and calls the address exactly as they describe it, sharing no code with the miners.
+      - name: Check the registration files against the public address
+        if: always()
+        run: python3 scripts/registration_check.py "$GITHUB_SHA" registration.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-worker
+          path: |
+            live.json
+            registration.json
+          retention-days: 30

@@ -1,0 +1,105 @@
+[
+  {
+    "intent_id": "CRYPTO_PRICE_USD",
+    "request": {
+      "params": [
+        {
+          "name": "symbol",
+          "type": "string",
+          "required": true,
+          "description": "Asset symbol, e.g. BTC"
+        }
+      ],
+      "schema_version": 3,
+      "served_by": "CRYPTO_PRICE"
+    },
+    "response": {
+      "fields": [
+        {
+          "name": "price_usd",
+          "description": "Current price of {key}, in US dollars",
+          "type": "number",
+          "unit": "US dollars",
+          "range": [
+            0.000001,
+            10000000
+          ],
+          "scored": true
+        }
+      ],
+      "format_version": 1,
+      "served_by": "CRYPTO_PRICE_USD"
+    },
+    "evaluation": {
+      "code": 2,
+      "tolerance_bps": 100,
+      "scale": 10000,
+      "question_keys": [
+        "BTC",
+        "ETH",
+        "SOL",
+        "BNB",
+        "XRP"
+      ],
+      "question_template": "What is the current price of {key} in US dollars?"
+    }
+  },
+  {
+    "intent_id": "CURRENCY_EXCHANGE_CONVERT",
+    "request": {
+      "params": [
+        {
+          "name": "from_currency",
+          "type": "string",
+          "required": true,
+          "description": "Currency code to convert from, e.g. USD"
+        },
+        {
+          "name": "to_currency",
+          "type": "string",
+          "required": true,
+          "description": "Currency code to convert into, e.g. EUR"
+        },
+        {
+          "name": "amount",
+          "type": "number",
+          "description": "Amount to convert, in the source currency",
+          "min": 0,
+          "max": 1000000000000000,
+          "unit": "source currency",
+          "default": 1
+        }
+      ],
+      "schema_version": 4,
+      "served_by": "CURRENCY_EXCHANGE"
+    },
+    "response": {
+      "fields": [
+        {
+          "name": "converted_amount",
+          "description": "What 100 US dollars convert to in {key}",
+          "type": "number",
+          "unit": "{key}",
+          "range": [
+            0.01,
+            100000000
+          ],
+          "scored": true
+        }
+      ],
+      "format_version": 1,
+      "served_by": "CURRENCY_EXCHANGE_CONVERT"
+    },
+    "evaluation": {
+      "code": 2,
+      "tolerance_bps": 50,
+      "scale": 100,
+      "question_keys": [
+        "EUR",
+        "GBP",
+        "JPY"
+      ],
+      "question_template": "How much is 100 US dollars in {key} right now?"
+    }
+  }
+]

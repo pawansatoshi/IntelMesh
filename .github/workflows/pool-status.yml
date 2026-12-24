@@ -1,0 +1,17 @@
+name: Evaluation pool status
+# Opt-in. Reads public counts and the states of our own uploads. Sends no key and changes nothing.
+on:
+  push:
+    branches: [claude/project-thread-o246jk]
+permissions:
+  contents: read
+jobs:
+  status:
+    if: contains(github.event.head_commit.message, '[pool-status]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      # the wallet that paid for our published test run (docs/telegraph)
+      - run: python3 packages/evaluation-material/pool_status.py 0x9544ca3319bff138bb9e75329d2297a1ee70eb32

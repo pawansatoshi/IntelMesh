@@ -1,0 +1,410 @@
+{
+ "miner": "papers",
+ "name": "Academic search",
+ "version": "1.0.0",
+ "status": "tested at https://intelmesh.pawansatoshi.workers.dev, not registered",
+ "missions": [
+  "healthcare-life-sciences",
+  "science-engineering"
+ ],
+ "pairs": [
+  {
+   "intent": "ACADEMIC_SEARCH_GENERAL",
+   "endpoint": "/v1/ACADEMIC_SEARCH_GENERAL",
+   "method": "GET or POST",
+   "params": [
+    {
+     "name": "query",
+     "required": true,
+     "type": "string",
+     "minLength": 3,
+     "maxLength": 300,
+     "description": "What to search for. Phrases such as \"since 2023\" or \"last two years\" limit the dates."
+    }
+   ],
+   "answer_fields": [
+    "answer",
+    "paper_titles",
+    "dois",
+    "total_matches",
+    "brief"
+   ],
+   "live_cases": 5
+  }
+ ],
+ "evidence": {
+  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51513332160",
+  "commit": "c1903ae10da38f0e91e26c4a3939725e43bb0101",
+  "at": "2026-12-24T04:57:35.997Z",
+  "cases": 6,
+  "passed": 6,
+  "valid_requests": 5,
+  "answered": 5,
+  "latency_ms": {
+   "samples": 5,
+   "p50": 4813,
+   "p95": 5332,
+   "max": 5332,
+   "note": "Small sample from one GitHub runner. Includes cached answers. Not an uptime measurement."
+  },
+  "sources": {}
+ },
+ "results": [
+  {
+   "input": {
+    "query": "peer-reviewed papers on perovskite solar cell stability since 2023"
+   },
+   "intent": "ACADEMIC_SEARCH_GENERAL",
+   "ms": 5332,
+   "result": {
+    "answer": "1. Advancing perovskite solar cell performance: Enhanced efficiency and stability through superimposed PbS QDs (2023). https://doi.org/10.1016/j.solener.2023.112152\n2. Critical analysis of recent advancements in incorporating Cs in hybrid perovskite solar cell to boost its stability and efficiency (2026). https://doi.org/10.1016/j.solener.2026.114780\n3. Stability Challenges for a Highly Efficient ",
+    "paper_titles": [
+     "Advancing perovskite solar cell performance: Enhanced efficiency and stability through superimposed PbS QDs",
+     "Critical analysis of recent advancements in incorporating Cs in hybrid perovskite solar cell to boost its stability and efficiency",
+     "Stability Challenges for a Highly Efficient Perovskite/Silicon Tandem Solar Cell: A Review",
+     "Separation of Hoke and Schottky effects for improvement of mixed halide perovskite solar cell stability",
+     "Investigating the stability of flexible perovskite solar cell modules in heat and damp-heat environments",
+     "Addendum: Big data driven perovskite solar cell stability analysis",
+     "Stability assessment of a planar perovskite solar cell: Estimating parasitic resistances using a new method",
+     "Improve Perovskite Solar Cell Stability and Efficiency via Multifunctional Multiple‐Ring Aromatic Dopant Passivation",
+     "Enhancing Perovskite Solar Cell Stability by TCO Layer Presence Beneath MACl-Doped Perovskites",
+     "Investigation of the Stability of absorption Layer in Perovskite Solar Cell"
+    ],
+    "dois": [
+     "10.1016/j.solener.2023.112152",
+     "10.1016/j.solener.2026.114780",
+     "10.1002/solr.202300967",
+     "10.1016/j.solmat.2026.114626",
+     "10.1016/j.solmat.2025.113410",
+     "10.1038/s41467-024-48894-x",
+     "10.1016/j.solener.2024.112335",
+     "10.1002/solr.202300163",
+     "10.3390/cryst15020152",
+     "10.47297/taposatwsp2633-456901.20240503"
+    ],
+    "total_matches": 4832,
+    "brief": "10 papers found, 0 confirmed in more than one index."
+   },
+   "verification": "single_source",
+   "sources": [
+    {
+     "source": "OpenAlex",
+     "url": "https://api.openalex.org/works?search=perovskite+solar+cell+stability&per-page=20&select=doi%2Cdisplay_name%2Cpublication_year%2Ccited_by_count%2Cis_retracted%2Cprimary_location&filter=from_publication_date%3A2023-01-01%2Ctype%3Aarticle",
+     "ok": false,
+     "sha256": null
+    },
+    {
+     "source": "Europe PMC",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=perovskite+AND+solar+AND+cell+AND+stability+AND+FIRST_PDATE%3A%5B2023-01-01+TO+3000-12-31%5D+NOT+SRC%3APPR&format=json&pageSize=20&resultType=lite",
+     "ok": true,
+     "sha256": "74756798febbb87f080941e16151772ac3654f52eeb328c815e5c25c5978bee7"
+    },
+    {
+     "source": "Crossref",
+     "url": "https://api.crossref.org/works?rows=20&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Ctype%2Cis-referenced-by-count&query.bibliographic=perovskite+solar+cell+stability&filter=from-pub-date%3A2023%2Ctype%3Ajournal-article",
+     "ok": true,
+     "sha256": "37de68d4f7bf79029b037b027c28fbe38bc05448bd61a4d7822279ebcb188467"
+    },
+    {
+     "source": "OpenAlex",
+     "url": "https://api.openalex.org/works?filter=doi%3A10.1016%2Fj.solener.2023.112152%7C10.1016%2Fj.solener.2026.114780%7C10.1002%2Fsolr.202300967%7C10.1016%2Fj.solmat.2026.114626%7C10.1016%2Fj.solmat.2025.113410%7C10.1038%2Fs41467-024-48894-x%7C10.1016%2Fj.solener.2024.112335%7C10.1002%2Fsolr.202300163%7C10.3390%2Fcryst15020152%7C10.47297%2Ftaposatwsp2633-456901.20240503&per-page=20&select=doi%2Cdisplay_name%2Cis_retracted",
+     "ok": false,
+     "sha256": null
+    }
+   ]
+  },
+  {
+   "input": {
+    "query": "CRISPR base editing sickle cell disease"
+   },
+   "intent": "ACADEMIC_SEARCH_GENERAL",
+   "ms": 4813,
+   "result": {
+    "answer": "1. Teknologi Pengeditan Gen pada Anemia Sel Sabit (Sickle Cell Disease) : CRISPR-Cas9, Base Editing, dan Prime Editing (2026). https://doi.org/10.36312/biocaster.v6i1.861\n2. Progress in CRISPR Gene Editing for Sickle Cell Disease Treatment (2026). https://doi.org/10.5220/0015170700005245\n3. CRISPR Cas9 Gene Editing for Sickle Cell Disease (2026). https://doi.org/10.51219/urforum.2026.jennifer-a-do",
+    "paper_titles": [
+     "Teknologi Pengeditan Gen pada Anemia Sel Sabit (Sickle Cell Disease) : CRISPR-Cas9, Base Editing, dan Prime Editing",
+     "Progress in CRISPR Gene Editing for Sickle Cell Disease Treatment",
+     "CRISPR Cas9 Gene Editing for Sickle Cell Disease",
+     "Sickle Cell Disease Approvals Include First CRISPR Gene Editing Therapy",
+     "Base editing boosts hemoglobin in sickle cell disease",
+     "Applications of CRISPR-Cas9 Gene Editing Technology in Treatment of Sickle Cell Disease",
+     "Upregulating hemoglobin F using CRISPR/Cas9 gene editing in beta-thalassemia and sickle cell disease",
+     "Engagement and Education of the Sickle Cell Disease Community: What Sickle Cell Disease Patients and Parents Want to Know about CRISPR Genome Editing",
+     "CRISPR-Cas9 Gene Editing for Sickle Cell Disease and β-Thalassemia",
+     "CRISPR/Cas9-based gene-editing technology for sickle cell disease"
+    ],
+    "dois": [
+     "10.36312/biocaster.v6i1.861",
+     "10.5220/0015170700005245",
+     "10.51219/urforum.2026.jennifer-a-domm",
+     "10.1001/jama.2023.26113",
+     "10.1038/s41587-024-02517-4",
+     "10.47297/wspbdswsp2752-630535.20250503",
+     "10.1016/s0145-2126(19)30235-8",
+     "10.1182/blood-2018-99-118735",
+     "10.1056/nejmc2103481",
+     "10.1016/j.gene.2023.147480"
+    ],
+    "total_matches": 2171,
+    "brief": "10 papers found, 0 confirmed in more than one index."
+   },
+   "verification": "single_source",
+   "sources": [
+    {
+     "source": "arXiv",
+     "url": "https://export.arxiv.org/api/query?search_query=%28ti%3A%22CRISPR+base+editing+sickle+cell+disease%22+OR+%28all%3Acrispr+AND+all%3Abase+AND+all%3Aediting+AND+all%3Asickle+AND+all%3Acell+AND+all%3Adisease%29%29&max_results=100&sortBy=relevance",
+     "ok": true,
+     "sha256": "082d0556418c4a08f936aa3ef29820d5b3fdca7bfe6e5641a7a30441a871c807"
+    },
+    {
+     "source": "OpenAlex",
+     "url": "https://api.openalex.org/works?search=crispr+base+editing+sickle+cell+disease&per-page=20&select=doi%2Cdisplay_name%2Cpublication_year%2Ccited_by_count%2Cis_retracted%2Cprimary_location",
+     "ok": false,
+     "sha256": null
+    },
+    {
+     "source": "Europe PMC",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=crispr+AND+base+AND+editing+AND+sickle+AND+cell+AND+disease&format=json&pageSize=20&resultType=lite",
+     "ok": true,
+     "sha256": "92575415766511ac64740b85f7dfea9f077371ae4ee52530cf928c73c8ea52d2"
+    },
+    {
+     "source": "Crossref",
+     "url": "https://api.crossref.org/works?rows=20&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Ctype%2Cis-referenced-by-count&query.bibliographic=crispr+base+editing+sickle+cell+disease",
+     "ok": true,
+     "sha256": "19001cf22be9d25b71d509fe6002f0863b7464c036806cf9fe072df4094ec77b"
+    },
+    {
+     "source": "OpenAlex",
+     "url": "https://api.openalex.org/works?filter=doi%3A10.36312%2Fbiocaster.v6i1.861%7C10.5220%2F0015170700005245%7C10.51219%2Furforum.2026.jennifer-a-domm%7C10.1001%2Fjama.2023.26113%7C10.1038%2Fs41587-024-02517-4%7C10.47297%2Fwspbdswsp2752-630535.20250503%7C10.1016%2Fs0145-2126%2819%2930235-8%7C10.1182%2Fblood-2018-99-118735%7C10.1056%2Fnejmc2103481%7C10.1016%2Fj.gene.2023.147480&per-page=20&select=doi%2Cdisplay_name%2Cis_retracted",
+     "ok": false,
+     "sha256": null
+    }
+   ]
+  },
+  {
+   "input": {
+    "query": "Reversible multi-agent reasoning for knowledge-enhanced multi-hop QA, EMNLP 2025. Give the title and DOI."
+   },
+   "intent": "ACADEMIC_SEARCH_GENERAL",
+   "ms": 5181,
+   "result": {
+    "answer": "1. ReAgent: Reversible Multi-Agent Reasoning for Knowledge-Enhanced Multi-Hop QA (2025). https://doi.org/10.18653/v1/2025.emnlp-main.202\n2. Multi-hop Knowledge-Enhanced Query Reasoning for Multi-modal Medical Video QA (2025). https://doi.org/10.1007/978-981-95-3352-7_32\n3. Robust Knowledge Editing via Explicit Reasoning Chains for Distractor-Resilient Multi-Hop QA (2025). https://doi.org/10.18653/",
+    "paper_titles": [
+     "ReAgent: Reversible Multi-Agent Reasoning for Knowledge-Enhanced Multi-Hop QA",
+     "Multi-hop Knowledge-Enhanced Query Reasoning for Multi-modal Medical Video QA",
+     "Robust Knowledge Editing via Explicit Reasoning Chains for Distractor-Resilient Multi-Hop QA",
+     "Multi-hop temporal knowledge graph reasoning with multi-agent reinforcement learning",
+     "Multi-Agent Reinforcement Learning for Multi-Hop Reasoning in Multi-Modal Knowledge Graphs",
+     "TransDualKGR: a transformer-based dynamic representation and dual-agent framework for multi-hop reasoning over knowledge graphs",
+     "EvoMemKG: An Evolvable Memory Agent for Multi-hop Knowledge Graph Reasoning",
+     "Potential subgraph rule and reasoning context enhancement for sparse multi-hop knowledge graph reasoning",
+     "SKGRec: A Semantic-Enhanced Knowledge Graph Fusion Recommendation Algorithm with Multi-Hop Reasoning and User Behavior Modeling",
+     "Learning Multi-Hop Paths for Multi-Hop Knowledge Graph Reasoning"
+    ],
+    "dois": [
+     "10.18653/v1/2025.emnlp-main.202",
+     "10.1007/978-981-95-3352-7_32",
+     "10.18653/v1/2025.findings-emnlp.786",
+     "10.1016/j.asoc.2024.111727",
+     "10.1109/bddm68348.2025.11442172",
+     "10.1007/s10115-026-02931-x",
+     "10.18653/v1/2026.findings-acl.1587",
+     "10.1016/j.knosys.2025.114483",
+     "10.3390/computers14070288",
+     "10.2139/ssrn.4741237"
+    ],
+    "total_matches": 14,
+    "brief": "10 papers found, 0 confirmed in more than one index."
+   },
+   "verification": "single_source",
+   "sources": [
+    {
+     "source": "OpenAlex",
+     "url": "https://api.openalex.org/works?search=reversible+multi+agent+reasoning+knowledge+enhanced+hop+qa&per-page=20&select=doi%2Cdisplay_name%2Cpublication_year%2Ccited_by_count%2Cis_retracted%2Cprimary_location",
+     "ok": false,
+     "sha256": null
+    },
+    {
+     "source": "arXiv",
+     "url": "https://export.arxiv.org/api/query?search_query=%28ti%3A%22Reversible+multi-agent+reasoning+for+knowledge-enhanced+multi-hop+QA%22+OR+%28all%3Areversible+AND+all%3Amulti+AND+all%3Aagent+AND+all%3Areasoning+AND+all%3Aknowledge+AND+all%3Aenhanced+AND+all%3Ahop+AND+all%3Aqa%29%29&max_results=100&sortBy=relevance",
+     "ok": true,
+     "sha256": "2ac4c2632f2f7e154d0799c6101e016252d8de98fc453db3cf98e0af08efbef3"
+    },
+    {
+     "source": "Europe PMC",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=reversible+AND+multi+AND+agent+AND+reasoning+AND+knowledge+AND+enhanced+AND+hop+AND+qa&format=json&pageSize=20&resultType=lite",
+     "ok": true,
+     "sha256": "920e2b3c885f29192422cffb688f6d7855b92f17a8a37796808d4c9230485091"
+    },
+    {
+     "source": "Crossref",
+     "url": "https://api.crossref.org/works?rows=20&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Ctype%2Cis-referenced-by-count&query.bibliographic=reversible+multi+agent+reasoning+knowledge+enhanced+hop+qa",
+     "ok": true,
+     "sha256": "877cfc3f9bdb31baa0d7ae348f4bc567972d0d59f3c6c4e99d5894d8b09b9227"
+    },
+    {
+     "source": "OpenAlex",
+     "url": "https://api.openalex.org/works?filter=doi%3A10.18653%2Fv1%2F2025.emnlp-main.202%7C10.1007%2F978-981-95-3352-7_32%7C10.18653%2Fv1%2F2025.findings-emnlp.786%7C10.1016%2Fj.asoc.2024.111727%7C10.1109%2Fbddm68348.2025.11442172%7C10.1007%2Fs10115-026-02931-x%7C10.18653%2Fv1%2F2026.findings-acl.1587%7C10.1016%2Fj.knosys.2025.114483%7C10.3390%2Fcomputers14070288%7C10.2139%2Fssrn.4741237&per-page=20&select=doi%2Cdisplay_name%2Cis_retracted",
+     "ok": false,
+     "sha256": null
+    }
+   ]
+  },
+  {
+   "input": {
+    "query": "Attention is all you need"
+   },
+   "intent": "ACADEMIC_SEARCH_GENERAL",
+   "ms": 4546,
+   "result": {
+    "answer": "1. Attention Is All You Need (2017). https://doi.org/10.48550/arxiv.1706.03762\n2. Is Attention all You Need in Medical Image Analysis? A Review (2024). https://doi.org/10.1109/jbhi.2023.3348436\n3. Hydrogen bonds meet self-attention: all you need for general-purpose protein structure embedding (2021). https://doi.org/10.1101/2021.01.31.428935\n4. Tool Attention Is All You Need: Dynamic Tool Gating a",
+    "paper_titles": [
+     "Attention Is All You Need",
+     "Is Attention all You Need in Medical Image Analysis? A Review",
+     "Hydrogen bonds meet self-attention: all you need for general-purpose protein structure embedding",
+     "Tool Attention Is All You Need: Dynamic Tool Gating and Lazy Schema Loading for Eliminating the MCP/Tools Tax in Scalable Agentic Workflows",
+     "Element-wise Attention Is All You Need",
+     "RITA: Group Attention is All You Need for Timeseries Analytics",
+     "Attention Is All You Need for Chinese Word Segmentation",
+     "Attention Is (not) All You Need for Commonsense Reasoning",
+     "All the attention you need: Global-local, spatial-channel attention for image retrieval",
+     "A Little Bit Attention Is All You Need for Person Re-Identification"
+    ],
+    "dois": [
+     "10.48550/arxiv.1706.03762",
+     "10.1109/jbhi.2023.3348436",
+     "10.1101/2021.01.31.428935",
+     "10.48550/arxiv.2604.21816",
+     "10.48550/arxiv.2501.05730",
+     "10.48550/arxiv.2306.01926",
+     "10.48550/arxiv.1910.14537",
+     "10.48550/arxiv.1905.13497",
+     "10.48550/arxiv.2107.08000",
+     "10.48550/arxiv.2302.14574"
+    ],
+    "total_matches": 404307,
+    "brief": "10 papers found, 1 confirmed in more than one index."
+   },
+   "verification": "single_source",
+   "sources": [
+    {
+     "source": "OpenAlex",
+     "url": "https://api.openalex.org/works?search=attention+all+you+need&per-page=20&select=doi%2Cdisplay_name%2Cpublication_year%2Ccited_by_count%2Cis_retracted%2Cprimary_location",
+     "ok": false,
+     "sha256": null
+    },
+    {
+     "source": "arXiv",
+     "url": "https://export.arxiv.org/api/query?search_query=%28ti%3A%22Attention+is+all+you+need%22+OR+%28all%3Aattention+AND+all%3Aall+AND+all%3Ayou+AND+all%3Aneed%29%29&max_results=100&sortBy=relevance",
+     "ok": true,
+     "sha256": "94618f4fb87c0996408af6474d494e01923e1ba1924979c93a52e8f7a4f9c3f7"
+    },
+    {
+     "source": "Europe PMC",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=attention+AND+all+AND+you+AND+need&format=json&pageSize=20&resultType=lite",
+     "ok": true,
+     "sha256": "37e4e18e783dd65b854753850cf7817b898d62c2dcc24637a493f63a909432c0"
+    },
+    {
+     "source": "Crossref",
+     "url": null,
+     "ok": false,
+     "sha256": null
+    },
+    {
+     "source": "Crossref",
+     "url": "https://api.crossref.org/works?rows=20&select=DOI%2Ctitle&filter=doi%3A10.48550%2Farxiv.1706.03762%2Cdoi%3A10.1101%2F2021.01.31.428935%2Cdoi%3A10.48550%2Farxiv.2604.21816%2Cdoi%3A10.48550%2Farxiv.2501.05730%2Cdoi%3A10.48550%2Farxiv.2306.01926%2Cdoi%3A10.48550%2Farxiv.1910.14537%2Cdoi%3A10.48550%2Farxiv.1905.13497%2Cdoi%3A10.48550%2Farxiv.2107.08000%2Cdoi%3A10.48550%2Farxiv.2302.14574",
+     "ok": false,
+     "sha256": null
+    },
+    {
+     "source": "OpenAlex",
+     "url": "https://api.openalex.org/works?filter=doi%3A10.48550%2Farxiv.1706.03762%7C10.1101%2F2021.01.31.428935%7C10.48550%2Farxiv.2604.21816%7C10.48550%2Farxiv.2501.05730%7C10.48550%2Farxiv.2306.01926%7C10.48550%2Farxiv.1910.14537%7C10.48550%2Farxiv.1905.13497%7C10.48550%2Farxiv.2107.08000%7C10.48550%2Farxiv.2302.14574&per-page=20&select=doi%2Cdisplay_name%2Cis_retracted",
+     "ok": false,
+     "sha256": null
+    }
+   ]
+  },
+  {
+   "input": {
+    "query": "zzqxv blorptang wuggletron"
+   },
+   "intent": "ACADEMIC_SEARCH_GENERAL",
+   "ms": 4249,
+   "result": {
+    "answer": "No matching papers found.",
+    "paper_titles": [],
+    "dois": [],
+    "total_matches": 0,
+    "brief": "No matching papers found."
+   },
+   "verification": "single_source",
+   "sources": [
+    {
+     "source": "OpenAlex",
+     "url": "https://api.openalex.org/works?search=zzqxv+blorptang+wuggletron&per-page=20&select=doi%2Cdisplay_name%2Cpublication_year%2Ccited_by_count%2Cis_retracted%2Cprimary_location",
+     "ok": false,
+     "sha256": null
+    },
+    {
+     "source": "arXiv",
+     "url": "https://export.arxiv.org/api/query?search_query=%28ti%3A%22zzqxv+blorptang+wuggletron%22+OR+%28all%3Azzqxv+AND+all%3Ablorptang+AND+all%3Awuggletron%29%29&max_results=100&sortBy=relevance",
+     "ok": true,
+     "sha256": "55521d4c11c56fabb68f1468730b8f0d4c4c5505e4696fa58d078a7ad135a3fd"
+    },
+    {
+     "source": "Europe PMC",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=zzqxv+AND+blorptang+AND+wuggletron&format=json&pageSize=20&resultType=lite",
+     "ok": true,
+     "sha256": "58e8f0449e7f4444756eaa1eadca83818f2201f2445d37d5c14dc44e6d2ce9d2"
+    },
+    {
+     "source": "Crossref",
+     "url": null,
+     "ok": false,
+     "sha256": null
+    }
+   ]
+  }
+ ],
+ "refusals": [
+  {
+   "input": {
+    "query": "the of and"
+   },
+   "status": 400,
+   "error": {
+    "code": "invalid_input",
+    "message": "Add a subject to search for",
+    "retryable": false
+   }
+  }
+ ],
+ "data_licences": [
+  {
+   "name": "Crossref",
+   "terms": "https://www.crossref.org/documentation/retrieve-metadata/rest-api/"
+  },
+  {
+   "name": "Europe PMC",
+   "terms": "https://www.ebi.ac.uk/about/terms-of-use/"
+  },
+  {
+   "name": "OpenAlex",
+   "license": "CC0 1.0",
+   "terms": "https://docs.openalex.org/"
+  },
+  {
+   "name": "arXiv",
+   "license": "CC0 1.0 metadata",
+   "terms": "https://info.arxiv.org/help/api/tou.html"
+  }
+ ],
+ "limitations": [
+  "Titles and identifiers only, no abstracts.",
+  "Retractions are removed only when an index has recorded them.",
+  "Being indexed does not prove that a finding is correct."
+ ],
+ "serving_cost": "No paid upstream. Hosted on the free Cloudflare Workers plan."
+}

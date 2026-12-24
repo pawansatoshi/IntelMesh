@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>IntelMesh</title>
+<meta name="description" content="Run 15 scientific and verification tools on your device, or ask public sources and see whether they agree. Every result keeps its inputs, method and time.">
+<meta name="theme-color" content="#f4f6f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1216" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="core.mjs">
+<link rel="modulepreload" href="evaluate.mjs">
+<link rel="modulepreload" href="find.mjs">
+<link rel="modulepreload" href="plots.mjs">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar"><div class="wrap">
+<a class="brand" href="#/"><svg viewBox="0 0 32 24" aria-hidden="true"><path d="M11.5 4 19 12l-7.5 8L4 12z"/><path d="M20.5 4 28 12l-7.5 8L13 12z"/></svg>IntelMesh</a>
+<nav id="primary" aria-label="Main">
+<a href="#/" data-nav="home"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>Ask</a>
+<a href="#/tools" data-nav="tools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5h16M5 15l4.5-5 4 3L19 5.5"/></svg>Tools</a>
+<!-- live -->
+<a href="#/live" data-nav="live"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c5 5 5 11 0 16M12 4c-5 5-5 11 0 16"/></svg>Live</a>
+<a href="#/network" data-nav="network"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg>Network</a>
+<!-- /live -->
+<a href="#/evidence" data-nav="evidence"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11"/></svg>Evidence</a>
+</nav>
+<button id="theme" type="button" aria-label="Switch to dark theme"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path class="fill" d="M12 4a8 8 0 0 1 0 16z"/></svg></button>
+</div></header>
+<main id="main" class="wrap" tabindex="-1">
+
+<section id="home" data-view>
+<!-- guide -->
+<div class="opening">
+<div>
+<h1 tabindex="-1">Answers you can check</h1>
+<p class="lead">Ask for a calculation or a public fact. Every result keeps its inputs, method and time.</p>
+<form id="ask" role="search">
+<label for="question">What do you want to work out?</label>
+<div class="askrow"><input id="question" type="search" autocomplete="off" enterkeyhint="go" maxlength="400" placeholder="mean of 11, 18, 15, 19, 24"><button class="primary">Go</button></div>
+</form>
+<p id="heard" role="status"></p>
+<ul id="routes"></ul>
+</div>
+<a class="proof" href="#/evidence" aria-describedby="proof-note">
+<span class="cells" aria-hidden="true"></span>
+<strong id="proof-title">300 reference cases</strong>
+<span id="proof-note">Checking each one on this device.</span>
+</a>
+</div>
+<!-- live -->
+<section id="how" aria-labelledby="howtitle" hidden>
+<div class="howhead"><h2 id="howtitle">How to read an answer</h2><button type="button" id="gotit">Got it</button></div>
+<div class="howgrid">
+<div class="specimen">
+<div class="verdict corroborated"><svg viewBox="-1 2 34 20" aria-hidden="true"><path d="M12 4l8 8-8 8-8-8z"/><path d="M20 4l8 8-8 8-8-8z"/><path class="fill" d="M16 8l4 4-4 4-4-4z"/></svg><p><strong>3 sources agree</strong></p></div>
+<p class="big">23,212.08 INR</p><p class="sub">for 250 USD</p>
+<ul class="readings">
+<li><span class="who">European Central Bank</span><span class="value">92.84978</span><span class="track" aria-hidden="true"><b></b><i class="x1"></i></span></li>
+<li><span class="who">Bank of Canada</span><span class="value">92.74079</span><span class="track" aria-hidden="true"><b></b><i class="x2"></i></span></li>
+<li><span class="who">Norges Bank</span><span class="value">92.84688</span><span class="track" aria-hidden="true"><b></b><i class="x3"></i></span></li>
+</ul>
+<p class="hint">A real answer recorded on 23 December 2026. It is not today’s rate.</p>
+</div>
+<ol class="steps">
+<li><h3>Overlapping diamonds mean agreement</h3><p>Separate sources gave the same reading. Diamonds that stand apart mean they disagree. A single one means nothing was compared.</p></li>
+<li><h3>Each dot is one source</h3><p>Dots inside the shaded range are within the stated limit. A reading outside it is named, never hidden.</p></li>
+<li><h3>Every answer carries its record</h3><p>Open it to see each request, its time, its licence and a fingerprint of what came back.</p></li>
+</ol>
+</div>
+</section>
+<!-- /live -->
+<div class="directory" id="directory"></div>
+<!-- live -->
+<p id="howagain" hidden><button type="button">How to read an answer</button></p>
+<!-- /live -->
+</section>
+
+<section id="tools" data-view hidden>
+<div class="split">
+<aside>
+<h1 tabindex="-1">Tools</h1>
+<label for="search" class="quiet">Find a tool</label>
+<input type="search" id="search" autocomplete="off" placeholder="Try “schedule”">
+<nav id="toolnav" aria-label="Tools"></nav>
+</aside>
+<article id="bench">
+<a class="back" href="#/tools">All tools</a>
+<h2 tabindex="-1"></h2><p id="method"></p>
+<form id="inputs"><div id="fields"></div>
+<div class="row"><button class="primary" id="run">Run analysis</button><button type="button" id="reset">Reset example</button><span id="status" role="status"></span></div></form>
+<div id="problem" role="alert"></div>
+<section id="result" aria-label="Result" hidden>
+<dl id="numbers"></dl>
+<figure id="plot"></figure>
+<details><summary>Calculation record</summary><pre tabindex="0" aria-label="Calculation record"></pre></details>
+<div class="row"><button type="button" id="save">Save JSON</button><button type="button" id="share">Copy link</button><span id="saved" role="status"></span></div>
+</section>
+</article>
+</div>
+</section>
+
+<!-- live -->
+<section id="live" data-view hidden>
+<div class="split">
+<aside>
+<h1 tabindex="-1">Live sources</h1>
+<p>Each answer is checked against a second source where one exists.</p>
+<label for="livesearch" class="quiet">Find a source</label>
+<input type="search" id="livesearch" autocomplete="off" placeholder="Try “weather”">
+<nav id="livenav" aria-label="Live sources"><p>Loading sources…</p></nav>
+</aside>
+<article id="source"><p>Loading the source…</p></article>
+</div>
+</section>
+
+<section id="network" data-view hidden>
+<h1 tabindex="-1">Provider network</h1>
+<p id="netlead">Telegraph sends each question to independent providers and scores them every epoch. These are two readings of its public testnet leaderboard from 23 December 2026, saved for comparison. They are not live.</p>
+<p class="waiting">Loading the saved readings…</p>
+<div id="netbody" hidden>
+<h2>How steady is the ranking?</h2>
+<p>Question types by whether any provider was ranked in each reading. Choose a part to filter the list.</p>
+<div id="share-bar" role="group" aria-label="Filter by ranking"></div>
+<h2>Compare providers</h2>
+<div class="filters">
+<label>Find a question or provider<input type="search" id="netfind" autocomplete="off" placeholder="weather"></label>
+<label>Sort by<select id="netsort"><option value="count">Most providers</option><option value="few">Fewest providers</option><option value="high">Highest score</option><option value="low">Lowest score</option><option value="name">Name</option></select></label>
+<label class="tick" hidden><input type="checkbox" id="netmine">Only questions IntelMesh answers</label>
+</div>
+<div class="listhead"><p id="netcount" role="status"></p><p class="legend"><span><i class="a"></i>Best score, first reading</span><span><i class="b"></i>Second reading</span></p></div>
+<div id="netlist"></div>
+<p class="hint">Scores run from 0 to 1. The leaderboard shows at most three providers for each question. IntelMesh is not registered on Telegraph yet, so it has no score here.</p>
+<p id="netsource" class="links"></p>
+</div>
+</section>
+<!-- /live -->
+
+<section id="evidence" data-view hidden>
+<h1 tabindex="-1">Evidence</h1>
+<section aria-labelledby="refs">
+<h2 id="refs">Calculations against Python</h2>
+<p>Five tools are replayed here against answers computed separately in Python. Inputs are synthetic, and no outside reviewer has checked the cases yet.</p>
+<p id="count" role="status"></p>
+<div id="coverage"></div>
+<p class="legend"><span><i class="same"></i>Identical digits</span><span><i class="near"></i>Within tolerance</span><span><i class="miss"></i>Mismatch</span></p>
+<div class="inspect"><label>Inspect a case<select id="case"></select></label>
+<div class="scroll" id="compare" tabindex="0" role="region" aria-label="Expected and calculated values"></div>
+<details><summary>Full case</summary><pre id="detail" tabindex="0" aria-label="Full case"></pre></details></div>
+</section>
+<!-- live -->
+<div id="readiness"></div>
+<!-- /live -->
+</section>
+<footer><!-- footer -->Tools run in your browser. Questions about public facts go to the IntelMesh server, which asks the sources. IntelMesh is an independent project and is not run by Telegraph.<!-- /footer --></footer>
+</main>
+<div id="tip" hidden></div>
+<script type="module" src="app.mjs"></script>
+</body></html>

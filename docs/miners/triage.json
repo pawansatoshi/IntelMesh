@@ -1,0 +1,186 @@
+{
+ "miner": "triage",
+ "name": "Vulnerability triage",
+ "version": "1.0.0",
+ "status": "tested at https://intelmesh.pawansatoshi.workers.dev, not registered",
+ "missions": [
+  "model-economy",
+  "web3-defi"
+ ],
+ "pairs": [
+  {
+   "intent": "VULNERABILITY_TRIAGE_GENERAL",
+   "endpoint": "/v1/VULNERABILITY_TRIAGE_GENERAL",
+   "method": "GET or POST",
+   "params": [
+    {
+     "name": "cve_id",
+     "required": true,
+     "type": "string",
+     "maxLength": 1000,
+     "description": "One or more CVE identifiers, separated by commas"
+    },
+    {
+     "name": "internet_facing",
+     "required": false,
+     "type": "boolean",
+     "default": false,
+     "description": "Whether the affected asset is reachable from the internet"
+    }
+   ],
+   "answer_fields": [
+    "cvss_base_score"
+   ],
+   "live_cases": 2
+  }
+ ],
+ "evidence": {
+  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51513332160",
+  "commit": "c1903ae10da38f0e91e26c4a3939725e43bb0101",
+  "at": "2026-12-24T04:57:35.997Z",
+  "cases": 2,
+  "passed": 2,
+  "valid_requests": 2,
+  "answered": 2,
+  "latency_ms": {
+   "samples": 2,
+   "p50": 642,
+   "p95": 643,
+   "max": 643,
+   "note": "Small sample from one GitHub runner. Includes cached answers. Not an uptime measurement."
+  },
+  "sources": {
+   "NIST National Vulnerability Database": {
+    "requests": 4,
+    "succeeded": 4,
+    "success_rate": 1,
+    "latency_ms": 414,
+    "paused": false,
+    "last_error": null
+   },
+   "CVE Program": {
+    "requests": 4,
+    "succeeded": 4,
+    "success_rate": 1,
+    "latency_ms": 336,
+    "paused": false,
+    "last_error": null
+   }
+  }
+ },
+ "results": [
+  {
+   "input": {
+    "cve_id": "CVE-2016-2183"
+   },
+   "intent": "VULNERABILITY_TRIAGE_GENERAL",
+   "ms": 643,
+   "result": {
+    "cvss_base_score": 7.5
+   },
+   "verification": "corroborated",
+   "sources": [
+    {
+     "source": "FIRST EPSS",
+     "url": "https://api.first.org/data/v1/epss?cve=CVE-2016-2183",
+     "ok": true,
+     "sha256": "089fe519d365582af212bee1c34b64fdee0df57c864c4e10bc716031ad6b22e6"
+    },
+    {
+     "source": "CVE Program",
+     "url": "https://cveawg.mitre.org/api/cve/CVE-2016-2183",
+     "ok": true,
+     "sha256": "c5d194662e8f34e9d911d69e6536e4608aa583311141c08e8769c287571a3ba0"
+    },
+    {
+     "source": "NIST National Vulnerability Database",
+     "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2016-2183",
+     "ok": true,
+     "sha256": "46b0773205cd6f09a29c2b351ade3effac0a285137ae1d25ac4976271bbb3f6e"
+    }
+   ]
+  },
+  {
+   "input": {
+    "cve_id": "CVE-2016-2183, CVE-2021-44228, CVE-2024-3094",
+    "internet_facing": true
+   },
+   "intent": "VULNERABILITY_TRIAGE_GENERAL",
+   "ms": 642,
+   "result": {
+    "cvss_base_score": 7.5
+   },
+   "verification": "corroborated",
+   "sources": [
+    {
+     "source": "NIST National Vulnerability Database",
+     "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2016-2183",
+     "ok": true,
+     "sha256": "46b0773205cd6f09a29c2b351ade3effac0a285137ae1d25ac4976271bbb3f6e"
+    },
+    {
+     "source": "CVE Program",
+     "url": "https://cveawg.mitre.org/api/cve/CVE-2016-2183",
+     "ok": true,
+     "sha256": "c5d194662e8f34e9d911d69e6536e4608aa583311141c08e8769c287571a3ba0"
+    },
+    {
+     "source": "FIRST EPSS",
+     "url": "https://api.first.org/data/v1/epss?cve=CVE-2016-2183,CVE-2021-44228,CVE-2024-3094",
+     "ok": true,
+     "sha256": "d8b7538c3359d4510bb43775ee97458314eb88ef28f4a4c4e2892a4763846836"
+    },
+    {
+     "source": "NIST National Vulnerability Database",
+     "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2024-3094",
+     "ok": true,
+     "sha256": "8017d98b5de5855a1582d396f6f334c1b25787dd8e718463b6840f924130775e"
+    },
+    {
+     "source": "CVE Program",
+     "url": "https://cveawg.mitre.org/api/cve/CVE-2021-44228",
+     "ok": true,
+     "sha256": "cae2ad45ea2739a59680c360555a538019b8f46199c797aed96fba49c073aa89"
+    },
+    {
+     "source": "CVE Program",
+     "url": "https://cveawg.mitre.org/api/cve/CVE-2024-3094",
+     "ok": true,
+     "sha256": "5d6863d3441b05d79590259fd4fd2a4ab229eb58b9be806a3dd40ea90ec29e31"
+    },
+    {
+     "source": "NIST National Vulnerability Database",
+     "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2021-44228",
+     "ok": true,
+     "sha256": "8e6c3dcd2241b3000f8e5447cb46e94b7b2a2a9e2a5c91d2861d87feb63db7e8"
+    }
+   ]
+  }
+ ],
+ "refusals": [],
+ "data_licences": [
+  {
+   "name": "NIST National Vulnerability Database",
+   "license": "US public domain",
+   "terms": "https://nvd.nist.gov/general/legal-disclaimer"
+  },
+  {
+   "name": "CVE Program",
+   "terms": "https://www.cve.org/legal/termsofuse"
+  },
+  {
+   "name": "FIRST EPSS",
+   "terms": "https://www.first.org/epss/"
+  },
+  {
+   "name": "CISA KEV and SSVC, carried in CVE records",
+   "license": "CC0 1.0",
+   "terms": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+  }
+ ],
+ "limitations": [
+  "Up to 10 CVEs per request.",
+  "The order follows a published rule. It does not know your compensating controls."
+ ],
+ "serving_cost": "No paid upstream. Hosted on the free Cloudflare Workers plan."
+}

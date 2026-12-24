@@ -1,0 +1,7 @@
+private/
+.env*
+__pycache__/
+*.pem
+dist/
+node_modules/
+.wrangler/

@@ -1,0 +1,178 @@
+[
+  {
+    "intent": "WEATHER_FORECAST_GENERAL",
+    "kind": "judgment",
+    "request": {
+      "params": [
+        {
+          "name": "location",
+          "type": "string",
+          "required": true,
+          "description": "City or place name"
+        },
+        {
+          "name": "window_hours",
+          "type": "integer",
+          "description": "Forecast window",
+          "min": 1,
+          "max": 240,
+          "unit": "hours",
+          "default": 24
+        }
+      ],
+      "schema_version": 4,
+      "served_by": "WEATHER_FORECAST"
+    },
+    "response": {
+      "fields": [
+        {
+          "name": "location",
+          "description": "The place the forecast is for",
+          "type": "string",
+          "off_chain": true
+        },
+        {
+          "name": "when",
+          "description": "The day or window the forecast covers",
+          "type": "string",
+          "off_chain": true
+        },
+        {
+          "name": "temp_max_c",
+          "description": "Forecast high temperature, degrees Celsius",
+          "type": "number",
+          "unit": "degrees Celsius",
+          "range": [
+            -90,
+            60
+          ],
+          "scored": true,
+          "decimals": 6,
+          "aliases": [
+            "high",
+            "highest temperature",
+            "hottest"
+          ]
+        },
+        {
+          "name": "temp_min_c",
+          "description": "Forecast low temperature, degrees Celsius",
+          "type": "number",
+          "unit": "degrees Celsius",
+          "range": [
+            -90,
+            60
+          ],
+          "decimals": 6,
+          "aliases": [
+            "low",
+            "lowest temperature",
+            "coldest"
+          ]
+        },
+        {
+          "name": "precipitation_probability_pct",
+          "description": "Peak chance of precipitation, percent",
+          "type": "number",
+          "unit": "percent",
+          "range": [
+            0,
+            100
+          ],
+          "decimals": 6,
+          "off_chain": true,
+          "aliases": [
+            "rain",
+            "rain chance",
+            "precipitation",
+            "umbrella",
+            "snow"
+          ]
+        },
+        {
+          "name": "condition",
+          "description": "Expected weather condition in plain words",
+          "type": "string",
+          "off_chain": true,
+          "aliases": [
+            "conditions",
+            "sunny",
+            "cloudy"
+          ]
+        }
+      ],
+      "format_version": 4,
+      "served_by": "WEATHER_FORECAST"
+    },
+    "adapter": {
+      "register_on": "WEATHER_FORECAST",
+      "tested_as": "judgment",
+      "module": "evaluator_adapter",
+      "serves_intent": true,
+      "hint": "WEATHER_FORECAST is a judgment family: it takes an Evaluator adapter (a LoRA package declaring class \"judgment\")"
+    }
+  },
+  {
+    "intent": "ACADEMIC_SEARCH_GENERAL",
+    "kind": "judgment",
+    "request": {
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "required": true,
+          "description": "Topic or question to search scholarly papers for"
+        }
+      ],
+      "schema_version": 3,
+      "served_by": "ACADEMIC_SEARCH"
+    },
+    "response": {
+      "fields": [
+        {
+          "name": "answer",
+          "description": "The written answer naming the papers found",
+          "type": "string",
+          "off_chain": true
+        },
+        {
+          "name": "paper_titles",
+          "description": "Titles of the papers found, in relevance order",
+          "type": "list",
+          "off_chain": true
+        },
+        {
+          "name": "dois",
+          "description": "DOIs of the papers found, in the same order",
+          "type": "list",
+          "off_chain": true
+        },
+        {
+          "name": "total_matches",
+          "description": "How many matching papers were found in total",
+          "type": "integer",
+          "range": [
+            0,
+            100000000
+          ],
+          "off_chain": true
+        },
+        {
+          "name": "brief",
+          "description": "The answer to the request in one plain sentence of at most 80 characters",
+          "type": "string",
+          "processed": true
+        }
+      ],
+      "format_version": 3,
+      "served_by": "ACADEMIC_SEARCH"
+    },
+    "adapter": {
+      "register_on": "ACADEMIC_SEARCH",
+      "tested_as": "judgment",
+      "module": "evaluator_adapter",
+      "serves_intent": true,
+      "hint": "ACADEMIC_SEARCH is a judgment family: it takes an Evaluator adapter (a LoRA package declaring class \"judgment\")"
+    }
+  }
+]

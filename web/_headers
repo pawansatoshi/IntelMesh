@@ -1,0 +1,17 @@
+/*
+  Content-Security-Policy: default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Cache-Control: no-cache
+
+# Cloudflare compresses text/plain but not the .jsonl type.
+/references.jsonl
+  Content-Type: text/plain; charset=utf-8
+
+# The files the owner registers on Telegraph. Their bytes are hashed on-chain, so a published version never changes.
+/miner-v1.yaml
+  Content-Type: text/plain; charset=utf-8
+  Access-Control-Allow-Origin: *
+/miner-v2.yaml
+  Content-Type: text/plain; charset=utf-8
+  Access-Control-Allow-Origin: *

@@ -1,0 +1,1158 @@
+version: "1"
+kind: "miner"
+slug: "intelmesh"
+protocol: "generic"
+name: "IntelMesh"
+description: "Answers from official and openly available records, checked against a second source where one exists, with every source listed."
+base_url: "https://intelmesh.pawansatoshi.workers.dev"
+docs:
+  repository: "https://github.com/pawansatoshi/IntelMesh"
+auth:
+  type: "none"
+rate_limit_per_sec: 5
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+errors:
+  message_path: "error.message"
+  code_path: "error.code"
+endpoints:
+  - path: "/v1/CVE_LOOKUP_CVSS"
+    external_path: "/v1/CVE_LOOKUP_CVSS"
+    method: "GET"
+    description: "CVSS score, severity and references for one CVE, compared across NVD and the CVE Program. This product uses data from the NVD API but is not endorsed or certified by the NVD."
+    intents:
+      - "CVE_LOOKUP_CVSS"
+    params:
+      query:
+        required:
+          - name: "cve_id"
+            type: "string"
+            intents:
+              - "*"
+            description: "One CVE identifier, for example CVE-2021-44228"
+  - path: "/v1/VULNERABILITY_TRIAGE_GENERAL"
+    external_path: "/v1/VULNERABILITY_TRIAGE_GENERAL"
+    method: "GET"
+    description: "Ranks CVEs by confirmed exploitation, likelihood of exploitation and severity, with the reason for each place. Up to 10 CVEs per request."
+    intents:
+      - "VULNERABILITY_TRIAGE_GENERAL"
+    params:
+      query:
+        required:
+          - name: "cve_id"
+            type: "string"
+            intents:
+              - "*"
+            description: "One or more CVE identifiers, separated by commas"
+        optional:
+          - name: "internet_facing"
+            type: "boolean"
+            intents:
+              - "*"
+            description: "Whether the affected asset is reachable from the internet"
+  - path: "/v1/MACRO_ECONOMIC_INDICATOR_GENERAL"
+    external_path: "/v1/MACRO_ECONOMIC_INDICATOR_GENERAL"
+    method: "GET"
+    description: "Unemployment, inflation and GDP growth for any World Bank economy, by year. Annual figures. The latest year can trail the current year by one or two."
+    intents:
+      - "MACRO_ECONOMIC_INDICATOR_GENERAL"
+    params:
+      query:
+        required:
+          - name: "country"
+            type: "string"
+            intents:
+              - "*"
+            description: "Country name or ISO code"
+        optional:
+          - name: "indicator"
+            type: "string"
+            intents:
+              - "*"
+            description: "unemployment rate, inflation or gdp growth"
+          - name: "year"
+            type: "integer"
+            intents:
+              - "*"
+            description: "Calendar year. Omit for the latest."
+  - path: "/v1/WEATHER_CHECK_TEMPERATURE"
+    external_path: "/v1/WEATHER_CHECK_TEMPERATURE"
+    method: "GET"
+    description: "Current temperature from nearby stations checked against a model, forecasts for up to 10 days, and storm risk with official US alerts. Not for safety-critical decisions. Follow official warnings."
+    intents:
+      - "WEATHER_CHECK_TEMPERATURE"
+    params:
+      query:
+        required:
+          - name: "location"
+            type: "string"
+            intents:
+              - "*"
+            description: "City, \"City, Country\", or latitude,longitude"
+  - path: "/v1/FX_NOW_EUR"
+    external_path: "/v1/FX_NOW_EUR"
+    method: "GET"
+    description: "Exchange rates and conversions checked across up to three central banks. Daily reference rates, not tradable live quotes. Check reference_date."
+    intents:
+      - "FX_NOW_EUR"
+    params:
+      query:
+        optional:
+          - name: "currency"
+            type: "string"
+            intents:
+              - "*"
+            description: "Quote currency per US dollar. Defaults to EUR."
+  - path: "/v1/FX_NOW_CAD"
+    external_path: "/v1/FX_NOW_CAD"
+    method: "GET"
+    description: "Exchange rates and conversions checked across up to three central banks. Daily reference rates, not tradable live quotes. Check reference_date."
+    intents:
+      - "FX_NOW_CAD"
+    params:
+      query:
+        optional:
+          - name: "currency"
+            type: "string"
+            intents:
+              - "*"
+            description: "Quote currency per US dollar. Defaults to CAD."
+  - path: "/v1/FX_NOW_SEK"
+    external_path: "/v1/FX_NOW_SEK"
+    method: "GET"
+    description: "Exchange rates and conversions checked across up to three central banks. Daily reference rates, not tradable live quotes. Check reference_date."
+    intents:
+      - "FX_NOW_SEK"
+    params:
+      query:
+        optional:
+          - name: "currency"
+            type: "string"
+            intents:
+              - "*"
+            description: "Quote currency per US dollar. Defaults to SEK."
+  - path: "/v1/CURRENCY_EXCHANGE_CONVERT"
+    external_path: "/v1/CURRENCY_EXCHANGE_CONVERT"
+    method: "GET"
+    description: "Exchange rates and conversions checked across up to three central banks. Daily reference rates, not tradable live quotes. Check reference_date."
+    intents:
+      - "CURRENCY_EXCHANGE_CONVERT"
+    params:
+      query:
+        required:
+          - name: "from_currency"
+            type: "string"
+            intents:
+              - "*"
+            description: "ISO 4217 code, for example EUR"
+          - name: "to_currency"
+            type: "string"
+            intents:
+              - "*"
+            description: "ISO 4217 code, for example EUR"
+        optional:
+          - name: "amount"
+            type: "number"
+            intents:
+              - "*"
+            description: "Amount to convert. Defaults to 1."
+  - path: "/v1/ACADEMIC_SEARCH_GENERAL"
+    external_path: "/v1/ACADEMIC_SEARCH_GENERAL"
+    method: "GET"
+    description: "Finds papers across four scholarly indexes, removes retractions and shows which indexes agree on each one. Titles and identifiers only, no abstracts."
+    intents:
+      - "ACADEMIC_SEARCH_GENERAL"
+    params:
+      query:
+        required:
+          - name: "query"
+            type: "string"
+            intents:
+              - "*"
+            description: "What to search for. Phrases such as \"since 2023\" or \"last two years\" limit the dates."
+  - path: "/v1/WEATHER_FORECAST_GENERAL"
+    external_path: "/v1/WEATHER_FORECAST_GENERAL"
+    method: "GET"
+    description: "Current temperature from nearby stations checked against a model, forecasts for up to 10 days, and storm risk with official US alerts. Not for safety-critical decisions. Follow official warnings."
+    intents:
+      - "WEATHER_FORECAST_GENERAL"
+    params:
+      query:
+        required:
+          - name: "location"
+            type: "string"
+            intents:
+              - "*"
+            description: "City, \"City, Country\", or latitude,longitude"
+        optional:
+          - name: "window_hours"
+            type: "integer"
+            intents:
+              - "*"
+            description: "Hours ahead, up to 240"
+  - path: "/v1/STORM_ALERT_GENERAL"
+    external_path: "/v1/STORM_ALERT_GENERAL"
+    method: "GET"
+    description: "Current temperature from nearby stations checked against a model, forecasts for up to 10 days, and storm risk with official US alerts. Not for safety-critical decisions. Follow official warnings."
+    intents:
+      - "STORM_ALERT_GENERAL"
+    params:
+      query:
+        required:
+          - name: "location"
+            type: "string"
+            intents:
+              - "*"
+            description: "City, \"City, Country\", or latitude,longitude"
+        optional:
+          - name: "window_hours"
+            type: "integer"
+            intents:
+              - "*"
+            description: "Hours ahead to assess, up to 216"
+  - path: "/v1/CORPORATE_REGISTRY_LOOKUP_GENERAL"
+    external_path: "/v1/CORPORATE_REGISTRY_LOOKUP_GENERAL"
+    method: "GET"
+    description: "Official registration details for a company, from the global LEI register and national registers. Outside Norway and France, only entities with a Legal Entity Identifier are covered."
+    intents:
+      - "CORPORATE_REGISTRY_LOOKUP_GENERAL"
+    params:
+      query:
+        required:
+          - name: "company"
+            type: "string"
+            intents:
+              - "*"
+            description: "Company name, company number or LEI"
+        optional:
+          - name: "jurisdiction"
+            type: "string"
+            intents:
+              - "*"
+            description: "Country of registration, as a name or ISO code"
+  - path: "/v1/VENDOR_VERIFY_GENERAL"
+    external_path: "/v1/VENDOR_VERIFY_GENERAL"
+    method: "GET"
+    description: "Confirms an EU VAT number and compares the registered name with the supplier’s name. EU and Northern Ireland VAT numbers only."
+    intents:
+      - "VENDOR_VERIFY_GENERAL"
+    params:
+      query:
+        required:
+          - name: "vendor"
+            type: "string"
+            intents:
+              - "*"
+            description: "Supplier name"
+          - name: "vat_number"
+            type: "string"
+            intents:
+              - "*"
+            description: "VAT number with its country prefix, for example IE6388047V"
+  - path: "/v1/GRID_POWER_PRICE_GENERAL"
+    external_path: "/v1/GRID_POWER_PRICE_GENERAL"
+    method: "GET"
+    description: "Hourly day-ahead electricity prices for Californian grid nodes and European zones, in US dollars. Day-ahead market only, not real-time prices."
+    intents:
+      - "GRID_POWER_PRICE_GENERAL"
+    params:
+      query:
+        required:
+          - name: "node_or_zone"
+            type: "string"
+            intents:
+              - "*"
+            description: "CAISO node or hub such as SP15, or a European zone such as DE-LU"
+        optional:
+          - name: "interval_start"
+            type: "string"
+            intents:
+              - "*"
+            description: "Start of the hour in ISO 8601. Defaults to the current hour, UTC."
+  - path: "/v1/MINING_HASHPRICE_VERIFY_GENERAL"
+    external_path: "/v1/MINING_HASHPRICE_VERIFY_GENERAL"
+    method: "GET"
+    description: "What one PH/s earns per day at any Bitcoin block, calculated from difficulty, subsidy and fees. Fees are averaged over the 15 blocks ending at the chosen height. Services that average a full day will differ slightly."
+    intents:
+      - "MINING_HASHPRICE_VERIFY_GENERAL"
+    params:
+      query:
+        optional:
+          - name: "block_height"
+            type: "integer"
+            intents:
+              - "*"
+            description: "Bitcoin block height. Omit for the latest block."
+  - path: "/v1/TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL"
+    external_path: "/v1/TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL"
+    method: "GET"
+    description: "A token’s total supply read from its contract at one finalized block by at least two node providers. One chain at a time. It does not add up supply across chains."
+    intents:
+      - "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL"
+    params:
+      query:
+        required:
+          - name: "token"
+            type: "string"
+            intents:
+              - "*"
+            description: "Token symbol or contract address, with its chain. For example \"USDC on base\". The chain defaults to Ethereum."
+  - path: "/v1/WALLET_BALANCE_CHECK_GENERAL"
+    external_path: "/v1/WALLET_BALANCE_CHECK_GENERAL"
+    method: "GET"
+    description: "The coin or token balance of one address or ENS name, read at one finalized block by at least two node providers. The balance is as of the newest finalized block, which can be several minutes old."
+    intents:
+      - "WALLET_BALANCE_CHECK_GENERAL"
+    params:
+      query:
+        required:
+          - name: "address"
+            type: "string"
+            intents:
+              - "*"
+            description: "Wallet address (0x and 40 hex digits) or ENS name such as vitalik.eth."
+          - name: "chain"
+            type: "string"
+            intents:
+              - "*"
+            description: "One of: ethereum, base, arbitrum, optimism, polygon."
+        optional:
+          - name: "token"
+            type: "string"
+            intents:
+              - "*"
+            description: "Token symbol or contract address. Leave empty for the chain’s own coin."
+  - path: "/v1/WEATHER_FORECAST_VERIFY_GENERAL"
+    external_path: "/v1/WEATHER_FORECAST_VERIFY_GENERAL"
+    method: "GET"
+    description: "What was actually observed at a place on a past day, and whether a given forecast held. Station readings go back about two weeks. Older days use NASA’s satellite and model analysis only."
+    intents:
+      - "WEATHER_FORECAST_VERIFY_GENERAL"
+    params:
+      query:
+        required:
+          - name: "location"
+            type: "string"
+            intents:
+              - "*"
+            description: "City, \"City, Country\", or latitude,longitude"
+          - name: "date"
+            type: "string"
+            intents:
+              - "*"
+            description: "The past day to check, as YYYY-MM-DD"
+        optional:
+          - name: "forecast_temp_max_c"
+            type: "number"
+            intents:
+              - "*"
+            description: "Optional. The high that was forecast, in °C. Send it to get a verdict."
+          - name: "forecast_temp_min_c"
+            type: "number"
+            intents:
+              - "*"
+            description: "Optional. The low that was forecast, in °C. Send it to get a verdict."
+          - name: "forecast_precipitation_mm"
+            type: "number"
+            intents:
+              - "*"
+            description: "Optional. The rainfall that was forecast, in mm. Send it to get a verdict."
+  - path: "/v1/TRAVEL_DISRUPTION_GENERAL"
+    external_path: "/v1/TRAVEL_DISRUPTION_GENERAL"
+    method: "GET"
+    description: "Live ground stops, delay programmes and closures at 98 US airports, from the FAA. Airport-wide status only. It does not track single flights."
+    intents:
+      - "TRAVEL_DISRUPTION_GENERAL"
+    params:
+      query:
+        required:
+          - name: "route_or_flight"
+            type: "string"
+            intents:
+              - "*"
+            description: "US airport code, or a route such as JFK-LAX"
+  - path: "/v1/DNS_RECORD_LOOKUP_GENERAL"
+    external_path: "/v1/DNS_RECORD_LOOKUP_GENERAL"
+    method: "GET"
+    description: "Whether a domain has a DNS record of one type, and its values, compared across two independent resolvers. Large sites give different addresses to different resolvers, so differing addresses are listed and not treated as an error."
+    intents:
+      - "DNS_RECORD_LOOKUP_GENERAL"
+    params:
+      query:
+        required:
+          - name: "name"
+            type: "string"
+            intents:
+              - "*"
+            description: "Domain name, for example example.com or _dmarc.example.com. For PTR, an IPv4 address also works."
+          - name: "record_type"
+            type: "string"
+            intents:
+              - "*"
+            description: "One of: A, AAAA, CNAME, MX, NS, TXT, SOA, CAA, SRV, PTR"
+        optional:
+          - name: "expected"
+            type: "string"
+            intents:
+              - "*"
+            description: "Optional. A value the record should contain. Send it to get a verdict."
+input_schema:
+  type: "object"
+  properties:
+    cve_id:
+      type: "string"
+      description: "One CVE identifier, for example CVE-2021-44228. Used by CVE_LOOKUP_CVSS. One or more CVE identifiers, separated by commas. Used by VULNERABILITY_TRIAGE_GENERAL."
+    internet_facing:
+      type: "boolean"
+      description: "Whether the affected asset is reachable from the internet. Used by VULNERABILITY_TRIAGE_GENERAL."
+    indicator:
+      type: "string"
+      description: "unemployment rate, inflation or gdp growth. Used by MACRO_ECONOMIC_INDICATOR_GENERAL."
+    country:
+      type: "string"
+      description: "Country name or ISO code. Used by MACRO_ECONOMIC_INDICATOR_GENERAL."
+    year:
+      type: "integer"
+      description: "Calendar year. Omit for the latest. Used by MACRO_ECONOMIC_INDICATOR_GENERAL."
+    location:
+      type: "string"
+      description: "City, \"City, Country\", or latitude,longitude. Used by WEATHER_CHECK_TEMPERATURE, WEATHER_FORECAST_GENERAL, STORM_ALERT_GENERAL, WEATHER_FORECAST_VERIFY_GENERAL."
+    currency:
+      type: "string"
+      description: "Quote currency per US dollar. Defaults to EUR. Used by FX_NOW_EUR. Quote currency per US dollar. Defaults to CAD. Used by FX_NOW_CAD. Quote currency per US dollar. Defaults to SEK. Used by FX_NOW_SEK."
+    from_currency:
+      type: "string"
+      description: "ISO 4217 code, for example EUR. Used by CURRENCY_EXCHANGE_CONVERT."
+    to_currency:
+      type: "string"
+      description: "ISO 4217 code, for example EUR. Used by CURRENCY_EXCHANGE_CONVERT."
+    amount:
+      type: "number"
+      description: "Amount to convert. Defaults to 1. Used by CURRENCY_EXCHANGE_CONVERT."
+    query:
+      type: "string"
+      description: "What to search for. Phrases such as \"since 2023\" or \"last two years\" limit the dates. Used by ACADEMIC_SEARCH_GENERAL."
+    window_hours:
+      type: "integer"
+      description: "Hours ahead, up to 240. Used by WEATHER_FORECAST_GENERAL. Hours ahead to assess, up to 216. Used by STORM_ALERT_GENERAL."
+    company:
+      type: "string"
+      description: "Company name, company number or LEI. Used by CORPORATE_REGISTRY_LOOKUP_GENERAL."
+    jurisdiction:
+      type: "string"
+      description: "Country of registration, as a name or ISO code. Used by CORPORATE_REGISTRY_LOOKUP_GENERAL."
+    vendor:
+      type: "string"
+      description: "Supplier name. Used by VENDOR_VERIFY_GENERAL."
+    vat_number:
+      type: "string"
+      description: "VAT number with its country prefix, for example IE6388047V. Used by VENDOR_VERIFY_GENERAL."
+    node_or_zone:
+      type: "string"
+      description: "CAISO node or hub such as SP15, or a European zone such as DE-LU. Used by GRID_POWER_PRICE_GENERAL."
+    interval_start:
+      type: "string"
+      description: "Start of the hour in ISO 8601. Defaults to the current hour, UTC. Used by GRID_POWER_PRICE_GENERAL."
+    block_height:
+      type: "integer"
+      description: "Bitcoin block height. Omit for the latest block. Used by MINING_HASHPRICE_VERIFY_GENERAL."
+    token:
+      type: "string"
+      description: "Token symbol or contract address, with its chain. For example \"USDC on base\". The chain defaults to Ethereum. Used by TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL. Token symbol or contract address. Leave empty for the chain’s own coin. Used by WALLET_BALANCE_CHECK_GENERAL."
+    address:
+      type: "string"
+      description: "Wallet address (0x and 40 hex digits) or ENS name such as vitalik.eth. Used by WALLET_BALANCE_CHECK_GENERAL."
+    chain:
+      type: "string"
+      description: "One of: ethereum, base, arbitrum, optimism, polygon. Used by WALLET_BALANCE_CHECK_GENERAL."
+    date:
+      type: "string"
+      description: "The past day to check, as YYYY-MM-DD. Used by WEATHER_FORECAST_VERIFY_GENERAL."
+    forecast_temp_max_c:
+      type: "number"
+      description: "Optional. The high that was forecast, in °C. Send it to get a verdict. Used by WEATHER_FORECAST_VERIFY_GENERAL."
+    forecast_temp_min_c:
+      type: "number"
+      description: "Optional. The low that was forecast, in °C. Send it to get a verdict. Used by WEATHER_FORECAST_VERIFY_GENERAL."
+    forecast_precipitation_mm:
+      type: "number"
+      description: "Optional. The rainfall that was forecast, in mm. Send it to get a verdict. Used by WEATHER_FORECAST_VERIFY_GENERAL."
+    route_or_flight:
+      type: "string"
+      description: "US airport code, or a route such as JFK-LAX. Used by TRAVEL_DISRUPTION_GENERAL."
+    name:
+      type: "string"
+      description: "Domain name, for example example.com or _dmarc.example.com. For PTR, an IPv4 address also works. Used by DNS_RECORD_LOOKUP_GENERAL."
+    record_type:
+      type: "string"
+      description: "One of: A, AAAA, CNAME, MX, NS, TXT, SOA, CAA, SRV, PTR. Used by DNS_RECORD_LOOKUP_GENERAL."
+    expected:
+      type: "string"
+      description: "Optional. A value the record should contain. Send it to get a verdict. Used by DNS_RECORD_LOOKUP_GENERAL."
+output_schema:
+  type: "object"
+  properties:
+    miner:
+      type: "string"
+      description: "The service that answered."
+    intent:
+      type: "string"
+      description: "The question type answered."
+    version:
+      type: "string"
+      description: "Version of the service."
+    result:
+      type: "object"
+      description: "The answer. Each question type fills its own fields."
+      properties:
+        cve_id:
+          type:
+            - "string"
+            - "null"
+          description: "Returned by CVE_LOOKUP_CVSS."
+        cvss_score:
+          type:
+            - "number"
+            - "null"
+          description: "Returned by CVE_LOOKUP_CVSS."
+        severity:
+          type:
+            - "string"
+            - "null"
+          description: "Returned by CVE_LOOKUP_CVSS."
+        description:
+          type:
+            - "string"
+            - "null"
+          description: "Returned by CVE_LOOKUP_CVSS."
+        published:
+          type:
+            - "string"
+            - "null"
+          description: "Returned by CVE_LOOKUP_CVSS."
+        references:
+          type:
+            - "array"
+            - "null"
+          description: "Returned by CVE_LOOKUP_CVSS."
+          items:
+            type: "string"
+        cvss_base_score:
+          type:
+            - "number"
+            - "null"
+          description: "Returned by VULNERABILITY_TRIAGE_GENERAL."
+        rate_pct:
+          type:
+            - "number"
+            - "null"
+          description: "Returned by MACRO_ECONOMIC_INDICATOR_GENERAL."
+        temperature_c:
+          type:
+            - "number"
+            - "null"
+          description: "Returned by WEATHER_CHECK_TEMPERATURE."
+        rate:
+          type:
+            - "number"
+            - "null"
+          description: "Returned by FX_NOW_EUR, FX_NOW_CAD, FX_NOW_SEK."
+        converted_amount:
+          type:
+            - "number"
+            - "null"
+          description: "Returned by CURRENCY_EXCHANGE_CONVERT."
+        answer:
+          type:
+            - "string"
+            - "null"
+          description: "Returned by ACADEMIC_SEARCH_GENERAL."
+        paper_titles:
+          type:
+            - "array"
+            - "null"
+          description: "Returned by ACADEMIC_SEARCH_GENERAL."
+          items:
+            type: "string"
+        dois:
+          type:
+            - "array"
+            - "null"
+          description: "Returned by ACADEMIC_SEARCH_GENERAL."
+          items:
+            type: "string"
+        total_matches:
+          type:
+            - "number"
+            - "null"
+          description: "Returned by ACADEMIC_SEARCH_GENERAL."
+        brief:
+          type:
+            - "string"
+            - "null"
+          description: "Returned by ACADEMIC_SEARCH_GENERAL."
+        location:
+          type:
+            - "string"
+            - "null"
+          description: "Returned by WEATHER_FORECAST_GENERAL, STORM_ALERT_GENERAL, WEATHER_FORECAST_VERIFY_GENERAL."
+        when:
+          type:
+            - "string"
+            - "null"
+          description: "Returned by WEATHER_FORECAST_GENERAL."
+        temp_max_c:
+          type:
+            - "number"
+            - "null"
+          description: "Returned by WEATHER_FORECAST_GENERAL, WEATHER_FORECAST_VERIFY_GENERAL."
+        temp_min_c:
+          type:
+            - "number"
+            - "null"
+          description: "Returned by WEATHER_FORECAST_GENERAL, WEATHER_FORECAST_VERIFY_GENERAL."
+        precipitation_probability_pct:
+          type:
+            - "number"
+            - "null"
+          description: "Returned by WEATHER_FORECAST_GENERAL."
+        condition:
+          type:
+            - "string"
+            - "null"
+          description: "Returned by WEATHER_FORECAST_GENERAL, WEATHER_FORECAST_VERIFY_GENERAL."
+        risk_score:
+          type:
+            - "number"
+            - "null"
+          description: "Returned by STORM_ALERT_GENERAL."
+        risk_level:
+          type:
+            - "string"
+            - "null"
+          description: "Returned by STORM_ALERT_GENERAL."
+        peak_gust_kmh:
+          type:
+            - "number"
+            - "null"
+          description: "Returned by STORM_ALERT_GENERAL."
+        precipitation_mm:
+          type:
+            - "number"
+            - "null"
+          description: "Returned by STORM_ALERT_GENERAL, WEATHER_FORECAST_VERIFY_GENERAL."
+        window:
+          type:
+            - "string"
+            - "null"
+          description: "Returned by STORM_ALERT_GENERAL."
+        legal_name:
+          type:
+            - "string"
+            - "null"
+          description: "Returned by CORPORATE_REGISTRY_LOOKUP_GENERAL."
+        registration_id:
+          type:
+            - "string"
+            - "null"
+          description: "Returned by CORPORATE_REGISTRY_LOOKUP_GENERAL."
+        active:
+          type:
+            - "boolean"
+            - "null"
+          description: "Returned by CORPORATE_REGISTRY_LOOKUP_GENERAL."
+        jurisdiction:
+          type:
+            - "string"
+            - "null"
+          description: "Returned by CORPORATE_REGISTRY_LOOKUP_GENERAL."
+        registered_address:
+          type:
+            - "string"
+            - "null"
+          description: "Returned by CORPORATE_REGISTRY_LOOKUP_GENERAL, VENDOR_VERIFY_GENERAL."
+        incorporated:
+          type:
+            - "string"
+            - "null"
+          description: "Returned by CORPORATE_REGISTRY_LOOKUP_GENERAL."
+        vendor:
+          type:
+            - "string"
+            - "null"
+          description: "Returned by VENDOR_VERIFY_GENERAL."
+        vat_number:
+          type:
+            - "string"
+            - "null"
+          description: "Returned by VENDOR_VERIFY_GENERAL."
+        valid:
+          type:
+            - "boolean"
+            - "null"
+          description: "Returned by VENDOR_VERIFY_GENERAL."
+        registered_name:
+          type:
+            - "string"
+            - "null"
+          description: "Returned by VENDOR_VERIFY_GENERAL."
+        lmp_usd_per_mwh:
+          type:
+            - "number"
+            - "null"
+          description: "Returned by GRID_POWER_PRICE_GENERAL."
+        node_or_zone:
+          type:
+            - "string"
+            - "null"
+          description: "Returned by GRID_POWER_PRICE_GENERAL."
+        market:
+          type:
+            - "string"
+            - "null"
+          description: "Returned by GRID_POWER_PRICE_GENERAL."
+        interval_start:
+          type:
+            - "string"
+            - "null"
+          description: "Returned by GRID_POWER_PRICE_GENERAL."
+        currency:
+          type:
+            - "string"
+            - "null"
+          description: "Returned by GRID_POWER_PRICE_GENERAL."
+        hashprice_sats_per_ph_day:
+          type:
+            - "number"
+            - "null"
+          description: "Returned by MINING_HASHPRICE_VERIFY_GENERAL."
+        block_height:
+          type:
+            - "number"
+            - "null"
+          description: "Returned by MINING_HASHPRICE_VERIFY_GENERAL."
+        hashrate_eh_s:
+          type:
+            - "number"
+            - "null"
+          description: "Returned by MINING_HASHPRICE_VERIFY_GENERAL."
+        total_supply:
+          type:
+            - "number"
+            - "null"
+          description: "Returned by TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL."
+        address:
+          type:
+            - "string"
+            - "null"
+          description: "Returned by WALLET_BALANCE_CHECK_GENERAL."
+        chain:
+          type:
+            - "string"
+            - "null"
+          description: "Returned by WALLET_BALANCE_CHECK_GENERAL."
+        balance:
+          type:
+            - "number"
+            - "null"
+          description: "Returned by WALLET_BALANCE_CHECK_GENERAL."
+        token_symbol:
+          type:
+            - "string"
+            - "null"
+          description: "Returned by WALLET_BALANCE_CHECK_GENERAL."
+        as_of:
+          type:
+            - "string"
+            - "null"
+          description: "Returned by WALLET_BALANCE_CHECK_GENERAL."
+        date:
+          type:
+            - "string"
+            - "null"
+          description: "Returned by WEATHER_FORECAST_VERIFY_GENERAL."
+        route_or_flight:
+          type:
+            - "string"
+            - "null"
+          description: "Returned by TRAVEL_DISRUPTION_GENERAL."
+        disrupted:
+          type:
+            - "boolean"
+            - "null"
+          description: "Returned by TRAVEL_DISRUPTION_GENERAL."
+        status:
+          type:
+            - "string"
+            - "null"
+          description: "Returned by TRAVEL_DISRUPTION_GENERAL."
+        delay_minutes:
+          type:
+            - "number"
+            - "null"
+          description: "Returned by TRAVEL_DISRUPTION_GENERAL."
+        reason:
+          type:
+            - "string"
+            - "null"
+          description: "Returned by TRAVEL_DISRUPTION_GENERAL."
+        has_record:
+          type:
+            - "boolean"
+            - "null"
+          description: "Returned by DNS_RECORD_LOOKUP_GENERAL."
+    verification:
+      type: "object"
+      description: "Whether a second source agreed, and how that was checked."
+    provenance:
+      type: "array"
+      description: "Every source read, with its address, license, time and SHA-256."
+      items:
+        type: "object"
+    limitations:
+      type: "array"
+      description: "What the answer does not cover."
+      items:
+        type: "string"
+    served_at:
+      type: "string"
+      description: "Time of the answer, ISO 8601."
+    ms:
+      type: "integer"
+      description: "Milliseconds taken."
+semantics:
+  supported_intents:
+    - "CVE_LOOKUP_CVSS"
+    - "VULNERABILITY_TRIAGE_GENERAL"
+    - "MACRO_ECONOMIC_INDICATOR_GENERAL"
+    - "WEATHER_CHECK_TEMPERATURE"
+    - "FX_NOW_EUR"
+    - "FX_NOW_CAD"
+    - "FX_NOW_SEK"
+    - "CURRENCY_EXCHANGE_CONVERT"
+    - "ACADEMIC_SEARCH_GENERAL"
+    - "WEATHER_FORECAST_GENERAL"
+    - "STORM_ALERT_GENERAL"
+    - "CORPORATE_REGISTRY_LOOKUP_GENERAL"
+    - "VENDOR_VERIFY_GENERAL"
+    - "GRID_POWER_PRICE_GENERAL"
+    - "MINING_HASHPRICE_VERIFY_GENERAL"
+    - "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL"
+    - "WALLET_BALANCE_CHECK_GENERAL"
+    - "WEATHER_FORECAST_VERIFY_GENERAL"
+    - "TRAVEL_DISRUPTION_GENERAL"
+    - "DNS_RECORD_LOOKUP_GENERAL"
+intent_mapping:
+  CVE_LOOKUP_CVSS:
+    endpoint: "/v1/CVE_LOOKUP_CVSS"
+    input:
+      cve_id:
+        from: "cve_id"
+        how: "One CVE identifier, for example CVE-2021-44228"
+    output:
+      cve_id:
+        path: "result.cve_id"
+      cvss_score:
+        path: "result.cvss_score"
+      severity:
+        path: "result.severity"
+      description:
+        path: "result.description"
+      published:
+        path: "result.published"
+      references:
+        path: "result.references"
+  VULNERABILITY_TRIAGE_GENERAL:
+    endpoint: "/v1/VULNERABILITY_TRIAGE_GENERAL"
+    input:
+      cve_id:
+        from: "cve_id"
+        how: "One or more CVE identifiers, separated by commas"
+    output:
+      cvss_base_score:
+        path: "result.cvss_base_score"
+  MACRO_ECONOMIC_INDICATOR_GENERAL:
+    endpoint: "/v1/MACRO_ECONOMIC_INDICATOR_GENERAL"
+    input:
+      indicator:
+        from: "indicator"
+        how: "unemployment rate, inflation or gdp growth"
+      country:
+        from: "country"
+        how: "Country name or ISO code"
+      year:
+        from: "year"
+        how: "Calendar year. Omit for the latest."
+    output:
+      rate_pct:
+        path: "result.rate_pct"
+  WEATHER_CHECK_TEMPERATURE:
+    endpoint: "/v1/WEATHER_CHECK_TEMPERATURE"
+    input:
+      location:
+        from: "location"
+        how: "City, \"City, Country\", or latitude,longitude"
+    output:
+      temperature_c:
+        path: "result.temperature_c"
+  FX_NOW_EUR:
+    endpoint: "/v1/FX_NOW_EUR"
+    input:
+      currency:
+        from: "currency"
+        how: "Quote currency per US dollar. Defaults to EUR."
+    output:
+      rate:
+        path: "result.rate"
+  FX_NOW_CAD:
+    endpoint: "/v1/FX_NOW_CAD"
+    input:
+      currency:
+        from: "currency"
+        how: "Quote currency per US dollar. Defaults to CAD."
+    output:
+      rate:
+        path: "result.rate"
+  FX_NOW_SEK:
+    endpoint: "/v1/FX_NOW_SEK"
+    input:
+      currency:
+        from: "currency"
+        how: "Quote currency per US dollar. Defaults to SEK."
+    output:
+      rate:
+        path: "result.rate"
+  CURRENCY_EXCHANGE_CONVERT:
+    endpoint: "/v1/CURRENCY_EXCHANGE_CONVERT"
+    input:
+      from_currency:
+        from: "from_currency"
+        how: "ISO 4217 code, for example EUR"
+      to_currency:
+        from: "to_currency"
+        how: "ISO 4217 code, for example EUR"
+      amount:
+        from: "amount"
+        how: "Amount to convert. Defaults to 1."
+    output:
+      converted_amount:
+        path: "result.converted_amount"
+  ACADEMIC_SEARCH_GENERAL:
+    endpoint: "/v1/ACADEMIC_SEARCH_GENERAL"
+    input:
+      query:
+        from: "query"
+        how: "What to search for. Phrases such as \"since 2023\" or \"last two years\" limit the dates."
+    output:
+      answer:
+        path: "result.answer"
+      paper_titles:
+        path: "result.paper_titles"
+      dois:
+        path: "result.dois"
+      total_matches:
+        path: "result.total_matches"
+      brief:
+        path: "result.brief"
+  WEATHER_FORECAST_GENERAL:
+    endpoint: "/v1/WEATHER_FORECAST_GENERAL"
+    input:
+      location:
+        from: "location"
+        how: "City, \"City, Country\", or latitude,longitude"
+      window_hours:
+        from: "window_hours"
+        how: "Hours ahead, up to 240"
+    output:
+      location:
+        path: "result.location"
+      when:
+        path: "result.when"
+      temp_max_c:
+        path: "result.temp_max_c"
+      temp_min_c:
+        path: "result.temp_min_c"
+      precipitation_probability_pct:
+        path: "result.precipitation_probability_pct"
+      condition:
+        path: "result.condition"
+  STORM_ALERT_GENERAL:
+    endpoint: "/v1/STORM_ALERT_GENERAL"
+    input:
+      location:
+        from: "location"
+        how: "City, \"City, Country\", or latitude,longitude"
+      window_hours:
+        from: "window_hours"
+        how: "Hours ahead to assess, up to 216"
+    output:
+      location:
+        path: "result.location"
+      risk_score:
+        path: "result.risk_score"
+      risk_level:
+        path: "result.risk_level"
+      peak_gust_kmh:
+        path: "result.peak_gust_kmh"
+      precipitation_mm:
+        path: "result.precipitation_mm"
+      window:
+        path: "result.window"
+  CORPORATE_REGISTRY_LOOKUP_GENERAL:
+    endpoint: "/v1/CORPORATE_REGISTRY_LOOKUP_GENERAL"
+    input:
+      company:
+        from: "company"
+        how: "Company name, company number or LEI"
+      jurisdiction:
+        from: "jurisdiction"
+        how: "Country of registration, as a name or ISO code"
+    output:
+      legal_name:
+        path: "result.legal_name"
+      registration_id:
+        path: "result.registration_id"
+      active:
+        path: "result.active"
+      jurisdiction:
+        path: "result.jurisdiction"
+      registered_address:
+        path: "result.registered_address"
+      incorporated:
+        path: "result.incorporated"
+  VENDOR_VERIFY_GENERAL:
+    endpoint: "/v1/VENDOR_VERIFY_GENERAL"
+    input:
+      vendor:
+        from: "vendor"
+        how: "Supplier name"
+      vat_number:
+        from: "vat_number"
+        how: "VAT number with its country prefix, for example IE6388047V"
+    output:
+      vendor:
+        path: "result.vendor"
+      vat_number:
+        path: "result.vat_number"
+      valid:
+        path: "result.valid"
+      registered_name:
+        path: "result.registered_name"
+      registered_address:
+        path: "result.registered_address"
+  GRID_POWER_PRICE_GENERAL:
+    endpoint: "/v1/GRID_POWER_PRICE_GENERAL"
+    input:
+      node_or_zone:
+        from: "node_or_zone"
+        how: "CAISO node or hub such as SP15, or a European zone such as DE-LU"
+      interval_start:
+        from: "interval_start"
+        how: "Start of the hour in ISO 8601. Defaults to the current hour, UTC."
+    output:
+      lmp_usd_per_mwh:
+        path: "result.lmp_usd_per_mwh"
+      node_or_zone:
+        path: "result.node_or_zone"
+      market:
+        path: "result.market"
+      interval_start:
+        path: "result.interval_start"
+      currency:
+        path: "result.currency"
+  MINING_HASHPRICE_VERIFY_GENERAL:
+    endpoint: "/v1/MINING_HASHPRICE_VERIFY_GENERAL"
+    input:
+      block_height:
+        from: "block_height"
+        how: "Bitcoin block height. Omit for the latest block."
+    output:
+      hashprice_sats_per_ph_day:
+        path: "result.hashprice_sats_per_ph_day"
+      block_height:
+        path: "result.block_height"
+      hashrate_eh_s:
+        path: "result.hashrate_eh_s"
+  TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL:
+    endpoint: "/v1/TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL"
+    input:
+      token:
+        from: "token"
+        how: "Token symbol or contract address, with its chain. For example \"USDC on base\". The chain defaults to Ethereum."
+    output:
+      total_supply:
+        path: "result.total_supply"
+  WALLET_BALANCE_CHECK_GENERAL:
+    endpoint: "/v1/WALLET_BALANCE_CHECK_GENERAL"
+    input:
+      address:
+        from: "address"
+        how: "Wallet address (0x and 40 hex digits) or ENS name such as vitalik.eth."
+      chain:
+        from: "chain"
+        how: "One of: ethereum, base, arbitrum, optimism, polygon."
+      token:
+        from: "token"
+        how: "Token symbol or contract address. Leave empty for the chain’s own coin."
+    output:
+      address:
+        path: "result.address"
+      chain:
+        path: "result.chain"
+      balance:
+        path: "result.balance"
+      token_symbol:
+        path: "result.token_symbol"
+      as_of:
+        path: "result.as_of"
+  WEATHER_FORECAST_VERIFY_GENERAL:
+    endpoint: "/v1/WEATHER_FORECAST_VERIFY_GENERAL"
+    input:
+      location:
+        from: "location"
+        how: "City, \"City, Country\", or latitude,longitude"
+      date:
+        from: "date"
+        how: "The past day to check, as YYYY-MM-DD"
+    output:
+      location:
+        path: "result.location"
+      date:
+        path: "result.date"
+      temp_max_c:
+        path: "result.temp_max_c"
+      temp_min_c:
+        path: "result.temp_min_c"
+      precipitation_mm:
+        path: "result.precipitation_mm"
+      condition:
+        path: "result.condition"
+  TRAVEL_DISRUPTION_GENERAL:
+    endpoint: "/v1/TRAVEL_DISRUPTION_GENERAL"
+    input:
+      route_or_flight:
+        from: "route_or_flight"
+        how: "US airport code, or a route such as JFK-LAX"
+    output:
+      route_or_flight:
+        path: "result.route_or_flight"
+      disrupted:
+        path: "result.disrupted"
+      status:
+        path: "result.status"
+      delay_minutes:
+        path: "result.delay_minutes"
+      reason:
+        path: "result.reason"
+  DNS_RECORD_LOOKUP_GENERAL:
+    endpoint: "/v1/DNS_RECORD_LOOKUP_GENERAL"
+    input:
+      name:
+        from: "name"
+        how: "Domain name, for example example.com or _dmarc.example.com. For PTR, an IPv4 address also works."
+      record_type:
+        from: "record_type"
+        how: "One of: A, AAAA, CNAME, MX, NS, TXT, SOA, CAA, SRV, PTR"
+    output:
+      has_record:
+        path: "result.has_record"

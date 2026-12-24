@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>IntelMesh · Independent review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#17243a;font:16px/1.48 system-ui,sans-serif;--line:#dbe3ee;--paper:white;--quiet:#49617b;--accent:#164fb4;--ice:#edf4ff}
+main{max-width:850px;margin:auto;padding:24px 18px 48px}
+header,footer,.row{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+header b{display:flex;align-items:center;gap:10px;font-size:19px;letter-spacing:-.6px}
+svg{width:30px;fill:none;stroke:var(--accent);stroke-width:2}
+h1{font-size:clamp(30px,5vw,42px);line-height:1.12;letter-spacing:-.04em;margin:28px 0 8px}
+h2{margin:18px 0;font-size:22px;letter-spacing:-.03em}
+p{color:var(--quiet);margin:8px 0 16px}small,#notice{font-size:14px;color:var(--quiet)}
+section{padding:clamp(16px,4vw,30px);border:1px solid var(--line);background:var(--paper);border-radius:22px;box-shadow:0 10px 32px #24395b08}
+button,textarea,select{border:1px solid var(--line);color:inherit;background:var(--paper);font:inherit;border-radius:12px;padding:11px 14px;min-height:46px}
+button,select{cursor:pointer;font-weight:600}button:hover{background:var(--ice)}button:disabled{opacity:.48;cursor:default}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#next,#finish{background:#174db3;color:white;border-color:transparent}
+progress{height:7px;width:100%;display:block;accent-color:var(--accent);margin:12px 0 22px}
+dl,.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+dl div{padding:13px;background:var(--ice);border-radius:12px;min-width:0}dt{color:var(--quiet);font-size:14px}
+dd{margin:4px 0 0;font:600 17px ui-monospace,monospace;overflow-wrap:anywhere}
+.choices button{text-align:left;font-size:15px;overflow-wrap:anywhere}
+.choices [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--accent);color:var(--accent);background:var(--ice)}
+label{display:block;margin:18px 0 6px;font-weight:600}textarea{width:100%;resize:vertical;margin-bottom:12px}
+footer{margin:19px 0 8px;justify-content:flex-start}#notice{min-height:22px}#case{max-width:100%}
+@media(max-width:620px){main{padding:15px 12px}dl,.choices{grid-template-columns:1fr;gap:6px}dl div{display:flex;justify-content:space-between;gap:8px;padding:9px 12px}dd{font-size:15px;margin:0;text-align:right}footer button{flex:auto}h1{margin-top:18px}}
+@media(prefers-color-scheme:dark){body{color-scheme:dark;background:#101722;color:#eef4ff;--paper:#192336;--quiet:#b5c3da;--line:#35445e;--accent:#9fc5ff;--ice:#203551}}
+</style>
+<main>
+<header><b><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 21 10 5 22 27 29 11 3 21 22 27 10 5 29 11"/></svg>IntelMesh</b><small>Offline · Synthetic tests</small></header>
+<h1>Regression review</h1>
+<p>Choose the more accurate report. A regression means the earlier result matched the expected value and the current one does not. Allow an error of 10⁻⁹ × max(1, |expected|). Abstain if the evidence is unclear.</p>
+<section>
+<div class="row"><select id="case" aria-label="Jump to case"></select><small id="count"></small></div>
+<progress aria-label="Review progress" id="bar" value="0"></progress>
+<small id="name"></small>
+<h2>Did a passing check start failing?</h2>
+<dl><div><dt>Expected</dt><dd></dd></div><div><dt>Earlier</dt><dd></dd></div><div><dt>Current</dt><dd></dd></div></dl>
+<div class="choices" role="group" aria-label="Choose one report"><button id="A"></button><button id="B"></button><button id="abstain">Abstain</button></div>
+<label for="reason">Reason for your decision</label>
+<textarea rows="2" maxlength="1200" id="reason" placeholder="Describe what changed or why you’re unsure."></textarea>
+<div class="row"><button id="back">Previous</button><button id="next">Next case</button></div>
+</section>
+<footer><button id="save">Save draft</button><button id="load">Resume draft</button><button id="finish">Export review</button></footer>
+<input hidden id="file" type="file" accept=".json">
+<div id="notice" role="status"></div>
+<small>Save a draft before closing. Resume with this same HTML file. Nothing is sent online. Leave out personal details.</small>
+</main>
+<script>
+const cards=__DATA__, el=id=>document.getElementById(id), votes=['A','B','abstain']
+let index=0
+const complete=c=>votes.includes(c.preference)&&c.reason.trim().length>0
+function update(){
+  const n=cards.filter(complete).length
+  el('count').textContent=n+' of '+cards.length+' complete'
+  el('bar').max=cards.length
+  el('bar').value=n
+  el('finish').disabled=n!==cards.length
+  el('next').disabled=index===cards.length-1&&n===cards.length
+  votes.forEach(v=>el(v).setAttribute('aria-pressed',cards[index].preference===v))
+  cards.forEach((c,i)=>el('case').options[i].text='Case '+(i+1)+(complete(c)?' ✓':''))
+}
+function show(i){
+  index=i
+  const c=cards[i]
+  el('case').value=String(i)
+  el('name').textContent=c.name+' · '+c.field
+  document.querySelectorAll('dd').forEach((node,j)=>node.textContent=String(c.values[j]))
+  for(const k of ['A','B'])el(k).textContent=k+' · '+(/ (true|a regression)\.$/.test(c[k])?'Regression found':'No regression')
+  el('reason').value=c.reason
+  el('back').disabled=i===0
+  el('next').textContent=i===cards.length-1?'Find unfinished':'Next case'
+  el('next').disabled=i===cards.length-1&&cards.every(complete)
+  el('notice').textContent=''
+  update()
+}
+cards.forEach((c,i)=>el('case').add(new Option('',i)))
+el('case').onchange=e=>show(Number(e.target.value))
+votes.forEach(v=>el(v).onclick=()=>{cards[index].preference=v;update()})
+el('reason').oninput=e=>{cards[index].reason=e.target.value;update()}
+el('back').onclick=()=>show(index-1)
+el('next').onclick=()=>{
+  const i=index+1<cards.length?index+1:cards.findIndex(c=>!complete(c))
+  if(i>=0)show(i)
+  else el('notice').textContent='All decisions are complete. Export your review.'
+}
+function download(final){
+  if(final&&!cards.every(complete))return
+  const data=cards.map(({prompt,A,B,id,preference,reason})=>({prompt,A,B,id,preference,reason}))
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}))
+  a.download='IntelMesh-'+(final?'review':'draft')+'.json'
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+  el('notice').textContent='Download requested. Check your downloads before closing.'
+}
+el('finish').onclick=()=>download(true)
+el('save').onclick=()=>download(false)
+el('load').onclick=()=>el('file').click()
+el('file').onchange=async e=>{
+  try{
+    const file=e.target.files[0]
+    if(!file||file.size>1000000)throw Error()
+    const rows=JSON.parse(await file.text())
+    if(!Array.isArray(rows)||rows.length!==cards.length||rows.some((r,i)=>
+       ['id','prompt','A','B'].some(k=>r[k]!==cards[i][k])||![null,...votes].includes(r.preference)||
+       typeof r.reason!=='string'||r.reason.length>1200))throw Error()
+    if(cards.some(c=>c.preference||c.reason)&&!confirm('Replace the current decisions with this draft?'))return
+    rows.forEach((r,i)=>{cards[i].reason=r.reason;cards[i].preference=r.preference})
+    show(Math.max(0,cards.findIndex(c=>!complete(c))))
+    el('notice').textContent='Draft loaded.'
+  }catch{el('notice').textContent='This draft does not match this review file.'}
+  finally{e.target.value=''}
+}
+show(0)
+</script>
+</html>

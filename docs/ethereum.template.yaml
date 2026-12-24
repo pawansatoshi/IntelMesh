@@ -1,0 +1,107 @@
+{
+  "version": "1",
+  "kind": "miner",
+  "id": "REPLACE_WITH_UNUSED_INTEGER",
+  "slug": "intelmesh-ethereum",
+  "name": "IntelMesh Ethereum",
+  "base_url": "https://intelmesh.invalid",
+  "auth": {
+    "type": "none"
+  },
+  "endpoints": [
+    {
+      "path": "/api/intent/ethereum",
+      "external_path": "/api/intent/ethereum",
+      "method": "POST",
+      "description": "Check Ethereum native balance and transaction count at a finalized historical block using two RPC sources.",
+      "intents": [
+        "ONCHAIN_METRIC_VERIFY_GENERAL"
+      ],
+      "params": {
+        "body": {
+          "required": [
+            {
+              "name": "address",
+              "type": "string",
+              "description": "Ethereum address with 0x prefix",
+              "intents": [
+                "*"
+              ]
+            },
+            {
+              "name": "block",
+              "type": "integer",
+              "description": "Explicit integer block number",
+              "intents": [
+                "*"
+              ]
+            }
+          ],
+          "optional": [
+            {
+              "name": "chain",
+              "type": "string",
+              "description": "Only ethereum is supported",
+              "intents": [
+                "*"
+              ]
+            },
+            {
+              "name": "metric",
+              "type": "string",
+              "description": "balance or tx_count",
+              "intents": [
+                "*"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "semantics": {
+    "supported_intents": [
+      "ONCHAIN_METRIC_VERIFY_GENERAL"
+    ]
+  },
+  "intent_mapping": {
+    "ONCHAIN_METRIC_VERIFY_GENERAL": {
+      "endpoint": "/api/intent/ethereum",
+      "input": {
+        "address": {
+          "from": "address",
+          "how": "Ethereum address with 0x prefix"
+        },
+        "block": {
+          "from": "block",
+          "how": "Explicit integer block number"
+        },
+        "chain": {
+          "from": "chain",
+          "how": "Only ethereum is supported"
+        },
+        "metric": {
+          "from": "metric",
+          "how": "balance or tx_count"
+        }
+      },
+      "output": {
+        "balance_gwei": {
+          "path": "balance_gwei"
+        },
+        "address": {
+          "path": "address"
+        },
+        "block": {
+          "path": "block"
+        },
+        "chain": {
+          "path": "chain"
+        },
+        "tx_count": {
+          "path": "tx_count"
+        }
+      }
+    }
+  }
+}

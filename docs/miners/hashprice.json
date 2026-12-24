@@ -1,0 +1,278 @@
+{
+ "miner": "hashprice",
+ "name": "Bitcoin hashprice",
+ "version": "1.0.0",
+ "status": "tested at https://intelmesh.pawansatoshi.workers.dev, not registered",
+ "missions": [
+  "mining-power"
+ ],
+ "pairs": [
+  {
+   "intent": "MINING_HASHPRICE_VERIFY_GENERAL",
+   "endpoint": "/v1/MINING_HASHPRICE_VERIFY_GENERAL",
+   "method": "GET or POST",
+   "params": [
+    {
+     "name": "block_height",
+     "required": false,
+     "type": "integer",
+     "min": 14,
+     "max": 100000000,
+     "description": "Bitcoin block height. Omit for the latest block."
+    }
+   ],
+   "answer_fields": [
+    "hashprice_sats_per_ph_day",
+    "block_height",
+    "hashrate_eh_s"
+   ],
+   "live_cases": 3
+  }
+ ],
+ "evidence": {
+  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51513332160",
+  "commit": "c1903ae10da38f0e91e26c4a3939725e43bb0101",
+  "at": "2026-12-24T04:57:35.997Z",
+  "cases": 4,
+  "passed": 4,
+  "valid_requests": 3,
+  "answered": 3,
+  "latency_ms": {
+   "samples": 3,
+   "p50": 645,
+   "p95": 11616,
+   "max": 11616,
+   "note": "Small sample from one GitHub runner. Includes cached answers. Not an uptime measurement."
+  },
+  "sources": {}
+ },
+ "results": [
+  {
+   "input": {
+    "block_height": 840000
+   },
+   "intent": "MINING_HASHPRICE_VERIFY_GENERAL",
+   "ms": 11616,
+   "result": {
+    "hashprice_sats_per_ph_day": 153439.378,
+    "block_height": 840000,
+    "hashrate_eh_s": 618.393
+   },
+   "verification": "single_source",
+   "sources": [
+    {
+     "source": "Blockstream Explorer",
+     "url": "https://blockstream.info/api/blocks/840000",
+     "ok": true,
+     "sha256": "baf7bf67ccf3374b84372a280aedc93a9f714285bb0afadb93e7cdb2c43b0ff1"
+    },
+    {
+     "source": "mempool.space",
+     "url": "https://mempool.space/api/v1/blocks/840000",
+     "ok": false,
+     "sha256": null
+    },
+    {
+     "source": "Blockstream Explorer",
+     "url": "https://blockstream.info/api/blocks/840000",
+     "ok": true,
+     "sha256": "baf7bf67ccf3374b84372a280aedc93a9f714285bb0afadb93e7cdb2c43b0ff1"
+    },
+    {
+     "source": "Blockstream Explorer",
+     "url": "https://blockstream.info/api/blocks/839990",
+     "ok": true,
+     "sha256": "b411fbb36b948c436894c25a7e70b5f8ec7350f564a55c9cb6c28b3a0983f574"
+    },
+    {
+     "source": "Blockstream Explorer",
+     "url": "https://blockstream.info/api/block/0000000000000000000320283a032748cef8227873ff4872689bf23f1cda83a5/txs/0",
+     "ok": true,
+     "sha256": "5e7bd7e15b02bce748166aa8d7dde0d7dd68278e6d031dd9109b9aad70bd4b4d"
+    },
+    {
+     "source": "Blockstream Explorer",
+     "url": "https://blockstream.info/api/block/0000000000000000000172014ba58d66455762add0512355ad651207918494ab/txs/0",
+     "ok": true,
+     "sha256": "b0a77a4792d4f593ba30b9a0e517c76332420f5e83bba70efa1b7880556ebf56"
+    },
+    {
+     "source": "Blockstream Explorer",
+     "url": "https://blockstream.info/api/block/00000000000000000001dcce6ce7c8a45872cafd1fb04732b447a14a91832591/txs/0",
+     "ok": true,
+     "sha256": "338a944dabaab9c76e9fa0576b4438c02159dc9da26598b00fb0823c9519249c"
+    },
+    {
+     "source": "Blockstream Explorer",
+     "url": "https://blockstream.info/api/block/00000000000000000000a3cbf20d45ab342cfe00e573c2c305ccddef5a396aab/txs/0",
+     "ok": true,
+     "sha256": "16822013f30873b7998dcec56807fb2ac6cbac883854b3d34804f118fd38e283"
+    },
+    {
+     "source": "Blockstream Explorer",
+     "url": "https://blockstream.info/api/block/00000000000000000002f0e845056295149baee9225da1c73995adc323b06b2e/txs/0",
+     "ok": true,
+     "sha256": "e65bc90f9134280ac0185e72b6e68410adaa6e108472e81fc58d31dc8a4878ed"
+    },
+    {
+     "source": "Blockstream Explorer",
+     "url": "https://blockstream.info/api/block/00000000000000000002835740aea7c989b20507e309b8ff7fa6e65876f06179/txs/0",
+     "ok": true,
+     "sha256": "3ee2da3d6414eb036277115f3e9f5ef8e60f42a152d7cdad1d5ea76e5cbda516"
+    },
+    {
+     "source": "Blockstream Explorer",
+     "url": "https://blockstream.info/api/block/00000000000000000000d619d0d57f103576eb4d0a99fdc21354f39accfed8c5/txs/0",
+     "ok": true,
+     "sha256": "049779778bc3f2fbdd72b0aa6bbab1de2a145ce2de92de0a998c8088dbb8280e"
+    },
+    {
+     "source": "Blockstream Explorer",
+     "url": "https://blockstream.info/api/block/000000000000000000017613eba1f732df9df0d199448357e9f0ccdea5ed40ab/txs/0",
+     "ok": true,
+     "sha256": "41ef021e93b18af9e610e677c69552cf3523c9438a5891df0e084999e65f936a"
+    },
+    {
+     "source": "Blockstream Explorer",
+     "url": "https://blockstream.info/api/block/00000000000000000001c68544e72f32afcfb5263b5d9688a4d86417f31681f9/txs/0",
+     "ok": true,
+     "sha256": "5f4d3affc07eb4e7ba11e84ab5ac36acfc80a5a41e73ba8aad99910514ca57ed"
+    },
+    {
+     "source": "Blockstream Explorer",
+     "url": "https://blockstream.info/api/block/000000000000000000009495048c344d50d08295d456adfec73e7277f1926eb1/txs/0",
+     "ok": true,
+     "sha256": "8875d0d3f0f5b6fd1d919fe67f83f1b65e049614a2c48569cb8a3ef458b6a94c"
+    },
+    {
+     "source": "Blockstream Explorer",
+     "url": "https://blockstream.info/api/block/000000000000000000019c7d65d7fbdbcb656e6de9a460f24cdb0b6a4cf04ef2/txs/0",
+     "ok": true,
+     "sha256": "94978d56bc9cd52c4b26be54d03521f3a01579ae48377f2d127ff097ff44eae1"
+    },
+    {
+     "source": "Blockstream Explorer",
+     "url": "https://blockstream.info/api/block/00000000000000000001d9fd79d081404f104ba9bc94fcd57b2402659eacc6b5/txs/0",
+     "ok": true,
+     "sha256": "36de17ddfc4f3b3b95d02f7e33ccb5b27ffe4473d6297e2949268ae67c3aa6ee"
+    },
+    {
+     "source": "Blockstream Explorer",
+     "url": "https://blockstream.info/api/block/0000000000000000000230c1a6cadb2a8596d6a3f7e85b19ff751b59e9f1fcfa/txs/0",
+     "ok": true,
+     "sha256": "ad2c443848dbadb85c4022b95d15bf5c5d08fd446d9c9693730fef3d09b081d7"
+    },
+    {
+     "source": "Blockstream Explorer",
+     "url": "https://blockstream.info/api/block/00000000000000000000e5e8f411393ec1d23385a3b7656a1fb1dd972ac84f50/txs/0",
+     "ok": true,
+     "sha256": "dd9e7a5441b79f621b3e2c621153ea7334702fa0c0afaa9f951c769a81a03c8f"
+    },
+    {
+     "source": "Blockstream Explorer",
+     "url": "https://blockstream.info/api/block/0000000000000000000152b3fa78ca1de508ef4076503799081a943c3ff0ae80/txs/0",
+     "ok": true,
+     "sha256": "c14816d936d884fcce732dbd43203417474da67a502cf531ef949823debfe3b1"
+    }
+   ]
+  },
+  {
+   "input": {
+    "block_height": 900000
+   },
+   "intent": "MINING_HASHPRICE_VERIFY_GENERAL",
+   "ms": 354,
+   "result": {
+    "hashprice_sats_per_ph_day": 49851.677,
+    "block_height": 900000,
+    "hashrate_eh_s": 908.975
+   },
+   "verification": "corroborated",
+   "sources": [
+    {
+     "source": "Blockstream Explorer",
+     "url": "https://blockstream.info/api/blocks/900000",
+     "ok": true,
+     "sha256": "1c3a47d39f982078e4792ebbff96c8b210ecd9cc3f185582cab8fa33c4ccb07f"
+    },
+    {
+     "source": "mempool.space",
+     "url": "https://mempool.space/api/v1/blocks/900000",
+     "ok": true,
+     "sha256": "13c28cb835c686840fbcaafd10e4ffafef4092ffa381bc9ad9e3baf50518e845"
+    }
+   ]
+  },
+  {
+   "input": {},
+   "intent": "MINING_HASHPRICE_VERIFY_GENERAL",
+   "ms": 645,
+   "result": {
+    "hashprice_sats_per_ph_day": 46911.636,
+    "block_height": 981394,
+    "hashrate_eh_s": 964.05
+   },
+   "verification": "corroborated",
+   "sources": [
+    {
+     "source": "Blockstream Explorer",
+     "url": "https://blockstream.info/api/blocks/tip/height",
+     "ok": true,
+     "sha256": "8c2d38da130d30042eea5bf3dde83107df75b9f7791ef61b3f9e257d871afce9"
+    },
+    {
+     "source": "mempool.space",
+     "url": null,
+     "ok": false,
+     "sha256": null
+    },
+    {
+     "source": "mempool.space",
+     "url": "https://mempool.space/api/blocks/tip/height",
+     "ok": true,
+     "sha256": "8c2d38da130d30042eea5bf3dde83107df75b9f7791ef61b3f9e257d871afce9"
+    },
+    {
+     "source": "Blockstream Explorer",
+     "url": "https://blockstream.info/api/blocks/981394",
+     "ok": true,
+     "sha256": "446c1891f1b3d08161519784c5d22fb3d9ddce80c15f916f933a5e3ed4f908cb"
+    },
+    {
+     "source": "mempool.space",
+     "url": "https://mempool.space/api/v1/blocks/981394",
+     "ok": true,
+     "sha256": "acdea0ad98dc288776d9b4e6d254b0909e040f1711c876063facfdc56caa2d81"
+    }
+   ]
+  }
+ ],
+ "refusals": [
+  {
+   "input": {
+    "block_height": 90000000
+   },
+   "status": 404,
+   "error": {
+    "code": "not_found",
+    "message": "That block has not been mined yet",
+    "retryable": false
+   }
+  }
+ ],
+ "data_licences": [
+  {
+   "name": "mempool.space",
+   "terms": "https://mempool.space/terms-of-service"
+  },
+  {
+   "name": "Blockstream Explorer",
+   "terms": "https://blockstream.info/"
+  }
+ ],
+ "limitations": [
+  "Fees are averaged over the 15 blocks ending at the chosen height. Services that average a full day will differ slightly.",
+  "Gross revenue in satoshis. Pool fees, power and price are excluded."
+ ],
+ "serving_cost": "No paid upstream. Hosted on the free Cloudflare Workers plan."
+}
