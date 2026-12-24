@@ -1,5 +1,7 @@
 # IntelMesh · New chat handoff
 
+> **Current status:** [docs/PROGRESS.md](docs/PROGRESS.md). The handoff below is from 20 December 2026 and is kept as history.
+
 **20 December 2026 · Pawansatoshi · [working branch](https://github.com/pawansatoshi/IntelMesh/tree/feat/science-workbench)**
 
 Start on `feat/science-workbench`. The implementation is unmerged. Reading only main misses it. Check the latest branch head and Actions before editing. The [release rehearsal](docs/RELEASE.md) and [website draft](docs/SUBMISSION-DRAFT.md) cover Phases 13 and 14. Start there. The earlier Phase 11 checkpoint is preserved below. Later verified evidence takes precedence. Read [AGENTS.md](AGENTS.md), the full [master mission](MASTER-MISSION.md), [runtime guide](README.md) and [46-commit history](docs/HISTORY.md). The [new chat prompt](NEW-CHAT.md) is ready to paste.
