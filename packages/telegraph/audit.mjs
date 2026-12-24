@@ -19,6 +19,8 @@ function show(label,r,full=false){
   console.log('AUDIT',label,'|',r.status,'|',said.replace(/\s+/g,' '),'|',r.text.toLowerCase().includes(PUBLISHED_WALLET)?'names the published wallet':'')
 }
 const pack=(label,text)=>{const b=gzipSync(text).toString('base64');for(let i=0;i<b.length;i+=8000)console.log('PACK',label,b.slice(i,i+8000))}
+// EMAIL accounts are signed for by Anjoman's server. WALLET accounts sign in the owner's own wallet.
+if(KEY)try{console.log('AUDIT account type |',JSON.parse((await call('GET',BACKEND+'/agent/payment-methods')).text).accountType)}catch(e){console.log('AUDIT account type | unknown')}
 if(KEY)for(const base of [PORTAL,BACKEND]){
   for(const p of ['/auth/me','/registrations/me','/hackathon/submissions','/hackathon/submissions/me','/hackathon/me','/faucet','/user/wallet','/engine/escrow/balance','/agent/payment-methods']){show(`GET ${base}${p} with key`,await call('GET',base+p));await wait(2100)}
   const yaml=readFileSync(new URL('../../web/miner-v1.yaml',import.meta.url),'utf8')
