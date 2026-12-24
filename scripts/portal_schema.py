@@ -10,7 +10,6 @@ from pathlib import Path
 import yaml
 
 SITE, NODE = "https://anjoman.ai", "https://devnode.telegraphprotocol.com"
-WORDS = ("input_schema", "output_schema", "external_path", "circuit_threshold", "supported_intents", "/validate")
 
 
 def get(url, body=None):
@@ -28,16 +27,10 @@ def get(url, body=None):
 
 def main(out):
     status, page = get(SITE + "/dashboard/earn")
-    scripts = sorted(set(re.findall(r'(/_next/static/[^"\'\\ ]+?\.js)', page)))
-    print("EARN", status, len(page), "scripts", len(scripts))
-    for src in scripts:
+    for src in sorted(set(re.findall(r'(/_next/static/[^"\'\\ ]+?\.js)', page))):
         _, text = get(SITE + src)
-        for word in WORDS:
-            for m in list(re.finditer(re.escape(word), text))[:4]:
-                print("JS", src.rsplit("/", 1)[-1], word, "::", text[max(0, m.start() - 250):m.end() + 350].replace("\n", " "))
-    ours = Path("docs/registration/intelmesh-first.yaml").read_text()
-    for url in (SITE + "/dashboard/validate", SITE + "/api/validate"):
-        print("VALIDATE", url, *[str(x)[:1500] for x in get(url, json.dumps({"yaml": ours}).encode())])
+        for m in re.finditer(r'"registrationsPost"|registrations/validate|registrationsPost=|/registrations', text):
+            print("JS", src.rsplit("/", 1)[-1], "::", text[max(0, m.start() - 700):m.end() + 1200].replace("\n", " "))
     status, body = get(NODE + "/api/miners")
     miners = json.loads(body)
     print("MINERS", status, len(miners), "KEYS", sorted(miners[0]))
@@ -64,8 +57,32 @@ def main(out):
     print("FILES READ", len(saved))
     for key, n in table.most_common():
         print("SHAPE kind,protocol,input,output,mapping,on_chain", key, n)
-    for row in [r for r in saved if "input_schema" in r["keys"]][:2]:
-        print("EXAMPLE", row["id"], row["url"], json.dumps(row["text"][:7000]))
+    active = {int(m["id"]): m["activation_status"] for m in miners}
+    common = set.intersection(*(set(r["keys"]) for r in saved))
+    print("KEYS IN EVERY FILE", sorted(common))
+    print("STATUS", collections.Counter(active[r["id"]] for r in saved))
+    inner = collections.Counter()
+    many = []
+    for r in saved:
+        d = yaml.safe_load(r["text"])
+        for side in ("input_schema", "output_schema"):
+            inner[(side, str(d[side].get("type")), "required" in d[side], "properties" in d[side])] += 1
+            for k in d[side]:
+                inner[(side, "KEY", k)] += 1
+        for i, x in d["intent_mapping"].items():
+            for k in x:
+                inner[("mapping", k)] += 1
+            for v in x.get("input", {}).values():
+                inner[("mapping input", *sorted(v))] += 1
+        intents = (d.get("semantics") or {}).get("supported_intents") or []
+        if len(intents) > 1:
+            many.append((r["id"], active[r["id"]], intents))
+    for k, n in sorted(inner.items(), key=str):
+        print("INNER", k, n)
+    print("MANY", many)
+    pick = [r for r in saved if active[r["id"]] == "active"][:1] + [r for r in saved if r["id"] in {m[0] for m in many}][:2]
+    for row in pick:
+        print("EXAMPLE", row["id"], active[row["id"]], row["url"], json.dumps(row["text"][:9000]))
     Path(out).write_text(json.dumps(saved, indent=1) + "\n")
 
 
