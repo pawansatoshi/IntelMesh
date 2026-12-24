@@ -21,7 +21,7 @@ Last checked 24 December 2026, 14:25 UTC (7:55 PM IST). This is the only current
 | # | Item | State | Evidence or next step |
 |---|---|---|---|
 | 1 | One progress document and dependency map | Done | This page |
-| 2 | Pull requests reconciled | Verified. 1 to 58 are merged | [Pull requests](https://github.com/pawansatoshi/IntelMesh/pulls?q=is%3Apr) |
+| 2 | Pull requests reconciled | Verified. 1 to 59 are merged | [Pull requests](https://github.com/pawansatoshi/IntelMesh/pulls?q=is%3Apr) |
 | 3 | Miners at a public address | Commit `a8c75e2` is live since 14:20 UTC and stays until the Miner is active. Every release check passed, and all 20 question types answered at the addresses in the registration files. The two releases before it each passed 83 of 84 checks, once because an outside source could not be reached and once because a test was out of date | [Release and tests](https://github.com/pawansatoshi/IntelMesh/actions/runs/51603337346) |
 | 4 | Limit of 300 calls a minute per caller | Verified. Of 700 calls in 1.6 seconds, 125 were refused, and calls worked again after a minute. The limit is approximate | [Production test](https://github.com/pawansatoshi/IntelMesh/actions/runs/51513793010) |
 | 5 | Company filings service | Held back. Reported: the SEC still refuses requests that name only the project and its repository, because it wants an email address | None, unless the owner chooses to share one |
