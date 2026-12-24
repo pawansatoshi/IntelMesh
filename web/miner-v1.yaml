@@ -1,0 +1,388 @@
+version: "1"
+kind: "miner"
+slug: "intelmesh"
+protocol: "generic"
+name: "IntelMesh"
+description: "Answers from official and openly available records, checked against a second source where one exists, with every source listed."
+base_url: "https://intelmesh.pawansatoshi.workers.dev"
+docs:
+  repository: "https://github.com/pawansatoshi/IntelMesh"
+auth:
+  type: "none"
+rate_limit_per_sec: 5
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+errors:
+  message_path: "error.message"
+  code_path: "error.code"
+endpoints:
+  - path: "/v1/CVE_LOOKUP_CVSS"
+    external_path: "/v1/CVE_LOOKUP_CVSS"
+    method: "GET"
+    description: "CVSS score, severity and references for one CVE, compared across NVD and the CVE Program. This product uses data from the NVD API but is not endorsed or certified by the NVD."
+    intents:
+      - "CVE_LOOKUP_CVSS"
+    params:
+      query:
+        required:
+          - name: "cve_id"
+            type: "string"
+            intents:
+              - "*"
+            description: "One CVE identifier, for example CVE-2021-44228"
+  - path: "/v1/VULNERABILITY_TRIAGE_GENERAL"
+    external_path: "/v1/VULNERABILITY_TRIAGE_GENERAL"
+    method: "GET"
+    description: "Ranks CVEs by confirmed exploitation, likelihood of exploitation and severity, with the reason for each place. Up to 10 CVEs per request."
+    intents:
+      - "VULNERABILITY_TRIAGE_GENERAL"
+    params:
+      query:
+        required:
+          - name: "cve_id"
+            type: "string"
+            intents:
+              - "*"
+            description: "One or more CVE identifiers, separated by commas"
+        optional:
+          - name: "internet_facing"
+            type: "boolean"
+            intents:
+              - "*"
+            description: "Whether the affected asset is reachable from the internet"
+  - path: "/v1/MACRO_ECONOMIC_INDICATOR_GENERAL"
+    external_path: "/v1/MACRO_ECONOMIC_INDICATOR_GENERAL"
+    method: "GET"
+    description: "Unemployment, inflation and GDP growth for any World Bank economy, by year. Annual figures. The latest year can trail the current year by one or two."
+    intents:
+      - "MACRO_ECONOMIC_INDICATOR_GENERAL"
+    params:
+      query:
+        required:
+          - name: "country"
+            type: "string"
+            intents:
+              - "*"
+            description: "Country name or ISO code"
+        optional:
+          - name: "indicator"
+            type: "string"
+            intents:
+              - "*"
+            description: "unemployment rate, inflation or gdp growth"
+          - name: "year"
+            type: "integer"
+            intents:
+              - "*"
+            description: "Calendar year. Omit for the latest."
+  - path: "/v1/WEATHER_CHECK_TEMPERATURE"
+    external_path: "/v1/WEATHER_CHECK_TEMPERATURE"
+    method: "GET"
+    description: "Current temperature from nearby stations checked against a model, forecasts for up to 10 days, and storm risk with official US alerts. Not for safety-critical decisions. Follow official warnings."
+    intents:
+      - "WEATHER_CHECK_TEMPERATURE"
+    params:
+      query:
+        required:
+          - name: "location"
+            type: "string"
+            intents:
+              - "*"
+            description: "City, \"City, Country\", or latitude,longitude"
+  - path: "/v1/FX_NOW_EUR"
+    external_path: "/v1/FX_NOW_EUR"
+    method: "GET"
+    description: "Exchange rates and conversions checked across up to three central banks. Daily reference rates, not tradable live quotes. Check reference_date."
+    intents:
+      - "FX_NOW_EUR"
+    params:
+      query:
+        optional:
+          - name: "currency"
+            type: "string"
+            intents:
+              - "*"
+            description: "Quote currency per US dollar. Defaults to EUR."
+  - path: "/v1/FX_NOW_CAD"
+    external_path: "/v1/FX_NOW_CAD"
+    method: "GET"
+    description: "Exchange rates and conversions checked across up to three central banks. Daily reference rates, not tradable live quotes. Check reference_date."
+    intents:
+      - "FX_NOW_CAD"
+    params:
+      query:
+        optional:
+          - name: "currency"
+            type: "string"
+            intents:
+              - "*"
+            description: "Quote currency per US dollar. Defaults to CAD."
+  - path: "/v1/FX_NOW_SEK"
+    external_path: "/v1/FX_NOW_SEK"
+    method: "GET"
+    description: "Exchange rates and conversions checked across up to three central banks. Daily reference rates, not tradable live quotes. Check reference_date."
+    intents:
+      - "FX_NOW_SEK"
+    params:
+      query:
+        optional:
+          - name: "currency"
+            type: "string"
+            intents:
+              - "*"
+            description: "Quote currency per US dollar. Defaults to SEK."
+  - path: "/v1/CURRENCY_EXCHANGE_CONVERT"
+    external_path: "/v1/CURRENCY_EXCHANGE_CONVERT"
+    method: "GET"
+    description: "Exchange rates and conversions checked across up to three central banks. Daily reference rates, not tradable live quotes. Check reference_date."
+    intents:
+      - "CURRENCY_EXCHANGE_CONVERT"
+    params:
+      query:
+        required:
+          - name: "from_currency"
+            type: "string"
+            intents:
+              - "*"
+            description: "ISO 4217 code, for example EUR"
+          - name: "to_currency"
+            type: "string"
+            intents:
+              - "*"
+            description: "ISO 4217 code, for example EUR"
+        optional:
+          - name: "amount"
+            type: "number"
+            intents:
+              - "*"
+            description: "Amount to convert. Defaults to 1."
+input_schema:
+  type: "object"
+  properties:
+    cve_id:
+      type: "string"
+      description: "One CVE identifier, for example CVE-2021-44228. Used by CVE_LOOKUP_CVSS. One or more CVE identifiers, separated by commas. Used by VULNERABILITY_TRIAGE_GENERAL."
+    internet_facing:
+      type: "boolean"
+      description: "Whether the affected asset is reachable from the internet. Used by VULNERABILITY_TRIAGE_GENERAL."
+    indicator:
+      type: "string"
+      description: "unemployment rate, inflation or gdp growth. Used by MACRO_ECONOMIC_INDICATOR_GENERAL."
+    country:
+      type: "string"
+      description: "Country name or ISO code. Used by MACRO_ECONOMIC_INDICATOR_GENERAL."
+    year:
+      type: "integer"
+      description: "Calendar year. Omit for the latest. Used by MACRO_ECONOMIC_INDICATOR_GENERAL."
+    location:
+      type: "string"
+      description: "City, \"City, Country\", or latitude,longitude. Used by WEATHER_CHECK_TEMPERATURE."
+    currency:
+      type: "string"
+      description: "Quote currency per US dollar. Defaults to EUR. Used by FX_NOW_EUR. Quote currency per US dollar. Defaults to CAD. Used by FX_NOW_CAD. Quote currency per US dollar. Defaults to SEK. Used by FX_NOW_SEK."
+    from_currency:
+      type: "string"
+      description: "ISO 4217 code, for example EUR. Used by CURRENCY_EXCHANGE_CONVERT."
+    to_currency:
+      type: "string"
+      description: "ISO 4217 code, for example EUR. Used by CURRENCY_EXCHANGE_CONVERT."
+    amount:
+      type: "number"
+      description: "Amount to convert. Defaults to 1. Used by CURRENCY_EXCHANGE_CONVERT."
+output_schema:
+  type: "object"
+  properties:
+    miner:
+      type: "string"
+      description: "The service that answered."
+    intent:
+      type: "string"
+      description: "The question type answered."
+    version:
+      type: "string"
+      description: "Version of the service."
+    result:
+      type: "object"
+      description: "The answer. Each question type fills its own fields."
+      properties:
+        cve_id:
+          type:
+            - "string"
+            - "null"
+          description: "Returned by CVE_LOOKUP_CVSS."
+        cvss_score:
+          type:
+            - "number"
+            - "null"
+          description: "Returned by CVE_LOOKUP_CVSS."
+        severity:
+          type:
+            - "string"
+            - "null"
+          description: "Returned by CVE_LOOKUP_CVSS."
+        description:
+          type:
+            - "string"
+            - "null"
+          description: "Returned by CVE_LOOKUP_CVSS."
+        published:
+          type:
+            - "string"
+            - "null"
+          description: "Returned by CVE_LOOKUP_CVSS."
+        references:
+          type:
+            - "array"
+            - "null"
+          description: "Returned by CVE_LOOKUP_CVSS."
+          items:
+            type: "string"
+        cvss_base_score:
+          type:
+            - "number"
+            - "null"
+          description: "Returned by VULNERABILITY_TRIAGE_GENERAL."
+        rate_pct:
+          type:
+            - "number"
+            - "null"
+          description: "Returned by MACRO_ECONOMIC_INDICATOR_GENERAL."
+        temperature_c:
+          type:
+            - "number"
+            - "null"
+          description: "Returned by WEATHER_CHECK_TEMPERATURE."
+        rate:
+          type:
+            - "number"
+            - "null"
+          description: "Returned by FX_NOW_EUR, FX_NOW_CAD, FX_NOW_SEK."
+        converted_amount:
+          type:
+            - "number"
+            - "null"
+          description: "Returned by CURRENCY_EXCHANGE_CONVERT."
+    verification:
+      type: "object"
+      description: "Whether a second source agreed, and how that was checked."
+    provenance:
+      type: "array"
+      description: "Every source read, with its address, license, time and SHA-256."
+      items:
+        type: "object"
+    limitations:
+      type: "array"
+      description: "What the answer does not cover."
+      items:
+        type: "string"
+    served_at:
+      type: "string"
+      description: "Time of the answer, ISO 8601."
+    ms:
+      type: "integer"
+      description: "Milliseconds taken."
+semantics:
+  supported_intents:
+    - "CVE_LOOKUP_CVSS"
+    - "VULNERABILITY_TRIAGE_GENERAL"
+    - "MACRO_ECONOMIC_INDICATOR_GENERAL"
+    - "WEATHER_CHECK_TEMPERATURE"
+    - "FX_NOW_EUR"
+    - "FX_NOW_CAD"
+    - "FX_NOW_SEK"
+    - "CURRENCY_EXCHANGE_CONVERT"
+intent_mapping:
+  CVE_LOOKUP_CVSS:
+    endpoint: "/v1/CVE_LOOKUP_CVSS"
+    input:
+      cve_id:
+        from: "cve_id"
+        how: "One CVE identifier, for example CVE-2021-44228"
+    output:
+      cve_id:
+        path: "result.cve_id"
+      cvss_score:
+        path: "result.cvss_score"
+      severity:
+        path: "result.severity"
+      description:
+        path: "result.description"
+      published:
+        path: "result.published"
+      references:
+        path: "result.references"
+  VULNERABILITY_TRIAGE_GENERAL:
+    endpoint: "/v1/VULNERABILITY_TRIAGE_GENERAL"
+    input:
+      cve_id:
+        from: "cve_id"
+        how: "One or more CVE identifiers, separated by commas"
+    output:
+      cvss_base_score:
+        path: "result.cvss_base_score"
+  MACRO_ECONOMIC_INDICATOR_GENERAL:
+    endpoint: "/v1/MACRO_ECONOMIC_INDICATOR_GENERAL"
+    input:
+      indicator:
+        from: "indicator"
+        how: "unemployment rate, inflation or gdp growth"
+      country:
+        from: "country"
+        how: "Country name or ISO code"
+      year:
+        from: "year"
+        how: "Calendar year. Omit for the latest."
+    output:
+      rate_pct:
+        path: "result.rate_pct"
+  WEATHER_CHECK_TEMPERATURE:
+    endpoint: "/v1/WEATHER_CHECK_TEMPERATURE"
+    input:
+      location:
+        from: "location"
+        how: "City, \"City, Country\", or latitude,longitude"
+    output:
+      temperature_c:
+        path: "result.temperature_c"
+  FX_NOW_EUR:
+    endpoint: "/v1/FX_NOW_EUR"
+    input:
+      currency:
+        from: "currency"
+        how: "Quote currency per US dollar. Defaults to EUR."
+    output:
+      rate:
+        path: "result.rate"
+  FX_NOW_CAD:
+    endpoint: "/v1/FX_NOW_CAD"
+    input:
+      currency:
+        from: "currency"
+        how: "Quote currency per US dollar. Defaults to CAD."
+    output:
+      rate:
+        path: "result.rate"
+  FX_NOW_SEK:
+    endpoint: "/v1/FX_NOW_SEK"
+    input:
+      currency:
+        from: "currency"
+        how: "Quote currency per US dollar. Defaults to SEK."
+    output:
+      rate:
+        path: "result.rate"
+  CURRENCY_EXCHANGE_CONVERT:
+    endpoint: "/v1/CURRENCY_EXCHANGE_CONVERT"
+    input:
+      from_currency:
+        from: "from_currency"
+        how: "ISO 4217 code, for example EUR"
+      to_currency:
+        from: "to_currency"
+        how: "ISO 4217 code, for example EUR"
+      amount:
+        from: "amount"
+        how: "Amount to convert. Defaults to 1."
+    output:
+      converted_amount:
+        path: "result.converted_amount"

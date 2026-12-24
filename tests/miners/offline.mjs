@@ -300,6 +300,12 @@ test('the portal rule refuses the file Telegraph refused, and passes both correc
     for(const k of ['input_schema','output_schema'])assert.equal(text.match(new RegExp(k+':','g')).length,1)
   }
 })
+test('the public copies are the exact registration files, and a published version never changes',()=>{
+  const read=p=>readFileSync(new URL(p,import.meta.url)),hash=b=>createHash('sha256').update(b).digest('hex')
+  for(const [copy,file,sha] of [['miner-v1','intelmesh-first','fb29947e80d11e5135925ab71ef9ac7a4206ed58532a27913d2286aed1c492a5'],['miner-v2','intelmesh-all','bee859e410ddba4689ad2a7c8c317a10d8f8e7d73ce117aaf1506a776b91dc71']]){
+    assert.equal(hash(read('../../web/'+copy+'.yaml')),sha,copy);assert.equal(hash(read('../../docs/registration/'+file+'.yaml')),sha,file)
+  }
+})
 test('the two schemas describe every input and every answer field',async()=>{
   const {manifest,bundles}=await import('../../miners/manifest.mjs')
   for(const f of Object.keys(bundles)){
