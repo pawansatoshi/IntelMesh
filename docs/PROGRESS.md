@@ -1,6 +1,6 @@
 # IntelMesh progress
 
-Last checked 24 December 2026, 14:09 UTC (7:39 PM IST). This is the only current status document. Older handoffs and checkpoints are history. The newest copy is on [`feat/science-workbench`](https://github.com/pawansatoshi/IntelMesh/blob/feat/science-workbench/docs/PROGRESS.md).
+Last checked 24 December 2026, 14:15 UTC (7:45 PM IST). This is the only current status document. Older handoffs and checkpoints are history. The newest copy is on [`feat/science-workbench`](https://github.com/pawansatoshi/IntelMesh/blob/feat/science-workbench/docs/PROGRESS.md).
 
 > **Registration is still blocked. Nothing is registered, and Telegraph has not yet read the corrected file.** To retry, empty the address box, paste `https://intelmesh.pawansatoshi.workers.dev/miner-v1.yaml` and check that the box ends in `miner-v1.yaml`. Its SHA-256 is `0xfb29947e80d11e5135925ab71ef9ac7a4206ed58532a27913d2286aed1c492a5`. Telegraph's page refused these attempts on 24 December:
 >
@@ -21,7 +21,7 @@ Last checked 24 December 2026, 14:09 UTC (7:39 PM IST). This is the only current
 | # | Item | State | Evidence or next step |
 |---|---|---|---|
 | 1 | One progress document and dependency map | Done | This page |
-| 2 | Pull requests reconciled | Verified. 1 to 54 are merged | [Pull requests](https://github.com/pawansatoshi/IntelMesh/pulls?q=is%3Apr) |
+| 2 | Pull requests reconciled | Verified. 1 to 55 are merged | [Pull requests](https://github.com/pawansatoshi/IntelMesh/pulls?q=is%3Apr) |
 | 3 | Miners at a public address | Commit `ddaffaf` is live since 14:04 UTC and stays until the Miner is active. All 20 question types answered at the addresses in the registration files. In the wider test 83 of 84 checks passed: the past weather for Chicago failed because its station source could not be reached. The release before it, `fa2ad42`, also passed 83 of 84, with a different failure | [Release and tests](https://github.com/pawansatoshi/IntelMesh/actions/runs/51600662520), [the one before](https://github.com/pawansatoshi/IntelMesh/actions/runs/51555813590) |
 | 4 | Limit of 300 calls a minute per caller | Verified. Of 700 calls in 1.6 seconds, 125 were refused, and calls worked again after a minute. The limit is approximate | [Production test](https://github.com/pawansatoshi/IntelMesh/actions/runs/51513793010) |
 | 5 | Company filings service | Held back. Reported: the SEC still refuses requests that name only the project and its repository, because it wants an email address | None, unless the owner chooses to share one |
@@ -42,16 +42,18 @@ Last checked 24 December 2026, 14:09 UTC (7:39 PM IST). This is the only current
 | 20 | Automatic cycle without a person or AI | Once every four hours it asks all 20 question types, records each result, runs all checks and merges the record. GitHub skips many scheduled runs, so it is offered every hour and stops early if the record is there. A test run opened, checked and merged [pull request 50](https://github.com/pawansatoshi/IntelMesh/pull/50) by itself. [Fixed rules](../scripts/low_risk.py) stop every other kind of change. Not yet proven: it counts only after three scheduled runs in a row | [Workflow](../.github/workflows/cycle.yml), [record](live-record/README.md) |
 | 21 | Automatic return to the previous version after a bad release | Verified on the live site at 09:28 UTC. We released a version, treated it as faulty, and the workflow went back to `2e6b18d` and confirmed it healthy within 40 seconds. That run is marked failed on purpose | [Rehearsal](https://github.com/pawansatoshi/IntelMesh/actions/runs/51555481890), [release workflow](../.github/workflows/deploy.yml) |
 
-**Evaluation counts** at 09:01 UTC, from [Telegraph's own status](https://github.com/pawansatoshi/IntelMesh/actions/runs/51551071478). They have not changed since 05:13 UTC and are not final:
+**Evaluation counts** at 14:04 UTC, from Telegraph's own status. They are not final. The owner uploaded a third batch of 112 pairs in files of 16 rows, and 107 of them were accepted. In larger files Telegraph has so far judged only the first 16 to 20 rows:
 
 | Status | Question pairs |
 |---|---:|
-| Accepted | 40 |
+| Accepted | 147 |
 | Waiting for the first check | 3,275 |
-| Held for review | 65 |
+| Held for review | 70 |
 | Rejected | 19 |
 
-Of the 16 reference sources, 7 were accepted, 5 rejected and 4 were duplicates of sources Telegraph already had.
+Of 21 uploaded reference sources, 7 were accepted, 10 rejected and 4 were duplicates of sources Telegraph already had.
+
+**Accuracy** on the live service at 14:09 UTC, with questions drawn at random just before the test and answers from outside references: 108 of 141 right, 17 different from the reference, 14 refused and 2 lost to an outage. 13 more had no reference to compare. Some differences are real disagreements between sources, such as two bodies scoring one vulnerability differently, and we still count them as not right. The testing workstream recounted this from the raw rows. The refusals include common country names such as "Bosnia and Herzegovina", which we are fixing.
 
 ## What depends on what
 
@@ -67,7 +69,7 @@ flowchart TD
   Q --> E1
   V[Free server started for the check] --> R[Adapter registered]
   R --> E2[Adapter entry]
-  U[3,399 pairs uploaded] --> C[Final admission counts]
+  U[3,511 pairs uploaded] --> C[Final admission counts]
   C --> E3[Material entry]
 ```
 
@@ -79,7 +81,7 @@ The adapter entry does not wait for the Miners. A new release changes the commit
 |---|---|---|
 | Miners | 15 services, 20 question types, demo, live evidence | Telegraph's acceptance of the file, registration, one request answered by our Miner |
 | Evaluator adapters | One adapter, results, demo, form text | The free server started, then registration |
-| Evaluation material | 3,399 pairs and 16 sources uploaded, demo | Final accepted counts, batch IDs, review evidence |
+| Evaluation material | 3,511 pairs and 21 sources uploaded, demo | Final accepted counts, batch IDs, review evidence |
 | Contract security | No entry | Nothing |
 
 The text to paste is in [FORM-TEXT.md](FORM-TEXT.md), and its evidence and open items are in [SUBMISSION-ENTRIES.md](SUBMISSION-ENTRIES.md). Rules and scoring are in [SUBMISSION-PLAN.md](SUBMISSION-PLAN.md).
