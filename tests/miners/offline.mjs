@@ -451,3 +451,20 @@ test('one busy caller is refused, others are served, and a limiter fault never b
   const {limit,period}=JSON.parse(readFileSync(new URL('../../wrangler.jsonc',import.meta.url),'utf8').replace(/^\s*\/\/.*$/gm,'')).ratelimits[0].simple
   assert.ok(limit/period>=manifest('intelmesh-first','https://x.example').rate_limit_per_sec)
 })
+test('a country is recognised under its official, reversed and short names',()=>{
+  for(const [name,code] of Object.entries({'Bosnia and Herzegovina':'BA','Bahamas, The':'BS','China, People\'s Republic of':'CN','Congo, Democratic Republic of the':'CD','Congo, Republic of':'CG','Côte d\'Ivoire':'CI','Hong Kong SAR':'HK',
+    'Iran, Islamic Republic of':'IR','Korea, Republic of':'KR','Korea, Dem. People\'s Rep.':'KP','Kyrgyz Republic':'KG','Lao P.D.R.':'LA','Russian Federation':'RU','Saint Vincent and the Grenadines':'VC','Tanzania, United Republic of':'TZ','Viet Nam':'VN',
+    'Dominican Republic':'DO','United Kingdom':'GB','United States':'US','Atlantis':null,'State':null,'Republic':null}))assert.equal(countryCode(name),code,name)
+  assert.match(findPlace('Seoul, Korea, Republic of').name,/KR$/);assert.match(findPlace('Concord, NH').name,/NH, US$/)
+})
+test('a wallet is read at a recent block when no node keeps the finalized one, and the answer says so',async()=>{
+  const node=rpc((method,params)=>method==='eth_chainId'?'0xa4b1':method==='eth_getBlockByNumber'?params[0]==='finalized'?{number:'0x10',timestamp:'0x6769a000'}:{number:'0x20',timestamp:'0x6769a100'}:params[1]==='0x20'?'0x64':null)
+  const r=await service(network([['publicnode',node]]).options).run('wallet',{address:'0x'+'ab'.repeat(20),chain:'arbitrum'})
+  assert.equal(r.result.block,32);assert.equal(r.result.balance_exact,'0.000000000000000100');assert.match(r.verification.method,/not final yet/)
+})
+test('a past US day falls back to the National Weather Service when the station archive fails',async()=>{
+  const from=Date.parse('2026-12-20T06:00:00Z'),near=(_,url)=>url.includes('bbox')?[{icaoId:'KORD',name:'Chicago',lat:41.98,lon:-87.9,temp:1,obsTime:T/1000-600}]:json({},500)
+  const nws={features:Array.from({length:24},(_,i)=>({properties:{timestamp:new Date(from+i*3600000+60000).toISOString(),temperature:{unitCode:'wmoUnit:degC',value:i===14?7:-2},rawMessage:'KORD 200651Z 15007KT 10SM '+(i===3?'-RA ':'')+'BKN026 06/02 A2976 RMK AO2 SLP081'}}))}
+  const r=await service(network([['aviationweather',near],['api.weather.gov',nws]]).options).run('observed',{location:'Chicago',date:'2026-12-20'})
+  assert.equal(r.result.temp_max_c,7);assert.equal(r.result.rain_reported_by_stations,true);assert.equal(r.verification.checks[0].source,'US National Weather Service')
+})

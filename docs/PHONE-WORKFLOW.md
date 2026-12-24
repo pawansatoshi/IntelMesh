@@ -38,20 +38,20 @@ If the account shows "gas sponsored", you need no test ETH. Details are in [REGI
 
 ## Step 4: register the adapter
 
-**Plan this for right after step 2, early on 25 December, once we confirm the server address.** We are checking a fixed address that keeps working while the codespace is off. This step doesn't need the Miner to be active. The server is a free GitHub codespace, and nobody has started it yet, so stop and send a screenshot if something looks different. The details are in [SERVER.md](evaluators/SERVER.md).
+**Planned for 25 December, right after step 2.** First wait for our message that the server works and that every value below has been checked. The step doesn't need the Miner to be active. The server is a free GitHub codespace, and nobody has started it yet, so stop and send a screenshot if something looks different. The details are in [SERVER.md](evaluators/SERVER.md).
 
 Telegraph's queue is long. Its guide says up to about 3.5 hours, but recent decisions took about two days, and an adapter registered on 25 December may be decided around 30 December or still be pending at the deadline. So once it is cleared, register early in the day.
 
 1. In [GitHub's codespaces settings](https://github.com/settings/codespaces), set the default idle timeout to 240 minutes. Do this before you create the codespace.
 2. Open [a new codespace](https://codespaces.new/pawansatoshi/IntelMesh/tree/feat/science-workbench?devcontainer_path=.devcontainer%2Fadapter%2Fdevcontainer.json), signed in to GitHub, and choose the 2-core machine. The setup takes about 10 minutes.
-3. When the page prints `READY`, copy the server address. It ends in `/runnable`. If it says that port 8080 is not public, open the Ports tab, press and hold 8080, and choose Port Visibility, then Public.
+3. Wait until the terminal prints `READY. Register with this server address`. **If it prints `NOT READY`, don't register. Send a screenshot.** If it says that port 8080 is not public, open the Ports tab, press and hold 8080, and choose Port Visibility, then Public.
 4. Open Anjoman's [evaluation page](https://anjoman.ai/dashboard/eval) and register an adapter with these values:
    - Question type: `ACADEMIC_SEARCH`
    - Adapter file: `https://raw.githubusercontent.com/pawansatoshi/IntelMesh/6e19cb32ebe782e140ef2ef4e42263c1fed47916/packages/evaluators/adapters/ACADEMIC_SEARCH/ACADEMIC_SEARCH.safetensors`
-   - Server address: the one you copied
+   - Server address: `https://intelmesh.pawansatoshi.workers.dev/adapter/runnable`
    - File hash, only if the page asks or shows one: `0x6a2be4dadba8e0afd271e4eb695bba5e4d3e266cb52eb50db980f29102583b07`
 5. Confirm, and send us the registration ID.
-6. Stop the codespace at [github.com/codespaces](https://github.com/codespaces), but don't delete it. It can't run for the whole wait, because it stops after 12 hours at most and the free hours are limited. We will tell you when to start it again for Telegraph's check. Its address should stay the same.
+6. Stop the codespace at [github.com/codespaces](https://github.com/codespaces), but don't delete it. It can't run for the whole wait, because it stops after 12 hours at most and the free hours are limited. We will tell you when to start it again for Telegraph's check. While it is off, the server address answers "try again later", and Telegraph then retries. After three failed tries it refuses the adapter.
 
 GitHub gives free accounts 120 core-hours of codespaces a month. Without a payment method on the account, it stops at the limit and cannot charge. If a payment method is on file, first set the codespaces budget to $0 at [github.com/settings/billing/budgets](https://github.com/settings/billing/budgets), with usage stopped at the limit.
 

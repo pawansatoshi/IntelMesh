@@ -208,17 +208,17 @@ export const airport={
 }
 
 // Free public nodes limit how often one address may ask, so most chains have a spare. Any two that agree are enough.
-const PN='PublicNode',DR='dRPC',FB='Flashbots',MB='MEV Blocker'
+const PN='PublicNode',DR='dRPC',FB='Flashbots',MB='MEV Blocker',TD='Tenderly'
 const chains={
-  ethereum:{id:1,nodes:{[PN]:'ethereum-rpc.publicnode.com',[DR]:'eth.drpc.org',[FB]:'rpc.flashbots.net',[MB]:'rpc.mevblocker.io'}},
-  base:{id:8453,nodes:{[PN]:'base-rpc.publicnode.com',[DR]:'base.drpc.org','Base':'mainnet.base.org'}},
-  arbitrum:{id:42161,nodes:{[PN]:'arbitrum-one-rpc.publicnode.com',[DR]:'arbitrum.drpc.org','Arbitrum':'arb1.arbitrum.io/rpc'}},
-  optimism:{id:10,nodes:{[PN]:'optimism-rpc.publicnode.com',[DR]:'optimism.drpc.org','Optimism':'mainnet.optimism.io'}},
-  polygon:{id:137,nodes:{[PN]:'polygon-bor-rpc.publicnode.com',[DR]:'polygon.drpc.org'}}}
+  ethereum:{id:1,nodes:{[PN]:'ethereum-rpc.publicnode.com',[DR]:'eth.drpc.org',[FB]:'rpc.flashbots.net',[MB]:'rpc.mevblocker.io',[TD]:'mainnet.gateway.tenderly.co'}},
+  base:{id:8453,nodes:{[PN]:'base-rpc.publicnode.com',[DR]:'base.drpc.org','Base':'mainnet.base.org',[TD]:'base.gateway.tenderly.co'}},
+  arbitrum:{id:42161,nodes:{[PN]:'arbitrum-one-rpc.publicnode.com',[DR]:'arbitrum.drpc.org','Arbitrum':'arb1.arbitrum.io/rpc',[TD]:'arbitrum.gateway.tenderly.co'}},
+  optimism:{id:10,nodes:{[PN]:'optimism-rpc.publicnode.com',[DR]:'optimism.drpc.org','Optimism':'mainnet.optimism.io',[TD]:'optimism.gateway.tenderly.co'}},
+  polygon:{id:137,nodes:{[PN]:'polygon-bor-rpc.publicnode.com',[DR]:'polygon.drpc.org',[TD]:'polygon.gateway.tenderly.co'}}}
 const tokens={ethereum:{USDC:'0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48',USDT:'0xdAC17F958D2ee523a2206206994597C13D831ec7',DAI:'0x6B175474E89094C44Da98b954EedeAC495271d0F',WETH:'0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2',WBTC:'0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599',
   LINK:'0x514910771AF9Ca656af840dff83E8264EcF986CA',UNI:'0x1f9840a85d5aF5bf1D1762F925BDADdC4201F984',AAVE:'0x7Fc66500c84A76Ad7e9c93437bFc5Ac33E2DDaE9',SHIB:'0x95aD61b0a150d79219dCF64E1E6Cc01f0B64C4cE',PEPE:'0x6982508145454Ce325dDbE47a25d4ec3d2311933'},
   base:{USDC:'0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913'},arbitrum:{USDC:'0xaf88d065e77c8cC2239327C5EDb3A432268e5831'},optimism:{USDC:'0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85'},polygon:{USDC:'0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359'}}
-const nodeSources=[{name:PN,terms:'https://www.publicnode.com/terms-of-service'},{name:DR,terms:'https://drpc.org/terms'},{name:FB,terms:'https://docs.flashbots.net/flashbots-protect/overview'},{name:MB,terms:'https://mevblocker.io'},{name:'Base, Arbitrum and Optimism public nodes',terms:'https://docs.base.org/'}]
+const nodeSources=[{name:PN,terms:'https://www.publicnode.com/terms-of-service'},{name:DR,terms:'https://drpc.org/terms'},{name:FB,terms:'https://docs.flashbots.net/flashbots-protect/overview'},{name:MB,terms:'https://mevblocker.io'},{name:TD,terms:'https://tenderly.co/terms'},{name:'Base, Arbitrum and Optimism public nodes',terms:'https://docs.base.org/'}]
 // One node saying the contract does not exist tells the caller more than another being busy.
 const firmest=failures=>(failures.find(f=>f.error.status===404)??failures[0]).error
 const pairUp={quorum:2,grace:250}
@@ -236,7 +236,7 @@ function chainIn(text){
   return chain
 }
 // The newest block that both providers call final, and a reader for each provider that is on the right chain.
-async function finalized(s,chain){
+async function finalized(s,chain,level='finalized'){
   const {id,nodes:hosts}=chains[chain]
   // Several calls travel in one request, because the nodes count requests.
   const nodes=Object.entries(hosts).map(([source,host])=>({source,calls:async(list,ttl)=>{
@@ -248,7 +248,7 @@ async function finalized(s,chain){
     return list.map((_,i)=>{const r=rows.find(x=>x.id===i+1);return expect(r&&!r.error&&r.result,'Node returned an error')})
   }}))
   const heads=await s.consult(nodes.map(n=>({source:n.source,read:async()=>{
-    const [net,head]=await n.calls([['eth_chainId',[]],['eth_getBlockByNumber',['finalized',false]]],10000)
+    const [net,head]=await n.calls([['eth_chainId',[]],['eth_getBlockByNumber',[level,false]]],10000)
     expect(Number(net)===id,'Wrong chain')
     return {n,number:Number(head.number),time:Number(head.timestamp)}
   }})),pairUp)
@@ -256,10 +256,21 @@ async function finalized(s,chain){
   const oldest=heads.answers.map(h=>h.value).reduce((x,y)=>y.number<x.number?y:x)
   return {missed:heads.failures,block:oldest.number,time:oldest.time,tag:'0x'+oldest.number.toString(16),nodes:heads.answers.map(h=>h.value.n)}
 }
+// Read the same state from several providers. Some keep only recent state, which on a fast chain is newer than the finalized block.
+// When none can read the finalized block, the newest one is read instead, and the method says so.
+async function readState(s,chain,read){
+  for(const level of ['finalized','latest']){
+    const at=await finalized(s,chain,level),reads=await s.consult(at.nodes.map(n=>({source:n.source,read:()=>read(n,at.tag)})),pairUp)
+    if(!reads.answers.length&&level==='finalized'&&!reads.failures.some(f=>f.error.status===404))continue
+    return {...at,reads,where:level==='finalized'?'at one finalized block':'at one recent block that is not final yet, because no provider could read the finalized one'}
+  }
+}
 // Tokens that belong to one network are read there when the question names no chain.
 const home={OP:'optimism',ARB:'arbitrum',AERO:'base'}
 // Well-known contracts that the public token list leaves out.
-const extra={ethereum:{stETH:'0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84',wstETH:'0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0',USDe:'0x4c9EDD5852cd905f086C759E8383e09bff1E68B3'}}
+const extra={ethereum:{stETH:'0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84',wstETH:'0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0',USDe:'0x4c9EDD5852cd905f086C759E8383e09bff1E68B3',
+  WLD:'0x163f8c2467924be0ae7b5347228cabf260318753',crvUSD:'0xf939e0a03fb07f59a73314e73794be0e57ac1b4e',GHO:'0x40d16fc0246ad3160ccc09b8d0d3a2cd28ae6c2f',TUSD:'0x0000000000085d4780b73119b644ae5ecd22b376',rETH:'0xae78736cd615f374d3085123a210448e74fc6393',weETH:'0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee',
+  sUSDe:'0x9d39a5de30e57443bff2a8307a4256c8797a3497',sUSDS:'0xa3931d71877c0e7a3148cb7eb4463524fec27fbd',FDUSD:'0xc5f0f7b66764f6ec8c8dff7ba683102295e16409',LEO:'0x2af5d2ad76741191d15dfe7bf6ac92d4bd912ca3',POL:'0x455e53cbb86018ac2b8092fdcd39d8444affc3f6'}}
 let lists
 function listedToken(chain,symbol){
   lists??=new Map(listed.split('\n').map(l=>{const [name,rows]=l.split('|');return [name,new Map(rows.split(',').map(r=>{const [k,v]=r.split(':');return [k.toUpperCase(),v]}))]}))
@@ -287,12 +298,11 @@ export const supply={
       if(!symbol)throw missing('Unknown symbol on '+chain+'. Send the contract address.')
       address=listedToken(chain,symbol)
     }
-    const {block,tag,nodes,missed}=await finalized(s,chain)
-    const reads=await s.consult(nodes.map(n=>({source:n.source,read:async()=>{
+    const {block,missed,reads,where}=await readState(s,chain,async(n,tag)=>{
       const [raw,dec,sym]=await n.calls(['0x18160ddd','0x313ce567','0x95d89b41'].map(data=>['eth_call',[{to:address,data},tag]]),24*hour)
       if(raw==='0x'||dec==='0x')throw missing('That address is not a token contract on '+chain)
       return {raw:BigInt(raw).toString(),decimals:Number(dec),symbol:decodeText(sym)}
-    }})),pairUp)
+    })
     if(!reads.answers.length)throw firmest(reads.failures)
     const first=reads.answers[0].value
     expect(first.decimals<=36)
@@ -300,7 +310,7 @@ export const supply={
     const exact=decimal(first.raw,first.decimals)
     const checks=reads.answers.map(r=>({source:r.source,value:r.value.raw,agrees:r.value.raw===first.raw&&r.value.decimals===first.decimals})),unanswered=[...missed,...reads.failures].map(f=>({source:f.source,reason:f.error.message}))
     return {result:{total_supply:Number(exact),total_supply_exact:exact,token:first.symbol,address,chain,block,decimals:first.decimals},
-      verification:{status:checks.length<2?'single_source':checks.every(c=>c.agrees)?'corroborated':'conflict',method:'same contract call at one finalized block on two providers',checks,unanswered}}
+      verification:{status:checks.length<2?'single_source':checks.every(c=>c.agrees)?'corroborated':'conflict',method:'same contract call '+where+' on two providers',checks,unanswered}}
   }
 }
 
@@ -341,13 +351,12 @@ export const wallet={
     const token=coin?null:/^0x[0-9a-f]{40}$/i.test(symbol)?q.token.trim():listedToken(chain,symbol)
     if(!coin&&!token)throw missing('Unknown token on '+chain+'. Send its contract address.')
     const name=named?await resolveName(s,given.toLowerCase()):null,address=name?.address??given.toLowerCase()
-    const {block,time,tag,nodes,missed}=await finalized(s,chain)
-    const reads=await s.consult(nodes.map(n=>({source:n.source,read:async()=>{
+    const {block,time,missed,reads,where}=await readState(s,chain,async(n,tag)=>{
       if(coin)return {raw:BigInt((await n.calls([['eth_getBalance',[address,tag]]],24*hour))[0]).toString(),decimals:18,symbol:native[chain]}
       const [raw,dec,sym]=await n.calls(['0x70a08231'+address.slice(2).padStart(64,'0'),'0x313ce567','0x95d89b41'].map(data=>['eth_call',[{to:token,data},tag]]),24*hour)
       if(raw==='0x'||dec==='0x')throw missing('That address is not a token contract on '+chain)
       return {raw:BigInt(raw).toString(),decimals:Number(dec),symbol:decodeText(sym)}
-    }})),pairUp)
+    })
     if(!reads.answers.length)throw firmest(reads.failures)
     const first=reads.answers[0].value
     expect(first.decimals<=36)
@@ -356,6 +365,6 @@ export const wallet={
     if(name)checks.push({check:given+' resolves to one address',value:address,agrees:name.providers>1})
     const exact=decimal(first.raw,first.decimals)
     return {result:{address,chain,balance:Number(exact),token_symbol:first.symbol,balance_exact:exact,...(name?{name:given.toLowerCase()}:{}),...(token?{token_address:token}:{}),block,as_of:new Date(time*1000).toISOString()},
-      verification:{status:reads.answers.length<2||(name&&name.providers<2)?'single_source':checks.every(c=>c.agrees)?'corroborated':'conflict',method:'same read at one finalized block on two providers',checks,unanswered}}
+      verification:{status:reads.answers.length<2||(name&&name.providers<2)?'single_source':checks.every(c=>c.agrees)?'corroborated':'conflict',method:'same read '+where+' on two providers',checks,unanswered}}
   }
 }
