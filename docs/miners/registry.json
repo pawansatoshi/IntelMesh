@@ -43,34 +43,26 @@
   }
  ],
  "evidence": {
-  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51465813084",
-  "commit": "07214192fd338d17f8ea94bf87ecf10fd27172a7",
-  "at": "2026-12-23T23:42:40.583Z",
+  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51513332160",
+  "commit": "c1903ae10da38f0e91e26c4a3939725e43bb0101",
+  "at": "2026-12-24T04:57:35.997Z",
   "cases": 5,
   "passed": 5,
   "valid_requests": 4,
   "answered": 4,
   "latency_ms": {
    "samples": 4,
-   "p50": 465,
-   "p95": 1054,
-   "max": 1054,
+   "p50": 764,
+   "p95": 1619,
+   "max": 1619,
    "note": "Small sample from one GitHub runner. Includes cached answers. Not an uptime measurement."
   },
   "sources": {
    "GLEIF": {
-    "requests": 5,
-    "succeeded": 5,
+    "requests": 3,
+    "succeeded": 3,
     "success_rate": 1,
-    "latency_ms": 419,
-    "paused": false,
-    "last_error": null
-   },
-   "Annuaire des Entreprises": {
-    "requests": 1,
-    "succeeded": 1,
-    "success_rate": 1,
-    "latency_ms": 703,
+    "latency_ms": 550,
     "paused": false,
     "last_error": null
    }
@@ -83,7 +75,7 @@
     "jurisdiction": "Norway"
    },
    "intent": "CORPORATE_REGISTRY_LOOKUP_GENERAL",
-   "ms": 1054,
+   "ms": 1056,
    "result": {
     "legal_name": "EQUINOR ASA",
     "registration_id": "923609016",
@@ -98,7 +90,7 @@
      "source": "GLEIF",
      "url": "https://api.gleif.org/api/v1/lei-records?page%5Bsize%5D=15&filter%5Bentity.legalName%5D=Equinor+ASA&filter%5Bentity.legalAddress.country%5D=NO",
      "ok": true,
-     "sha256": "8e627f883acf951e301b7175d739a4cd56e1367b2aaec4cfa9bb5f2f0b48b17d"
+     "sha256": "410def6f42453014cb6fcff908236761d278925e94276585cd66275298e5fbb0"
     },
     {
      "source": "Brønnøysund Register Centre",
@@ -114,7 +106,7 @@
     "jurisdiction": "United States"
    },
    "intent": "CORPORATE_REGISTRY_LOOKUP_GENERAL",
-   "ms": 465,
+   "ms": 471,
    "result": {
     "legal_name": "Apple Inc.",
     "registration_id": "806592",
@@ -129,7 +121,7 @@
      "source": "GLEIF",
      "url": "https://api.gleif.org/api/v1/lei-records?page%5Bsize%5D=15&filter%5Bentity.legalName%5D=Apple+Inc.&filter%5Bentity.legalAddress.country%5D=US",
      "ok": true,
-     "sha256": "fae8c6b78f34d98afbbe371c091371b1eba241c161a230768f8965b4067b3985"
+     "sha256": "29012c0f74ab3a45b835a34ee90027d5570a86841b755a9f6c0bbf698a5e7ee6"
     }
    ]
   },
@@ -139,7 +131,7 @@
     "jurisdiction": "France"
    },
    "intent": "CORPORATE_REGISTRY_LOOKUP_GENERAL",
-   "ms": 881,
+   "ms": 1619,
    "result": {
     "legal_name": "DANONE",
     "registration_id": "552032534",
@@ -151,16 +143,16 @@
    "verification": "corroborated",
    "sources": [
     {
+     "source": "GLEIF",
+     "url": "https://api.gleif.org/api/v1/lei-records?page%5Bsize%5D=15&filter%5Bentity.legalName%5D=Danone&filter%5Bentity.legalAddress.country%5D=FR",
+     "ok": true,
+     "sha256": "709e20f9f9d01a64f1dd14c51e7009548e95c8e556f263b411313852d4434699"
+    },
+    {
      "source": "Annuaire des Entreprises",
      "url": "https://recherche-entreprises.api.gouv.fr/search?per_page=10&q=Danone",
      "ok": true,
      "sha256": "b1d8c167b5266670447fdd5076abbf7db66f60ad5ce0f988d14ac61ee163b3d1"
-    },
-    {
-     "source": "GLEIF",
-     "url": "https://api.gleif.org/api/v1/lei-records?page%5Bsize%5D=15&filter%5Bentity.legalName%5D=Danone&filter%5Bentity.legalAddress.country%5D=FR",
-     "ok": true,
-     "sha256": "ad234b4486a78c6df1ca94b10c94f4b6a57f8389184b8181623246247bb6f7c5"
     }
    ]
   },
@@ -170,7 +162,7 @@
     "jurisdiction": "UK"
    },
    "intent": "CORPORATE_REGISTRY_LOOKUP_GENERAL",
-   "ms": 321,
+   "ms": 764,
    "result": {
     "legal_name": "TESCO PLC",
     "registration_id": "00445790",
@@ -185,7 +177,7 @@
      "source": "GLEIF",
      "url": "https://api.gleif.org/api/v1/lei-records?page%5Bsize%5D=15&filter%5Bentity.legalName%5D=Tesco+PLC&filter%5Bentity.legalAddress.country%5D=GB",
      "ok": true,
-     "sha256": "18ad46120bccc3a3cc88ee5af4d582daf5014e5e09c40f686cbc83b7749fc13b"
+     "sha256": "b6fb31abe04c5fa898530b2fe7c5f2324e946235035a0b22b527009e25c7d385"
     }
    ]
   }

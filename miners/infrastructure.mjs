@@ -96,7 +96,7 @@ export const power={
   limitations:['Day-ahead market only, not real-time prices.','European prices are converted from euros at a central bank reference rate.'],
   intents:{GRID_POWER_PRICE_GENERAL:{params:{node_or_zone:{type:'string',required:true,minLength:2,maxLength:60,description:'CAISO node or hub such as SP15, or a European zone such as DE-LU'},
     interval_start:{type:'string',maxLength:40,description:'Start of the hour in ISO 8601. Defaults to the current hour, UTC.'}},
-    answer:['lmp_usd_per_mwh','node_or_zone','market','interval_start','currency'],example:{node_or_zone:'SP15'}}},
+    answer:['lmp_usd_per_mwh','node_or_zone','market','interval_start','currency'],get example(){return {node_or_zone:'SP15',interval_start:new Date(Date.now()-86400000).toISOString().slice(0,11)+'18:00:00Z'}}}},
   async run(s,q){
     const at=q.interval_start?Date.parse(/(Z|[+-]\d\d:?\d\d)$/.test(q.interval_start)||/^\d{4}-\d\d-\d\d$/.test(q.interval_start)?q.interval_start:q.interval_start+'Z'):s.now()
     if(!Number.isFinite(at)||at<Date.UTC(2015)||at>s.now()+48*hour)throw invalid('interval_start must be an ISO 8601 time no more than two days ahead')
@@ -151,7 +151,7 @@ export const airport={
     const hits=data.events.filter(e=>codes.includes(e.airport)),worst=['closure','ground stop','ground delay'].map(k=>hits.find(h=>h.kind===k)).find(Boolean)??hits[0]
     // Listed closures often cover private flights only, so do not call the airport shut on that notice alone.
     const partial=h=>h.kind==='closure'&&/non.?sked|GA |general aviation|PPR|except/i.test(h.reason??''),real=hits.filter(h=>!partial(h)),top=real.includes(worst)?worst:real[0]
-    return {result:{route_or_flight:q.route_or_flight,disrupted:real.length>0,status:top?top.airport+' '+top.kind:'no FAA delay programme at '+codes.join(' or '),delay_minutes:Math.max(0,...real.map(h=>h.delay??0)),reason:top?.reason??null,
+    return {result:{route_or_flight:q.route_or_flight,disrupted:real.length>0,status:top?top.airport+' '+top.kind:'no FAA delay programme at '+codes.join(' or '),delay_minutes:Math.max(0,...real.map(h=>h.delay??0)),reason:top?top.reason??'The FAA gives no reason':'The FAA lists no ground stop, delay programme or full closure at '+codes.join(' or '),
       airports:codes,events:hits.map(h=>({...h,limited_to_some_traffic:partial(h)})),faa_updated:data.updated},
       verification:{status:'single_source',method:'official FAA feed',checks:[]}}
   }
@@ -260,7 +260,7 @@ export const wallet={
     address:{type:'string',required:true,minLength:4,maxLength:120,description:'Wallet address (0x and 40 hex digits) or ENS name such as vitalik.eth.'},
     chain:{type:'string',required:true,minLength:2,maxLength:40,description:'One of: '+Object.keys(chains).join(', ')+'.'},
     token:{type:'string',maxLength:120,description:'Token symbol or contract address. Leave empty for the chain’s own coin.'}},
-    answer:['address','chain','balance','token_symbol'],example:{address:'vitalik.eth',chain:'ethereum'}}},
+    answer:['address','chain','balance','token_symbol','as_of'],example:{address:'vitalik.eth',chain:'ethereum'}}},
   async run(s,q){
     const chain=q.chain.trim().toLowerCase().replace(/^(eth|mainnet|ethereum mainnet)$/,'ethereum').replace(/ (mainnet|one)$/,'')
     if(!Object.hasOwn(chains,chain))throw invalid('Supported chains: '+Object.keys(chains).join(', '))
@@ -285,7 +285,7 @@ export const wallet={
     const checks=reads.answers.map(r=>({check:'balance at block '+block,source:r.source,value:r.value.raw,agrees:r.value.raw===first.raw&&r.value.decimals===first.decimals})),unanswered=[...missed,...reads.failures].map(f=>({source:f.source,reason:f.error.message}))
     if(name)checks.push({check:given+' resolves to one address',value:address,agrees:name.providers>1})
     const exact=decimal(first.raw,first.decimals)
-    return {result:{address,chain,balance:Number(exact),token_symbol:first.symbol,balance_exact:exact,...(name?{name:given.toLowerCase()}:{}),...(token?{token_address:token}:{}),block,block_time:new Date(time*1000).toISOString()},
+    return {result:{address,chain,balance:Number(exact),token_symbol:first.symbol,balance_exact:exact,...(name?{name:given.toLowerCase()}:{}),...(token?{token_address:token}:{}),block,as_of:new Date(time*1000).toISOString()},
       verification:{status:reads.answers.length<2||(name&&name.providers<2)?'single_source':checks.every(c=>c.agrees)?'corroborated':'conflict',method:'same read at one finalized block on two providers',checks,unanswered}}
   }
 }

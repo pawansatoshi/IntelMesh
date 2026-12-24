@@ -42,18 +42,18 @@
   }
  ],
  "evidence": {
-  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51465813084",
-  "commit": "07214192fd338d17f8ea94bf87ecf10fd27172a7",
-  "at": "2026-12-23T23:42:40.583Z",
+  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51513332160",
+  "commit": "c1903ae10da38f0e91e26c4a3939725e43bb0101",
+  "at": "2026-12-24T04:57:35.997Z",
   "cases": 4,
   "passed": 4,
   "valid_requests": 3,
   "answered": 3,
   "latency_ms": {
    "samples": 3,
-   "p50": 610,
-   "p95": 5431,
-   "max": 5431,
+   "p50": 452,
+   "p95": 5622,
+   "max": 5622,
    "note": "Small sample from one GitHub runner. Includes cached answers. Not an uptime measurement."
   },
   "sources": {
@@ -61,7 +61,47 @@
     "requests": 1,
     "succeeded": 1,
     "success_rate": 1,
-    "latency_ms": 178,
+    "latency_ms": 278,
+    "paused": false,
+    "last_error": null
+   },
+   "SMARD, Bundesnetzagentur": {
+    "requests": 4,
+    "succeeded": 4,
+    "success_rate": 1,
+    "latency_ms": 531,
+    "paused": false,
+    "last_error": null
+   },
+   "Energy-Charts": {
+    "requests": 1,
+    "succeeded": 1,
+    "success_rate": 1,
+    "latency_ms": 675,
+    "paused": false,
+    "last_error": null
+   },
+   "European Central Bank": {
+    "requests": 1,
+    "succeeded": 1,
+    "success_rate": 1,
+    "latency_ms": 572,
+    "paused": false,
+    "last_error": null
+   },
+   "Bank of Canada": {
+    "requests": 1,
+    "succeeded": 1,
+    "success_rate": 1,
+    "latency_ms": 33,
+    "paused": false,
+    "last_error": null
+   },
+   "Norges Bank": {
+    "requests": 1,
+    "succeeded": 1,
+    "success_rate": 1,
+    "latency_ms": 607,
     "paused": false,
     "last_error": null
    }
@@ -71,42 +111,42 @@
   {
    "input": {
     "node_or_zone": "SP15",
-    "interval_start": "2026-12-21T20:00:00Z"
+    "interval_start": "2026-12-22T20:00:00Z"
    },
    "intent": "GRID_POWER_PRICE_GENERAL",
-   "ms": 319,
+   "ms": 430,
    "result": {
-    "lmp_usd_per_mwh": 6.97048,
+    "lmp_usd_per_mwh": 2.11934,
     "node_or_zone": "TH_SP15_GEN-APND",
     "market": "day-ahead",
-    "interval_start": "2026-12-21T20:00:00.000Z",
+    "interval_start": "2026-12-22T20:00:00.000Z",
     "currency": "USD"
    },
    "verification": "single_source",
    "sources": [
     {
      "source": "California ISO",
-     "url": "https://oasis.caiso.com/oasisapi/SingleZip?queryname=PRC_LMP&market_run_id=DAM&version=12&resultformat=6&node=TH_SP15_GEN-APND&startdatetime=20261221T20%3A00-0000&enddatetime=20261221T21%3A00-0000",
+     "url": "https://oasis.caiso.com/oasisapi/SingleZip?queryname=PRC_LMP&market_run_id=DAM&version=12&resultformat=6&node=TH_SP15_GEN-APND&startdatetime=20261222T20%3A00-0000&enddatetime=20261222T21%3A00-0000",
      "ok": true,
-     "sha256": "bc59c70307487822f4768d8c5d6cf694ce5e1c3a9b6f695569677c96708a1801"
+     "sha256": "98fb0d2cab5528abaf9197f3bd4a8822dcba87dccdf68cf9a39f8a98bbfc156e"
     }
    ]
   },
   {
    "input": {
     "node_or_zone": "DE-LU",
-    "interval_start": "2026-12-21T12:00:00Z"
+    "interval_start": "2026-12-22T12:00:00Z"
    },
    "intent": "GRID_POWER_PRICE_GENERAL",
-   "ms": 5431,
+   "ms": 5622,
    "result": {
-    "lmp_usd_per_mwh": 238.59908,
+    "lmp_usd_per_mwh": 198.69553,
     "node_or_zone": "DE-LU",
     "market": "day-ahead",
-    "interval_start": "2026-12-21T12:00:00.000Z",
+    "interval_start": "2026-12-22T12:00:00.000Z",
     "currency": "USD"
    },
-   "verification": "single_source",
+   "verification": "corroborated",
    "sources": [
     {
      "source": "SMARD, Bundesnetzagentur",
@@ -122,9 +162,9 @@
     },
     {
      "source": "Energy-Charts",
-     "url": null,
-     "ok": false,
-     "sha256": null
+     "url": "https://api.energy-charts.info/price?bzn=DE-LU&start=2026-12-22&end=2026-12-22",
+     "ok": true,
+     "sha256": "6784bc470a4847855b1ae5a02aca9c1ae36a07e43976427f411f18b4a6c605a5"
     },
     {
      "source": "Bank of Canada",
@@ -149,15 +189,15 @@
   {
    "input": {
     "node_or_zone": "France",
-    "interval_start": "2026-12-21T12:00:00Z"
+    "interval_start": "2026-12-22T12:00:00Z"
    },
    "intent": "GRID_POWER_PRICE_GENERAL",
-   "ms": 610,
+   "ms": 452,
    "result": {
-    "lmp_usd_per_mwh": 219.81654,
+    "lmp_usd_per_mwh": 175.03316,
     "node_or_zone": "FR",
     "market": "day-ahead",
-    "interval_start": "2026-12-21T12:00:00.000Z",
+    "interval_start": "2026-12-22T12:00:00.000Z",
     "currency": "USD"
    },
    "verification": "single_source",

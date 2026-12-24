@@ -33,54 +33,21 @@
   }
  ],
  "evidence": {
-  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51465813084",
-  "commit": "07214192fd338d17f8ea94bf87ecf10fd27172a7",
-  "at": "2026-12-23T23:42:40.583Z",
+  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51513332160",
+  "commit": "c1903ae10da38f0e91e26c4a3939725e43bb0101",
+  "at": "2026-12-24T04:57:35.997Z",
   "cases": 6,
   "passed": 6,
   "valid_requests": 5,
   "answered": 5,
   "latency_ms": {
    "samples": 5,
-   "p50": 4878,
-   "p95": 8332,
-   "max": 8332,
+   "p50": 4813,
+   "p95": 5332,
+   "max": 5332,
    "note": "Small sample from one GitHub runner. Includes cached answers. Not an uptime measurement."
   },
-  "sources": {
-   "Crossref": {
-    "requests": 5,
-    "succeeded": 3,
-    "success_rate": 0.6,
-    "latency_ms": 3834,
-    "paused": false,
-    "last_error": "source_timeout"
-   },
-   "Europe PMC": {
-    "requests": 4,
-    "succeeded": 4,
-    "success_rate": 1,
-    "latency_ms": 601,
-    "paused": false,
-    "last_error": null
-   },
-   "OpenAlex": {
-    "requests": 3,
-    "succeeded": 0,
-    "success_rate": 0,
-    "latency_ms": null,
-    "paused": true,
-    "last_error": "source_http_429"
-   },
-   "arXiv": {
-    "requests": 4,
-    "succeeded": 4,
-    "success_rate": 1,
-    "latency_ms": 8,
-    "paused": false,
-    "last_error": null
-   }
-  }
+  "sources": {}
  },
  "results": [
   {
@@ -88,7 +55,7 @@
     "query": "peer-reviewed papers on perovskite solar cell stability since 2023"
    },
    "intent": "ACADEMIC_SEARCH_GENERAL",
-   "ms": 4278,
+   "ms": 5332,
    "result": {
     "answer": "1. Advancing perovskite solar cell performance: Enhanced efficiency and stability through superimposed PbS QDs (2023). https://doi.org/10.1016/j.solener.2023.112152\n2. Critical analysis of recent advancements in incorporating Cs in hybrid perovskite solar cell to boost its stability and efficiency (2026). https://doi.org/10.1016/j.solener.2026.114780\n3. Stability Challenges for a Highly Efficient ",
     "paper_titles": [
@@ -115,7 +82,7 @@
      "10.3390/cryst15020152",
      "10.47297/taposatwsp2633-456901.20240503"
     ],
-    "total_matches": 4831,
+    "total_matches": 4832,
     "brief": "10 papers found, 0 confirmed in more than one index."
    },
    "verification": "single_source",
@@ -130,13 +97,13 @@
      "source": "Europe PMC",
      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=perovskite+AND+solar+AND+cell+AND+stability+AND+FIRST_PDATE%3A%5B2023-01-01+TO+3000-12-31%5D+NOT+SRC%3APPR&format=json&pageSize=20&resultType=lite",
      "ok": true,
-     "sha256": "42fdd8dd52a116c07960c0ff83318a074d6a1bda949261dfe6fc469ed2b6fefd"
+     "sha256": "74756798febbb87f080941e16151772ac3654f52eeb328c815e5c25c5978bee7"
     },
     {
      "source": "Crossref",
      "url": "https://api.crossref.org/works?rows=20&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Ctype%2Cis-referenced-by-count&query.bibliographic=perovskite+solar+cell+stability&filter=from-pub-date%3A2023%2Ctype%3Ajournal-article",
      "ok": true,
-     "sha256": "38c900e66af6703a9cd543b87a4b3adcf72a0d845e6a71dc64c3aad9ce973c2f"
+     "sha256": "37de68d4f7bf79029b037b027c28fbe38bc05448bd61a4d7822279ebcb188467"
     },
     {
      "source": "OpenAlex",
@@ -151,25 +118,35 @@
     "query": "CRISPR base editing sickle cell disease"
    },
    "intent": "ACADEMIC_SEARCH_GENERAL",
-   "ms": 5345,
+   "ms": 4813,
    "result": {
-    "answer": "1. CRISPR-Based Mediated Reactivation of Fetal Hemoglobin as a Therapeutic Strategy for Hemoglobinopathies: Evidence from Preclinical to Clinical Trials in Sickle Cell Disease and β-Thalassemia (2026). https://doi.org/10.1080/03630269.2026.2729189\n2. CRISPR and Fanzor in sickle cell disease: current progress and future prospects (2026). https://doi.org/10.3389/fgeed.2026.1774014\n3. CRISPR/Cas9-bas",
+    "answer": "1. Teknologi Pengeditan Gen pada Anemia Sel Sabit (Sickle Cell Disease) : CRISPR-Cas9, Base Editing, dan Prime Editing (2026). https://doi.org/10.36312/biocaster.v6i1.861\n2. Progress in CRISPR Gene Editing for Sickle Cell Disease Treatment (2026). https://doi.org/10.5220/0015170700005245\n3. CRISPR Cas9 Gene Editing for Sickle Cell Disease (2026). https://doi.org/10.51219/urforum.2026.jennifer-a-do",
     "paper_titles": [
-     "CRISPR-Based Mediated Reactivation of Fetal Hemoglobin as a Therapeutic Strategy for Hemoglobinopathies: Evidence from Preclinical to Clinical Trials in Sickle Cell Disease and β-Thalassemia",
-     "CRISPR and Fanzor in sickle cell disease: current progress and future prospects",
-     "CRISPR/Cas9-based Genome Editing in Inherited Diseases: Mechanisms, Therapeutic Advances, Safety and Clinical Translation",
-     "Efficacy, Safety, and Treatment-Delivery Feasibility of Autologous Gene Therapy for Sickle Cell Disease: A Systematic Review With Descriptive Synthesis of Clinical Trials",
-     "Exploring the efficiency of multi-target editing with single base editors in haematopoietic cell lines"
+     "Teknologi Pengeditan Gen pada Anemia Sel Sabit (Sickle Cell Disease) : CRISPR-Cas9, Base Editing, dan Prime Editing",
+     "Progress in CRISPR Gene Editing for Sickle Cell Disease Treatment",
+     "CRISPR Cas9 Gene Editing for Sickle Cell Disease",
+     "Sickle Cell Disease Approvals Include First CRISPR Gene Editing Therapy",
+     "Base editing boosts hemoglobin in sickle cell disease",
+     "Applications of CRISPR-Cas9 Gene Editing Technology in Treatment of Sickle Cell Disease",
+     "Upregulating hemoglobin F using CRISPR/Cas9 gene editing in beta-thalassemia and sickle cell disease",
+     "Engagement and Education of the Sickle Cell Disease Community: What Sickle Cell Disease Patients and Parents Want to Know about CRISPR Genome Editing",
+     "CRISPR-Cas9 Gene Editing for Sickle Cell Disease and β-Thalassemia",
+     "CRISPR/Cas9-based gene-editing technology for sickle cell disease"
     ],
     "dois": [
-     "10.1080/03630269.2026.2729189",
-     "10.3389/fgeed.2026.1774014",
-     "10.2174/0113894501509343261013070100",
-     "10.1111/ejh.70260",
-     "10.3389/fgeed.2026.1967628"
+     "10.36312/biocaster.v6i1.861",
+     "10.5220/0015170700005245",
+     "10.51219/urforum.2026.jennifer-a-domm",
+     "10.1001/jama.2023.26113",
+     "10.1038/s41587-024-02517-4",
+     "10.47297/wspbdswsp2752-630535.20250503",
+     "10.1016/s0145-2126(19)30235-8",
+     "10.1182/blood-2018-99-118735",
+     "10.1056/nejmc2103481",
+     "10.1016/j.gene.2023.147480"
     ],
     "total_matches": 2171,
-    "brief": "5 papers found, 0 confirmed in more than one index."
+    "brief": "10 papers found, 0 confirmed in more than one index."
    },
    "verification": "single_source",
    "sources": [
@@ -177,7 +154,7 @@
      "source": "arXiv",
      "url": "https://export.arxiv.org/api/query?search_query=%28ti%3A%22CRISPR+base+editing+sickle+cell+disease%22+OR+%28all%3Acrispr+AND+all%3Abase+AND+all%3Aediting+AND+all%3Asickle+AND+all%3Acell+AND+all%3Adisease%29%29&max_results=100&sortBy=relevance",
      "ok": true,
-     "sha256": "00831f2306324b28bbeab1e4740414d69b69a418c0fd912a72c24772c4077482"
+     "sha256": "082d0556418c4a08f936aa3ef29820d5b3fdca7bfe6e5641a7a30441a871c807"
     },
     {
      "source": "OpenAlex",
@@ -189,23 +166,17 @@
      "source": "Europe PMC",
      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=crispr+AND+base+AND+editing+AND+sickle+AND+cell+AND+disease&format=json&pageSize=20&resultType=lite",
      "ok": true,
-     "sha256": "0d3b15d4fba0c706540bf66f9815abdd31b5d599b046caba647af5f477052707"
+     "sha256": "92575415766511ac64740b85f7dfea9f077371ae4ee52530cf928c73c8ea52d2"
     },
     {
      "source": "Crossref",
-     "url": null,
-     "ok": false,
-     "sha256": null
-    },
-    {
-     "source": "Crossref",
-     "url": "https://api.crossref.org/works?rows=20&select=DOI%2Ctitle&filter=doi%3A10.1080%2F03630269.2026.2729189%2Cdoi%3A10.3389%2Ffgeed.2026.1774014%2Cdoi%3A10.2174%2F0113894501509343261013070100%2Cdoi%3A10.1111%2Fejh.70260%2Cdoi%3A10.3389%2Ffgeed.2026.1967628",
-     "ok": false,
-     "sha256": null
+     "url": "https://api.crossref.org/works?rows=20&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Ctype%2Cis-referenced-by-count&query.bibliographic=crispr+base+editing+sickle+cell+disease",
+     "ok": true,
+     "sha256": "19001cf22be9d25b71d509fe6002f0863b7464c036806cf9fe072df4094ec77b"
     },
     {
      "source": "OpenAlex",
-     "url": "https://api.openalex.org/works?filter=doi%3A10.1080%2F03630269.2026.2729189%7C10.3389%2Ffgeed.2026.1774014%7C10.2174%2F0113894501509343261013070100%7C10.1111%2Fejh.70260%7C10.3389%2Ffgeed.2026.1967628&per-page=20&select=doi%2Cdisplay_name%2Cis_retracted",
+     "url": "https://api.openalex.org/works?filter=doi%3A10.36312%2Fbiocaster.v6i1.861%7C10.5220%2F0015170700005245%7C10.51219%2Furforum.2026.jennifer-a-domm%7C10.1001%2Fjama.2023.26113%7C10.1038%2Fs41587-024-02517-4%7C10.47297%2Fwspbdswsp2752-630535.20250503%7C10.1016%2Fs0145-2126%2819%2930235-8%7C10.1182%2Fblood-2018-99-118735%7C10.1056%2Fnejmc2103481%7C10.1016%2Fj.gene.2023.147480&per-page=20&select=doi%2Cdisplay_name%2Cis_retracted",
      "ok": false,
      "sha256": null
     }
@@ -216,7 +187,7 @@
     "query": "Reversible multi-agent reasoning for knowledge-enhanced multi-hop QA, EMNLP 2025. Give the title and DOI."
    },
    "intent": "ACADEMIC_SEARCH_GENERAL",
-   "ms": 4878,
+   "ms": 5181,
    "result": {
     "answer": "1. ReAgent: Reversible Multi-Agent Reasoning for Knowledge-Enhanced Multi-Hop QA (2025). https://doi.org/10.18653/v1/2025.emnlp-main.202\n2. Multi-hop Knowledge-Enhanced Query Reasoning for Multi-modal Medical Video QA (2025). https://doi.org/10.1007/978-981-95-3352-7_32\n3. Robust Knowledge Editing via Explicit Reasoning Chains for Distractor-Resilient Multi-Hop QA (2025). https://doi.org/10.18653/",
     "paper_titles": [
@@ -249,16 +220,16 @@
    "verification": "single_source",
    "sources": [
     {
-     "source": "arXiv",
-     "url": "https://export.arxiv.org/api/query?search_query=%28ti%3A%22Reversible+multi-agent+reasoning+for+knowledge-enhanced+multi-hop+QA%22+OR+%28all%3Areversible+AND+all%3Amulti+AND+all%3Aagent+AND+all%3Areasoning+AND+all%3Aknowledge+AND+all%3Aenhanced+AND+all%3Ahop+AND+all%3Aqa%29%29&max_results=100&sortBy=relevance",
-     "ok": true,
-     "sha256": "663ae8d75619e6183fdeec4132f4936136778daf48514c2f1976e0d8780d3013"
-    },
-    {
      "source": "OpenAlex",
      "url": "https://api.openalex.org/works?search=reversible+multi+agent+reasoning+knowledge+enhanced+hop+qa&per-page=20&select=doi%2Cdisplay_name%2Cpublication_year%2Ccited_by_count%2Cis_retracted%2Cprimary_location",
      "ok": false,
      "sha256": null
+    },
+    {
+     "source": "arXiv",
+     "url": "https://export.arxiv.org/api/query?search_query=%28ti%3A%22Reversible+multi-agent+reasoning+for+knowledge-enhanced+multi-hop+QA%22+OR+%28all%3Areversible+AND+all%3Amulti+AND+all%3Aagent+AND+all%3Areasoning+AND+all%3Aknowledge+AND+all%3Aenhanced+AND+all%3Ahop+AND+all%3Aqa%29%29&max_results=100&sortBy=relevance",
+     "ok": true,
+     "sha256": "2ac4c2632f2f7e154d0799c6101e016252d8de98fc453db3cf98e0af08efbef3"
     },
     {
      "source": "Europe PMC",
@@ -270,7 +241,7 @@
      "source": "Crossref",
      "url": "https://api.crossref.org/works?rows=20&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Ctype%2Cis-referenced-by-count&query.bibliographic=reversible+multi+agent+reasoning+knowledge+enhanced+hop+qa",
      "ok": true,
-     "sha256": "620464b5a774b9b08f34e34762d3e71af0cbdd809301c85a9b675f299eac119a"
+     "sha256": "877cfc3f9bdb31baa0d7ae348f4bc567972d0d59f3c6c4e99d5894d8b09b9227"
     },
     {
      "source": "OpenAlex",
@@ -285,32 +256,32 @@
     "query": "Attention is all you need"
    },
    "intent": "ACADEMIC_SEARCH_GENERAL",
-   "ms": 8332,
+   "ms": 4546,
    "result": {
-    "answer": "1. Attention Is All You Need (2025). https://doi.org/10.65215/ysbyhc05\n2. Is Attention all You Need in Medical Image Analysis? A Review (2024). https://doi.org/10.1109/jbhi.2023.3348436\n3. Is Attention All You Need? (2025). https://doi.org/10.1007/978-3-031-84300-6_13\n4. Attention Is All You Need: An Analysis Of The Valuation Of Artificial Intelligence Tokens (2024). https://doi.org/10.2139/ssrn.4",
+    "answer": "1. Attention Is All You Need (2017). https://doi.org/10.48550/arxiv.1706.03762\n2. Is Attention all You Need in Medical Image Analysis? A Review (2024). https://doi.org/10.1109/jbhi.2023.3348436\n3. Hydrogen bonds meet self-attention: all you need for general-purpose protein structure embedding (2021). https://doi.org/10.1101/2021.01.31.428935\n4. Tool Attention Is All You Need: Dynamic Tool Gating a",
     "paper_titles": [
      "Attention Is All You Need",
      "Is Attention all You Need in Medical Image Analysis? A Review",
-     "Is Attention All You Need?",
-     "Attention Is All You Need: An Analysis Of The Valuation Of Artificial Intelligence Tokens",
      "Hydrogen bonds meet self-attention: all you need for general-purpose protein structure embedding",
-     "Attention is All You Need... Unless You Are a CISO: The Inherent Incompatibility Between Transformer Architectures and Zero-Trust Environments",
-     "One Vector Is All You Need for O(1) Self-Attention: The Ocean State",
      "Tool Attention Is All You Need: Dynamic Tool Gating and Lazy Schema Loading for Eliminating the MCP/Tools Tax in Scalable Agentic Workflows",
-     "Year 2026: Attention to AI Over-Reliance is All You Need in AI Education!",
-     "Correction to: Attention is all you need: utilizing attention in AI-enabled drug discovery"
+     "Element-wise Attention Is All You Need",
+     "RITA: Group Attention is All You Need for Timeseries Analytics",
+     "Attention Is All You Need for Chinese Word Segmentation",
+     "Attention Is (not) All You Need for Commonsense Reasoning",
+     "All the attention you need: Global-local, spatial-channel attention for image retrieval",
+     "A Little Bit Attention Is All You Need for Person Re-Identification"
     ],
     "dois": [
-     "10.65215/ysbyhc05",
+     "10.48550/arxiv.1706.03762",
      "10.1109/jbhi.2023.3348436",
-     "10.1007/978-3-031-84300-6_13",
-     "10.2139/ssrn.4993784",
      "10.1101/2021.01.31.428935",
-     "10.2139/ssrn.5967774",
-     "10.21203/rs.3.rs-10916252/v1",
      "10.48550/arxiv.2604.21816",
-     "10.2139/ssrn.7137418",
-     "10.1093/bib/bbag239"
+     "10.48550/arxiv.2501.05730",
+     "10.48550/arxiv.2306.01926",
+     "10.48550/arxiv.1910.14537",
+     "10.48550/arxiv.1905.13497",
+     "10.48550/arxiv.2107.08000",
+     "10.48550/arxiv.2302.14574"
     ],
     "total_matches": 404307,
     "brief": "10 papers found, 1 confirmed in more than one index."
@@ -327,29 +298,29 @@
      "source": "arXiv",
      "url": "https://export.arxiv.org/api/query?search_query=%28ti%3A%22Attention+is+all+you+need%22+OR+%28all%3Aattention+AND+all%3Aall+AND+all%3Ayou+AND+all%3Aneed%29%29&max_results=100&sortBy=relevance",
      "ok": true,
-     "sha256": "5ede2c9b07f9c8dead4bdec4d11d211217003295ce0e3700566b08189dc8097e"
+     "sha256": "94618f4fb87c0996408af6474d494e01923e1ba1924979c93a52e8f7a4f9c3f7"
     },
     {
      "source": "Europe PMC",
      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=attention+AND+all+AND+you+AND+need&format=json&pageSize=20&resultType=lite",
      "ok": true,
-     "sha256": "b0e88afb8d7bd86af6f6d22538ac972e027a886db14bed07acab66b2f0caa086"
+     "sha256": "37e4e18e783dd65b854753850cf7817b898d62c2dcc24637a493f63a909432c0"
     },
     {
      "source": "Crossref",
-     "url": "https://api.crossref.org/works?rows=20&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Ctype%2Cis-referenced-by-count&query.bibliographic=attention+all+you+need",
-     "ok": true,
-     "sha256": "9c1bc6f30478a73b01e1940351e7057326d85dadd3c775f2d500d00bd12b79dd"
+     "url": null,
+     "ok": false,
+     "sha256": null
     },
     {
      "source": "Crossref",
-     "url": "https://api.crossref.org/works?rows=20&select=DOI%2Ctitle&filter=doi%3A10.1101%2F2021.01.31.428935%2Cdoi%3A10.48550%2Farxiv.2604.21816",
+     "url": "https://api.crossref.org/works?rows=20&select=DOI%2Ctitle&filter=doi%3A10.48550%2Farxiv.1706.03762%2Cdoi%3A10.1101%2F2021.01.31.428935%2Cdoi%3A10.48550%2Farxiv.2604.21816%2Cdoi%3A10.48550%2Farxiv.2501.05730%2Cdoi%3A10.48550%2Farxiv.2306.01926%2Cdoi%3A10.48550%2Farxiv.1910.14537%2Cdoi%3A10.48550%2Farxiv.1905.13497%2Cdoi%3A10.48550%2Farxiv.2107.08000%2Cdoi%3A10.48550%2Farxiv.2302.14574",
      "ok": false,
      "sha256": null
     },
     {
      "source": "OpenAlex",
-     "url": "https://api.openalex.org/works?filter=doi%3A10.65215%2Fysbyhc05%7C10.1007%2F978-3-031-84300-6_13%7C10.2139%2Fssrn.4993784%7C10.1101%2F2021.01.31.428935%7C10.2139%2Fssrn.5967774%7C10.21203%2Frs.3.rs-10916252%2Fv1%7C10.48550%2Farxiv.2604.21816%7C10.2139%2Fssrn.7137418%7C10.1093%2Fbib%2Fbbag239&per-page=20&select=doi%2Cdisplay_name%2Cis_retracted",
+     "url": "https://api.openalex.org/works?filter=doi%3A10.48550%2Farxiv.1706.03762%7C10.1101%2F2021.01.31.428935%7C10.48550%2Farxiv.2604.21816%7C10.48550%2Farxiv.2501.05730%7C10.48550%2Farxiv.2306.01926%7C10.48550%2Farxiv.1910.14537%7C10.48550%2Farxiv.1905.13497%7C10.48550%2Farxiv.2107.08000%7C10.48550%2Farxiv.2302.14574&per-page=20&select=doi%2Cdisplay_name%2Cis_retracted",
      "ok": false,
      "sha256": null
     }
@@ -360,7 +331,7 @@
     "query": "zzqxv blorptang wuggletron"
    },
    "intent": "ACADEMIC_SEARCH_GENERAL",
-   "ms": 3088,
+   "ms": 4249,
    "result": {
     "answer": "No matching papers found.",
     "paper_titles": [],
@@ -380,7 +351,7 @@
      "source": "arXiv",
      "url": "https://export.arxiv.org/api/query?search_query=%28ti%3A%22zzqxv+blorptang+wuggletron%22+OR+%28all%3Azzqxv+AND+all%3Ablorptang+AND+all%3Awuggletron%29%29&max_results=100&sortBy=relevance",
      "ok": true,
-     "sha256": "2f996dfcd127008ce348606fd9312b94daf7022b204acd42aeaf24fad9933932"
+     "sha256": "55521d4c11c56fabb68f1468730b8f0d4c4c5505e4696fa58d078a7ad135a3fd"
     },
     {
      "source": "Europe PMC",
@@ -390,9 +361,9 @@
     },
     {
      "source": "Crossref",
-     "url": "https://api.crossref.org/works?rows=20&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Ctype%2Cis-referenced-by-count&query.bibliographic=zzqxv+blorptang+wuggletron",
-     "ok": true,
-     "sha256": "6ec0a900b362c5149fd8a58cf16525b414923941dd1284fb1f8083a4e7d54c97"
+     "url": null,
+     "ok": false,
+     "sha256": null
     }
    ]
   }

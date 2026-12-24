@@ -148,8 +148,9 @@ const agrees=(a,b)=>typeof a==='number'&&typeof b==='number'?Math.abs(a-b)<=Math
 const IN_WORDS={CVE_LOOKUP_CVSS:'What is the CVSS v3 base score of CVE-2021-44228?'}
 async function ours(client){
   evidence.ours=[]
-  for(const [slug,[,,parts]] of Object.entries(bundles))for(const part of parts)
-    for(const [intent,{example,answer}] of Object.entries(miners.find(m=>m.slug===part).intents)){
+  const [slug,,,intents]=bundles['intelmesh-all']
+    for(const intent of intents){
+      const {example,answer}=miners.find(m=>Object.hasOwn(m.intents,intent)).intents[intent]
       const row={miner:slug,intent,params:example}
       evidence.ours.push(row)
       let schema

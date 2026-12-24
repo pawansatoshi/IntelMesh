@@ -39,34 +39,34 @@
   }
  ],
  "evidence": {
-  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51465813084",
-  "commit": "07214192fd338d17f8ea94bf87ecf10fd27172a7",
-  "at": "2026-12-23T23:42:40.583Z",
+  "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51513332160",
+  "commit": "c1903ae10da38f0e91e26c4a3939725e43bb0101",
+  "at": "2026-12-24T04:57:35.997Z",
   "cases": 3,
   "passed": 3,
   "valid_requests": 3,
   "answered": 3,
   "latency_ms": {
    "samples": 3,
-   "p50": 1847,
-   "p95": 2428,
-   "max": 2428,
+   "p50": 1171,
+   "p95": 2021,
+   "max": 2021,
    "note": "Small sample from one GitHub runner. Includes cached answers. Not an uptime measurement."
   },
   "sources": {
+   "GLEIF": {
+    "requests": 3,
+    "succeeded": 3,
+    "success_rate": 1,
+    "latency_ms": 550,
+    "paused": false,
+    "last_error": null
+   },
    "European Commission VIES": {
     "requests": 1,
     "succeeded": 1,
     "success_rate": 1,
-    "latency_ms": 1719,
-    "paused": false,
-    "last_error": null
-   },
-   "GLEIF": {
-    "requests": 5,
-    "succeeded": 5,
-    "success_rate": 1,
-    "latency_ms": 419,
+    "latency_ms": 508,
     "paused": false,
     "last_error": null
    }
@@ -79,7 +79,7 @@
     "vat_number": "IE6388047V"
    },
    "intent": "VENDOR_VERIFY_GENERAL",
-   "ms": 2428,
+   "ms": 2021,
    "result": {
     "vendor": "Google Ireland Limited",
     "vat_number": "IE6388047V",
@@ -93,13 +93,13 @@
      "source": "European Commission VIES",
      "url": "https://ec.europa.eu/taxation_customs/vies/rest-api/check-vat-number",
      "ok": true,
-     "sha256": "081b9a132c2d9805787df62fd16878cda79022a71cc865fbf7677e3552ce7531"
+     "sha256": "9c6367f23cd11ef0b81e4d80d9032009cfe25d910803152686fc047d4eadeac5"
     },
     {
      "source": "GLEIF",
      "url": "https://api.gleif.org/api/v1/lei-records?page%5Bsize%5D=15&filter%5Bentity.legalName%5D=GOOGLE+IRELAND+LIMITED&filter%5Bentity.legalAddress.country%5D=IE",
      "ok": true,
-     "sha256": "d76cb47f9e8530f2b4534ab782d6fd4e171e61ed32070092d3f921fe0372664a"
+     "sha256": "3c5828ef6aeb6dff3260961fe58c5b048a44866ec5ff38d03c71b9df61ed2034"
     }
    ]
   },
@@ -109,7 +109,7 @@
     "vat_number": "IE6388047V"
    },
    "intent": "VENDOR_VERIFY_GENERAL",
-   "ms": 1847,
+   "ms": 1171,
    "result": {
     "vendor": "Acme Widgets",
     "vat_number": "IE6388047V",
@@ -123,13 +123,13 @@
      "source": "European Commission VIES",
      "url": "https://ec.europa.eu/taxation_customs/vies/rest-api/check-vat-number",
      "ok": true,
-     "sha256": "a585b73c1695672ed5177861685825b7816b1bdcf244ee342cf8a10784bc8ba7"
+     "sha256": "5893dd14ea95f464105b7928e96e17df4aa6170c51b0840af6b3b0f2083f1a91"
     },
     {
      "source": "GLEIF",
      "url": "https://api.gleif.org/api/v1/lei-records?page%5Bsize%5D=15&filter%5Bentity.legalName%5D=GOOGLE+IRELAND+LIMITED&filter%5Bentity.legalAddress.country%5D=IE",
      "ok": true,
-     "sha256": "d76cb47f9e8530f2b4534ab782d6fd4e171e61ed32070092d3f921fe0372664a"
+     "sha256": "3c5828ef6aeb6dff3260961fe58c5b048a44866ec5ff38d03c71b9df61ed2034"
     }
    ]
   },
@@ -139,7 +139,7 @@
     "vat_number": "IE0000000A"
    },
    "intent": "VENDOR_VERIFY_GENERAL",
-   "ms": 188,
+   "ms": 547,
    "result": {
     "vendor": "Nobody",
     "vat_number": "IE0000000A",
@@ -153,7 +153,7 @@
      "source": "European Commission VIES",
      "url": "https://ec.europa.eu/taxation_customs/vies/rest-api/check-vat-number",
      "ok": true,
-     "sha256": "5348f6a144081dec9731ca56055cd2a8e94ee16272bab41318f6987136c780fe"
+     "sha256": "15d19a20348eb4f546f33a6f1be4f4c2efc58c9bd3a28d0a02cdf366af39ec5c"
     }
    ]
   }

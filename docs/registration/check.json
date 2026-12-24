@@ -1,0 +1,482 @@
+{
+ "commit": "c1903ae10da38f0e91e26c4a3939725e43bb0101",
+ "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/51513332160",
+ "files": [
+  {
+   "file": "intelmesh-first.yaml",
+   "url": "https://raw.githubusercontent.com/pawansatoshi/IntelMesh/c1903ae10da38f0e91e26c4a3939725e43bb0101/docs/registration/intelmesh-first.yaml",
+   "sha256": "0x6a2e5a9360e11fce2ce7667d1dc4a812ff7bd25d0453d75a56e3a15e06345865",
+   "slug": "intelmesh",
+   "intents": [
+    {
+     "intent": "CVE_LOOKUP_CVSS",
+     "url": "https://intelmesh.pawansatoshi.workers.dev/v1/CVE_LOOKUP_CVSS?cve_id=CVE-2021-44228",
+     "status": 200,
+     "ms": 42,
+     "commit": "c1903ae10da38f0e91e26c4a3939725e43bb0101",
+     "answer": {
+      "cve_id": "CVE-2021-44228",
+      "cvss_score": 10,
+      "severity": "CRITICAL",
+      "description": "Apache Log4j2 2.0-beta9 through 2.15.0 (excluding security releases 2.12.2, 2.12.3, and 2.3.1) JNDI features used in configuration, log messages, and parameters do not protect against attacker controlled LDAP and other JNDI related endpoints. An attacker who can control log messages or log message parameters can execute arbitrary code loaded from LDAP servers when message lookup substitution is enabled. From log4j 2.15.0, this behavior has been disabled by default. From version 2.16.0 (along with 2.12.2, 2.12.3, and 2.3.1), this functionality has been completely removed. Note that this vulnerability is specific to log4j-core and does not affect log4net, log4cxx, or other Apache Logging Services projects.",
+      "published": "2021-12-10T10:15:09.143",
+      "references": [
+       "http://packetstormsecurity.com/files/165225/Apache-Log4j2-2.14.1-Remote-Code-Execution.html",
+       "http://packetstormsecurity.com/files/165260/VMware-Security-Advisory-2021-0028.html",
+       "http://packetstormsecurity.com/files/165261/Apache-Log4j2-2.14.1-Information-Disclosure.html",
+       "http://packetstormsecurity.com/files/165270/Apache-Log4j2-2.14.1-Remote-Code-Execution.html",
+       "http://packetstormsecurity.com/files/165281/Log4j2-Log4Shell-Regexes.html",
+       "http://packetstormsecurity.com/files/165282/Log4j-Payload-Generator.html",
+       "http://packetstormsecurity.com/files/165306/L4sh-Log4j-Remote-Code-Execution.html",
+       "http://packetstormsecurity.com/files/165307/Log4j-Remote-Code-Execution-Word-Bypassing.html",
+       "http://packetstormsecurity.com/files/165311/log4j-scan-Extensive-Scanner.html",
+       "http://packetstormsecurity.com/files/165371/VMware-Security-Advisory-2021-0028.4.html"
+      ]
+     },
+     "verification": "corroborated",
+     "served_at": "2026-12-24T04:57:36.413Z",
+     "passed": true
+    },
+    {
+     "intent": "VULNERABILITY_TRIAGE_GENERAL",
+     "url": "https://intelmesh.pawansatoshi.workers.dev/v1/VULNERABILITY_TRIAGE_GENERAL?cve_id=CVE-2021-44228",
+     "status": 200,
+     "ms": 64,
+     "commit": "c1903ae10da38f0e91e26c4a3939725e43bb0101",
+     "answer": {
+      "cvss_base_score": 10
+     },
+     "verification": "corroborated",
+     "served_at": "2026-12-24T04:57:36.476Z",
+     "passed": true
+    },
+    {
+     "intent": "MACRO_ECONOMIC_INDICATOR_GENERAL",
+     "url": "https://intelmesh.pawansatoshi.workers.dev/v1/MACRO_ECONOMIC_INDICATOR_GENERAL?indicator=unemployment+rate&country=India",
+     "status": 200,
+     "ms": 150,
+     "commit": "c1903ae10da38f0e91e26c4a3939725e43bb0101",
+     "answer": {
+      "rate_pct": 4.219
+     },
+     "verification": "single_source",
+     "served_at": "2026-12-24T04:57:36.628Z",
+     "passed": true
+    },
+    {
+     "intent": "WEATHER_CHECK_TEMPERATURE",
+     "url": "https://intelmesh.pawansatoshi.workers.dev/v1/WEATHER_CHECK_TEMPERATURE?location=London",
+     "status": 200,
+     "ms": 726,
+     "commit": "c1903ae10da38f0e91e26c4a3939725e43bb0101",
+     "answer": {
+      "temperature_c": 10
+     },
+     "verification": "corroborated",
+     "served_at": "2026-12-24T04:57:37.342Z",
+     "passed": true
+    },
+    {
+     "intent": "FX_NOW_EUR",
+     "url": "https://intelmesh.pawansatoshi.workers.dev/v1/FX_NOW_EUR?currency=EUR",
+     "status": 200,
+     "ms": 59,
+     "commit": "c1903ae10da38f0e91e26c4a3939725e43bb0101",
+     "answer": {
+      "rate": 0.9365082353
+     },
+     "verification": "corroborated",
+     "served_at": "2026-12-24T04:57:37.412Z",
+     "passed": true
+    },
+    {
+     "intent": "FX_NOW_CAD",
+     "url": "https://intelmesh.pawansatoshi.workers.dev/v1/FX_NOW_CAD?currency=CAD",
+     "status": 200,
+     "ms": 54,
+     "commit": "c1903ae10da38f0e91e26c4a3939725e43bb0101",
+     "answer": {
+      "rate": 1.438097022
+     },
+     "verification": "corroborated",
+     "served_at": "2026-12-24T04:57:37.465Z",
+     "passed": true
+    },
+    {
+     "intent": "FX_NOW_SEK",
+     "url": "https://intelmesh.pawansatoshi.workers.dev/v1/FX_NOW_SEK?currency=SEK",
+     "status": 200,
+     "ms": 863,
+     "commit": "c1903ae10da38f0e91e26c4a3939725e43bb0101",
+     "answer": {
+      "rate": 10.51086346
+     },
+     "verification": "corroborated",
+     "served_at": "2026-12-24T04:57:38.326Z",
+     "passed": true
+    },
+    {
+     "intent": "CURRENCY_EXCHANGE_CONVERT",
+     "url": "https://intelmesh.pawansatoshi.workers.dev/v1/CURRENCY_EXCHANGE_CONVERT?from_currency=USD&to_currency=INR&amount=250",
+     "status": 200,
+     "ms": 35,
+     "commit": "c1903ae10da38f0e91e26c4a3939725e43bb0101",
+     "answer": {
+      "converted_amount": 23212.44615
+     },
+     "verification": "corroborated",
+     "served_at": "2026-12-24T04:57:38.365Z",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "file": "intelmesh-all.yaml",
+   "url": "https://raw.githubusercontent.com/pawansatoshi/IntelMesh/c1903ae10da38f0e91e26c4a3939725e43bb0101/docs/registration/intelmesh-all.yaml",
+   "sha256": "0x7e1e6e223085e0f29913f83c15882b74414f792117a433e3b4c22138af880e9c",
+   "slug": "intelmesh",
+   "intents": [
+    {
+     "intent": "CVE_LOOKUP_CVSS",
+     "url": "https://intelmesh.pawansatoshi.workers.dev/v1/CVE_LOOKUP_CVSS?cve_id=CVE-2021-44228",
+     "status": 200,
+     "ms": 432,
+     "commit": "c1903ae10da38f0e91e26c4a3939725e43bb0101",
+     "answer": {
+      "cve_id": "CVE-2021-44228",
+      "cvss_score": 10,
+      "severity": "CRITICAL",
+      "description": "Apache Log4j2 2.0-beta9 through 2.15.0 (excluding security releases 2.12.2, 2.12.3, and 2.3.1) JNDI features used in configuration, log messages, and parameters do not protect against attacker controlled LDAP and other JNDI related endpoints. An attacker who can control log messages or log message parameters can execute arbitrary code loaded from LDAP servers when message lookup substitution is enabled. From log4j 2.15.0, this behavior has been disabled by default. From version 2.16.0 (along with 2.12.2, 2.12.3, and 2.3.1), this functionality has been completely removed. Note that this vulnerability is specific to log4j-core and does not affect log4net, log4cxx, or other Apache Logging Services projects.",
+      "published": "2021-12-10T10:15:09.143",
+      "references": [
+       "http://packetstormsecurity.com/files/165225/Apache-Log4j2-2.14.1-Remote-Code-Execution.html",
+       "http://packetstormsecurity.com/files/165260/VMware-Security-Advisory-2021-0028.html",
+       "http://packetstormsecurity.com/files/165261/Apache-Log4j2-2.14.1-Information-Disclosure.html",
+       "http://packetstormsecurity.com/files/165270/Apache-Log4j2-2.14.1-Remote-Code-Execution.html",
+       "http://packetstormsecurity.com/files/165281/Log4j2-Log4Shell-Regexes.html",
+       "http://packetstormsecurity.com/files/165282/Log4j-Payload-Generator.html",
+       "http://packetstormsecurity.com/files/165306/L4sh-Log4j-Remote-Code-Execution.html",
+       "http://packetstormsecurity.com/files/165307/Log4j-Remote-Code-Execution-Word-Bypassing.html",
+       "http://packetstormsecurity.com/files/165311/log4j-scan-Extensive-Scanner.html",
+       "http://packetstormsecurity.com/files/165371/VMware-Security-Advisory-2021-0028.4.html"
+      ]
+     },
+     "verification": "corroborated",
+     "served_at": "2026-12-24T04:57:39.203Z",
+     "passed": true
+    },
+    {
+     "intent": "VULNERABILITY_TRIAGE_GENERAL",
+     "url": "https://intelmesh.pawansatoshi.workers.dev/v1/VULNERABILITY_TRIAGE_GENERAL?cve_id=CVE-2021-44228",
+     "status": 200,
+     "ms": 56,
+     "commit": "c1903ae10da38f0e91e26c4a3939725e43bb0101",
+     "answer": {
+      "cvss_base_score": 10
+     },
+     "verification": "corroborated",
+     "served_at": "2026-12-24T04:57:39.266Z",
+     "passed": true
+    },
+    {
+     "intent": "MACRO_ECONOMIC_INDICATOR_GENERAL",
+     "url": "https://intelmesh.pawansatoshi.workers.dev/v1/MACRO_ECONOMIC_INDICATOR_GENERAL?indicator=unemployment+rate&country=India",
+     "status": 200,
+     "ms": 56,
+     "commit": "c1903ae10da38f0e91e26c4a3939725e43bb0101",
+     "answer": {
+      "rate_pct": 4.219
+     },
+     "verification": "single_source",
+     "served_at": "2026-12-24T04:57:39.322Z",
+     "passed": true
+    },
+    {
+     "intent": "WEATHER_CHECK_TEMPERATURE",
+     "url": "https://intelmesh.pawansatoshi.workers.dev/v1/WEATHER_CHECK_TEMPERATURE?location=London",
+     "status": 200,
+     "ms": 52,
+     "commit": "c1903ae10da38f0e91e26c4a3939725e43bb0101",
+     "answer": {
+      "temperature_c": 10
+     },
+     "verification": "corroborated",
+     "served_at": "2026-12-24T04:57:39.373Z",
+     "passed": true
+    },
+    {
+     "intent": "FX_NOW_EUR",
+     "url": "https://intelmesh.pawansatoshi.workers.dev/v1/FX_NOW_EUR?currency=EUR",
+     "status": 200,
+     "ms": 703,
+     "commit": "c1903ae10da38f0e91e26c4a3939725e43bb0101",
+     "answer": {
+      "rate": 0.9365082353
+     },
+     "verification": "corroborated",
+     "served_at": "2026-12-24T04:57:40.073Z",
+     "passed": true
+    },
+    {
+     "intent": "FX_NOW_CAD",
+     "url": "https://intelmesh.pawansatoshi.workers.dev/v1/FX_NOW_CAD?currency=CAD",
+     "status": 200,
+     "ms": 53,
+     "commit": "c1903ae10da38f0e91e26c4a3939725e43bb0101",
+     "answer": {
+      "rate": 1.438097022
+     },
+     "verification": "corroborated",
+     "served_at": "2026-12-24T04:57:40.130Z",
+     "passed": true
+    },
+    {
+     "intent": "FX_NOW_SEK",
+     "url": "https://intelmesh.pawansatoshi.workers.dev/v1/FX_NOW_SEK?currency=SEK",
+     "status": 200,
+     "ms": 40,
+     "commit": "c1903ae10da38f0e91e26c4a3939725e43bb0101",
+     "answer": {
+      "rate": 10.51086346
+     },
+     "verification": "corroborated",
+     "served_at": "2026-12-24T04:57:40.170Z",
+     "passed": true
+    },
+    {
+     "intent": "CURRENCY_EXCHANGE_CONVERT",
+     "url": "https://intelmesh.pawansatoshi.workers.dev/v1/CURRENCY_EXCHANGE_CONVERT?from_currency=USD&to_currency=INR&amount=250",
+     "status": 200,
+     "ms": 57,
+     "commit": "c1903ae10da38f0e91e26c4a3939725e43bb0101",
+     "answer": {
+      "converted_amount": 23212.44615
+     },
+     "verification": "corroborated",
+     "served_at": "2026-12-24T04:57:40.228Z",
+     "passed": true
+    },
+    {
+     "intent": "ACADEMIC_SEARCH_GENERAL",
+     "url": "https://intelmesh.pawansatoshi.workers.dev/v1/ACADEMIC_SEARCH_GENERAL?query=peer-reviewed+papers+on+perovskite+solar+cell+stability+since+2023",
+     "status": 200,
+     "ms": 4865,
+     "commit": "c1903ae10da38f0e91e26c4a3939725e43bb0101",
+     "answer": {
+      "answer": "1. Advancing perovskite solar cell performance: Enhanced efficiency and stability through superimposed PbS QDs (2023). https://doi.org/10.1016/j.solener.2023.112152\n2. Critical analysis of recent advancements in incorporating Cs in hybrid perovskite solar cell to boost its stability and efficiency (2026). https://doi.org/10.1016/j.solener.2026.114780\n3. Stability Challenges for a Highly Efficient Perovskite/Silicon Tandem Solar Cell: A Review (2024). https://doi.org/10.1002/solr.202300967\n4. Separation of Hoke and Schottky effects for improvement of mixed halide perovskite solar cell stability (2026). https://doi.org/10.1016/j.solmat.2026.114626\n5. Investigating the stability of flexible perovskite solar cell modules in heat and damp-heat environments (2025). https://doi.org/10.1016/j.solmat.2025.113410\n6. Addendum: Big data driven perovskite solar cell stability analysis (2024). https://doi.org/10.1038/s41467-024-48894-x\n7. Stability assessment of a planar perovskite solar cell: Estimating parasitic resistances using a new method (2024). https://doi.org/10.1016/j.solener.2024.112335\n8. Improve Perovskite Solar Cell Stability and Efficiency via Multifunctional Multiple‐Ring Aromatic Dopant Passivation (2023). https://doi.org/10.1002/solr.202300163\n9. Investigation of the Stability of absorption Layer in Perovskite Solar Cell (2024). https://doi.org/10.47297/taposatwsp2633-456901.20240503\n10. Standardised process descriptors for interpretable regression of perovskite solar-cell stability (2026). https://doi.org/10.1039/d6ya00168h",
+      "paper_titles": [
+       "Advancing perovskite solar cell performance: Enhanced efficiency and stability through superimposed PbS QDs",
+       "Critical analysis of recent advancements in incorporating Cs in hybrid perovskite solar cell to boost its stability and efficiency",
+       "Stability Challenges for a Highly Efficient Perovskite/Silicon Tandem Solar Cell: A Review",
+       "Separation of Hoke and Schottky effects for improvement of mixed halide perovskite solar cell stability",
+       "Investigating the stability of flexible perovskite solar cell modules in heat and damp-heat environments",
+       "Addendum: Big data driven perovskite solar cell stability analysis",
+       "Stability assessment of a planar perovskite solar cell: Estimating parasitic resistances using a new method",
+       "Improve Perovskite Solar Cell Stability and Efficiency via Multifunctional Multiple‐Ring Aromatic Dopant Passivation",
+       "Investigation of the Stability of absorption Layer in Perovskite Solar Cell",
+       "Standardised process descriptors for interpretable regression of perovskite solar-cell stability"
+      ],
+      "dois": [
+       "10.1016/j.solener.2023.112152",
+       "10.1016/j.solener.2026.114780",
+       "10.1002/solr.202300967",
+       "10.1016/j.solmat.2026.114626",
+       "10.1016/j.solmat.2025.113410",
+       "10.1038/s41467-024-48894-x",
+       "10.1016/j.solener.2024.112335",
+       "10.1002/solr.202300163",
+       "10.47297/taposatwsp2633-456901.20240503",
+       "10.1039/d6ya00168h"
+      ],
+      "total_matches": 4832,
+      "brief": "10 papers found, 0 confirmed in more than one index."
+     },
+     "verification": "single_source",
+     "served_at": "2026-12-24T04:57:45.087Z",
+     "passed": true
+    },
+    {
+     "intent": "WEATHER_FORECAST_GENERAL",
+     "url": "https://intelmesh.pawansatoshi.workers.dev/v1/WEATHER_FORECAST_GENERAL?location=Boston%2C+US&window_hours=24",
+     "status": 200,
+     "ms": 41,
+     "commit": "c1903ae10da38f0e91e26c4a3939725e43bb0101",
+     "answer": {
+      "location": "Boston, MA, US",
+      "when": "2026-12-24T04:00:00.000Z to 2026-12-25T04:00:00.000Z",
+      "temp_max_c": 16.6,
+      "temp_min_c": 9.4,
+      "precipitation_probability_pct": 100,
+      "condition": "heavy rain"
+     },
+     "verification": "corroborated",
+     "served_at": "2026-12-24T04:57:45.132Z",
+     "passed": true
+    },
+    {
+     "intent": "STORM_ALERT_GENERAL",
+     "url": "https://intelmesh.pawansatoshi.workers.dev/v1/STORM_ALERT_GENERAL?location=Miami%2C+Florida",
+     "status": 200,
+     "ms": 54,
+     "commit": "c1903ae10da38f0e91e26c4a3939725e43bb0101",
+     "answer": {
+      "location": "Miami, FL, US",
+      "risk_score": 0.219,
+      "risk_level": "LOW",
+      "peak_gust_kmh": 38.9,
+      "precipitation_mm": 0.7,
+      "window": "2026-12-24T04:00:00.000Z to 2026-12-25T04:00:00.000Z"
+     },
+     "verification": "corroborated",
+     "served_at": "2026-12-24T04:57:45.187Z",
+     "passed": true
+    },
+    {
+     "intent": "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+     "url": "https://intelmesh.pawansatoshi.workers.dev/v1/CORPORATE_REGISTRY_LOOKUP_GENERAL?company=Equinor+ASA&jurisdiction=Norway",
+     "status": 200,
+     "ms": 898,
+     "commit": "c1903ae10da38f0e91e26c4a3939725e43bb0101",
+     "answer": {
+      "legal_name": "EQUINOR ASA",
+      "registration_id": "923609016",
+      "active": true,
+      "jurisdiction": "NO",
+      "registered_address": "Forusbeen 50, 4035, STAVANGER, NO",
+      "incorporated": "1972-09-18"
+     },
+     "verification": "corroborated",
+     "served_at": "2026-12-24T04:57:46.084Z",
+     "passed": true
+    },
+    {
+     "intent": "VENDOR_VERIFY_GENERAL",
+     "url": "https://intelmesh.pawansatoshi.workers.dev/v1/VENDOR_VERIFY_GENERAL?vendor=Google+Ireland+Limited&vat_number=IE6388047V",
+     "status": 200,
+     "ms": 54,
+     "commit": "c1903ae10da38f0e91e26c4a3939725e43bb0101",
+     "answer": {
+      "vendor": "Google Ireland Limited",
+      "vat_number": "IE6388047V",
+      "valid": true,
+      "registered_name": "GOOGLE IRELAND LIMITED",
+      "registered_address": "3RD FLOOR, GORDON HOUSE, BARROW STREET, DUBLIN 4"
+     },
+     "verification": "corroborated",
+     "served_at": "2026-12-24T04:57:46.140Z",
+     "passed": true
+    },
+    {
+     "intent": "GRID_POWER_PRICE_GENERAL",
+     "url": "https://intelmesh.pawansatoshi.workers.dev/v1/GRID_POWER_PRICE_GENERAL?node_or_zone=SP15&interval_start=2026-12-23T18%3A00%3A00Z",
+     "status": 200,
+     "ms": 369,
+     "commit": "c1903ae10da38f0e91e26c4a3939725e43bb0101",
+     "answer": {
+      "lmp_usd_per_mwh": 13.16,
+      "node_or_zone": "TH_SP15_GEN-APND",
+      "market": "day-ahead",
+      "interval_start": "2026-12-23T18:00:00.000Z",
+      "currency": "USD"
+     },
+     "verification": "single_source",
+     "served_at": "2026-12-24T04:57:46.505Z",
+     "passed": true
+    },
+    {
+     "intent": "MINING_HASHPRICE_VERIFY_GENERAL",
+     "url": "https://intelmesh.pawansatoshi.workers.dev/v1/MINING_HASHPRICE_VERIFY_GENERAL?block_height=900000",
+     "status": 200,
+     "ms": 445,
+     "commit": "c1903ae10da38f0e91e26c4a3939725e43bb0101",
+     "answer": {
+      "hashprice_sats_per_ph_day": 49851.677,
+      "block_height": 900000,
+      "hashrate_eh_s": 908.975
+     },
+     "verification": "corroborated",
+     "served_at": "2026-12-24T04:57:46.950Z",
+     "passed": true
+    },
+    {
+     "intent": "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+     "url": "https://intelmesh.pawansatoshi.workers.dev/v1/TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL?token=USDC+on+ethereum",
+     "status": 200,
+     "ms": 549,
+     "commit": "c1903ae10da38f0e91e26c4a3939725e43bb0101",
+     "answer": {
+      "total_supply": 46105188251.540054
+     },
+     "verification": "corroborated",
+     "served_at": "2026-12-24T04:57:47.493Z",
+     "passed": true
+    },
+    {
+     "intent": "WALLET_BALANCE_CHECK_GENERAL",
+     "url": "https://intelmesh.pawansatoshi.workers.dev/v1/WALLET_BALANCE_CHECK_GENERAL?address=vitalik.eth&chain=ethereum",
+     "status": 200,
+     "ms": 7626,
+     "commit": "c1903ae10da38f0e91e26c4a3939725e43bb0101",
+     "answer": {
+      "address": "0xd8da6bf26964af9d7eed9e03e53415d37aa96045",
+      "chain": "ethereum",
+      "balance": 5.992277369643463,
+      "token_symbol": "ETH",
+      "as_of": "2026-12-24T04:38:47.000Z"
+     },
+     "verification": "corroborated",
+     "served_at": "2026-12-24T04:57:55.127Z",
+     "passed": true
+    },
+    {
+     "intent": "WEATHER_FORECAST_VERIFY_GENERAL",
+     "url": "https://intelmesh.pawansatoshi.workers.dev/v1/WEATHER_FORECAST_VERIFY_GENERAL?location=Chicago&date=2026-12-18",
+     "status": 200,
+     "ms": 3083,
+     "commit": "c1903ae10da38f0e91e26c4a3939725e43bb0101",
+     "answer": {
+      "location": "Chicago, IL, US",
+      "date": "2026-12-18",
+      "temp_max_c": 1.7,
+      "temp_min_c": -4.4,
+      "precipitation_mm": 0.3,
+      "condition": "dry"
+     },
+     "verification": "conflict",
+     "served_at": "2026-12-24T04:57:58.212Z",
+     "passed": true
+    },
+    {
+     "intent": "TRAVEL_DISRUPTION_GENERAL",
+     "url": "https://intelmesh.pawansatoshi.workers.dev/v1/TRAVEL_DISRUPTION_GENERAL?route_or_flight=JFK-LAX",
+     "status": 200,
+     "ms": 101,
+     "commit": "c1903ae10da38f0e91e26c4a3939725e43bb0101",
+     "answer": {
+      "route_or_flight": "JFK-LAX",
+      "disrupted": false,
+      "status": "no FAA delay programme at JFK or LAX",
+      "delay_minutes": 0,
+      "reason": "The FAA lists no ground stop, delay programme or full closure at JFK or LAX"
+     },
+     "verification": "single_source",
+     "served_at": "2026-12-24T04:57:58.313Z",
+     "passed": true
+    },
+    {
+     "intent": "DNS_RECORD_LOOKUP_GENERAL",
+     "url": "https://intelmesh.pawansatoshi.workers.dev/v1/DNS_RECORD_LOOKUP_GENERAL?name=cloudflare.com&record_type=MX",
+     "status": 200,
+     "ms": 71,
+     "commit": "c1903ae10da38f0e91e26c4a3939725e43bb0101",
+     "answer": {
+      "has_record": true
+     },
+     "verification": "corroborated",
+     "served_at": "2026-12-24T04:57:58.384Z",
+     "passed": true
+    }
+   ]
+  }
+ ]
+}
