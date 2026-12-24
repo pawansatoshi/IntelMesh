@@ -76,6 +76,11 @@ test('waits for a source the answer needs',async()=>{
   const r=await kernel({}).session().consult([{source:'fast',read:async()=>1},{source:'must',read:()=>new Promise(r=>setTimeout(r,60,2))}],{patience:10,needs:'must'})
   assert.equal(r.answers.length,2)
 })
+test('stops waiting once an answer is settled',async()=>{
+  const s=kernel({}).session(),began=Date.now()
+  const r=await s.consult([{source:'a',read:async()=>1},{source:'b',read:()=>new Promise(d=>setTimeout(d,3000))}],{settled:list=>list[0].value===1})
+  assert.equal(r.answers.length,1);assert.equal(r.failures.length,0);assert.ok(Date.now()-began<500);assert.equal(s.close().at(-1).error,'not_needed')
+})
 test('agreement keeps the middle value and reports conflict',()=>{
   const v=(...x)=>agree(x.map((value,i)=>({source:'s'+i,value})),0.01)
   assert.equal(v(1,1.001).verification.status,'corroborated');assert.equal(v(1,2).verification.status,'conflict');assert.equal(v(1).verification.status,'single_source')
@@ -304,6 +309,10 @@ test('a company is found under its written-out legal form',async()=>{
   const lei=(name,number)=>({attributes:{lei:number,entity:{legalName:{name},registeredAs:number,status:'ACTIVE',legalAddress:{addressLines:[],country:'SE'}},registration:{}}})
   const app=service(network([['Aktiebolaget',{data:[lei('Aktiebolaget Volvo','556012-5790')]}],['gleif',{data:[lei('Volvo Car AB','556810-8988')]}]]).options)
   assert.equal((await app.run('registry',{company:'Volvo AB',jurisdiction:'Sweden'})).result.registration_id,'556012-5790')
+  // A longer name belongs to another company, but a short name may stand for the full one.
+  const other=service(network([['gleif',{data:[lei('Beltran Investor AB','556921-9412'),lei('Toyota Material Handling Europe AB','556116-8696')]}]]).options)
+  await assert.rejects(other.run('registry',{company:'Investor AB',jurisdiction:'Sweden'}),{status:404})
+  assert.match((await other.run('registry',{company:'Toyota Material Handling',jurisdiction:'Sweden'})).result.legal_name,/Toyota/)
 })
 test('ERCOT hubs and Great Britain are priced at the right local hour',async()=>{
   const page=row=>json('<table><tr><th>Oper Day</th><th>Hour Ending</th><th>HB_HOUSTON</th><th>LZ_WEST</th></tr>'+row+'</table>'),line=(...c)=>'<tr>'+c.map(x=>'<td class="x">'+x+'</td>').join('')+'</tr>'

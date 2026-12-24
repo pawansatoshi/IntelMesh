@@ -76,7 +76,9 @@ export const papers={
     if(!want.terms.length)throw invalid('Add a subject to search for')
     if(want.terms.length>16)want.terms=want.terms.slice(0,16)
     const {answers,failures}=await s.consult(Object.entries(indexes).map(([source,read])=>({source,read:()=>read(s,want)})),// Only Crossref holds the DOI of most published versions. When a venue is named, a preprint is not the answer, so wait for it.
-      {patience:want.held?9000:4000,quorum:2})
+      {patience:want.held?9000:4000,quorum:2,
+        // The named paper is found in a published version, so another index would add nothing.
+        settled:list=>want.titled&&!want.held&&list.some(a=>a.source!==AX&&a.value.items.some(x=>x.doi&&words(x.title).join(' ')===words(want.title).join(' ')))})
     if(!answers.length)throw failures[0].error
     const merged=new Map()
     for(const {source,value} of answers)value.items.forEach((item,i)=>{
@@ -91,7 +93,7 @@ export const papers={
       const title=new Set(m.words),hits=want.terms.filter(t=>title.has(t)||[...title].some(w=>w.length>4&&t.length>4&&w.slice(0,5)===t.slice(0,5))).length
       m.match=hits/want.terms.length
       m.titles_agree=m.titles.every(t=>t===m.title||nameScore(words(t),m.words)>=0.9)
-      m.rank+=0.12*m.match+(m.key===asked?1:0)+(want.held&&m.match>0.8&&Math.abs(m.year-want.held)<=1?0.1:0)
+      m.rank+=0.12*m.match+(m.key===asked?1+Math.min(0.1,Math.log10(1+(m.cited??0))/50):0)+(want.held&&m.match>0.8&&Math.abs(m.year-want.held)<=1?0.1:0)
     }
     const found=[...merged.values()]
     let removed=found.filter(m=>m.retracted).length
