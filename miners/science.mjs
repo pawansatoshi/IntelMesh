@@ -1,6 +1,7 @@
 import {agree,expect,invalid,median,missing} from './kernel.mjs'
 import {countryCode,nameScore,words} from './text.mjs'
 import places from './data/places.mjs'
+import {towns,airports} from './data/more-places.mjs'
 const minute=60000,hour=3600000
 
 const CR='Crossref',PMC='Europe PMC',OA='OpenAlex',AX='arXiv'
@@ -34,7 +35,8 @@ const indexes={
       retracted:/^\W*retracted/i.test(x.title?.[0]??''),part:['component','peer-review','journal-issue'].includes(x.type)}))}
   },
   [PMC]:async(s,q)=>{
-    const query=q.terms.join(' AND ')+(q.from?' AND FIRST_PDATE:['+q.from+'-01-01 TO 3000-12-31]':'')+(q.reviewed?' NOT SRC:PPR':'')
+    const title=q.terms.length>=4?q.title.replace(/["\\]/g,' ').trim():''
+    const query=(title?'(TITLE:"'+title+'" OR ('+q.terms.join(' AND ')+'))':q.terms.join(' AND '))+(q.from?' AND FIRST_PDATE:['+q.from+'-01-01 TO 3000-12-31]':'')+(q.reviewed?' NOT SRC:PPR':'')
     const d=await s.get(PMC,'https://www.ebi.ac.uk/europepmc/webservices/rest/search?'+new URLSearchParams({query,format:'json',pageSize:'20',resultType:'lite'}),{ttl:hour,stale:24*hour,timeout:10000,limit:3000000,license:'EMBL-EBI terms of use'})
     return {total:d.hitCount,items:(d.resultList?.result??[]).map(x=>({doi:doi(x.doi),title:plain(x.title),year:+x.pubYear||null,venue:x.journalTitle??null,cited:x.citedByCount??null,retracted:/retract/i.test((x.pubType??'')+' '+x.title.slice(0,12))}))}
   },
@@ -122,7 +124,26 @@ const table=places.split('\n').map(l=>{const [name,country,state,lat,lon]=l.spli
 const known={'new york':'new york city',nyc:'new york city',bangalore:'bengaluru',bombay:'mumbai',calcutta:'kolkata',madras:'chennai',la:'los angeles',sf:'san francisco',saigon:'ho chi minh city',kiev:'kyiv','washington dc':'washington'}
 const states=Object.fromEntries('AL Alabama,AK Alaska,AZ Arizona,AR Arkansas,CA California,CO Colorado,CT Connecticut,DE Delaware,FL Florida,GA Georgia,HI Hawaii,ID Idaho,IL Illinois,IN Indiana,IA Iowa,KS Kansas,KY Kentucky,LA Louisiana,ME Maine,MD Maryland,MA Massachusetts,MI Michigan,MN Minnesota,MS Mississippi,MO Missouri,MT Montana,NE Nebraska,NV Nevada,NH New Hampshire,NJ New Jersey,NM New Mexico,NY New York,NC North Carolina,ND North Dakota,OH Ohio,OK Oklahoma,OR Oregon,PA Pennsylvania,RI Rhode Island,SC South Carolina,SD South Dakota,TN Tennessee,TX Texas,UT Utah,VT Vermont,VA Virginia,WA Washington,WV West Virginia,WI Wisconsin,WY Wyoming,DC District of Columbia'
   .split(',').flatMap(x=>[[x.slice(3).toLowerCase(),x.slice(0,2)],[x.slice(0,2).toLowerCase(),x.slice(0,2)]]))
-export function findPlace(text){
+// Towns outside the main list. The table is searched as text, so it costs nothing until it is needed.
+function smallTowns(key){
+  const found=[]
+  for(let at=key?towns.indexOf('\n'+key+'|'):-1;at>=0;at=towns.indexOf('\n'+key+'|',at+1)){
+    const [,name,country,state,lat,lon]=towns.slice(at+1,towns.indexOf('\n',at+1)).split('|')
+    found.push({name,country,state,lat:+lat,lon:+lon,key})
+  }
+  return found
+}
+// "Frankfurt" means Frankfurt am Main: the largest place whose name goes on with a river, a region or "City".
+const onward=/^(?:am|an|im|in|ob|bei|upon|on|under|sur|en|les?|de|del|di|da|do|la|city|main|oder)\b/
+const longer=key=>key.length<4?[]:table.filter(p=>p.key.startsWith(key+' ')&&onward.test(p.key.slice(key.length+1)))
+function airportAt(code){
+  const at=/^[A-Z]{3}$/.test(code)?airports.indexOf('\n'+code+'|'):-1
+  if(at<0)return []
+  const [,name,country,lat,lon]=airports.slice(at+1,airports.indexOf('\n',at+1)).split('|')
+  return [{name:name+' ('+code+')',country,state:'',lat:+lat,lon:+lon}]
+}
+// `wide` also looks through small towns and airport codes. Free text is matched without it, because many small towns are named after common words.
+export function findPlace(text,{wide=true}={}){
   const point=text.trim().match(/^(-?\d{1,2}(?:\.\d+)?)\s*[, ]\s*(-?\d{1,3}(?:\.\d+)?)$/)
   if(point){
     const lat=+point[1],lon=+point[2]
@@ -130,13 +151,19 @@ export function findPlace(text){
     return {name:lat+', '+lon,lat,lon}
   }
   const parts=text.split(',').map(p=>p.trim()).filter(Boolean),raw=words(parts[0]??'').join(' '),key=known[raw]??raw,tail=parts.slice(1)
-  let options=table.filter(p=>p.key===key)
-  for(const part of tail){
+  const narrow=list=>tail.reduce((left,part)=>{
     const state=states[words(part).join(' ')],country=countryCode(part)
-    const narrowed=options.filter(p=>(state&&p.country==='US'&&p.state===state)||(country&&p.country===country))
-    if(!narrowed.length&&options.length)throw missing('No place called '+parts[0]+' is listed in '+part)
-    options=narrowed
+    return left.filter(p=>(state&&p.country==='US'&&p.state===state)||(country&&p.country===country))
+  },list)
+  const exact=table.filter(p=>p.key===key)
+  let options=[],listed=exact.length>0
+  for(const look of [()=>exact,()=>longer(key),...(wide?[()=>smallTowns(key),()=>airportAt((parts[0]??'').trim())]:[])]){
+    const found=look()
+    listed||=found.length>0
+    options=narrow(found)
+    if(options.length)break
   }
+  if(!options.length&&listed)throw missing('No place called '+parts[0]+' is listed in '+tail.join(', '))
   if(!options.length)throw missing('Place not found. Try "City, Country" or latitude,longitude.')
   const p=options[0]
   return {name:[p.name,p.state,p.country].filter(Boolean).join(', '),lat:p.lat,lon:p.lon,country:p.country,others:options.length-1}

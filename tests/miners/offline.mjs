@@ -7,6 +7,7 @@ import {deflateRawSync} from 'node:zlib'
 import {agree,kernel,MinerError} from '../../miners/kernel.mjs'
 import {service,miners,route,describe} from '../../miners/index.mjs'
 import {readQuery,findPlace} from '../../miners/science.mjs'
+import {indicatorOf} from '../../miners/macro.mjs'
 import {countryCode,companyWords,nameScore} from '../../miners/text.mjs'
 import {unzip,readStatus} from '../../miners/infrastructure.mjs'
 import {keccak256,namehash} from '../../miners/keccak.mjs'
@@ -238,7 +239,7 @@ test('the web handler rejects bad input and hides internals',async()=>{
   assert.equal(await status('nope',{}),404);assert.equal(await status('cve',{}),400);assert.equal(await status('cve',{cve_id:'CVE-2021-1',x:1}),400);assert.equal(await status('weather',{location:'London',window_hours:'1e9'}),400);assert.equal(await status('cve',[1]),400)
   assert.equal(await status('macro',{country:'x'.repeat(5000)}),400);assert.equal(await status('macro',{country:'x'.repeat(40000)}),413)
   assert.equal((await app.handle(new Request('http://x/v1/cve',{method:'POST',body:'a=1'}))).status,415);assert.equal((await app.handle(new Request('http://x/v1/cve',{method:'DELETE'}))).status,405)
-  const down=await post(app,'macro',{country:'India'}),b=await down.json();assert.equal(down.status,503);assert.equal(b.error.retryable,true);assert.equal(b.provenance[0].ok,false)
+  const down=await post(app,'fx',{currency:'EUR'}),b=await down.json();assert.equal(down.status,503);assert.equal(b.error.retryable,true);assert.equal(b.provenance[0].ok,false)
   assert.equal((await app.handle(new Request('http://x/v1/cve?cve_id=__proto__'))).status,400)
 })
 test('every example passes its own checks, and the catalogue is complete',()=>{
@@ -265,6 +266,63 @@ test('reads currencies and places as people type them',()=>{
   for(const q of ['Can I TRY the CAD software','I want to try 3 cad packages','100 pakistani rupees to dollars','5 brand names in USD'])assert.equal(route(q).routed,false,q)
   assert.deepEqual(route('What will the weather be in new york next 3 days').input,{location:'new york',window_hours:72})
   assert.equal(route('will it rain in the next hour').routed,false);assert.equal(route('is a storm near miami now').intent,'STORM_ALERT_GENERAL')
+})
+test('macro answers from the official bulk file while the live service is down',async()=>{
+  const go=(q,...net)=>service(network(net).options).run('macro',q)
+  const a=await go({country:'India',year:2020});assert.deepEqual([a.result.rate_pct,a.result.country_code,a.result.frequency],[7.859,'IND','annual']);assert.match(a.result.read_from,/bulk file of 2026-12-18/);assert.equal(a.provenance[0].ok,false)
+  const row=value=>['worldbank.org',[{lastupdated:'2027-01-05'},[{indicator:{id:'SL.UEM.TOTL.ZS'},countryiso3code:'IND',date:'2020',value}]]]
+  const b=await go({country:'IN',year:2020},row(7.9));assert.deepEqual([b.result.rate_pct,b.result.read_from,b.result.source_updated],[7.9,'live service','2027-01-05'])
+  assert.equal((await go({country:'Euro area',year:2020})).result.country_code,'EMU');assert.equal((await go({country:'Kosovo',indicator:'inflation',year:2020})).result.country_code,'XKX')
+  assert.equal((await go({country:'Spain',indicator:'youth unemployment'})).result.series,'SL.UEM.1524.ZS')
+  await assert.rejects(go({country:'Atlantis'}),{status:400});await assert.rejects(go({country:'Taiwan'}),{status:404})
+})
+test('macro never answers a different statistic from the one asked for',()=>{
+  for(const t of ['government debt to gdp','GDP per capita','food inflation','long-term unemployment','moon phase','producer price inflation','bond yield'])assert.equal(indicatorOf(t),null,t)
+  assert.equal(indicatorOf('Youth unemployment').id,3);assert.equal(indicatorOf('unemployment rate').id,0);assert.equal(indicatorOf('core CPI').core,true);assert.equal(indicatorOf('Fed funds target range').kind,'policy')
+})
+test('macro reads the newest monthly prices and the policy rate',async()=>{
+  const csv=['REF_AREA,TIME_PERIOD,OBS_VALUE','USA,2026-09,3.7','USA,2026-11,3.677011'].join('\n')
+  const cpi=await service(network([['sdmx.oecd',json(csv)]]).options).run('macro',{indicator:'latest CPI year over year',country:'US'})
+  assert.deepEqual([cpi.result.rate_pct,cpi.result.period,cpi.result.frequency],[3.68,'2026-11','monthly'])
+  // Without a monthly source, the annual figure answers and says so.
+  assert.equal((await service(network([]).options).run('macro',{indicator:'inflation',country:'US'})).result.frequency,'annual')
+  const fed=await service(network([['newyorkfed',{refRates:[{effectiveDate:'2026-12-22',percentRate:4.14,targetRateFrom:4,targetRateTo:4.25}]}]]).options).run('macro',{indicator:'policy rate',country:'United States'})
+  assert.deepEqual([fed.result.rate_pct,fed.result.target_range_low_pct,fed.result.as_of],[4.25,4,'2026-12-22'])
+  await assert.rejects(service(network([]).options).run('macro',{indicator:'policy rate',country:'Chad'}),{status:404})
+})
+test('fx finds rarer currencies in one wide table and leaves one currency unchanged',async()=>{
+  const nbp=(table,rates)=>['tables/'+table,[{effectiveDate:'2026-12-23',rates:rates.map(([code,mid])=>({code,mid}))}]]
+  const app=service(network([['ecb.europa',json(ecb(1.1,1.5))],nbp('A',[['USD',4],['EUR',4.4]]),nbp('B',[['AED',1.0893]])]).options)
+  const r=await app.run('fx',{from_currency:'AED',to_currency:'USD',amount:100});assert.equal(r.result.converted_amount,27.2325);assert.equal(r.verification.status,'single_source')
+  assert.equal((await app.run('fx',{from_currency:'eur',to_currency:'EUR',amount:5})).result.converted_amount,5)
+})
+test('finds small towns, airports and shortened names, but free text stays strict',()=>{
+  assert.match(findPlace('Frankfurt').name,/Frankfurt am Main, DE/);assert.match(findPlace('Leh').name,/Leh, IN/);assert.match(findPlace('JFK').name,/John F Kennedy|JFK/);assert.match(findPlace('Leh, India').name,/IN$/)
+  assert.throws(()=>findPlace('Xyzzyplugh'),{status:404});assert.throws(()=>findPlace('leh',{wide:false}),{status:404});assert.throws(()=>findPlace('jfk'),{status:404})
+})
+test('a company is found under its written-out legal form',async()=>{
+  const lei=(name,number)=>({attributes:{lei:number,entity:{legalName:{name},registeredAs:number,status:'ACTIVE',legalAddress:{addressLines:[],country:'SE'}},registration:{}}})
+  const app=service(network([['Aktiebolaget',{data:[lei('Aktiebolaget Volvo','556012-5790')]}],['gleif',{data:[lei('Volvo Car AB','556810-8988')]}]]).options)
+  assert.equal((await app.run('registry',{company:'Volvo AB',jurisdiction:'Sweden'})).result.registration_id,'556012-5790')
+})
+test('ERCOT hubs and Great Britain are priced at the right local hour',async()=>{
+  const page=row=>json('<table><tr><th>Oper Day</th><th>Hour Ending</th><th>HB_HOUSTON</th><th>LZ_WEST</th></tr>'+row+'</table>'),line=(...c)=>'<tr>'+c.map(x=>'<td class="x">'+x+'</td>').join('')+'</tr>'
+  // 12:00 UTC on 23 December is 06:00 in Texas, so the hour ends at 7.
+  const app=service(network([['20261223_dam_spp',page(line('12/23/2026','6','40','1')+line('12/23/2026','7','37.57','2'))],['real_time_spp',page(line('12/23/2026','0545','20','3')+line('12/23/2026','0600','21.5','3'))],['ecb.europa',json(ecb(1.1,1.5).replace("<Cube currency='CAD'","<Cube currency='GBP' rate='0.88'/><Cube currency='CAD'"))],
+    ['elexon',{data:[['11:00',80,5],['11:30',100,5],['12:00',999,5],['11:00',0,0]].map(([t,price,volume])=>({startTime:'2026-12-23T'+t+':00Z',price,volume}))}]]).options)
+  const r=await app.run('power',{node_or_zone:'ERCOT Houston hub'});assert.deepEqual([r.result.lmp_usd_per_mwh,r.result.node_or_zone,r.result.market,r.result.real_time.lmp_usd_per_mwh,r.result.real_time.interval_ending],[37.57,'HB_HOUSTON','day-ahead',21.5,'12/23/2026 06:00 US Central'])
+  await assert.rejects(app.run('power',{node_or_zone:'HB_NOWHERE'}),{status:404})
+  const gb=await app.run('power',{node_or_zone:'Great Britain'});assert.deepEqual([gb.result.native_price,gb.result.interval_start],[90,'2026-12-23T11:00:00.000Z']);assert.ok(Math.abs(gb.result.lmp_usd_per_mwh-112.5)<0.01)
+})
+test('a faulty node reply is not kept for the next caller',async()=>{
+  let n=0
+  const net=network([['a.test',()=>++n===1?{bad:true}:{v:1}]]),k=kernel(net.options),ask=()=>k.session().get('A','https://a.test/x',{ttl:86400000,keep:r=>!r.bad})
+  assert.equal((await ask()).bad,true);assert.equal((await ask()).v,1);await ask();assert.equal(n,2)
+})
+test('token symbols come from the public list, and coins of other chains are not mistaken for tokens',async()=>{
+  const ask=async token=>{const seen=[];await service({...network([]).options,request:async(u,i)=>{const b=JSON.parse(i.body);seen.push(new URL(u).host,...b.filter(c=>c.method==='eth_call').map(c=>c.params[0].to));return json(b.map(c=>({id:c.id,result:c.method==='eth_getBlockByNumber'?{number:'0x10'}:{ethereum:'0x1'}[u]??(/optimism/.test(u)?'0xa':'0x1')})))}}).run('supply',{token}).catch(e=>e);return seen.join(' ')}
+  assert.match(await ask('PYUSD on ethereum'),/0x6c3ea9036406852006290770BEdFcAbA0e23A0e8/);assert.match(await ask('stETH'),/0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84/);assert.match(await ask('OP'),/optimism.*0x4200000000000000000000000000000000000042/)
+  for(const token of ['SOL','BTC'])await assert.rejects(service(network([]).options).run('supply',{token}),{status:404})
 })
 test('routes plain questions and abstains when unsure',()=>{
   const expected={'What is the CVSS score of CVE-2021-44228?':'cve','Rank CVE-2021-44228 and CVE-2024-3094 by urgency':'triage','How much is 100 USD in EUR?':'fx','What does 1 PH/s earn per day?':'hashprice','What is the total supply of UNI?':'supply','Day-ahead power price at NP15':'power',
@@ -302,8 +360,8 @@ test('the portal rule refuses the file Telegraph refused, and passes both correc
 })
 test('the public copies are the exact registration files, and a published version never changes',()=>{
   const read=p=>readFileSync(new URL(p,import.meta.url)),hash=b=>createHash('sha256').update(b).digest('hex')
-  for(const [copy,file,sha] of [['miner-v1','intelmesh-first','fb29947e80d11e5135925ab71ef9ac7a4206ed58532a27913d2286aed1c492a5'],['miner-v2','intelmesh-all','bee859e410ddba4689ad2a7c8c317a10d8f8e7d73ce117aaf1506a776b91dc71']]){
-    assert.equal(hash(read('../../web/'+copy+'.yaml')),sha,copy);assert.equal(hash(read('../../docs/registration/'+file+'.yaml')),sha,file)
+  for(const [copy,file,sha] of [['miner-v1','intelmesh-first','fb29947e80d11e5135925ab71ef9ac7a4206ed58532a27913d2286aed1c492a5'],['miner-v2',null,'bee859e410ddba4689ad2a7c8c317a10d8f8e7d73ce117aaf1506a776b91dc71'],['miner-v3','intelmesh-all','dd90cc1b8f8aac0612adc358be74beaeb813f98388fe65087fd92ed013d19f61']]){
+    assert.equal(hash(read('../../web/'+copy+'.yaml')),sha,copy);if(file)assert.equal(hash(read('../../docs/registration/'+file+'.yaml')),sha,file)
   }
 })
 test('the two schemas describe every input and every answer field',async()=>{
@@ -329,7 +387,8 @@ test('DNS answers ignore notation, keep a definite answer over a fault, and refu
   assert.deepEqual([a.result.records,a.result.has_record,a.result.expected_found,a.result.ttl_seconds,a.result.name,a.verification.status],[['v=spf1 -all'],true,true,60,'example.com','corroborated'])
   const b=await go({Status:2},txt('x'));assert.equal(b.result.has_record,true);assert.equal(b.verification.status,'conflict')
   const c=await go({Status:3},{Status:3});assert.deepEqual([c.result.has_record,c.result.response_code,c.verification.status],[false,'NXDOMAIN','corroborated'])
-  for(const name of ['localhost','http://x.com/','10.0.0.1','a..b.com'])await assert.rejects(go({Status:0},{Status:0},{name}),{status:400},name)
+  assert.equal((await go(txt('x'),txt('x'),{name:'https://www.example.com/news?a=1'})).result.name,'www.example.com')
+  for(const name of ['localhost','ftp://x.com/','10.0.0.1','a..b.com'])await assert.rejects(go({Status:0},{Status:0},{name}),{status:400},name)
   await assert.rejects(go({Status:0},{Status:0},{record_type:'ANY'}),{status:400})
   const seen=[];await service({...network([]).options,request:async u=>{seen.push(new URL(u).searchParams.get('name'));return json({Status:0,Answer:[{type:12,TTL:1,data:'dns.google.'}]})}}).run('dns',{name:'8.8.4.4',record_type:'PTR'})
   assert.deepEqual([...new Set(seen)],['4.4.8.8.in-addr.arpa'])

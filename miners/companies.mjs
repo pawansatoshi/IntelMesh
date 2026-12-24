@@ -4,6 +4,7 @@ const hour=3600000,GLEIF='GLEIF',NO='Brønnøysund Register Centre',FR='Annuaire
 const line=(...parts)=>parts.flat().filter(Boolean).join(', ')
 const digits=v=>String(v??'').replace(/\D/g,'')
 
+const forms={AG:'Aktiengesellschaft',AB:'Aktiebolaget','A/S':'Aktieselskab',Oy:'Osakeyhtiö',Oyj:'Oyj',NV:'Naamloze Vennootschap',BV:'Besloten Vennootschap'}
 async function gleif(s,company,country){
   const o={ttl:hour,stale:24*hour,license:'CC0 1.0',accept:'application/vnd.api+json',absent:[404]},base='https://api.gleif.org/api/v1/lei-records'
   const shape=r=>{
@@ -23,8 +24,12 @@ async function gleif(s,company,country){
     return expect(Array.isArray(data)&&data).map(shape)
   }
   if(digits(company).length>=5&&/^[A-Z]{0,3}[\d .-]+$/i.test(company.trim()))return query({'filter[entity.registeredAs]':company.trim()})
-  const exact=await query({'filter[entity.legalName]':company})
-  return exact.length?exact:query({'filter[fulltext]':company})
+  const exact=await query({'filter[entity.legalName]':company}),wanted=companyWords(company),fits=list=>list.some(r=>nameScore(wanted,companyWords(r.legal_name))>=0.97)
+  if(fits(exact))return exact
+  // Registers often hold the legal form in full: "Siemens Aktiengesellschaft", not "Siemens AG".
+  const full=company.replace(/\b(AG|AB|A\/S|Oyj?|N\.?V\.?|B\.?V\.?)(?=[\s.,]*$)|^AB(?=\s)/,f=>forms[f.replace(/\./g,'')]??f)
+  const more=full===company&&exact.length?[]:full===company?await query({'filter[fulltext]':company}):await query({'filter[entity.legalName]':full})
+  return [...exact,...more.filter(r=>!exact.some(x=>x.lei===r.lei))]
 }
 async function norway(s,company){
   const o={ttl:hour,stale:24*hour,license:'NLOD 2.0',absent:[404,410]},base='https://data.brreg.no/enhetsregisteret/api/enheter',id=digits(company)

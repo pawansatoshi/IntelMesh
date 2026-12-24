@@ -74,7 +74,9 @@ export function kernel({request=fetch,clock=Date.now,sleep=ms=>new Promise(r=>se
         const value=text===null?null:o.parse?o.parse(text):JSON.parse(text)
         const now=clock()
         record(source,true,now-began)
-        const entry={value,fetched:now,until:now+(o.ttl??300000),keep:now+(o.stale??0),ms:now-began,
+        // A reply that reports a fault is passed on once, but not kept for the next caller.
+        const good=o.keep?.(value)??true
+        const entry={value,fetched:now,until:good?now+(o.ttl??300000):0,keep:good?now+(o.stale??0):0,ms:now-began,
           sha256:text===null?null:createHash('sha256').update(text).digest('hex')}
         if(cache.size>=maxEntries)cache.delete(cache.keys().next().value)
         cache.delete(key)
