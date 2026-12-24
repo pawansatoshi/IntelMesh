@@ -468,3 +468,9 @@ test('a past US day falls back to the National Weather Service when the station 
   const r=await service(network([['aviationweather',near],['api.weather.gov',nws]]).options).run('observed',{location:'Chicago',date:'2026-12-20'})
   assert.equal(r.result.temp_max_c,7);assert.equal(r.result.rain_reported_by_stations,true);assert.equal(r.verification.checks[0].source,'US National Weather Service')
 })
+test('when NVD is busy its published copy gives the score, and a missing score is never claimed without NVD',async()=>{
+  const id='CVE-2019-7725',go=(...extra)=>service(network([['nvd.nist',json('',403)],...extra]).options),record=nvd(id,9.8).vulnerabilities[0].cve
+  const bare={cveMetadata:{cveId:id,state:'PUBLISHED',datePublished:'2020-01-01'},containers:{cna:{descriptions:[{lang:'en',value:'d'}]}}}
+  const r=await go(['fkie-cad/nvd-json-data-feeds/main/CVE-2019/CVE-2019-77xx/CVE-2019-7725.json',record],['cveawg',bare]).run('cve',{cve_id:id});assert.equal(r.result.cvss_score,9.8)
+  for(const slug of ['cve','triage'])await assert.rejects(go(['cveawg',bare],['fkie-cad',json('',503)]).run(slug,{cve_id:id}),e=>e.status===503,slug)
+})

@@ -3,10 +3,21 @@ const hour=3600000
 const pattern=/CVE-\d{4}-\d{4,}/gi
 const NVD='NIST National Vulnerability Database',CVE='CVE Program',EPSS='FIRST EPSS'
 
+// NVD allows five requests in 30 seconds. FKIE copies its records every two hours, so a full queue or a slow reply doesn't hide a score.
+const COPY='NVD records copied by Fraunhofer FKIE'
 async function nvd(s,id){
-  const data=await s.get(NVD,'https://services.nvd.nist.gov/rest/json/cves/2.0?cveId='+id,
-    {ttl:6*hour,stale:72*hour,timeout:12000,burst:5,window:31000,gap:0,limit:3000000,retries:1,license:'US public domain'})
-  const c=data.vulnerabilities?.[0]?.cve
+  let done=false,timer
+  const live=s.get(NVD,'https://services.nvd.nist.gov/rest/json/cves/2.0?cveId='+id,
+    {ttl:6*hour,stale:72*hour,timeout:12000,burst:5,window:31000,gap:0,limit:3000000,retries:1,license:'US public domain'}).then(d=>{done=true;return d.vulnerabilities?.[0]?.cve})
+  const copied=async()=>{
+    await Promise.race([live.catch(()=>null),new Promise(r=>{timer=setTimeout(r,1500)})])
+    clearTimeout(timer)
+    if(done)return live
+    const [,year,number]=id.split('-')
+    return s.get(COPY,'https://raw.githubusercontent.com/fkie-cad/nvd-json-data-feeds/main/CVE-'+year+'/CVE-'+year+'-'+number.slice(0,-2)+'xx/'+id+'.json',{ttl:6*hour,stale:72*hour,timeout:4000,retries:0,limit:3000000,absent:[404],license:'US public domain'})
+  }
+  // The official error says more than the copy's, so it is the one that is passed on.
+  const c=await Promise.any([live,copied()]).catch(()=>live)
   if(!c)return null
   expect(c.id===id,'NVD returned another record')
   const scores=['cvssMetricV31','cvssMetricV30','cvssMetricV40','cvssMetricV2'].flatMap(k=>(c.metrics?.[k]??[]).map(m=>({version:m.cvssData.version,score:m.cvssData.baseScore,
@@ -40,6 +51,8 @@ async function record(s,id){
   }
   if(b?.state==='REJECTED'||a?.status==='Rejected')return {id,rejected:true,description:b?.description??a?.description,checks:[]}
   const score=a?.score??['3.1','3.0','4.0'].map(v=>b?.scores.find(x=>x.version===v)).find(Boolean)
+  // Without NVD, "no score yet" could be false.
+  if(!score&&failures.some(f=>f.source===NVD))throw unavailable('NVD did not reply for '+id+', and the CVE Program holds no score')
   // Two assessors can score the same flaw differently, so compare like with like and report it.
   const peer=a?.score&&b?.scores.find(x=>x.version===a.score.version)
   return {id,score:score??null,description:a?.description??b?.description??null,published:a?.published??b?.published??null,
@@ -55,7 +68,7 @@ function status(checks){
   return checks.every(c=>c.agrees)?'corroborated':'conflict'
 }
 const assessor=name=>/nist|nvd/i.test(name)?'nist':/134c704f|cisa/i.test(name)?'cisa':String(name).toLowerCase()
-const sources=[{name:NVD,license:'US public domain',terms:'https://nvd.nist.gov/general/legal-disclaimer'},
+const sources=[{name:NVD,license:'US public domain',terms:'https://nvd.nist.gov/general/legal-disclaimer'},{name:COPY,license:'US public domain',terms:'https://github.com/fkie-cad/nvd-json-data-feeds'},
   {name:CVE,terms:'https://www.cve.org/legal/termsofuse'}]
 function single(text){
   const ids=[...new Set((text.match(pattern)??[]).map(x=>x.toUpperCase()))]
