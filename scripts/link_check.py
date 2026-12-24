@@ -3,7 +3,7 @@
 Usage: python scripts/link_check.py [website address]
 Sends no account, token or cookie, follows no redirect, and tries GET and HEAD with several kinds of client.
 """
-import hashlib, http.client, re, sys, urllib.parse
+import hashlib, http.client, sys, time, urllib.parse
 from pathlib import Path
 
 SITE = sys.argv[1] if len(sys.argv) > 1 else "https://intelmesh.pawansatoshi.workers.dev"
@@ -20,7 +20,18 @@ def ask(url, method="GET", agent=None):
     return reply.status, reply.read(), reply.getheader("Content-Type"), reply.getheader("Content-Length")
 
 
+def settle():
+    """A new release reaches every Cloudflare machine a little later, so wait until 20 downloads in a row succeed."""
+    good, began = 0, time.time()
+    while good < 20 and time.time() - began < 90:
+        replies = [ask(f"{SITE}/{short}", method)[0] for short in FILES for method in ("GET", "HEAD")]
+        good = good + 1 if set(replies) == {200} else 0
+        time.sleep(0.5)
+    print("SETTLED" if good >= 20 else "NOT SETTLED", "after", round(time.time() - began), "s")
+
+
 def main():
+    settle()
     failed = 0
     for short, name in FILES.items():
         want = hashlib.sha256((Path("docs/registration") / name).read_bytes()).hexdigest()
@@ -32,15 +43,6 @@ def main():
                 good = status == 200 and head[0] == 200 and same
                 failed += not good
                 print("PASS" if good else "FAIL", url, "GET", status, len(body), "bytes", kind, "HEAD", head[0], "sha256", "0x" + hashlib.sha256(body).hexdigest(), "client", agent or "none given")
-    # Where the portal's wording comes from. These are its public pages and scripts.
-    seen = set()
-    for page in ("/dashboard/earn", "/dashboard/registrations", "/dashboard/submit"):
-        _, html, _, _ = ask("https://anjoman.ai" + page)
-        for src in sorted(set(re.findall(r'(/_next/static/[^"\'\\ ]+?\.js)', html.decode("utf-8", "replace"))) - seen):
-            seen.add(src)
-            text = ask("https://anjoman.ai" + src)[1].decode("utf-8", "replace")
-            for m in re.finditer(r"publicly downloadable|yaml-hash|downloadable", text):
-                print("WORDING", page, src.rsplit("/", 1)[-1], "::", text[max(0, m.start() - 500):m.end() + 400].replace("\n", " "))
     print("TOTAL failed", failed)
     sys.exit(failed > 0)
 

@@ -48,3 +48,13 @@ jobs:
           persist-credentials: false
       - run: python3 -c 'import yaml' || python3 -m pip install --user pyyaml
       - run: python3 scripts/portal_schema.py portal.json
+  link:
+    # Downloads the public registration files with no token, as the portal does.
+    if: contains(github.event.head_commit.message, '[link-check]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 scripts/link_check.py
