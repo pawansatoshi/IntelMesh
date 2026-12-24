@@ -3,18 +3,22 @@
 //   node live.mjs schemas out.json  free, adds the request and answer fields of every open intent
 //   node live.mjs paid out.json   five routed asks compared with sources outside Telegraph, then five questions
 //                                 put to two miners each. At most $0.05 an ask and $0.55 a run
+//   node live.mjs ours out.json   our own miners by name: checks each example against the live schema for free, then
+//                                 asks every one that Telegraph lists, at most $0.05 an ask and $0.50 a run
 import assert from 'node:assert/strict'
 import {mkdtempSync,writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
-import {telegraph} from './client.mjs'
+import {telegraph,paramProblems} from './client.mjs'
 import {markets} from '../../markets.mjs'
 import {weather} from '../../weather.mjs'
 import {ethereum} from '../../ethereum.mjs'
+import {miners} from '../../miners/index.mjs'
+import {bundles} from '../../miners/manifest.mjs'
 
 const [mode,out]=process.argv.slice(2)
-assert(['free','schemas','paid'].includes(mode)&&out,'Usage: node live.mjs free|schemas|paid out.json')
-const NODE='https://devnode.telegraphprotocol.com'
+assert(['free','schemas','paid','ours'].includes(mode)&&out,'Usage: node live.mjs free|schemas|paid|ours out.json')
+const NODE='https://devnode.telegraphprotocol.com',WORKER='https://intelmesh.pawansatoshi.workers.dev'
 const get=async url=>{
   const r=await fetch(url,{signal:AbortSignal.timeout(30_000)})
   assert(r.ok,`HTTP ${r.status} from ${new URL(url).hostname}`)
@@ -137,9 +141,45 @@ async function paid(client){
   assert(answered.length||byMiner.length,'No ask returned an answer')
 }
 
-const client=await telegraph(mode==='paid'?{paid:true,apiKey:process.env.TELEGRAPH_API_KEY,home:mkdtempSync(join(tmpdir(),'telegraph-live-')),maxAskUsd:MAX_ASK_USD,dailyLimitUsd:.55}:{})
+// True when two answers agree on every field, allowing 2% on numbers that move between the two calls.
+const agrees=(a,b)=>typeof a==='number'&&typeof b==='number'?Math.abs(a-b)<=Math.abs(b)*.02:
+  a&&b&&typeof a==='object'&&typeof b==='object'?[...new Set([...Object.keys(a),...Object.keys(b)])].every(k=>agrees(a[k],b[k])):(a??null)===(b??null)
+// Telegraph declares no parameters for this one, so it can only be asked in words.
+const IN_WORDS={CVE_LOOKUP_CVSS:'What is the CVSS v3 base score of CVE-2021-44228?'}
+async function ours(client){
+  evidence.ours=[]
+  for(const [slug,[,,parts]] of Object.entries(bundles))for(const part of parts)
+    for(const [intent,{example,answer}] of Object.entries(miners.find(m=>m.slug===part).intents)){
+      const row={miner:slug,intent,params:example}
+      evidence.ours.push(row)
+      let schema
+      try{
+        schema=(await client.intent(intent)).data
+        const fields=(schema.answer_fields??[]).map(f=>f.name)
+        const listed=(await client.miners({intent,limit:100})).data.miners.find(m=>m.slug===slug)
+        Object.assign(row,{schema_params:schema.params,schema_fields:schema.answer_fields,param_problems:schema.params.length?paramProblems(schema,example):IN_WORDS[intent]?[]:['Telegraph declares no parameters'],fields_we_miss:fields.filter(f=>!answer.includes(f)),
+          fields_not_in_schema:answer.filter(f=>!fields.includes(f)),listed:!!listed,rank:listed?.rank??null,score:listed?.score??null,price_usd:listed?.price_usd??null})
+      }catch(error){row.error={stage:'discovery',message:error.message};continue}
+      if(!row.listed||row.param_problems.length)continue
+      try{
+        const reply=await client.askMiner({miner:slug,intent,...(schema.params.length?{params:example}:{question:IN_WORDS[intent]})})
+        Object.assign(row,{ask:reply})
+        // The same question straight to our address shows whether Telegraph passed the answer on unchanged. It is not a check of the facts.
+        const direct=(await get(`${WORKER}/v1/${intent}?${new URLSearchParams(example)}`)).result
+        const pick=o=>Object.fromEntries(answer.map(k=>[k,o?.[k]??null]))
+        row.direct=pick(direct)
+        row.passed_on_unchanged=agrees(pick(reply.answer),row.direct)
+      }catch(error){row.error={stage:row.ask?'direct':'ask',code:error.code,message:error.message,may_be_billed:!!error.mayBeBilled}}
+    }
+  const asked=evidence.ours.filter(r=>r.ask)
+  evidence.summary={intents:evidence.ours.length,listed:evidence.ours.filter(r=>r.listed).length,example_fits:evidence.ours.filter(r=>r.param_problems?.length===0).length,
+    answered:asked.length,passed_on_unchanged:asked.filter(r=>r.passed_on_unchanged).length,
+    paid_usd:asked.flatMap(r=>r.ask.payments).reduce((s,p)=>s+Number(p.amount_uusdc??0),0)/1e6}
+}
+
+const client=await telegraph(mode==='ours'?{paid:true,apiKey:process.env.TELEGRAPH_API_KEY,home:mkdtempSync(join(tmpdir(),'telegraph-ours-')),maxAskUsd:MAX_ASK_USD,dailyLimitUsd:.5}:mode==='paid'?{paid:true,apiKey:process.env.TELEGRAPH_API_KEY,home:mkdtempSync(join(tmpdir(),'telegraph-live-')),maxAskUsd:MAX_ASK_USD,dailyLimitUsd:.55}:{})
 evidence.server=client.server
-try{await (mode==='paid'?paid:free)(client)}
+try{await ({paid,ours}[mode]??free)(client)}
 catch(error){evidence.failure=error.message;process.exitCode=1}
 finally{
   client.close()
