@@ -1,6 +1,6 @@
 # IntelMesh progress
 
-Last checked 24 December 2026, 14:31 UTC (8:01 PM IST). This is the only current status document. Older handoffs and checkpoints are history. The newest copy is on [`feat/science-workbench`](https://github.com/pawansatoshi/IntelMesh/blob/feat/science-workbench/docs/PROGRESS.md).
+Last checked 24 December 2026, 14:34 UTC (8:04 PM IST). This is the only current status document. Older handoffs and checkpoints are history. The newest copy is on [`feat/science-workbench`](https://github.com/pawansatoshi/IntelMesh/blob/feat/science-workbench/docs/PROGRESS.md).
 
 > **Registration is still blocked. Nothing is registered, and Telegraph has not yet read the corrected file.** To retry, empty the address box, paste `https://intelmesh.pawansatoshi.workers.dev/miner-v1.yaml` and check that the box ends in `miner-v1.yaml`. Its SHA-256 is `0xfb29947e80d11e5135925ab71ef9ac7a4206ed58532a27913d2286aed1c492a5`. Telegraph's page refused these attempts on 24 December:
 >
@@ -21,8 +21,8 @@ Last checked 24 December 2026, 14:31 UTC (8:01 PM IST). This is the only current
 | # | Item | State | Evidence or next step |
 |---|---|---|---|
 | 1 | One progress document and dependency map | Done | This page |
-| 2 | Pull requests reconciled | Verified. 1 to 60 are merged | [Pull requests](https://github.com/pawansatoshi/IntelMesh/pulls?q=is%3Apr) |
-| 3 | Miners at a public address | Commit `a8c75e2` is live since 14:20 UTC and stays until the Miner is active. Every release check passed, and all 20 question types answered at the addresses in the registration files. The two releases before it each passed 83 of 84 checks, once because an outside source could not be reached and once because a test was out of date | [Release and tests](https://github.com/pawansatoshi/IntelMesh/actions/runs/51603337346) |
+| 2 | Pull requests reconciled | Verified. 1 to 62 are merged | [Pull requests](https://github.com/pawansatoshi/IntelMesh/pulls?q=is%3Apr) |
+| 3 | Miners at a public address | Commit `41584ed` is live since 14:29 UTC and stays until the Miner is active. It passed the health check, and all 20 question types answered at the addresses in the registration files. In the wider test 82 of 84 checks passed: past weather and one mining question failed because outside sources did not answer. The release before it, `a8c75e2`, passed 84 of 84. The only difference is a second copy of the official vulnerability records and a shorter wait in weather answers | [Release and tests](https://github.com/pawansatoshi/IntelMesh/actions/runs/51604763371), [the one before](https://github.com/pawansatoshi/IntelMesh/actions/runs/51603337346) |
 | 4 | Limit of 300 calls a minute per caller | Verified. Of 700 calls in 1.6 seconds, 125 were refused, and calls worked again after a minute. The limit is approximate | [Production test](https://github.com/pawansatoshi/IntelMesh/actions/runs/51513793010) |
 | 5 | Company filings service | Held back. Reported: the SEC still refuses requests that name only the project and its repository, because it wants an email address | None, unless the owner chooses to share one |
 | 6 | Miner registration files | Corrected and downloadable. Not yet judged by Telegraph. One Miner, `intelmesh`, with 8 question types first and 20 after an update | [Steps](REGISTRATION.md), [audit](https://github.com/pawansatoshi/IntelMesh/actions/runs/51516871527) |
@@ -36,7 +36,7 @@ Last checked 24 December 2026, 14:31 UTC (8:01 PM IST). This is the only current
 | 14 | Daily copy to Google Drive | Reported. The first copy matched its SHA-256 | [Recovery guide](RECOVERY.md) |
 | 15 | Six-hour backup on GitHub | Working, but GitHub skips slots: 06:23 UTC ran, 00:23 and 12:23 did not. It is now offered every three hours | [Run](https://github.com/pawansatoshi/IntelMesh/actions/runs/51526913179) |
 | 16 | Contract security | Closed. No new in-scope vulnerability found, so no entry | [Audit log](security) |
-| 17 | Full production test | Passed on `c1903ae`. The page checks have not been repeated on `a8c75e2`, which changed only the Miners and the registration files | [Run](https://github.com/pawansatoshi/IntelMesh/actions/runs/51513793010) |
+| 17 | Full production test | Passed on `c1903ae`. The page checks have not been repeated on `41584ed`, which changed only the Miners and the registration files | [Run](https://github.com/pawansatoshi/IntelMesh/actions/runs/51513793010) |
 | 18 | Working branch merged into `main` | Done at 05:33 UTC with the owner's approval, checks passed. Later document changes follow in batches | [Pull request 39](https://github.com/pawansatoshi/IntelMesh/pull/39) |
 | 19 | Entries submitted | None | Needs the rows above for each track |
 | 20 | Automatic cycle without a person or AI | Once every four hours it asks all 20 question types, records each result, runs all checks and merges the record. GitHub skips many scheduled runs, so it is offered every hour and stops early if the record is there. A test run opened, checked and merged [pull request 50](https://github.com/pawansatoshi/IntelMesh/pull/50) by itself. [Fixed rules](../scripts/low_risk.py) stop every other kind of change. Not yet proven: it counts only after three scheduled runs in a row | [Workflow](../.github/workflows/cycle.yml), [record](live-record/README.md) |
@@ -53,7 +53,7 @@ Last checked 24 December 2026, 14:31 UTC (8:01 PM IST). This is the only current
 
 Of 21 uploaded reference sources, 7 were accepted, 10 rejected and 4 were duplicates of sources Telegraph already had.
 
-**Accuracy** on the live service at 14:23 UTC, commit `a8c75e2`, with questions drawn at random just before the test and answers from outside references: 126 of 139 right, 9 different from the reference and 4 refused. 22 more had no reference to compare, mostly weather and power prices. A different random draw 14 minutes earlier, before the last fixes, gave 108 of 141. Each draw is small, and the two contain different questions, so read this as an indication, not as an exact gain. The weakest type is vulnerability scores, where 7 of 16 differ from the reference because bodies score the same vulnerability differently or because we returned no score. The testing workstream recounted both draws from the raw rows. This is our own test, not Telegraph's score.
+**Accuracy** on the live service at 14:23 UTC, commit `a8c75e2`, with questions drawn at random just before the test and answers from outside references: 126 of 139 right, 9 different from the reference and 4 refused. 22 more had no reference to compare, mostly weather and power prices. A different random draw 14 minutes earlier, before the last fixes, gave 108 of 141. Each draw is small, and the two contain different questions, so read this as an indication, not as an exact gain. The weakest type is vulnerability scores, where 7 of 16 differ from the reference because bodies score the same vulnerability differently or because we returned no score. The release that followed should fix the missing scores, and no new draw has measured it yet. The testing workstream recounted both draws from the raw rows. This is our own test, not Telegraph's score.
 
 ## What depends on what
 
