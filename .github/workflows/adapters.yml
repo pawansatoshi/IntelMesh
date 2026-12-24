@@ -1,5 +1,5 @@
 name: Family adapters
-# Opt-in and CPU intensive. Trains, measures, packages and commits results to this branch. Never signs or registers.
+# Opt-in and CPU intensive. Trains, measures and packages. record-adapters.yml saves the results. Never signs or registers.
 on:
   push:
     branches: [claude/project-thread-o246jk]
@@ -86,22 +86,3 @@ jobs:
             package.json
             ${{ matrix.family }}.safetensors
           retention-days: 30
-  record:
-    needs: adapter
-    if: always() && needs.adapter.result != 'skipped'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: {pattern: adapter-*, path: packages/evaluators/adapters}
-      - name: Commit packages and results to this branch
-        run: |
-          cd packages/evaluators/adapters
-          for d in adapter-*; do rm -rf "${d#adapter-}"; mv "$d" "${d#adapter-}"; done
-          for d in */; do [ -s "$d/package.json" ] || { git checkout -q -- "$d" 2>/dev/null || rm -rf "$d"; }; done   # keep complete packages only
-          git config user.name github-actions[bot]
-          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git add . && git commit -m "Record trained adapters and measurements from run ${{ github.run_id }}"
-          git pull --rebase && git push
