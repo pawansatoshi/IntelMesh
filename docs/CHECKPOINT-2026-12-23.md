@@ -1,6 +1,8 @@
 # Project checkpoint · 23 December 2026, 11:40 PM IST (18:10 UTC)
 
-Resume from here. Nothing has been submitted, registered, hosted or paid for. Official deadline: 1 January 2027, 23:59 UTC (2 January, 5:29 AM IST).
+> **History only.** The current status is in [PROGRESS.md](PROGRESS.md).
+
+At that time, nothing had been submitted, registered, hosted or paid for. Official deadline: 1 January 2027, 23:59 UTC (2 January, 5:29 AM IST).
 
 ## Where each piece is
 

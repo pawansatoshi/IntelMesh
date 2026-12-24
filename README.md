@@ -13,9 +13,9 @@ curl 'https://intelmesh.pawansatoshi.workers.dev/v1/CVE_LOOKUP_CVSS?cve_id=CVE-2
 - **Every service answer** lists its sources, times, licences and a hash of what each source returned. When sources disagree, it says so. When none can answer, it returns an error instead of a guess.
 - **Telegraph:** a [paid testnet run](docs/telegraph/PAID-RUN.md) through the official MCP server, and [evaluation work](docs/evaluators/README.md).
 
-**Status, 23 December 2026.** The site and services are public. Our own checks passed [72 of 72 live cases](https://github.com/pawansatoshi/IntelMesh/actions/runs/51465813084). IntelMesh is not registered on Telegraph yet, no Telegraph question has been routed to it, and nobody outside the project has reviewed it.
+**Status, 24 December 2026.** The site and services are public. Our own checks passed [72 of 72 live cases](https://github.com/pawansatoshi/IntelMesh/actions/runs/51510415978). IntelMesh is not registered on Telegraph yet, no Telegraph question has been routed to it, and nobody outside the project has reviewed it.
 
-[Design](docs/DESIGN.md) · [Submission entries](docs/SUBMISSION-ENTRIES.md) · [Backup and recovery](docs/RECOVERY.md) · [Handoff](START-HERE.md) · [Development history](docs/HISTORY.md) · [Boundaries](AGENTS.md)
+[Progress](docs/PROGRESS.md) · [Design](docs/DESIGN.md) · [Submission entries](docs/SUBMISSION-ENTRIES.md) · [Backup and recovery](docs/RECOVERY.md) · [Earlier handoff](START-HERE.md) · [Development history](docs/HISTORY.md) · [Boundaries](AGENTS.md)
 
 The rest of this page covers running the code locally.
 
