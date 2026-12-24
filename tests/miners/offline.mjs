@@ -335,3 +335,15 @@ test('a code that is no currency is refused at once, even when every bank is dow
   await assert.rejects(app.run('fx',{from_currency:'USD',to_currency:'INR'}),{status:503})
   assert.equal((await service({commit:'abc'}).handle(new Request('http://x/v1/health'))).headers.get('x-commit'),'abc')
 })
+
+test('one busy caller is refused, others are served, and a limiter fault never blocks answers',async()=>{
+  const {default:worker}=await import('../../miners/worker.mjs'),{manifest}=await import('../../miners/manifest.mjs'),used={}
+  const CALLERS={limit:async({key})=>({success:(used[key]=(used[key]??0)+1)<=2})}
+  const go=(ip,env={CALLERS},method='GET')=>worker.fetch(new Request('http://x/v1/miners',{method,headers:ip?{'CF-Connecting-IP':ip}:{}}),env).then(r=>r.status)
+  assert.deepEqual([await go('a'),await go('a'),await go('a'),await go('b')],[200,200,429,200])
+  assert.equal(await go('a',{CALLERS},'OPTIONS'),204);assert.equal(await go('a',{}),200)
+  assert.equal(await go('a',{CALLERS:{limit:async()=>{throw new Error('down')}}}),200)
+  // The limit has to allow what the signed files promise to Telegraph.
+  const {limit,period}=JSON.parse(readFileSync(new URL('../../wrangler.jsonc',import.meta.url),'utf8').replace(/^\s*\/\/.*$/gm,'')).ratelimits[0].simple
+  assert.ok(limit/period>=manifest('intelmesh-records','https://x.example').rate_limit_per_sec)
+})
