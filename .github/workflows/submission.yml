@@ -1,0 +1,23 @@
+name: Submission API
+# Opt-in. Checks that the official API answers and what each entry still lacks. It has no signature and submits nothing.
+on:
+  push:
+    branches: [claude/project-thread-cimih2]
+permissions:
+  contents: read
+jobs:
+  probe:
+    if: contains(github.event.head_commit.message, '[submission-api]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: python3 packages/submission/entry.py check
+      - run: python3 packages/submission/entry.py probe
+      - name: Can a browser page call the API?
+        run: |
+          curl -sS -o /dev/null -D - -X OPTIONS https://backend.telegraphprotocol.com/hackathon/signed/submissions \
+            -H 'Origin: https://intelmesh.pawansatoshi.workers.dev' \
+            -H 'Access-Control-Request-Method: POST' -H 'Access-Control-Request-Headers: content-type' \
+            | grep -iE '^HTTP|access-control' || true

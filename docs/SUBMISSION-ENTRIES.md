@@ -12,7 +12,8 @@ Checked 24 December 2026, 04:37 UTC. The Miner entry is otherwise ready.
 
 | Entry | Missing step | Who |
 |---|---|---|
-| All main tracks | Sign in and check for a Part 2 enrolment step. The rules say "Register through the official entry flow", but none of the public Part 2 pages checked on 24 December shows a separate one, and the form is hidden until sign-in. Nothing has been registered | Owner |
+| All main tracks | Follow the [phone workflow](PHONE-WORKFLOW.md). No separate Part 2 enrolment step is visible on the public pages or in the submission API | Owner |
+| Adapters | A free public server for the check, then registration | Evaluator workstream, then owner |
 | Miners | Corrected files are at new addresses, and Telegraph has not judged them there yet. When the coordinator says to retry, follow [REGISTRATION.md](REGISTRATION.md): register the first file on the Earn page, then send the full file as an update once the Miner is active. The refundable bond is about 1.70 test USDC, then 0.87 more, plus a little Sepolia test ETH. Go by the amount the wallet shows. | Owner |
 | Miners | The registration ID, then one Telegraph request answered by an IntelMesh Miner | Telegraph workstream, after registration |
 | Material | Final counts once Telegraph has checked the pairs. The lookup gives row IDs but no batch ID, so look for one on the evaluation page | Evaluator workstream, owner for the page |
@@ -102,7 +103,7 @@ Seconds per answered request in the 74 of 74 run on `c1903ae`. The samples are s
 **Still needed**
 
 - PENDING: Telegraph's acceptance of the corrected file, the registration ID, and whether the 12 added Intents are active. The rules do not require registration, but it adds identity and usage evidence.
-- PENDING: signed-in check for any Part 2 enrolment step (no separate one is visible publicly)
+
 
 ## Track 2 · Evaluator adapters
 
@@ -111,7 +112,7 @@ Seconds per answered request in the 74 of 74 run on `c1903ae`. The samples are s
 **Eligibility check, 24 December 2026.** Eligible to enter, on these points:
 
 - Telegraph's [Intent catalogue](https://github.com/telegraphprotocol/bounties/blob/main/docs/INTENTS.md) invites an "adapter on `ACADEMIC_SEARCH`" and links the family to Science & Engineering.
-- Section 05 of the [official rules](https://anjoman.ai/dashboard/hackathon/season-2/part-2/rules) lets adapter work qualify before activation on the network, if reviewers can independently establish compatibility and value. The rules name no live server or registration as a condition for adapters.
+- Section 05 of the [official rules](https://anjoman.ai/dashboard/hackathon/season-2/part-2/rules) lets adapter work qualify before activation on the network. **But the way in needs a registration.** Telegraph's [submission API](https://anjoman.ai/docs/using/hackathon-submission-api) refuses an adapter that the signing wallet has not registered, and says the website lists only what the signed-in wallet registered. So this entry is blocked until the adapter is registered.
 - Section 08 asks for a versioned artifact, evaluation method, target, reproducible tests, and baseline or new-coverage evidence. The entry has all of them.
 - Section 03 needs a real Telegraph MCP request. The paid run includes one for this Intent.
 
@@ -134,11 +135,11 @@ The rules were read from a copy stored on 23 December 2026, 21:37 UTC. The main 
 
 **Known limits to disclose.** The same program wrote the training and test answers, so the scores say nothing about accuracy on real Miner answers. None of our real Miner answers in the test are for academic search. Questions cover computational linguistics only. The official builder's built-in catalogue does not know ACADEMIC_SEARCH, so an unmodified builder rejects this family. We load Telegraph's published Intent classes through the kit's own hook, in [network_classes.go](../packages/evaluators/network_classes.go). The rest of the builder and the engine are unchanged. Nobody outside the project has reviewed the adapter.
 
-**Registration.** Not registered. The rules say that adapter work can qualify before activation on the network if reviewers can independently establish its compatibility and value. Registration would need a live server with about 2.7 GB of memory, a $0.10 test USDC bond and the owner's signature. Do not claim any live ranking.
+**Registration.** Not registered, and needed for the entry. It takes a public server that stays up while the check is pending, a $0.10 test USDC bond and the owner's confirmation. Telegraph then tests the adapter on its own hidden pairs. Do not claim any live ranking.
 
 **Still needed**
 
-- PENDING: signed-in check for any Part 2 enrolment step (no separate one is visible publicly)
+
 
 ## Track 3 · Evaluation material
 

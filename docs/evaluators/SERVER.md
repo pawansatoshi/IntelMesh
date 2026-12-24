@@ -20,7 +20,7 @@ A codespace stops after 12 hours at most, so it covers a registration, not the w
 
 ## Start it
 
-1. Open [a new codespace](https://codespaces.new/pawansatoshi/IntelMesh?devcontainer_path=.devcontainer%2Fadapter%2Fdevcontainer.json) and choose the 2-core machine.
+1. Open [a new codespace](https://codespaces.new/pawansatoshi/IntelMesh/tree/feat/science-workbench?devcontainer_path=.devcontainer%2Fadapter%2Fdevcontainer.json) and choose the 2-core machine.
 2. Wait for the setup, about 10 minutes. The terminal then prints `READY` and the server address.
 3. If it says that port 8080 is not public, open the Ports tab, press and hold 8080, then choose Port Visibility and Public.
 4. Leave the page open. The terminal prints one line a minute, which stops the codespace from going idle.
