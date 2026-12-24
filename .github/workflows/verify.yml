@@ -28,6 +28,7 @@ jobs:
       - run: python tests/qualification.py --test
       - run: python tests/score_regression.py
       - run: python tests/robustness.py
+      - run: python tests/service_record_test.py
       - run: python tests/transition_metrics.py
       - run: python tests/transition_metrics.py docs/transitions-evidence.json
       - run: python tests/boundary_metrics.py docs/boundary-evidence.json
