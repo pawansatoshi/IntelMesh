@@ -12,11 +12,10 @@ Checked 24 December 2026, 04:37 UTC. The Miner entry is otherwise ready.
 
 | Entry | Missing step | Who |
 |---|---|---|
-| All main tracks | Part 2 registration, contact details, showcase choice | Owner |
+| All main tracks | Confirm Part 2 registration | Owner |
 | Miners | Test and sign two registrations on the Earn page. About 2.36 test USDC of refundable bond by the published contract code, plus a little Sepolia test ETH. A third file, about 0.21 more, is optional. Go by the amount the wallet shows. | Owner |
 | Miners | Registration IDs, then one Telegraph request answered by an IntelMesh Miner | Telegraph workstream, after registration |
 | Material | Batch IDs, and final counts once Telegraph has checked the pairs | Evaluator workstream |
-| Adapters | Confirm the academic search entry without a live server. It is prepared that way, and can still be hosted or skipped | Owner |
 | All main tracks | Demo of the submitted revision, final check, form text | Rules workstream |
 | All entries | Press Submit on the signed-in form, or approve another supported route | Owner |
 
@@ -31,7 +30,7 @@ Checked 24 December 2026, 04:37 UTC. The Miner entry is otherwise ready.
 - **What it shows:** 4 of the 5 routed answers agreed with a source outside Telegraph. The academic answer did not, because it gave PubMed links where DOIs belong. The named-Miner answers were not checked against an outside source in that run.
 - **What it does not show:** every answer came from other providers' Miners, not ours. The network sent no completion status, so never call the answers confirmed complete.
 - **Demo:** the [guided demo](DEMO.md), about four minutes, is the accessible equivalent for the Miner track. The adapter track has [its own](DEMO-ADAPTER.md). The material track has [its own](DEMO-MATERIAL.md) too.
-- **Showcase consent:** PENDING, owner's choice.
+- **Showcase consent:** yes, decided by the owner on 24 December 2026.
 
 ## Track 1 · Miners
 
@@ -95,11 +94,20 @@ Seconds per answered request in that run. The samples are small, may include cac
 **Still needed**
 
 - PENDING: registration IDs. The rules do not require registration, but it adds identity and usage evidence.
-- PENDING: entrant contact details and showcase choice, given in the form only
+- PENDING: confirmation of Part 2 registration
 
 ## Track 2 · Evaluator adapters
 
-**Status.** Prepared as one entry, ACADEMIC_SEARCH, without a live server. The project coordinator chose this. The owner has not confirmed it and can still change it.
+**Status.** One entry, ACADEMIC_SEARCH, without a live server. The owner approved it on 24 December 2026, provided that eligibility is verified.
+
+**Eligibility check, 24 December 2026.** Eligible to enter, on these points:
+
+- Telegraph's [Intent catalogue](https://github.com/telegraphprotocol/bounties/blob/main/docs/INTENTS.md) invites an "adapter on `ACADEMIC_SEARCH`" and links the family to Science & Engineering.
+- Section 05 of the [official rules](https://anjoman.ai/dashboard/hackathon/season-2/part-2/rules) lets adapter work qualify before activation on the network, if reviewers can independently establish compatibility and value. The rules name no live server or registration as a condition for adapters.
+- Section 08 asks for a versioned artifact, evaluation method, target, reproducible tests, and baseline or new-coverage evidence. The entry has all of them.
+- Section 03 needs a real Telegraph MCP request. The paid run includes one for this Intent.
+
+The rules were read from a copy stored on 23 December 2026, 21:37 UTC. The main risk is compatibility: an unmodified official builder rejects this family, so judges may score that point low. Being eligible does not mean the entry passes the 70/100 and 28/40 gates.
 
 **Summary.** A small adapter for Telegraph's own judge model, for the ACADEMIC_SEARCH family. It corrects a measured weakness: the unmodified judge prefers long answers and answers that copy the reference, even when the DOI is wrong.
 
@@ -122,8 +130,7 @@ Seconds per answered request in that run. The samples are small, may include cac
 
 **Still needed**
 
-- PENDING: the owner's confirmation of this entry
-- PENDING: entrant contact details and showcase choice, given in the form only
+- PENDING: confirmation of Part 2 registration
 
 ## Track 3 · Evaluation material
 

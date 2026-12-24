@@ -2,13 +2,13 @@
 
 Copy one track at a time into the [official form](https://anjoman.ai/dashboard/submit). The form's exact fields are behind sign-in, so match these headings to it. The background is in [SUBMISSION-ENTRIES.md](SUBMISSION-ENTRIES.md).
 
-Contact details go in the form only. Never add them here.
+Public showcase: yes for every track, decided by the owner on 24 December 2026. The owner has the entrant details. They go in the form only, never here.
 
 | Track | Ready to submit? | Still missing |
 |---|---|---|
-| Evaluator adapters | Text ready | Owner's yes to this entry, entrant details, showcase choice, Part 2 registration |
-| Miners | Text ready except registration IDs | The same entrant details, plus two Miner registrations |
-| Evaluation material | Text ready except final counts | The same entrant details, plus Telegraph's checks and the batch IDs |
+| Evaluator adapters | **Yes, once Part 2 registration is confirmed** | Part 2 registration |
+| Miners | Text ready except registration IDs | Part 2 registration, two Miner registrations, one Telegraph request answered by our Miner |
+| Evaluation material | Text ready except final counts | Part 2 registration, Telegraph's checks, batch IDs |
 | Contract security | No entry | No new in-scope vulnerability was found |
 
 Do not submit a track while its text contains `[[ ]]`.
@@ -42,6 +42,10 @@ Format lora-v2, about 3 MB, for minicheck-deberta-v3-large. SHA-256 e4d752dfbbdc
 **Compatibility:** The official builder packaged the file, and the official engine scored it twice with identical results. The builder's built-in catalogue does not know ACADEMIC_SEARCH, so we load Telegraph's published Intent classes through the kit's own hook. An unmodified builder rejects this family. The rest of the builder and the engine are unchanged.
 
 **Telegraph MCP request:** On 23 December 2026 we asked Telegraph an ACADEMIC_SEARCH_GENERAL question through the official MCP server 2.4.4 on the testnet (Ethereum Sepolia). A PubMed Miner returned five papers. Our check marked the answer wrong, because it gave PubMed links where DOIs belong. Wrong identifiers are one of the error types in the adapter's test. Receipt 0xb7ec0d135788533d9c896a9c020a70a37056ee615a06c778deae351b04fde07c. The answer came from another provider's Miner, and the network sent no completion status. Record: https://github.com/pawansatoshi/IntelMesh/blob/feat/science-workbench/docs/telegraph/PAID-RUN.md
+
+**Integrity safeguards:** The test includes wrong answers that copy the reference, long wrong answers against short right ones, and changed DOIs, authors and titles. Scores are compared with simple rules such as answer length and shared words. A separate checker reads the source records again. File hashes are published.
+
+**Licences and reused parts:** Telegraph's official adapter kit (MIT) and its MiniCheck foundation model. Paper records from ACL Anthology (CC BY 4.0).
 
 **Costs:** None to use the file. We did not pay for training.
 
