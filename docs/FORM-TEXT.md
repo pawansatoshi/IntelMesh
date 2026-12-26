@@ -83,11 +83,11 @@ Format lora-v2, about 3 MB, for minicheck-deberta-v3-large. SHA-256 e4d752dfbbdc
 
 We count the four fx Intents as one capability, and the three weather Intents as one. The weather, cve, wallet and dns services answer published Intents, but the official catalogue links those Intents to no mission.
 
-**Registration ID:** #7152 on Ethereum Sepolia, slug intelmesh (owner-reported on 26 December: 8 submitted, 6 passed, 2 waiting). Registered Intents after update: [[verify in the signed-in portal; expected 20 if updated successfully]]. The other Intents are callable at the address but not yet confirmed registered.
+**Registration ID:** #7152 on Ethereum Sepolia, slug intelmesh (official read-only API verified on 26 December: 8 submitted, 6 approved, 2 queued; activation pending). Registered Intents after update: [[verify in the signed-in portal; expected 20 if updated successfully]]. The other Intents are callable at the address but not yet confirmed registered.
 
-**Version:** commit a8c75e2d8e0993a063a281eaf64a2ff8954fff17. Registration files: https://intelmesh.pawansatoshi.workers.dev/miner-v1.yaml (8 Intents) and https://intelmesh.pawansatoshi.workers.dev/miner-v3.yaml (all 20)
+**Version:** latest live worker revision reported by registration preflight: 41584ed; historical tests below refer to commit a8c75e2d8e0993a063a281eaf64a2ff8954fff17. Registration files: https://intelmesh.pawansatoshi.workers.dev/miner-v1.yaml (8 Intents) and https://intelmesh.pawansatoshi.workers.dev/miner-v3.yaml (all 20)
 
-**Latest read-only preflight:** On 26 December 2026, all 20 mapped live outputs passed the registration preflight (including the initial 8); pinned raw YAML digests matched. https://github.com/pawansatoshi/IntelMesh/actions/runs/51924236050. The hosted YAML returned HTTP 403 from a separate CI client, so validate it in the portal before signing.
+**Latest read-only preflight:** On 26 December 2026, all 20 mapped live outputs passed the registration preflight (including the initial 8); pinned raw YAML digests matched. https://github.com/pawansatoshi/IntelMesh/actions/runs/51924236050. Both hosted manifests matched their expected SHA-256 in a follow-up read-only check: https://github.com/pawansatoshi/IntelMesh/actions/runs/51924402587. Validate in the portal before signing.
 
 **Tests:** Live cases at the public address on 24 December 2026, including unknown items and malformed inputs. On this commit 84 of 84 passed: https://github.com/pawansatoshi/IntelMesh/actions/runs/51603337346. We chose these cases ourselves. Earlier releases had failures: 73 of 74, when one paper search missed a well-known title, and 83 of 84, when the dns service answered for a full web address. Two deployments the day before failed with 71 and 70 of 72 when outside sources timed out, and we changed two services to cope with that.
 
