@@ -1,6 +1,17 @@
 # IntelMesh progress
 
-Last checked 24 December 2026, 14:34 UTC (8:04 PM IST). This is the only current status document. Older handoffs and checkpoints are history. The newest copy is on [`feat/science-workbench`](https://github.com/pawansatoshi/IntelMesh/blob/feat/science-workbench/docs/PROGRESS.md).
+## Current checkpoint — 26 December 2026 (13:58 UTC)
+
+- **[Live completion ledger](COMPLETION-LEDGER-2026-12-26.md)** | [Readiness](HACKATHON-READINESS-2026-12-26.md) | [Eval checkpoint](EVAL-SUBMISSION-CHECKPOINT-2026-12-26.md) | [Form text](FORM-TEXT.md) | [Phone workflow](PHONE-WORKFLOW.md).
+- **Phase 1 MCP:** `@telegraphprotocol/telegraph-protocol-mcp@latest` (v2.4.4) verified over stdio (free tools, Epoch 281, 137 intents); official Anjoman skill installed under `.agents/skills/anjoman/`.
+- **URGENT — Miner `#7152`:** `activation_status` flipped to **`rejected`** at `13:54:08Z` (`TRAVEL_DISRUPTION_GENERAL` `0/4`, 2 unanswered — US-only FAA miner vs canonical `"Flight, route or station"`); 4 approved, 15 queued (`WALLET_BALANCE_CHECK_GENERAL` `#2`, `ACADEMIC_SEARCH_GENERAL` `#57`). Non-fatal warning on 5 `CVE_LOOKUP_CVSS` output fields. Offline bugfixes applied across `miners/science.mjs`, `security.mjs`, `money.mjs`, `companies.mjs`, `adapter.mjs` (manifest hashes & `ethereum.mjs` precision check kept strict).
+- **Pool (13:55 UTC):** 3,660 rows — `1,258 eligible`, `1,878 quarantine`, `520 rejected`, `4 superseded`; **37 saved**, **1,220 remaining** (`444 FACT_CHECK_GENERAL` = 8.19% global, `776 GAME_RESULT_GENERAL` = 9.53% global). `S2P2` header live-verified; `bulk_eval.py`, `entry.py`, `pool_status.py`, `prepare.py`, `verify.py`, `truth_sources.py` hardened.
+- **Adapter (`ACADEMIC_SEARCH`):** SHA-256 & keccak256 verified; real local `adapterexec` + `relay.py` 30-item batch passed (`273.1s`, 26 keepalive spaces, `2.98 GB` peak RSS, `9/9` distinct `miner-answers.jsonl`). `serve.sh`, `relay.py`, `check_server.py`, `network_classes.go` hardened. Live Epoch 281 champion `#1197`: `24/28` (`0.8571`) vs base `21/28`. Codespace start & registration pending.
+- Owner approval required for registration updates, deployment, paid requests, merging or submission. Deadline 2 January 2027 05:29 IST.
+
+## Historical checkpoint (24 December; superseded where inconsistent)
+
+Last checked 24 December 2026, 14:34 UTC (8:04 PM IST). This section is historical. The current checkpoint above supersedes it. The newest copy is on [`feat/science-workbench`](https://github.com/pawansatoshi/IntelMesh/blob/feat/science-workbench/docs/PROGRESS.md).
 
 > **Registration is still blocked. Nothing is registered, and Telegraph has not yet read the corrected file.** To retry, empty the address box, paste `https://intelmesh.pawansatoshi.workers.dev/miner-v1.yaml` and check that the box ends in `miner-v1.yaml`. Its SHA-256 is `0xfb29947e80d11e5135925ab71ef9ac7a4206ed58532a27913d2286aed1c492a5`. Telegraph's page refused these attempts on 24 December:
 >

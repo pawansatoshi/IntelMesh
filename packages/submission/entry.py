@@ -103,14 +103,19 @@ def body(track, signed, signature, env=os.environ, now=None, text=None):
     now = now or datetime.now(timezone.utc)
     if f'\nTrack: {track}\n' not in signed:
         raise ValueError('the signed message is for another track')
-    issued = datetime.strptime(re.search(r'^Issued: (.+)$', signed, re.M)[1], '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=timezone.utc)
+    if not signed.startswith('Telegraph Hackathon S2P2\n') or '\nAction: submit\n' not in signed:
+        raise ValueError('the signed message must be a Telegraph Hackathon S2P2 submit message')
+    match = re.search(r'^Issued: (.+)$', signed, re.M)
+    if not match:
+        raise ValueError('the signed message is missing its Issued timestamp')
+    issued = datetime.strptime(match[1], '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=timezone.utc)
     if not timedelta(minutes=-1) <= now - issued <= timedelta(minutes=10):
         raise ValueError('the signed message has expired; make and sign a new one')
     if not re.fullmatch(r'0x[0-9a-fA-F]+', signature):
         raise ValueError('the signature must be 0x followed by hex')
     contact = {'contactName': env.get('CONTACT_NAME'), 'contactEmail': env.get('CONTACT_EMAIL'),
                'discordUsername': env.get('DISCORD_USERNAME')}
-    if not all(contact.values()):
+    if not all(isinstance(v, str) and v.strip() for v in contact.values()):
         raise ValueError('CONTACT_NAME, CONTACT_EMAIL and DISCORD_USERNAME must be set')
     a = answers(track, text)
     if problems(track, a):

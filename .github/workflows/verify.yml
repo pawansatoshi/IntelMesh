@@ -12,8 +12,7 @@ permissions:
   contents: read
 jobs:
   checks:
-    # The cycle has already run these checks on its own proposal.
-    if: ${{ !startsWith(github.head_ref, 'auto/') }}
+    # Also run on auto/ pull requests: skipping the only job leaves no usable PR verification result.
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -32,8 +31,9 @@ jobs:
       - run: node tests/quality.mjs
       - run: python tests/quality_stress.py
       - run: python tests/evaluation_material.py
-      - run: pip install -q pycryptodome==3.23.0 && python tests/evaluation_prepare.py
-      - run: python tests/submission.py
+      - run: pip install -q pycryptodome==3.23.0 PyYAML==6.0.2 && python tests/evaluation_prepare.py
+      - run: python tests/submission_readiness.py && python tests/pool_pagination.py && python tests/adapter_reply.py
+      - run: python tests/submission.py && python tests/bulk_eval.py
       - run: python tests/quality_metrics.py docs/quality-evidence.json
       - run: python tests/quality_replay.py docs/quality-matched.json
       - run: python tests/quality_matched.py

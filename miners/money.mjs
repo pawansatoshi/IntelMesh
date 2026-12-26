@@ -63,10 +63,17 @@ async function quote(s,from,to){
     if(found)return found
     throw failures.length?failures[0].error:missing('No central bank source publishes this currency pair')
   }
-  const {verification}=agree(readings,0.005),newest=readings.map(r=>r.date).sort().at(-1)
-  verification.checks.forEach((c,i)=>{c.reference_date=readings[i].date})
+  const newest=readings.map(r=>r.date).sort().at(-1)
+  const fresh=readings.filter(r=>r.date===newest),stale=readings.filter(r=>r.date!==newest)
+  const rate=median(fresh.map(r=>r.value))
+  const {verification}=agree(fresh,0.005)
+  verification.checks.forEach((c,i)=>{c.reference_date=fresh[i].date})
+  for(const r of stale){
+    const diff=Math.abs(r.value-rate)/rate
+    verification.checks.push({source:r.source,value:r.value,reference_date:r.date,difference_pct:+(100*diff).toFixed(3),agrees:diff<=0.005,older_date:true})
+  }
   verification.method='median of the newest central bank reference rates'
-  return {rate:median(readings.filter(r=>r.date===newest).map(r=>r.value)),reference_date:newest,verification}
+  return {rate,reference_date:newest,verification}
 }
 // Units of a currency per US dollar, for other miners that convert prices.
 export const dollarRate=(s,code)=>quote(s,'USD',code)

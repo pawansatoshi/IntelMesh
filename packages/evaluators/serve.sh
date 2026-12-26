@@ -12,7 +12,10 @@ setup() {
   if [ ! -d kit ]; then git clone -q https://github.com/telegraphprotocol/telegraph-wasm-baseline kit; fi
   git -C kit checkout -q "$KIT"
   (cd kit && CGO_ENABLED=1 go build -o "$HOME_DIR/adapterexec" ./cmd/adapterexec)
-  (cd foundation 2>/dev/null && sha256sum --quiet -c SHA256SUMS) || bash kit/scripts/download-foundation.sh foundation 2>&1 | grep -v '%' || true
+  if ! (cd foundation 2>/dev/null && sha256sum --quiet -c SHA256SUMS); then
+    dl_out=$(bash kit/scripts/download-foundation.sh foundation 2>&1)
+    printf '%s\n' "$dl_out" | grep -v '%' || true
+  fi
   (cd foundation && sha256sum --quiet -c SHA256SUMS)
 }
 
@@ -32,22 +35,35 @@ publish() {
 }
 
 run() {
-  if curl -fs "localhost:$PORT/health" > /dev/null; then echo "Already running."; else
+  if curl -fs "localhost:$PORT/health" > /dev/null; then
+    echo "Already running${FAMILY:+ (expected $FAMILY; verify loaded package before registering)}."
+  else
     [ -x "$HOME_DIR/adapterexec" ] || setup
+    local meta="$ROOT/packages/evaluators/adapters/$FAMILY/package.json"
+    if [ -f "$meta" ]; then
+      local expected actual
+      expected=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["sha256"])' "$meta")
+      actual=$(sha256sum "$PACKAGE" | cut -d' ' -f1)
+      [ "$actual" = "$expected" ] || { echo "Adapter package SHA-256 mismatch: $actual != $expected" >&2; exit 1; }
+    fi
+    (cd "$HOME_DIR/foundation" && sha256sum --quiet -c SHA256SUMS)
     export FOUNDATION_MODEL_PATH=$HOME_DIR/foundation/foundation.json FOUNDATION_ENGINE_WASM_PATH=$HOME_DIR/foundation/foundation_engine.wasm
     export FOUNDATION_MODEL_HASH=$(sha256sum "$FOUNDATION_MODEL_PATH" | cut -d' ' -f1)
     export FOUNDATION_ENGINE_WASM_HASH=7927d9c857e575ac21b3f2a7b6d5b2fa0d1af8f2c8dd68ef75078ff56ef9a5e8
     cd "$HOME_DIR"
     # restarted if it stops, so one failure does not end a registration
     nohup bash -c "while true; do ./adapterexec --package '$PACKAGE' --listen 127.0.0.1:8081; sleep 5; done" >> adapter.log 2>&1 &
-    pgrep -f relay.py > /dev/null || nohup python3 "$ROOT/packages/evaluators/relay.py" --listen $PORT --to 8081 >> relay.log 2>&1 &
+    if [ ! -f "$HOME_DIR/relay.pid" ] || ! kill -0 "$(cat "$HOME_DIR/relay.pid")" 2>/dev/null; then
+      nohup python3 "$ROOT/packages/evaluators/relay.py" --listen $PORT --to 8081 >> relay.log 2>&1 &
+      echo $! > "$HOME_DIR/relay.pid"
+    fi
     echo "Loading the model. This takes a minute or two."
     for _ in $(seq 120); do sleep 3; curl -fs "localhost:$PORT/health" > /dev/null && break; done
     curl -fs "localhost:$PORT/health" > /dev/null || { tail -5 "$HOME_DIR/adapter.log"; echo "The adapter did not start."; exit 1; }
   fi
   [ -n "${CODESPACE_NAME:-}" ] || return 0
   URL="https://$CODESPACE_NAME-$PORT.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-app.github.dev}"
-  gh codespace ports visibility "$PORT:public" -c "$CODESPACE_NAME" > /dev/null 2>&1 || true
+  gh codespace ports visibility "$PORT:public" -c "$CODESPACE_NAME" > /dev/null || echo "Warning: could not set port $PORT public automatically; set it in the Ports tab." >&2
   for _ in $(seq 100); do
     if [ "$(curl -s -m 20 -X POST -H 'Content-Type: application/json' -d '{}' -o /dev/null -w '%{http_code}' "$URL/runnable")" = 400 ]; then
       echo; echo "The server answers at $URL/runnable"

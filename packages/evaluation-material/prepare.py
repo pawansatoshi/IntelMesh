@@ -35,26 +35,29 @@ def struggling(listed):
 def select(rows, earlier, listed):
     """listed maps an intent to the rows Telegraph has from us."""
     kept, dropped, prompts = [], Counter(), {}
-    held = {i: {r['row_hash'] for r in v} for i, v in listed.items()}
+    held_all = {r['row_hash'] for v in listed.values() for r in v}
     stop = {i for i, v in listed.items() if struggling(v)}
     for r in earlier:
-        prompts.setdefault(r['intent_id'], []).append(r['prompt'])
+        if r.get('prompt'):
+            prompts.setdefault(r['intent_id'], []).append(r['prompt'])
     for r in rows:
         if any(not r.get(k) for k in FIELDS) or r['label_kind'] != 'preference_pair':
             dropped['incomplete'] += 1
         elif r['intent_id'] in stop:
             dropped['intent mostly held or rejected'] += 1
-        elif pool.row_hash(r) in held.get(r['intent_id'], ()):
+        elif pool.row_hash(r) in held_all:
             dropped['already at Telegraph'] += 1
         elif any(close(p, r['prompt']) for p in prompts.setdefault(r['intent_id'], [])):
             dropped['too close to another question'] += 1
         else:
             prompts[r['intent_id']].append(r['prompt'])
+            held_all.add(pool.row_hash(r))
             kept.append(r)
     return kept, dropped
 
 
 def write(rows, out, size=0):
+    import os
     out.mkdir(parents=True)          # never overwrites a batch that may be uploaded already
     report = []
     for intent in sorted({r['intent_id'] for r in rows}):
@@ -62,7 +65,9 @@ def write(rows, out, size=0):
         for start in range(0, len(lines), size or len(lines)):
             part = lines[start:start + (size or len(lines))]
             name, body = f'{intent}{f"-{start // size + 1}" if size else ""}.jsonl', ''.join(part).encode()
-            (out / name).write_bytes(body)
+            fd = os.open(out / name, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            with os.fdopen(fd, 'wb') as f:
+                f.write(body)
             report.append(dict(file=name, rows=len(part), sha256=hashlib.sha256(body).hexdigest()))
     (out / 'files.json').write_text(json.dumps(report, indent=1) + '\n')
     return report

@@ -26,11 +26,24 @@ def read(path, **query):
         return json.load(r)
 
 
-def mine(wallet, intent):
-    """Every row Telegraph holds from this wallet for one intent. Raises rather than return part of the list."""
-    rows, size = [], 5000
+def mine(wallet, intent=None):
+    """Read all rows (all intents when omitted). Refuse repeated or malformed pages."""
+    rows, size, seen = [], 5000, set()
     while True:
-        page = read('submissions/mine', submitter=wallet, intent_id=intent, limit=size, offset=len(rows)).get('rows') or []
-        rows += page
+        query = dict(submitter=wallet, limit=size, offset=len(rows))
+        if intent is not None:
+            query['intent_id'] = intent
+        response = read('submissions/mine', **query)
+        page = response.get('rows')
+        if not isinstance(page, list) or len(page) > size:
+            raise ValueError('invalid evaluation pool page')
+        for row in page:
+            key = (row['intent_id'], row['row_hash'])
+            if not all(isinstance(k, str) and k for k in key) or key in seen:
+                raise ValueError('duplicate or invalid evaluation row; retry the snapshot')
+            if intent is not None and key[0] != intent:
+                raise ValueError('unexpected intent in evaluation pool page')
+            seen.add(key)
+        rows.extend(page)
         if len(page) < size:
             return rows

@@ -221,10 +221,14 @@ if __name__ == '__main__':
     print(json.dumps(dict(rows=len(rows), intents=Counter(r['intent_id'] for r in rows), conditions=Counter(r.get('_kind') for r in rows),
                           problems=Counter(w if 'similar' not in w else 'similar question' for _, w in problems))))
     for n, why in problems[:15]:
-        print(n, why, {k: rows[n][k] for k in ('prompt', 'chosen', 'rejected')}, file=sys.stderr)
+        print(n, rows[n].get('intent_id'), why, file=sys.stderr)
     if problems:
         sys.exit(1)
     if a.upload:
+        import os
         body = ''.join(json.dumps({k: v for k, v in r.items() if not k.startswith('_')}, ensure_ascii=False) + '\n' for r in rows).encode()
-        Path(a.upload).write_bytes(body)
+        fd = os.open(a.upload, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        os.fchmod(fd, 0o600)
+        with os.fdopen(fd, 'wb') as f:
+            f.write(body)
         print('upload sha256', hashlib.sha256(body).hexdigest(), len(body), 'bytes')

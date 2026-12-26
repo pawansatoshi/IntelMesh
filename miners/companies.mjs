@@ -140,7 +140,9 @@ export const filings={
     const text=q.entity.trim(),cik=/^\d{1,10}$/.test(text)?+text:null
     let hit=cik?list.find(x=>x.cik_str===cik)??{cik_str:cik}:list.find(x=>x.ticker===text.toUpperCase().replace(/^\$/,'').replace('.','-'))
     if(!hit){
-      const want=companyWords(text),stem=want.reduce((a,b)=>b.length>a.length?b:a).slice(0,4)
+      const want=companyWords(text)
+      if(!want.length)throw missing('No SEC registrant matches that name or ticker')
+      const stem=want.reduce((a,b)=>b.length>a.length?b:a).slice(0,4)
       // Score only titles that share the start of the longest word. Scoring all 10,000 is needlessly slow.
       const best=list.filter(x=>x.title.toLowerCase().includes(stem)).map(x=>({x,score:nameScore(want,companyWords(x.title))})).reduce((a,b)=>b.score>a.score?b:a,{score:0})
       if(best.score<0.88)throw missing('No SEC registrant matches that name or ticker')

@@ -2,7 +2,7 @@
 
 Every step the owner takes, in order. Chrome on the phone is enough. A computer or browser extension is not needed. All money here is free test USDC on Ethereum Sepolia.
 
-Written 24 December 2026. Nothing is registered or submitted yet. The deadline is 2 January 2027, 5:29 AM India time.
+Updated December 26, 2026 (13:27 UTC): official read-only API verifies all **20 intents** are now registered on `#7152` (`activation_status: pending`, `routable: false`: 4 approved, 1 running, 15 queued). No final entry has been verified. The deadline is 2 January 2027, 5:29 AM India time.
 
 | Step | What you do | Test USDC | What you confirm |
 |---|---|---:|---|
@@ -22,7 +22,7 @@ The total is about 2.67 test USDC. The amounts are refundable bonds, worked out 
 
 Open the [faucet](https://anjoman.ai/dashboard/faucet), sign in and claim. It allows one claim per account every 24 hours. The page shows the amount only after sign-in. The coins should go to the "Account wallet" that the page fills in, because the bonds are paid from it.
 
-## Step 2: register the Miner
+## Step 2: register the Miner (historical; already complete for #7152)
 
 1. Open the [Earn page](https://anjoman.ai/dashboard/earn).
 2. Empty the **YAML URL** box completely, then paste `https://intelmesh.pawansatoshi.workers.dev/miner-v1.yaml`. Check that the box ends in `miner-v1.yaml`.
@@ -32,13 +32,13 @@ Open the [faucet](https://anjoman.ai/dashboard/faucet), sign in and claim. It al
 
 If the account shows "gas sponsored", you need no test ETH. Details are in [REGISTRATION.md](REGISTRATION.md).
 
-## Step 3: add the other question types
+## Step 3: add the other question types (live-verified complete for #7152)
 
-**Wait until we say the Miner is active and the second file is cleared.** Then open [My registrations](https://anjoman.ai/dashboard/registrations), choose to update the Miner, and use `https://intelmesh.pawansatoshi.workers.dev/miner-v3.yaml`. Don't use `miner-v2.yaml`, which it replaces. If the page shows a hash, it should be `0xdd90cc1b8f8aac0612adc358be74beaeb813f98388fe65087fd92ed013d19f61`. Confirm, and send us the registration ID, because it can change.
+Verified on `https://devnode.telegraphprotocol.com/api/miners/7152/validation` on 26 December 2026 at 13:27 UTC: all **20 intents** from `miner-v3.yaml` are registered on `#7152` (`activation_status: pending`, `routable: false`), with 4 approved (`CVE_LOOKUP_CVSS`, `WEATHER_CHECK_TEMPERATURE`, `FX_NOW_SEK`, `CURRENCY_EXCHANGE_CONVERT`), 1 running (`ACADEMIC_SEARCH_GENERAL`), and 15 queued (positions #9–#30, plus `FX_NOW_CAD` #67 and `FX_NOW_EUR` #68). Do not deregister or create a duplicate miner. Monitor validation until active, then capture one Telegraph MCP request routed to `#7152`. The 23-intent target remains a stretch and should not delay final entry.
 
 ## Step 4: register the adapter
 
-**Planned for 25 December, right after step 2.** First wait for our message that the server works and that every value below has been checked. The step doesn't need the Miner to be active. The server is a free GitHub codespace, and nobody has started it yet, so stop and send a screenshot if something looks different. The details are in [SERVER.md](evaluators/SERVER.md).
+**Start this independently now; it does not wait for the Miner.** First wait for our message that the server works and that every value below has been checked. The step doesn't need the Miner to be active. The server is a free GitHub codespace, and nobody has started it yet, so stop and send a screenshot if something looks different. The details are in [SERVER.md](evaluators/SERVER.md).
 
 Telegraph's queue is long. Its guide says up to about 3.5 hours, but recent decisions took about two days, and an adapter registered on 25 December may be decided around 30 December or still be pending at the deadline. So once it is cleared, register early in the day.
 
@@ -51,7 +51,7 @@ Telegraph's queue is long. Its guide says up to about 3.5 hours, but recent deci
    - Server address: `https://intelmesh.pawansatoshi.workers.dev/adapter/runnable`
    - File hash, only if the page asks or shows one: `0x6a2be4dadba8e0afd271e4eb695bba5e4d3e266cb52eb50db980f29102583b07`
 5. Confirm, and send us the registration ID.
-6. Stop the codespace at [github.com/codespaces](https://github.com/codespaces), but don't delete it. It can't run for the whole wait, because it stops after 12 hours at most and the free hours are limited. We will tell you when to start it again for Telegraph's check. While it is off, the server address answers "try again later", and Telegraph then retries. After three failed tries it refuses the adapter.
+6. Keep the same codespace publicly reachable during the validation window as the official guide requires. Check free quota and restart if the platform stops it. Do not rely on an untested stop/restart strategy or exceed a zero-dollar budget. Confirm the portal's actual queue and retry behavior with support if keeping it up is not feasible.
 
 GitHub gives free accounts 120 core-hours of codespaces a month. Without a payment method on the account, it stops at the limit and cannot charge. If a payment method is on file, first set the codespaces budget to $0 at [github.com/settings/billing/budgets](https://github.com/settings/billing/budgets), with usage stopped at the limit.
 
@@ -88,11 +88,11 @@ No wallet signature is needed here. We can't send the entry for you: Telegraph's
 
 There is no entry and nothing to do. Two reviews found no new vulnerability. If that changes, the report goes privately to Telegraph through GitHub.
 
-## Dates to aim for (India time)
+## Dates to aim for (India time; December 26 revision)
 
 | By | Done |
 |---|---|
-| 25 December | Steps 1 and 2, then step 4 after our message |
+| 26 December | Verify existing #7152, clear the 20-intent update and start adapter server independently |
 | 27 December | Step 3 |
 | 30 December | All entries submitted and seen in My submissions |
 | 2 January, 5:29 AM | Official deadline. Leave it as a reserve |

@@ -33,8 +33,14 @@ func init() {
 	}
 	classes := map[string]catalog.Class{}
 	for _, family := range families {
+		if family.Class == "" {
+			panic("empty class for family " + family.Name)
+		}
 		classes[family.Name] = family.Class
 		for _, child := range family.Intents {
+			if child.Class == "" {
+				panic("empty class for intent " + child.Name)
+			}
 			classes[child.Name] = child.Class
 		}
 	}

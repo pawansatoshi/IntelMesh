@@ -14,7 +14,10 @@ async function nvd(s,id){
     clearTimeout(timer)
     if(done)return live
     const [,year,number]=id.split('-')
-    return s.get(COPY,'https://raw.githubusercontent.com/fkie-cad/nvd-json-data-feeds/main/CVE-'+year+'/CVE-'+year+'-'+number.slice(0,-2)+'xx/'+id+'.json',{ttl:6*hour,stale:72*hour,timeout:4000,retries:0,limit:3000000,absent:[404],license:'US public domain'})
+    const found=await s.get(COPY,'https://raw.githubusercontent.com/fkie-cad/nvd-json-data-feeds/main/CVE-'+year+'/CVE-'+year+'-'+number.slice(0,-2)+'xx/'+id+'.json',{ttl:6*hour,stale:72*hour,timeout:4000,retries:0,limit:3000000,absent:[404],license:'US public domain'})
+    // A missing copy must not mask a live NVD failure as "no score published".
+    if(!found)return live
+    return found
   }
   // The official error says more than the copy's, so it is the one that is passed on.
   const c=await Promise.any([live,copied()]).catch(()=>live)
@@ -125,6 +128,7 @@ export const triage={
     if(!ranked.length)throw missing('None of these CVEs has a usable record')
     ranked.sort((a,b)=>a.tier-b.tier||(b.epss_probability??0)-(a.epss_probability??0)||(b.cvss_base_score??0)-(a.cvss_base_score??0)||a.cve_id.localeCompare(b.cve_id))
     const checks=ranked.flatMap(({cve_id,checks})=>checks.map(c=>({cve_id,...c}))),kinds=ranked.map(r=>status(r.checks))
+    if(!epss)checks.push({source:EPSS,check:'EPSS scores available',agrees:false})
     // The scored field describes the first CVE the caller named, not the first in the ranking.
     const first=ranked.find(r=>r.cve_id===ids[0])??ranked[0]
     return {result:{cvss_base_score:first.cvss_base_score,cve_id:first.cve_id,ranking:ranked.map(({checks,...r},i)=>({rank:i+1,...r})),unresolved,
