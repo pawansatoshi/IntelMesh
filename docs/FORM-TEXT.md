@@ -7,8 +7,8 @@ Public showcase: yes for every track, decided by the owner on 24 December 2026. 
 | Track | Ready to submit? | Still missing |
 |---|---|---|
 | Evaluator adapters | Text ready, entry blocked | A registered adapter. The free server for Telegraph's check is prepared but not started |
-| Miners | Text ready except the registration ID | Telegraph's acceptance of the corrected registration file, one Telegraph request answered by our Miner |
-| Evaluation material | Text ready except final counts | Telegraph's final counts, a batch ID if one exists |
+| Miners | Text ready except updated registration status and own request receipt | Telegraph's acceptance of the corrected registration file, one Telegraph request answered by our Miner |
+| Evaluation material | Text ready with dated eligible counts | Owner form submission; batch IDs if shown; review/active status not established |
 | Contract security | No entry | No new in-scope vulnerability was found |
 
 Do not submit a track while its text contains `[[ ]]`.
@@ -83,9 +83,11 @@ Format lora-v2, about 3 MB, for minicheck-deberta-v3-large. SHA-256 e4d752dfbbdc
 
 We count the four fx Intents as one capability, and the three weather Intents as one. The weather, cve, wallet and dns services answer published Intents, but the official catalogue links those Intents to no mission.
 
-**Registration ID:** [[registration ID]] on Ethereum Sepolia, slug intelmesh. Registered Intents: [[8 from the first file, or 20 if the update is active]]. The other Intents are callable at the address but not registered.
+**Registration ID:** #7152 on Ethereum Sepolia, slug intelmesh (owner-reported on 26 December: 8 submitted, 6 passed, 2 waiting). Registered Intents after update: [[verify in the signed-in portal; expected 20 if updated successfully]]. The other Intents are callable at the address but not yet confirmed registered.
 
 **Version:** commit a8c75e2d8e0993a063a281eaf64a2ff8954fff17. Registration files: https://intelmesh.pawansatoshi.workers.dev/miner-v1.yaml (8 Intents) and https://intelmesh.pawansatoshi.workers.dev/miner-v3.yaml (all 20)
+
+**Latest read-only preflight:** On 26 December 2026, all 20 mapped live outputs passed the registration preflight (including the initial 8); pinned raw YAML digests matched. https://github.com/pawansatoshi/IntelMesh/actions/runs/51924236050. The hosted YAML returned HTTP 403 from a separate CI client, so validate it in the portal before signing.
 
 **Tests:** Live cases at the public address on 24 December 2026, including unknown items and malformed inputs. On this commit 84 of 84 passed: https://github.com/pawansatoshi/IntelMesh/actions/runs/51603337346. We chose these cases ourselves. Earlier releases had failures: 73 of 74, when one paper search missed a well-known title, and 83 of 84, when the dns service answered for a full web address. Two deployments the day before failed with 71 and 70 of 72 when outside sources timed out, and we changed two services to cope with that.
 
@@ -107,9 +109,9 @@ We count the four fx Intents as one capability, and the three weather Intents as
 
 **Intents:** ACADEMIC_SEARCH_GENERAL, FACT_CHECK_GENERAL, GAME_RESULT_GENERAL, VULNERABILITY_TRIAGE_GENERAL, CVE_LOOKUP_CVSS, MACRO_ECONOMIC_INDICATOR_GENERAL. Reference sources for FX_NOW_EUR, FX_NOW_CAD, FX_NOW_SEK, CURRENCY_EXCHANGE_CONVERT and CVE_LOOKUP_CVSS.
 
-**Batch IDs:** [[batch IDs, if the evaluation page shows any]]. The public lookup gives a row hash and case ID for each row. To repeat it, use https://github.com/pawansatoshi/IntelMesh/blob/feat/science-workbench/packages/evaluation-material/pool_status.py with the wallet in https://github.com/pawansatoshi/IntelMesh/blob/feat/science-workbench/.github/workflows/pool-status.yml
+**Batch IDs:** The aggregate lookup did not expose batch IDs; add actual IDs from the signed-in portal if shown; do not invent them. The public lookup gives a row hash and case ID for each row. To repeat it, use https://github.com/pawansatoshi/IntelMesh/blob/feat/science-workbench/packages/evaluation-material/pool_status.py with the wallet in https://github.com/pawansatoshi/IntelMesh/blob/feat/science-workbench/.github/workflows/pool-status.yml
 
-**Counts:** We uploaded [[uploaded]] question pairs and 16 reference sources. Telegraph accepted [[accepted]], held [[held]] and rejected [[rejected]]. Please count only the accepted items.
+**Counts (26 December 2026):** Account-wide pool lookup returned 3,660 rows (question pairs and reference sources combined): 1,258 eligible/accepted, 2,007 waiting, 184 held for review, 207 rejected and 4 superseded. Eligibility is not proof of active snapshot inclusion or judge approval; count only distinct qualified items. Evidence: https://github.com/pawansatoshi/IntelMesh/actions/runs/51924287556
 
 **Summary:** Each pair has a question, a reference from a public record, one right answer and one plausible wrong answer. The wrong answers cover specific errors, such as a wrong year, a half-time score, a misplaced decimal point, or a verdict that contradicts its own evidence.
 
@@ -117,7 +119,7 @@ We count the four fx Intents as one capability, and the three weather Intents as
 
 **Checks:** A separate program reads each source record again and decides which answer is right. With right and wrong answers swapped in our test sets, it flagged every pair. The reference sources agreed with a comparison value on all 36 questions in two runs: https://github.com/pawansatoshi/IntelMesh/actions/runs/51402375662 and https://github.com/pawansatoshi/IntelMesh/actions/runs/51462317828
 
-**Review evidence:** [[Telegraph's review result, if any]]
+**Review evidence:** The dated public pool status records 1,258 eligible rows. Independent human review and active snapshot inclusion have not been established.
 
 **How to repeat it, and demo:** https://github.com/pawansatoshi/IntelMesh/blob/feat/science-workbench/docs/DEMO-MATERIAL.md. The uploaded questions are private and can be shared securely with reviewers.
 
