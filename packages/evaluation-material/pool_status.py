@@ -38,8 +38,8 @@ def dashboard(rows, at):
     names = {'accepted': 'Accepted', 'waiting': 'Waiting for Telegraph\'s check', 'review': 'Held for a person at Telegraph', 'rejected': 'Rejected', 'superseded': 'Superseded'}
     figures = [dict(id='submitted', label='Rows uploaded', value=len(rows), note='Question pairs and price source files together.', **official)]
     figures += [dict(id=k, label=v, value=counts[k], **official) for k, v in names.items()]
-    figures.append(dict(id='eligible', label='In use by Telegraph now', value=sum(r['status'] == 'eligible' for r in rows), **official))
-    table = [dict(intent=i, submitted=sum(r['intent_id'] == i for r in rows), **{k: sum(r['intent_id'] == i and state(r) == k for r in rows) for k in names}) for i in INTENTS if any(r['intent_id'] == i for r in rows)]
+    figures.append(dict(id='eligible', label='Eligible for Telegraph (not necessarily in active snapshot)', value=sum(r['status'] == 'eligible' for r in rows), **official))
+    table = [dict(intent=i, submitted=sum(r['intent_id'] == i for r in rows), **{k: sum(r['intent_id'] == i and state(r) == k for r in rows) for k in names}) for i in sorted({r['intent_id'] for r in rows})]
     columns = [dict(key='intent', label='Question type'), dict(key='submitted', label='Uploaded')] + [dict(key=k, label=v) for k, v in names.items()]
     fixes = [dict(reason=k, count=n, fix=FIXES.get(k)) for k, n in reasons.most_common()]
     return {'from': 'evaluators', 'updated': at, 'figures': figures, 'tables': [
@@ -56,7 +56,7 @@ if __name__ == '__main__':
     p.add_argument('--rows', type=Path)
     o = p.parse_args()
     at = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
-    rows = [r for intent in INTENTS for r in pool.mine(o.wallet, intent)]       # raises rather than report part of the list
+    rows = pool.mine(o.wallet)       # all intents, raises rather than report part of the list
     print(at, len(rows), 'rows', dict(Counter(map(state, rows)).most_common()))
     for (intent, status, reason), n in sorted(Counter((r['intent_id'], r['status'], r.get('reason_code') or '') for r in rows).items()):
         print(f'{intent:34}{status:12}{reason:26}{n}')
