@@ -46,6 +46,7 @@ def plan(rows, contributor, account, intents=(), hashes=()):
     if any(not isinstance(i, str) or not INTENT.fullmatch(i) for i in intents):
         raise ValueError('invalid intent filter')
     counts, seen, candidates = collections.Counter(), set(), []
+    by_hash = collections.Counter()
     for row in rows:
         h = row_hash(row.get('row_hash'))
         intent, status = row.get('intent_id'), row.get('status')
@@ -53,18 +54,25 @@ def plan(rows, contributor, account, intents=(), hashes=()):
             raise ValueError('invalid intent')
         if not isinstance(status, str) or not status:
             raise ValueError('invalid row status')
-        if h in seen:
-            raise ValueError('duplicate row hash; reconcile before planning')
-        seen.add(h)
+        key = (h, intent)
+        if key in seen:
+            raise ValueError('duplicate row hash and intent; reconcile before planning')
+        seen.add(key)
+        by_hash[h] += 1
         if row.get('submitter') and address(row['submitter']) != contributor:
             raise ValueError('row belongs to another wallet')
         counts[status] += 1
-        if status == 'eligible' and (not intents or intent in intents) and (not hashes or h in hashes):
+        if status == 'eligible':
             candidates.append({'row_hash': h, 'intent_id': intent})
+    # The documented API identifies EVAL by hash alone. If a hash occurs under
+    # more than one intent, withhold every occurrence rather than guess ownership.
+    ambiguous = sum(1 for r in candidates if by_hash[r['row_hash']] > 1)
+    candidates = [r for r in candidates if by_hash[r['row_hash']] == 1 and
+                  (not intents or r['intent_id'] in intents) and (not hashes or r['row_hash'] in hashes)]
     if hashes and {r['row_hash'] for r in candidates} != set(hashes):
         raise ValueError('requested row is not eligible or not in scope')
     return {'version': VERSION, 'contributor': contributor, 'account': account,
-            'status_counts': dict(sorted(counts.items())), 'scope': {'intents': intents, 'row_hashes': hashes},
+            'status_counts': dict(sorted(counts.items())), 'ambiguous_eligible_rows': ambiguous, 'scope': {'intents': intents, 'row_hashes': hashes},
             'rows': sorted(candidates, key=lambda r: (r['intent_id'], r['row_hash']))}
 
 
@@ -103,8 +111,11 @@ def validate_plan(document):
     rebuilt = plan([dict(r, status='eligible') for r in document['rows']],
                    document['contributor'], document['account'], scope['intents'], scope['row_hashes'])
     n = len(rebuilt['rows'])
-    if (rebuilt['rows'] != document['rows'] or rebuilt['scope'] != scope or counts.get('eligible', 0) < n
-            or (not any(scope.values()) and counts.get('eligible', 0) != n)):
+    ambiguous = document.get('ambiguous_eligible_rows')
+    if type(ambiguous) is not int or ambiguous < 0:
+        raise ValueError('invalid ambiguous row count')
+    if (rebuilt['rows'] != document['rows'] or rebuilt['scope'] != scope or counts.get('eligible', 0) < n + ambiguous
+            or (not any(scope.values()) and counts.get('eligible', 0) != n + ambiguous)):
         raise ValueError('invalid candidate inventory')
     if document['contributor'] != rebuilt['contributor'] or document['account'] != rebuilt['account']:
         raise ValueError('invalid plan wallet')
@@ -237,7 +248,7 @@ def main():
         document = plan(pool.mine(address(args.contributor)), args.contributor, args.account, args.intent, args.row_hash)
         raw = encode(document)
         private_new(args.out, raw)
-        print('Selected eligible:', len(document['rows']), 'pool status:', document['status_counts'])
+        print('Selected eligible:', len(document['rows']), 'ambiguous eligible withheld:', document['ambiguous_eligible_rows'], 'pool status:', document['status_counts'])
         print('Plan SHA-256:', digest(raw))
         return
     if not args.owner_approved or not args.confirmed_part2_signing:
