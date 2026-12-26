@@ -54,6 +54,11 @@ jobs:
         with: {persist-credentials: false}
       - name: Read aggregate pool status without row exports
         run: python3 packages/evaluation-material/pool_status.py 0x9544ca3319bff138bb9e75329d2297a1ee70eb32
+      - name: Exercise bulk planner read-only (placeholder target equals public contributor; never submit)
+        run: |
+          umask 077
+          python3 packages/submission/bulk_eval.py plan --contributor 0x9544ca3319bff138bb9e75329d2297a1ee70eb32 --account 0x9544ca3319bff138bb9e75329d2297a1ee70eb32 --out "$RUNNER_TEMP/eval-plan.json"
+          rm -f "$RUNNER_TEMP/eval-plan.json"
   adapter:
     if: contains(github.event.head_commit.message, '[deadline-preflight]')
     runs-on: ubuntu-latest
