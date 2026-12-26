@@ -33,3 +33,23 @@ Remaining high-volume FACT_CHECK and GAME_RESULT rows should be processed only w
 - The historical paid MCP record contains neither FACT_CHECK_GENERAL nor GAME_RESULT_GENERAL. Obtain mission-related MCP evidence via the official supported client with separately authorized testnet spending, or obtain organizer confirmation of a valid reusable evidence approach; no fabricated or mismatched claim.
 - Current browser was signed out; wallet sign-in requires explicit owner authorization. No new submission, signature, spending, registration update or deployment performed in this audit. Do not retry an ambiguous prior submission or send a quarantined record. If a supported signing flow is confirmed, first reconcile My submissions, then use new signatures per unique eligible row, paced below the documented rate, and checkpoint successful receipt IDs privately. Stop and reconcile after ambiguous failures; do not blindly retry.
 - For the Miner update, validate the frozen v3 manifest and same-account existing registration before the owner signs any displayed testnet bond; preserve the previous six passed results and record the resulting identity and validation states. No create/deregister workaround.
+
+## Autonomous execution audit — 26 December 2026, 13:27–13:30 UTC
+
+- **Live signed-API header verified** against `https://backend.telegraphprotocol.com/hackathon/signed/submissions/list` with a harmless invalid signature (zero submissions made):
+  - `Telegraph Hackathon S2P2` → HTTP 401 (`The signature could not be read. Sign the exact message text with personal_sign.`)
+  - `Telegraph Hackathon S2` → HTTP 400 (`The signed message must start with "Telegraph Hackathon S2P2".`)
+  This closes the header compatibility gap. The remaining blocker for bulk submission of the 1,220 rows is signer access: the Google-login smart wallet has no authorized external EIP-191 signer available here, and no keys/cookies/tokens are extracted or stored.
+- **Live pool snapshot** (`0x9544ca3319bff138bb9e75329d2297a1ee70eb32`, 3,660 total rows; `quarantine` actively draining into `rejected` between reads):
+  - 13:27 UTC: `eligible: 1,258`, `quarantine: 1,912`, `rejected: 486`, `superseded: 4`
+  - 13:30 UTC: `eligible: 1,258`, `quarantine: 1,909`, `rejected: 489`, `superseded: 4`
+  - 5 cross-intent duplicate hashes exist; 1 is `eligible` (`59991b68ec6e8e5d...`, shared by `FX_NOW_SEK` eligible and `CURRENCY_EXCHANGE_CONVERT` rejected) and remains withheld.
+  - Per-intent eligible counts remain unchanged: 37 already saved via the portal (7 triage, 3 academic, 15 CVE, 8 macro, 1 FX convert, 2 FX CAD, 1 FX EUR), 1 withheld (`FX_NOW_SEK`), and **1,220 remaining unsubmitted eligible rows** (`444 FACT_CHECK_GENERAL` + `776 GAME_RESULT_GENERAL`).
+  - Read-only `bulk_eval.py plan` verified live (temp plan files deleted immediately; no row text exported):
+    - All non-ambiguous eligible (1,257 rows, placeholder `--account == --contributor`): SHA-256 `6a3c12ea0a7e50021005f4a26a08bcd3f5ab2032fc832244fce43f6dac75b6b5`
+    - Remaining unsubmitted scope (`--intent FACT_CHECK_GENERAL --intent GAME_RESULT_GENERAL`, 1,220 rows, placeholder `--account == --contributor`): SHA-256 `c6f454013fcc6c03c7474e3652c4abe7558f1d91e4fb27627ecf5fdb6183c6e3`
+  - Owner must regenerate the plan locally with their actual target account wallet if different from `0x9544...`, reconcile My submissions first, verify mission-relevant evidence and limitations for `FACT_CHECK_GENERAL` / `GAME_RESULT_GENERAL`, and run a 1-row pilot before any batch. At 24 req/min (`INTERVAL=2.5s`), 1,220 rows take at least ~51 minutes plus signing/network latency.
+- **Live Miner #7152 verified** via `https://devnode.telegraphprotocol.com/api/miners/7152/validation` at 13:27 UTC: all **20 intents** are now registered on `#7152` (`activation_status: pending`, `routable: false`): 4 approved (`CVE_LOOKUP_CVSS` 2/2, `WEATHER_CHECK_TEMPERATURE` 2/3, `FX_NOW_SEK` 1/1, `CURRENCY_EXCHANGE_CONVERT` 2/2), 1 running (`ACADEMIC_SEARCH_GENERAL`), and 15 queued (positions #9–#30, plus `FX_NOW_CAD` #67 and `FX_NOW_EUR` #68). Both live hosted YAML digests match local files.
+- **13:40 UTC re-check:** `#7152` remains `pending` (`routable: false`), 4 approved and 16 queued (`ACADEMIC_SEARCH_GENERAL` re-queued at #65; `TRAVEL_DISRUPTION_GENERAL` #7; `WALLET_BALANCE_CHECK_GENERAL` #12). Pool: `eligible: 1,258`, `quarantine: 1,896`, `rejected: 502`, `superseded: 4` (1,220 remaining unsubmitted eligible rows unchanged).
+- **No mutations performed:** zero submissions, zero signatures, zero spend, zero registration changes, zero production deployments, zero credentials exposed.
+

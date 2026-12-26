@@ -178,8 +178,13 @@ def check(report):
         gap = abs(got - mid) if field == 'cvss_score' else abs(got / mid - 1)
         row.update(field=field, others_median=mid, gap=round(gap, 6), verdict='agrees' if gap <= TOLERANCE[field] else 'differs')
     Path(report).write_text(json.dumps(rows, indent=1))
+    bad = 0
     for r in rows:
         print(r['verdict'], r['slug'], r['question'], r.get('answer', {}).get(r.get('field')), r.get('others_median'), r.get('error', ''))
+        if r['verdict'] in ('failed', 'differs'):
+            bad += 1
+    if bad:
+        raise SystemExit(1)
 
 
 def build(folder):

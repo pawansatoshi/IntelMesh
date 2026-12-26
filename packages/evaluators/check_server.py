@@ -56,7 +56,7 @@ if __name__ == '__main__':
     adapter = keccak.new(digest_bits=256, data=Path(o.package).read_bytes()).hexdigest()
     with safe_open(o.package, 'pt') as f:
         meta = f.metadata()
-    rows = [json.loads(x) for x in Path(o.pairs).read_text().splitlines()][:15]
+    rows = [json.loads(x) for x in Path(o.pairs).read_text().splitlines() if x.strip()][:15]
     if len(rows) != 15:
         raise ValueError('need at least 15 held-out pairs')
     tok = kit.load_foundation_tokenizer(str(Path(o.foundation) / 'training-base'))
@@ -65,12 +65,13 @@ if __name__ == '__main__':
     body = json.dumps({'batch': [{'tokens': tok(t, truncation=True, max_length=512)['input_ids']} for t in texts], **ask, 'input_root': 'x'}).encode()
     start = time.time()
     with urllib.request.urlopen(urllib.request.Request(o.url, data=body, headers={'Content-Type': 'application/json'}), timeout=1800) as r:
-        raw = r.read(64 << 10)
-    seconds, reply = time.time() - start, json.loads(raw)
+        raw = r.read((64 << 10) + 1)
+    seconds, reply = time.time() - start, json.loads(raw) if len(raw) < (64 << 10) else {}
     gaps = validate_reply(reply, ask, seconds, len(raw), len(texts))
     right = sum(g > 0 for g in gaps)
     print(f'{right} of {len(gaps)} pairs in the right order, {seconds:.0f} seconds, {len(raw)} bytes, adapter keccak256 0x{adapter}')
     if o.margins:
-        torch = next(iter(json.loads(Path(o.margins).read_text()).values()))['margins'][:len(gaps)]
+        data = json.loads(Path(o.margins).read_text())
+        torch = (data.get('test') or next(iter(data.values())))['margins'][:len(gaps)]
         print('largest difference from PyTorch', max(abs(a - b) for a, b in zip(gaps, torch)))
 

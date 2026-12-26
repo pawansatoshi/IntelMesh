@@ -70,5 +70,10 @@ if __name__ == '__main__':
     if o.dashboard:
         o.dashboard.write_text(json.dumps(dashboard(rows, at), indent=1) + '\n')
     if o.rows:
+        import os
         keep = ('intent_id', 'row_hash', 'case_id', 'status', 'reason_code', 'provenance_class', 'created_at', 'updated_at')
-        o.rows.write_text(''.join(json.dumps({k: r.get(k) for k in keep}) + '\n' for r in rows))
+        payload = ''.join(json.dumps({k: r.get(k) for k in keep}) + '\n' for r in rows).encode()
+        fd = os.open(o.rows, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        os.fchmod(fd, 0o600)
+        with os.fdopen(fd, 'wb') as f:
+            f.write(payload)

@@ -1,11 +1,12 @@
 # IntelMesh progress
 
-## Current checkpoint — 26 December 2026
+## Current checkpoint — 26 December 2026 (13:58 UTC)
 
-- [Three-track readiness and remaining gates](HACKATHON-READINESS-2026-12-26.md); [form text](FORM-TEXT.md); [phone workflow](PHONE-WORKFLOW.md).
-- Official API: #7152 pending, 6 approved and 2 queued. Discord guidance supplied by the owner permits updating the existing miner independently of evaluations. 20/20 mapped outputs tested; v1 and v3 hosted hashes matched. Three stretch intents held.
-- Pool: 1,258 eligible/accepted of 3,660 account-wide rows; 2,007 waiting, 184 held, 207 rejected, 4 superseded. Not proof of activation.
-- Adapter artifact hash matches; server scoring, registration and official submissions remain pending. [Read-only evidence](https://github.com/pawansatoshi/IntelMesh/actions/runs/51924402587).
+- **[Live completion ledger](COMPLETION-LEDGER-2026-12-26.md)** | [Readiness](HACKATHON-READINESS-2026-12-26.md) | [Eval checkpoint](EVAL-SUBMISSION-CHECKPOINT-2026-12-26.md) | [Form text](FORM-TEXT.md) | [Phone workflow](PHONE-WORKFLOW.md).
+- **Phase 1 MCP:** `@telegraphprotocol/telegraph-protocol-mcp@latest` (v2.4.4) verified over stdio (free tools, Epoch 281, 137 intents); official Anjoman skill installed under `.agents/skills/anjoman/`.
+- **URGENT — Miner `#7152`:** `activation_status` flipped to **`rejected`** at `13:54:08Z` (`TRAVEL_DISRUPTION_GENERAL` `0/4`, 2 unanswered — US-only FAA miner vs canonical `"Flight, route or station"`); 4 approved, 15 queued (`WALLET_BALANCE_CHECK_GENERAL` `#2`, `ACADEMIC_SEARCH_GENERAL` `#57`). Non-fatal warning on 5 `CVE_LOOKUP_CVSS` output fields. Offline bugfixes applied across `miners/science.mjs`, `security.mjs`, `money.mjs`, `companies.mjs`, `adapter.mjs` (manifest hashes & `ethereum.mjs` precision check kept strict).
+- **Pool (13:55 UTC):** 3,660 rows — `1,258 eligible`, `1,878 quarantine`, `520 rejected`, `4 superseded`; **37 saved**, **1,220 remaining** (`444 FACT_CHECK_GENERAL` = 8.19% global, `776 GAME_RESULT_GENERAL` = 9.53% global). `S2P2` header live-verified; `bulk_eval.py`, `entry.py`, `pool_status.py`, `prepare.py`, `verify.py`, `truth_sources.py` hardened.
+- **Adapter (`ACADEMIC_SEARCH`):** SHA-256 & keccak256 verified; real local `adapterexec` + `relay.py` 30-item batch passed (`273.1s`, 26 keepalive spaces, `2.98 GB` peak RSS, `9/9` distinct `miner-answers.jsonl`). `serve.sh`, `relay.py`, `check_server.py`, `network_classes.go` hardened. Live Epoch 281 champion `#1197`: `24/28` (`0.8571`) vs base `21/28`. Codespace start & registration pending.
 - Owner approval required for registration updates, deployment, paid requests, merging or submission. Deadline 2 January 2027 05:29 IST.
 
 ## Historical checkpoint (24 December; superseded where inconsistent)

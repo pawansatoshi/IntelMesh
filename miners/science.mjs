@@ -16,11 +16,11 @@ export function readQuery(text,now){
   // "EMNLP 2025" names where a paper appeared. Titles rarely contain it, so it narrows the date instead.
   const venue=subject.match(/[,(]?\s*\b(?:(?:at|in|proceedings of)\s+)?(?!COVID|SARS|MERS|HIV|WHO|US|UK|EU)([A-Z][A-Za-z]*[A-Z]{2,}[A-Za-z]*)[ '-]*((?:19|20)\d\d)\b\)?/)
   if(venue){held=+venue[2];rest=rest.replace(venue[0],' ')}
-  const title=rest.replace(/[\s.,;:?!]+$/,'').trim()
   const span=text.match(/\b(?:in|within|over|from)?\s*(?:the\s+)?(?:last|past)\s+(\d{1,2}|one|two|three|four|five|ten)?\s*years?\b/i)
   const since=text.match(/\b(?:since|after|from)\s+((?:19|20)\d\d)\b/i)
   if(span){from=year-(numbers[span[1]?.toLowerCase()]??+(span[1]??1));rest=rest.replace(span[0],' ')}
   else if(since){from=+since[1]+(/after/i.test(since[0])?1:0);rest=rest.replace(since[0],' ')}
+  const title=rest.replace(/[\s.,;:?!]+$/,'').trim()
   const terms=[...new Set(words(rest).filter(w=>!stop.has(w)))]
   const reviewed=/peer[- ]?reviewed|journal/i.test(text)
   // Several words with no dates and no instructions read like the title of one paper.
@@ -84,7 +84,8 @@ export const papers={
     for(const {source,value} of answers)value.items.forEach((item,i)=>{
       if(!/^10\.\d{4,9}\/\S+$/.test(item.doi)||!item.title||item.part||/^faculty opinions recommendation of/i.test(item.title)||(want.from&&item.year&&item.year<want.from))return
       const m=merged.get(item.doi)??{...item,indexes:[],titles:[],rank:0}
-      m.indexes.push(source);m.titles.push(item.title);m.rank+=1/(20+i);m.retracted||=item.retracted;m.venue??=item.venue;m.year??=item.year;m.cited=Math.max(m.cited??0,item.cited??0)
+      if(!m.indexes.includes(source)){m.indexes.push(source);m.rank+=1/(20+i)}
+      m.titles.push(item.title);m.retracted||=item.retracted;m.venue??=item.venue;m.year??=item.year;m.cited=Math.max(m.cited??0,item.cited??0)
       merged.set(item.doi,m)
     })
     const asked=words(want.title).join(' ')
@@ -115,8 +116,9 @@ export const papers={
       }
     }
     const lone=()=>top.filter(m=>m.indexes.length===1)
-    // Crossref is the slower of the two, so it is left out when it has just failed, or when the named paper is already found.
-    await Promise.all([confirm(OA,lone()).catch(()=>{}),(want.titled&&!want.held&&top[0]?.key===asked)||failures.some(f=>f.source===CR&&/slow|timeout|429|paused/.test(f.error.code))?null:confirm(CR,lone()).catch(()=>{})])
+    // Skip either confirmation index when it has just failed, or skip Crossref when the named paper is already found.
+    const failed=src=>failures.some(f=>f.source===src&&/slow|timeout|429|paused/.test(f.error.code))
+    await Promise.all([failed(OA)?null:confirm(OA,lone()).catch(()=>{}),(want.titled&&!want.held&&top[0]?.key===asked)||failed(CR)?null:confirm(CR,lone()).catch(()=>{})])
     for(let i=top.length-1;i>=0;i--)if(top[i].retracted){top.splice(i,1);removed++}
     // Crossref counts papers matching any word. The other two need every word, so their count means more.
     const counted=[OA,PMC,AX,CR].map(n=>answers.find(a=>a.source===n)).find(Boolean),total=counted.value.total,shared=top.filter(m=>m.indexes.length>1).length
@@ -307,7 +309,7 @@ export const weather={
     if(!answers.length)throw failures[0]?.error??missing('No forecast covers that place and window')
     const mid=k=>{const v=answers.map(a=>a.value[k]).filter(Number.isFinite);return v.length?round(median(v)):null},max=mid('max'),min=mid('min')
     const checks=answers.map(a=>({source:a.source,high_c:round(a.value.max),low_c:round(a.value.min),precipitation_probability_pct:a.value.rain,agrees:Math.abs(a.value.max-max)<=2&&Math.abs(a.value.min-min)<=2}))
-    return {result:{location:p.name,when:new Date(start).toISOString()+' to '+new Date(end).toISOString(),temp_max_c:max,temp_min_c:min,precipitation_probability_pct:mid('rain'),condition:answers[0].value.condition,window_hours:q.window_hours,latitude:p.lat,longitude:p.lon},
+    return {result:{location:p.name,when:new Date(start).toISOString()+' to '+new Date(end).toISOString(),temp_max_c:max,temp_min_c:min,precipitation_probability_pct:mid('rain'),condition:answers.find(a=>a.value.condition)?.value.condition??null,window_hours:q.window_hours,latitude:p.lat,longitude:p.lon},
       verification:{status:answers.length<2?'single_source':checks.every(c=>c.agrees)?'corroborated':'conflict',method:'forecasts compared, highs and lows within 2 °C of the middle',checks}}
   }
 }

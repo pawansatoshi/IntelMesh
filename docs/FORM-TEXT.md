@@ -6,9 +6,9 @@ Public showcase: yes for every track, decided by the owner on 24 December 2026. 
 
 | Track | Ready to submit? | Still missing |
 |---|---|---|
-| Evaluator adapters | Text ready, entry blocked | A registered adapter. The free server for Telegraph's check is prepared but not started |
-| Miners | Text ready except updated registration status and own request receipt | Telegraph's acceptance of the corrected registration file, one Telegraph request answered by our Miner |
-| Evaluation material | Text ready with dated eligible counts | Owner form submission; batch IDs if shown; review/active status not established |
+| Evaluator adapters | Text ready, entry blocked | Registered adapter (artifact hashes + local 30-item `adapterexec` + `relay.py` verified; live champion `#1197` is `24/28`; Codespace not started) |
+| Miners | Blocked (`#7152` `rejected` 13:54Z) | Fix/drop `TRAVEL_DISRUPTION_GENERAL` (0/4, 2 unanswered) & re-submit `updateMiner()` with owner approval, then capture 1 routed MCP receipt (`[[receipt after registration]]`) |
+| Evaluation material | Text ready with dated eligible counts | 37 saved via portal; **1,220** remaining (`FACT_CHECK` 444 = 8.19% global, `GAME_RESULT` 776 = 9.53% global); signer access, batch IDs, independent review |
 | Contract security | No entry | No new in-scope vulnerability was found |
 
 Do not submit a track while its text contains `[[ ]]`.
@@ -83,11 +83,11 @@ Format lora-v2, about 3 MB, for minicheck-deberta-v3-large. SHA-256 e4d752dfbbdc
 
 We count the four fx Intents as one capability, and the three weather Intents as one. The weather, cve, wallet and dns services answer published Intents, but the official catalogue links those Intents to no mission.
 
-**Registration ID:** #7152 on Ethereum Sepolia, slug intelmesh (official read-only API verified on 26 December: 8 submitted, 6 approved, 2 queued; activation pending). Registered Intents after update: [[verify in the signed-in portal; expected 20 if updated successfully]]. The other Intents are callable at the address but not yet confirmed registered.
+**Registration ID:** #7152 on Ethereum Sepolia, slug intelmesh. Live official read-only API verified 26 December 2026 at 13:55 UTC: activation_status rejected (updated 13:54:08Z), routable false — 4 approved (CVE_LOOKUP_CVSS 2/2, WEATHER_CHECK_TEMPERATURE 2/3, FX_NOW_SEK 1/1, CURRENCY_EXCHANGE_CONVERT 2/2), 1 rejected (TRAVEL_DISRUPTION_GENERAL: 0/4 graded, no answer to 2 of 4 questions; US-only FAA endpoint vs canonical "Flight, route or station"), and 15 queued (WALLET_BALANCE_CHECK_GENERAL #2, WEATHER_FORECAST_GENERAL #6, WEATHER_FORECAST_VERIFY_GENERAL #9, VULNERABILITY_TRIAGE_GENERAL #10, GRID_POWER_PRICE_GENERAL #11, DNS_RECORD_LOOKUP_GENERAL #12, MINING_HASHPRICE_VERIFY_GENERAL #13, MACRO_ECONOMIC_INDICATOR_GENERAL #14, CORPORATE_REGISTRY_LOOKUP_GENERAL #15, VENDOR_VERIFY_GENERAL #16, STORM_ALERT_GENERAL #17, TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL #18, ACADEMIC_SEARCH_GENERAL #57, FX_NOW_CAD #58, FX_NOW_EUR #59). Non-fatal warning: 5 CVE_LOOKUP_CVSS mapped output fields are non-canonical. Both hosted YAML digests match local files. Fix/update requires owner approval.
 
-**Version:** latest live worker revision reported by registration preflight: 41584ed; historical tests below refer to commit a8c75e2d8e0993a063a281eaf64a2ff8954fff17. Registration files: https://intelmesh.pawansatoshi.workers.dev/miner-v1.yaml (8 Intents) and https://intelmesh.pawansatoshi.workers.dev/miner-v3.yaml (all 20)
+**Version:** live worker revision verified via GET /v1/health on 26 December: 41584ed7999021700b86b52081f6eccb5d0307d5 (15 miners); historical tests below refer to commit a8c75e2d8e0993a063a281eaf64a2ff8954fff17. Registration files: https://intelmesh.pawansatoshi.workers.dev/miner-v1.yaml (8 Intents) and https://intelmesh.pawansatoshi.workers.dev/miner-v3.yaml (all 20)
 
-**Latest read-only preflight:** On 26 December 2026, all 20 mapped live outputs passed the registration preflight (including the initial 8); pinned raw YAML digests matched. https://github.com/pawansatoshi/IntelMesh/actions/runs/51924236050. Both hosted manifests matched their expected SHA-256 in a follow-up read-only check: https://github.com/pawansatoshi/IntelMesh/actions/runs/51924402587. Validate in the portal before signing.
+**Latest read-only preflight:** On 26 December 2026, all 20 mapped live outputs passed the registration preflight (including the initial 8): https://github.com/pawansatoshi/IntelMesh/actions/runs/51924236050. Both hosted manifests matched their expected SHA-256 on 26 December at 13:27 UTC (v1 fb29947e80d11e5135925ab71ef9ac7a4206ed58532a27913d2286aed1c492a5; v3 dd90cc1b8f8aac0612adc358be74beaeb813f98388fe65087fd92ed013d19f61), and automatic cycle records on main show 160 of 160 self-calls answered across 8 runs (2026-12-24 to 2026-12-26).
 
 **Tests:** Live cases at the public address on 24 December 2026, including unknown items and malformed inputs. On this commit 84 of 84 passed: https://github.com/pawansatoshi/IntelMesh/actions/runs/51603337346. We chose these cases ourselves. Earlier releases had failures: 73 of 74, when one paper search missed a well-known title, and 83 of 84, when the dns service answered for a full web address. Two deployments the day before failed with 71 and 70 of 72 when outside sources timed out, and we changed two services to cope with that.
 
@@ -97,7 +97,7 @@ We count the four fx Intents as one capability, and the three weather Intents as
 
 **Costs:** Serving costs nothing today on Cloudflare's free plan, which allows 100,000 requests a day across the whole account.
 
-**Limits:** Most answers in the cited test took under 3 seconds, but paper searches took 4 to 5, and up to 15 in an earlier test. Block and blockchain lookups sometimes took 7 to 12. Every paper answer rested on one source, because the second often limits our requests. When sources do not answer in time, a search can miss a well-known paper. Currency answers use daily central bank rates. Airport status does not track single flights. Several services rest on one official source, and their answers say so. Nobody outside the project has tested the services.
+**Limits:** Most answers in the cited test took under 3 seconds, but paper searches took 4 to 5, and up to 15 in an earlier test. Block and blockchain lookups sometimes took 7 to 12. Every paper answer rested on one source, because the second often limits our requests. When sources do not answer in time, a search can miss a well-known paper. Currency answers use daily central bank rates. Airport status does not track single flights or non-US airports. Several services rest on one official source, and their answers say so. Nobody outside the project has tested the services.
 
 ---
 
@@ -111,7 +111,7 @@ We count the four fx Intents as one capability, and the three weather Intents as
 
 **Batch IDs:** The aggregate lookup did not expose batch IDs; add actual IDs from the signed-in portal if shown; do not invent them. The public lookup gives a row hash and case ID for each row. To repeat it, use https://github.com/pawansatoshi/IntelMesh/blob/feat/science-workbench/packages/evaluation-material/pool_status.py with the wallet in https://github.com/pawansatoshi/IntelMesh/blob/feat/science-workbench/.github/workflows/pool-status.yml
 
-**Counts:** We checked the repository's public contributor pool on 26 December 2026 at 10:19 UTC; the lookup returned 3,660 rows (question pairs and sources combined): 1,258 eligible, 1,915 waiting, 191 held for review, 292 rejected and 4 superseded. Eligibility does not prove use in a particular epoch or hackathon judge approval; count only distinct qualified items. Evidence: https://github.com/pawansatoshi/IntelMesh/actions/runs/51933787761 (pool status step). For individually submitted rows this is portfolio context, not a claim that all rows have been submitted.
+**Counts:** We checked the repository's public contributor pool on 26 December 2026 at 13:55 UTC; the lookup returned 3,660 rows (question pairs and sources combined): 1,258 eligible, 1,878 quarantine, 520 rejected and 4 superseded. Five cross-intent duplicate hashes exist (1 eligible, FX_NOW_SEK, deliberately withheld). Of the 1,257 distinct non-ambiguous eligible rows, 37 are already saved in Anjoman My submissions (7 triage, 3 academic, 15 CVE, 8 macro, 1 FX convert, 2 FX CAD, 1 FX EUR) and 1,220 remain unsubmitted: 444 FACT_CHECK_GENERAL (8.19% of 5,424 global eligible across 25 submitters) and 776 GAME_RESULT_GENERAL (9.53% of 8,141 global eligible across 14 submitters). Eligibility does not prove use in a particular epoch or hackathon judge approval. Checkpoint: https://github.com/pawansatoshi/IntelMesh/blob/audit/three-track-readiness-2026-12-26/docs/EVAL-SUBMISSION-CHECKPOINT-2026-12-26.md
 
 **Summary:** Each pair has a question, a reference from a public record, one right answer and one plausible wrong answer. The wrong answers cover specific errors, such as a wrong year, a half-time score, a misplaced decimal point, or a verdict that contradicts its own evidence.
 
@@ -119,7 +119,7 @@ We count the four fx Intents as one capability, and the three weather Intents as
 
 **Checks:** A separate program reads each source record again and decides which answer is right. With right and wrong answers swapped in our test sets, it flagged every pair. The reference sources agreed with a comparison value on all 36 questions in two runs: https://github.com/pawansatoshi/IntelMesh/actions/runs/51402375662 and https://github.com/pawansatoshi/IntelMesh/actions/runs/51462317828
 
-**Review evidence:** The dated public pool status records 1,258 eligible rows. Independent human review and active snapshot inclusion have not been established.
+**Review evidence:** The dated public pool status records 1,258 eligible rows (37 saved via the portal; 1,220 distinct eligible rows remaining). Independent human review and active snapshot inclusion have not been established.
 
 **How to repeat it, and demo:** https://github.com/pawansatoshi/IntelMesh/blob/feat/science-workbench/docs/DEMO-MATERIAL.md. The uploaded questions are private and can be shared securely with reviewers.
 

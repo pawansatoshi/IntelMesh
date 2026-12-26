@@ -2,7 +2,7 @@
 
 Every step the owner takes, in order. Chrome on the phone is enough. A computer or browser extension is not needed. All money here is free test USDC on Ethereum Sepolia.
 
-Updated December 26, 2026: owner reports registration #7152 with 6/8 passed. Current official status must be verified in the portal. No final entry has been verified. The deadline is 2 January 2027, 5:29 AM India time.
+Updated December 26, 2026 (13:27 UTC): official read-only API verifies all **20 intents** are now registered on `#7152` (`activation_status: pending`, `routable: false`: 4 approved, 1 running, 15 queued). No final entry has been verified. The deadline is 2 January 2027, 5:29 AM India time.
 
 | Step | What you do | Test USDC | What you confirm |
 |---|---|---:|---|
@@ -22,7 +22,7 @@ The total is about 2.67 test USDC. The amounts are refundable bonds, worked out 
 
 Open the [faucet](https://anjoman.ai/dashboard/faucet), sign in and claim. It allows one claim per account every 24 hours. The page shows the amount only after sign-in. The coins should go to the "Account wallet" that the page fills in, because the bonds are paid from it.
 
-## Step 2: register the Miner (historical; already reported complete for #7152)
+## Step 2: register the Miner (historical; already complete for #7152)
 
 1. Open the [Earn page](https://anjoman.ai/dashboard/earn).
 2. Empty the **YAML URL** box completely, then paste `https://intelmesh.pawansatoshi.workers.dev/miner-v1.yaml`. Check that the box ends in `miner-v1.yaml`.
@@ -32,9 +32,9 @@ Open the [faucet](https://anjoman.ai/dashboard/faucet), sign in and claim. It al
 
 If the account shows "gas sponsored", you need no test ETH. Details are in [REGISTRATION.md](REGISTRATION.md).
 
-## Step 3: add the other question types
+## Step 3: add the other question types (live-verified complete for #7152)
 
-**December 26 Discord confirmation:** Ahmed Ali says miner updates are separate from evaluations, so no need to wait for activation. First confirm the v3 manifest hash and portal validation, then update registration #7152 in place; do not create or deregister a miner. The 23-intent target is a stretch; do not delay the existing 20. Then open [My registrations](https://anjoman.ai/dashboard/registrations), choose to update the Miner, and use `https://intelmesh.pawansatoshi.workers.dev/miner-v3.yaml`. Don't use `miner-v2.yaml`, which it replaces. If the page shows a hash, it should be `0xdd90cc1b8f8aac0612adc358be74beaeb813f98388fe65087fd92ed013d19f61`. Before confirming, check the existing registration, slug, 20 intents, testnet and displayed bond. Send a screenshot before signing if the validator reports an error or asks for a new registration. After signing, record the ID and per-intent states, including previous six passes.
+Verified on `https://devnode.telegraphprotocol.com/api/miners/7152/validation` on 26 December 2026 at 13:27 UTC: all **20 intents** from `miner-v3.yaml` are registered on `#7152` (`activation_status: pending`, `routable: false`), with 4 approved (`CVE_LOOKUP_CVSS`, `WEATHER_CHECK_TEMPERATURE`, `FX_NOW_SEK`, `CURRENCY_EXCHANGE_CONVERT`), 1 running (`ACADEMIC_SEARCH_GENERAL`), and 15 queued (positions #9–#30, plus `FX_NOW_CAD` #67 and `FX_NOW_EUR` #68). Do not deregister or create a duplicate miner. Monitor validation until active, then capture one Telegraph MCP request routed to `#7152`. The 23-intent target remains a stretch and should not delay final entry.
 
 ## Step 4: register the adapter
 

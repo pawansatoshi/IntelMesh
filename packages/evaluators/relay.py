@@ -51,6 +51,9 @@ class Relay(BaseHTTPRequestHandler):
             self.close_connection = True
             return self.reply(413 if size > LIMIT else 400, b'{"error": "send a batch of at most 1 MiB"}')
         body, result = self.rfile.read(size), {}
+        if len(body) != size:
+            self.close_connection = True
+            return self.reply(400, b'{"error": "incomplete request body"}')
         if not self.busy.acquire(blocking=False):
             return self.reply(503, b'{"error": "busy, try again"}')
 
@@ -60,7 +63,7 @@ class Relay(BaseHTTPRequestHandler):
                 c.request('POST', '/', body, {'Content-Type': 'application/json'})
                 r = c.getresponse()
                 result.update(status=r.status, body=r.read())
-            except (OSError, http.client.HTTPException) as e:
+            except Exception as e:
                 result.update(status=503, body=json.dumps({'error': f'not ready: {type(e).__name__}'}).encode())
             finally:
                 self.busy.release()
@@ -76,14 +79,18 @@ class Relay(BaseHTTPRequestHandler):
         self.send_header('Transfer-Encoding', 'chunked')
         self.end_headers()
         chunk = lambda data: (self.wfile.write(b'%x\r\n%s\r\n' % (len(data), data)), self.wfile.flush())
-        while worker.is_alive():
-            chunk(b' ')
-            worker.join(self.beat)
-        if result['status'] != 200:            # the status is already sent, so break off: a broken reply is retried, a wrong one is final
+        try:
+            while worker.is_alive():
+                chunk(b' ')
+                worker.join(self.beat)
+            if result.get('status') != 200:      # the status is already sent, so break off: a broken reply is retried, a wrong one is final
+                self.close_connection = True
+                return self.connection.close()
+            chunk(result['body'])
+            self.wfile.write(b'0\r\n\r\n')
+            self.wfile.flush()
+        except (BrokenPipeError, ConnectionResetError, OSError):
             self.close_connection = True
-            return self.connection.close()
-        chunk(result['body'])
-        self.wfile.write(b'0\r\n\r\n')
 
 
 if __name__ == '__main__':
