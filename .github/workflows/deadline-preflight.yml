@@ -74,7 +74,7 @@ jobs:
           python3 - <<'PY'
           import json, urllib.request, urllib.error
           base = 'https://devnode.telegraphprotocol.com/engine/v1/intents/'
-          for intent in ('ONCHAIN_METRIC_VERIFY_GENERAL', 'CRYPTO_PRICE_USD', 'COMPANY_FILING_LOOKUP_GENERAL', 'MINING_HASHPRICE_VERIFY_GENERAL'):
+          for intent in ('ONCHAIN_METRIC_VERIFY_GENERAL', 'CRYPTO_PRICE_USD', 'REGULATORY_FILING_MONITOR_GENERAL', 'MINING_HASHPRICE_VERIFY_GENERAL'):
               try:
                   with urllib.request.urlopen(base+intent, timeout=30) as response:
                       data = response.read(200000)
