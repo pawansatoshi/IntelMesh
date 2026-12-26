@@ -33,7 +33,7 @@ jobs:
       - run: python tests/evaluation_material.py
       - run: pip install -q pycryptodome==3.23.0 PyYAML==6.0.2 && python tests/evaluation_prepare.py
       - run: python tests/submission_readiness.py && python tests/pool_pagination.py && python tests/adapter_reply.py
-      - run: python tests/submission.py
+      - run: python tests/submission.py && python tests/bulk_eval.py
       - run: python tests/quality_metrics.py docs/quality-evidence.json
       - run: python tests/quality_replay.py docs/quality-matched.json
       - run: python tests/quality_matched.py
