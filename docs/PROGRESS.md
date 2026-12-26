@@ -1,5 +1,7 @@
 # IntelMesh progress
 
+> **New December 26 audit:** [three-track checkpoint and remaining gates](HACKATHON-READINESS-2026-12-26.md). This supersedes the old registration-blocked status only to the extent supported by the user report (registration #7152, 6/8 passed); activation is not independently verified. The older measurements below remain historical.
+
 Last checked 24 December 2026, 14:34 UTC (8:04 PM IST). This is the only current status document. Older handoffs and checkpoints are history. The newest copy is on [`feat/science-workbench`](https://github.com/pawansatoshi/IntelMesh/blob/feat/science-workbench/docs/PROGRESS.md).
 
 > **Registration is still blocked. Nothing is registered, and Telegraph has not yet read the corrected file.** To retry, empty the address box, paste `https://intelmesh.pawansatoshi.workers.dev/miner-v1.yaml` and check that the box ends in `miner-v1.yaml`. Its SHA-256 is `0xfb29947e80d11e5135925ab71ef9ac7a4206ed58532a27913d2286aed1c492a5`. Telegraph's page refused these attempts on 24 December:
