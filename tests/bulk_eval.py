@@ -39,6 +39,10 @@ assert len(scoped['rows']) == 1 and scoped['status_counts']['eligible'] == 2
 b.validate_plan(scoped)
 refuses('not eligible', lambda: b.plan(rows, C, A, hashes=[row(3)['row_hash']]))
 refuses('duplicate', lambda: b.plan([row(1), row(1)], C, A))
+ambiguous = b.plan([row(1), dict(row(1, 'rejected'), intent_id='FACT_CHECK_GENERAL'), row(2)], C, A)
+assert ambiguous['ambiguous_eligible_rows'] == 1 and len(ambiguous['rows']) == 1
+b.validate_plan(ambiguous)
+refuses('not eligible', lambda: b.plan([row(1), dict(row(1), intent_id='FACT_CHECK_GENERAL')], C, A, hashes=[row(1)['row_hash']]))
 refuses('another wallet', lambda: b.plan([row(1, submitter=A)], C, A))
 refuses('invalid row hash', lambda: b.plan([dict(row(1), row_hash='bad')], C, A))
 refuses('invalid wallet', lambda: b.plan(rows, 'bad', A))
