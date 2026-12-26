@@ -1,8 +1,16 @@
 # IntelMesh progress
 
-> **New December 26 audit:** [three-track checkpoint and remaining gates](HACKATHON-READINESS-2026-12-26.md). This supersedes the old registration-blocked status only to the extent supported by the user report (registration #7152, 6/8 passed); activation is not independently verified. The older measurements below remain historical.
+## Current checkpoint — 26 December 2026
 
-Last checked 24 December 2026, 14:34 UTC (8:04 PM IST). This is the only current status document. Older handoffs and checkpoints are history. The newest copy is on [`feat/science-workbench`](https://github.com/pawansatoshi/IntelMesh/blob/feat/science-workbench/docs/PROGRESS.md).
+- [Three-track readiness and remaining gates](HACKATHON-READINESS-2026-12-26.md); [form text](FORM-TEXT.md); [phone workflow](PHONE-WORKFLOW.md).
+- Official API: #7152 pending, 6 approved and 2 queued. Discord guidance supplied by the owner permits updating the existing miner independently of evaluations. 20/20 mapped outputs tested; v1 and v3 hosted hashes matched. Three stretch intents held.
+- Pool: 1,258 eligible/accepted of 3,660 account-wide rows; 2,007 waiting, 184 held, 207 rejected, 4 superseded. Not proof of activation.
+- Adapter artifact hash matches; server scoring, registration and official submissions remain pending. [Read-only evidence](https://github.com/pawansatoshi/IntelMesh/actions/runs/51924402587).
+- Owner approval required for registration updates, deployment, paid requests, merging or submission. Deadline 2 January 2027 05:29 IST.
+
+## Historical checkpoint (24 December; superseded where inconsistent)
+
+Last checked 24 December 2026, 14:34 UTC (8:04 PM IST). This section is historical. The current checkpoint above supersedes it. The newest copy is on [`feat/science-workbench`](https://github.com/pawansatoshi/IntelMesh/blob/feat/science-workbench/docs/PROGRESS.md).
 
 > **Registration is still blocked. Nothing is registered, and Telegraph has not yet read the corrected file.** To retry, empty the address box, paste `https://intelmesh.pawansatoshi.workers.dev/miner-v1.yaml` and check that the box ends in `miner-v1.yaml`. Its SHA-256 is `0xfb29947e80d11e5135925ab71ef9ac7a4206ed58532a27913d2286aed1c492a5`. Telegraph's page refused these attempts on 24 December:
 >
