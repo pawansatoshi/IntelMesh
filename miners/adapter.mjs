@@ -1,5 +1,5 @@
 // A fixed public address for the evaluator adapter's server, which runs on a machine that comes and goes.
-// Telegraph drops a registration for good on a 4xx but retries a 503, so every failure here is a 503. Scores pass through unchanged.
+// Telegraph drops a registration for good on a 4xx but retries a 503, so upstream failures return 503 (405/413 remain for bad requests). Scores pass through unchanged.
 // packages/evaluators/serve.sh publishes the address on its own branch. The second copy is for when GitHub limits Cloudflare's
 // shared addresses, the third is the one we set by hand if publishing fails.
 const FILES=['https://raw.githubusercontent.com/pawansatoshi/IntelMesh/adapter-server/adapter-server.json',
@@ -14,7 +14,8 @@ export const allowed=url=>typeof url==='string'&&/^https:\/\/[a-z0-9]+(?:-[a-z0-
 async function address(fetcher){
   for(const file of FILES)try{
     const r=await fetcher(file,{signal:AbortSignal.timeout(5000),redirect:'manual'})
-    const {url}=r.ok?await r.json():{}
+    if(!r.ok){r.body?.cancel()?.catch(()=>{});continue}
+    const {url}=await r.json()
     if(allowed(url))return url
   }catch{}
 }

@@ -36,6 +36,9 @@ class Relay(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
+        path = self.path.split('?', 1)[0]
+        if path not in ('/health', '/'):
+            return self.reply(404, b'{"error": "not found"}')
         try:
             socket.create_connection(('127.0.0.1', self.to), 2).close()
             self.reply(200, b'{"ready": true}')
@@ -43,6 +46,17 @@ class Relay(BaseHTTPRequestHandler):
             self.reply(503, b'{"ready": false}')
 
     def do_POST(self):
+        path = self.path.split('?', 1)[0]
+        if path not in ('/runnable', '/'):
+            return self.reply(404, b'{"error": "not found"}')
+        has_te = bool(self.headers.get('Transfer-Encoding'))
+        has_cl = self.headers.get('Content-Length') is not None
+        if has_te and has_cl:
+            self.close_connection = True
+            return self.reply(400, b'{"error": "conflicting Transfer-Encoding and Content-Length"}')
+        if has_te and 'chunked' in (self.headers.get('Transfer-Encoding') or '').lower():
+            self.close_connection = True
+            return self.reply(411, b'{"error": "Content-Length required (chunked request bodies unsupported)"}')
         try:
             size = int(self.headers.get('Content-Length') or 0)
         except ValueError:
@@ -50,17 +64,28 @@ class Relay(BaseHTTPRequestHandler):
         if not 0 < size <= LIMIT:
             self.close_connection = True
             return self.reply(413 if size > LIMIT else 400, b'{"error": "send a batch of at most 1 MiB"}')
-        body, result = self.rfile.read(size), {}
         if not self.busy.acquire(blocking=False):
+            self.close_connection = True
             return self.reply(503, b'{"error": "busy, try again"}')
+        try:
+            body = self.rfile.read(size)
+            if len(body) != size:
+                self.close_connection = True
+                self.busy.release()
+                return self.reply(400, b'{"error": "incomplete request body"}')
+        except Exception:
+            self.close_connection = True
+            self.busy.release()
+            return self.reply(400, b'{"error": "could not read request body"}')
+        result = {}
 
         def score():
             try:
-                c = http.client.HTTPConnection('127.0.0.1', self.to, timeout=1500)
+                c = http.client.HTTPConnection('127.0.0.1', self.to, timeout=900)
                 c.request('POST', '/', body, {'Content-Type': 'application/json'})
                 r = c.getresponse()
                 result.update(status=r.status, body=r.read())
-            except (OSError, http.client.HTTPException) as e:
+            except Exception as e:
                 result.update(status=503, body=json.dumps({'error': f'not ready: {type(e).__name__}'}).encode())
             finally:
                 self.busy.release()
@@ -76,14 +101,18 @@ class Relay(BaseHTTPRequestHandler):
         self.send_header('Transfer-Encoding', 'chunked')
         self.end_headers()
         chunk = lambda data: (self.wfile.write(b'%x\r\n%s\r\n' % (len(data), data)), self.wfile.flush())
-        while worker.is_alive():
-            chunk(b' ')
-            worker.join(self.beat)
-        if result['status'] != 200:            # the status is already sent, so break off: a broken reply is retried, a wrong one is final
+        try:
+            while worker.is_alive():
+                chunk(b' ')
+                worker.join(self.beat)
+            if result.get('status') != 200:      # the status is already sent, so break off: a broken reply is retried, a wrong one is final
+                self.close_connection = True
+                return self.connection.close()
+            chunk(result['body'])
+            self.wfile.write(b'0\r\n\r\n')
+            self.wfile.flush()
+        except (BrokenPipeError, ConnectionResetError, OSError):
             self.close_connection = True
-            return self.connection.close()
-        chunk(result['body'])
-        self.wfile.write(b'0\r\n\r\n')
 
 
 if __name__ == '__main__':
