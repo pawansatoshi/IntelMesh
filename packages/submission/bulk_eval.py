@@ -216,14 +216,19 @@ def _validate_checkpoint_state(state, fingerprint):
     if state.get('version') != VERSION or state.get('plan_sha256') != fingerprint or not isinstance(state.get('submitted'), dict):
         raise ValueError('checkpoint belongs to a different plan')
     for k, v in state['submitted'].items():
-        row_hash(k)
+        if row_hash(k) != k:
+            raise ValueError('checkpoint submitted keys must be canonical lowercase 0x hashes')
         if not isinstance(v, (str, int)) or isinstance(v, bool) or not str(v):
             raise ValueError('invalid saved entry id in checkpoint')
     pending = state.get('pending')
     if pending is not None:
         if not isinstance(pending, dict):
             raise ValueError('invalid pending entry in checkpoint')
-        row_hash(pending.get('row_hash'))
+        ph = row_hash(pending.get('row_hash'))
+        if ph != pending.get('row_hash'):
+            raise ValueError('checkpoint pending row_hash must be canonical lowercase 0x hash')
+        if ph in state['submitted']:
+            raise ValueError('checkpoint pending row_hash is already recorded in submitted')
         if not isinstance(pending.get('intent_id'), str) or not INTENT.fullmatch(pending['intent_id']):
             raise ValueError('invalid pending intent in checkpoint')
     return state

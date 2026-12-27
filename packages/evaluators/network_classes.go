@@ -32,16 +32,22 @@ func init() {
 		panic(err)
 	}
 	classes := map[string]catalog.Class{}
-	for _, family := range families {
-		if family.Class == "" {
-			panic("empty class for family " + family.Name)
+	setClass := func(name string, cls catalog.Class) {
+		if name == "" {
+			panic("empty family or intent name")
 		}
-		classes[family.Name] = family.Class
+		if cls == "" {
+			panic("empty class for " + name)
+		}
+		if prev, exists := classes[name]; exists && prev != cls {
+			panic("conflicting class for " + name)
+		}
+		classes[name] = cls
+	}
+	for _, family := range families {
+		setClass(family.Name, family.Class)
 		for _, child := range family.Intents {
-			if child.Class == "" {
-				panic("empty class for intent " + child.Name)
-			}
-			classes[child.Name] = child.Class
+			setClass(child.Name, child.Class)
 		}
 	}
 	catalog.UseClasses(classes)

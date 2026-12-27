@@ -146,13 +146,14 @@ def summarize_pool(rows):
     }
 
 
-def mainnet_readiness(health, validation, pool_summary):
+def mainnet_readiness(health, validation, pool_summary, adapter=None):
+    adapter_status = (adapter or {}).get('activation_status')
     gates = {
         'worker_healthy': health.get('status') == 'ok',
         'miner_active': validation.get('activation_status') == 'active',
         'no_rejected_intents': len(validation.get('rejected_intents') or []) == 0,
         'eval_pool_has_eligible': pool_summary.get('distinct_non_ambiguous_eligible', 0) > 0,
-        'adapter_registered': False,  # Updated only when /api/wasm confirms an IntelMesh registration
+        'adapter_registered': adapter_status in ('pending', 'active'),
         'zero_real_spend': True,
     }
     passed = sum(1 for v in gates.values() if v)
@@ -170,13 +171,36 @@ def mainnet_readiness(health, validation, pool_summary):
     }
 
 
-def collect(fetch=fetch_json, mine_pool=pool.mine):
+def summarize_adapter(data):
+    if not isinstance(data, dict):
+        return None
+    m = data.get('wasm') or data.get('module') or data
+    if not isinstance(m, dict):
+        return None
+    return {
+        'registration_id': m.get('registration_id') or m.get('id'),
+        'intent_id': m.get('intent_id'),
+        'activation_status': m.get('activation_status'),
+        'stage': m.get('stage'),
+        'is_champion': bool(m.get('is_champion')),
+        'eval_score': m.get('eval_score'),
+        'updated_at': m.get('updated_at'),
+    }
+
+
+def collect(fetch=fetch_json, mine_pool=pool.mine, adapter_id=2156):
     now = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     epoch_data, epoch_ms = fetch(f'{NODE}/api/epoch')
     catalog_data, _ = fetch(f'{NODE}/engine/v1/intents')
     lb_data, _ = fetch(f'{NODE}/leaderboard/miners')
     val_data, _ = fetch(f'{NODE}/api/miners/{REGISTRATION_ID}/validation')
     health_data, health_ms = fetch(f'{WORKER}/v1/health')
+    adapter_data = None
+    if adapter_id:
+        try:
+            adapter_data, _ = fetch(f'{NODE}/api/wasm/{adapter_id}')
+        except Exception:
+            adapter_data = None
     pool_rows = mine_pool(CONTRIBUTOR)
 
     cat_list = catalog_data.get('intents', catalog_data) if isinstance(catalog_data, dict) else catalog_data
@@ -184,28 +208,35 @@ def collect(fetch=fetch_json, mine_pool=pool.mine):
 
     val_summary = summarize_validation(val_data)
     pool_summary = summarize_pool(pool_rows)
+    adapter_summary = summarize_adapter(adapter_data)
     return {
         'captured_at': now,
         'epoch': epoch_data.get('epoch') or epoch_data.get('current_epoch') or epoch_data,
         'latency_ms': {'node_epoch': epoch_ms, 'worker_health': health_ms},
         'worker_health': health_data,
         'miner_7152': val_summary,
+        'adapter_2156': adapter_summary,
         'intent_intelligence': summarize_leaderboard(lb_data, catalog_by_id),
         'evaluation_pool': pool_summary,
-        'mainnet_readiness': mainnet_readiness(health_data, val_summary, pool_summary),
+        'mainnet_readiness': mainnet_readiness(health_data, val_summary, pool_summary, adapter_summary),
     }
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--out', type=Path, help='write JSON snapshot to path')
+    p.add_argument('--history', type=Path, help='append compact JSONL snapshot line')
     args = p.parse_args()
     snapshot = collect()
     text = json.dumps(snapshot, indent=2, sort_keys=True) + '\n'
+    if args.history:
+        args.history.parent.mkdir(parents=True, exist_ok=True)
+        with args.history.open('a') as f:
+            f.write(json.dumps(snapshot, sort_keys=True) + '\n')
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(text)
-        print(f"Wrote {args.out}: miner={snapshot['miner_7152']['activation_status']} pool_eligible={snapshot['evaluation_pool']['distinct_non_ambiguous_eligible']} gates={snapshot['mainnet_readiness']['passed']}/{snapshot['mainnet_readiness']['total']}")
+        print(f"Wrote {args.out}: miner={snapshot['miner_7152']['activation_status']} adapter={(snapshot.get('adapter_2156') or {}).get('activation_status')} pool_eligible={snapshot['evaluation_pool']['distinct_non_ambiguous_eligible']} gates={snapshot['mainnet_readiness']['passed']}/{snapshot['mainnet_readiness']['total']}")
     else:
         print(text, end='')
 

@@ -16,13 +16,13 @@ from pathlib import Path
 
 def validate_reply(reply, ask, seconds, size, expected=30):
     """Check validator-sized replies: matching artifact identity, finite scores, order and bounds."""
-    if expected != 30 or not 0 <= seconds < 1800 or not 0 < size < 64 << 10:
+    if expected < 2 or expected % 2 != 0 or not 0 <= seconds < 1800 or not 0 < size < 64 << 10:
         raise ValueError('invalid batch size, runtime or reply size')
     if not isinstance(reply, dict):
         raise ValueError('reply must be an object')
     for k, value in ask.items():
         actual = reply.get(k)
-        if not isinstance(actual, str) or actual.removeprefix('0x') != value:
+        if not isinstance(actual, str) or actual.removeprefix('0x').lower() != value.removeprefix('0x').lower():
             raise ValueError('identity differs: ' + k)
     results = reply.get('results')
     if not isinstance(results, list) or len(results) != expected:
@@ -37,7 +37,7 @@ def validate_reply(reply, ask, seconds, size, expected=30):
             raise ValueError('non-finite score')
         scores.append(value)
     gaps = [a - b for a, b in zip(scores[::2], scores[1::2])]
-    if sum(g > 0 for g in gaps) < 11:  # ceil(70% of 15)
+    if sum(g > 0 for g in gaps) < math.ceil(0.7 * len(gaps)):
         raise ValueError('fewer than 70% pairs correctly ordered')
     return gaps
 
@@ -64,7 +64,8 @@ if __name__ == '__main__':
     ask = {'foundation_hash': meta['foundation_hash'], 'adapter_hash': adapter, 'tokenizer_hash': meta['tokenizer_hash']}
     body = json.dumps({'batch': [{'tokens': tok(t, truncation=True, max_length=512)['input_ids']} for t in texts], **ask, 'input_root': 'x'}).encode()
     start = time.time()
-    with urllib.request.urlopen(urllib.request.Request(o.url, data=body, headers={'Content-Type': 'application/json'}), timeout=1800) as r:
+    req = urllib.request.Request(o.url, data=body, headers={'Content-Type': 'application/json', 'User-Agent': 'intelmesh-adapter-check/1.0'})
+    with urllib.request.urlopen(req, timeout=1800) as r:
         raw = r.read((64 << 10) + 1)
     seconds, reply = time.time() - start, json.loads(raw) if len(raw) < (64 << 10) else {}
     gaps = validate_reply(reply, ask, seconds, len(raw), len(texts))

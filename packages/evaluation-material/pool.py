@@ -21,24 +21,32 @@ def row_hash(row):
     return keccak.new(digest_bits=256, data=text.encode()).hexdigest()
 
 
-def read(path, **query):
-    with urllib.request.urlopen(f'{NODE}/api/evalpool/{path}?{urllib.parse.urlencode(query)}', timeout=90) as r:
-        return json.load(r)
+def read(path, max_bytes=50_000_000, **query):
+    req = urllib.request.Request(f'{NODE}/api/evalpool/{path}?{urllib.parse.urlencode(query)}', headers={'User-Agent': 'intelmesh-pool-client/1.0'})
+    with urllib.request.urlopen(req, timeout=90) as r:
+        raw = r.read(max_bytes + 1)
+        if len(raw) > max_bytes:
+            raise ValueError('evaluation pool response too large')
+        return json.loads(raw)
 
 
 def mine(wallet, intent=None):
-    """Read all rows (all intents when omitted). Refuse repeated or malformed pages."""
-    rows, size, seen = [], 5000, set()
+    """Read all rows (all intents when omitted). Refuse repeated, truncated, or malformed pages."""
+    rows, size, seen, expected = [], 5000, set(), None
     while True:
         query = dict(submitter=wallet, limit=size, offset=len(rows))
         if intent is not None:
             query['intent_id'] = intent
         response = read('submissions/mine', **query)
-        page = response.get('rows')
+        page = response.get('rows') if isinstance(response, dict) else None
         if not isinstance(page, list) or len(page) > size:
             raise ValueError('invalid evaluation pool page')
+        if expected is None and isinstance(response.get('count'), int):
+            expected = response['count']
         for row in page:
-            key = (row['intent_id'], row['row_hash'])
+            if not isinstance(row, dict):
+                raise ValueError('invalid evaluation row; retry the snapshot')
+            key = (row.get('intent_id'), row.get('row_hash'))
             if not all(isinstance(k, str) and k for k in key) or key in seen:
                 raise ValueError('duplicate or invalid evaluation row; retry the snapshot')
             if intent is not None and key[0] != intent:
@@ -46,4 +54,6 @@ def mine(wallet, intent=None):
             seen.add(key)
         rows.extend(page)
         if len(page) < size:
+            if expected is not None and len(rows) < expected:
+                raise ValueError(f'incomplete evaluation pool snapshot ({len(rows)} < {expected}); retry')
             return rows

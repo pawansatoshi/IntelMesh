@@ -1,14 +1,23 @@
 {
-  "captured_at": "2026-12-26T14:12:35Z",
-  "epoch": 281,
+  "adapter_2156": {
+    "activation_status": "pending",
+    "eval_score": 0,
+    "intent_id": "ACADEMIC_SEARCH",
+    "is_champion": false,
+    "registration_id": 2156,
+    "stage": "awaiting_compatible_material",
+    "updated_at": "2026-12-26T15:19:58Z"
+  },
+  "captured_at": "2026-12-26T20:23:33Z",
+  "epoch": 284,
   "evaluation_pool": {
     "ambiguous_eligible_withheld": 1,
-    "distinct_non_ambiguous_eligible": 1257,
+    "distinct_non_ambiguous_eligible": 1284,
     "per_intent": {
       "ACADEMIC_SEARCH_GENERAL": {
-        "eligible": 3,
-        "quarantine": 810,
-        "rejected": 3
+        "eligible": 24,
+        "quarantine": 775,
+        "rejected": 17
       },
       "CURRENCY_EXCHANGE_CONVERT": {
         "eligible": 1,
@@ -42,19 +51,19 @@
         "quarantine": 54
       },
       "MACRO_ECONOMIC_INDICATOR_GENERAL": {
-        "eligible": 8,
-        "quarantine": 23
+        "eligible": 14,
+        "quarantine": 17
       },
       "VULNERABILITY_TRIAGE_GENERAL": {
         "eligible": 7,
-        "quarantine": 551,
-        "rejected": 528
+        "quarantine": 500,
+        "rejected": 579
       }
     },
     "status_counts": {
-      "eligible": 1258,
-      "quarantine": 1857,
-      "rejected": 541,
+      "eligible": 1285,
+      "quarantine": 1765,
+      "rejected": 606,
       "superseded": 4
     },
     "total_rows": 3660
@@ -67,58 +76,58 @@
       "has_active_adapter": false,
       "intent_id": "GRID_POWER_PRICE_GENERAL",
       "lifecycle": "unknown",
-      "miner_count": 48,
+      "miner_count": 49,
       "priority": true,
-      "ranked_count": 30,
+      "ranked_count": 0,
       "ranked_gte_0_5": 0
     },
     {
       "adapter_id": null,
-      "best_score": 0.5,
+      "best_score": 0.0,
       "class": "judgment",
       "has_active_adapter": false,
       "intent_id": "CORPORATE_REGISTRY_LOOKUP_GENERAL",
       "lifecycle": "unknown",
       "miner_count": 44,
       "priority": true,
-      "ranked_count": 25,
-      "ranked_gte_0_5": 1
+      "ranked_count": 0,
+      "ranked_gte_0_5": 0
     },
     {
       "adapter_id": null,
-      "best_score": 0.9934,
+      "best_score": 0.0,
       "class": "judgment",
       "has_active_adapter": false,
       "intent_id": "WEATHER_FORECAST_GENERAL",
       "lifecycle": "unknown",
       "miner_count": 43,
       "priority": true,
-      "ranked_count": 34,
-      "ranked_gte_0_5": 1
+      "ranked_count": 0,
+      "ranked_gte_0_5": 0
     },
     {
       "adapter_id": null,
-      "best_score": 0.5,
+      "best_score": 0.0,
       "class": "judgment",
       "has_active_adapter": false,
       "intent_id": "WEATHER_FORECAST_VERIFY_GENERAL",
       "lifecycle": "unknown",
       "miner_count": 39,
       "priority": true,
-      "ranked_count": 30,
-      "ranked_gte_0_5": 6
+      "ranked_count": 0,
+      "ranked_gte_0_5": 0
     },
     {
       "adapter_id": null,
-      "best_score": 0.5,
+      "best_score": 0.0,
       "class": "judgment",
       "has_active_adapter": false,
       "intent_id": "ACADEMIC_SEARCH_GENERAL",
       "lifecycle": "unknown",
       "miner_count": 39,
       "priority": true,
-      "ranked_count": 35,
-      "ranked_gte_0_5": 15
+      "ranked_count": 0,
+      "ranked_gte_0_5": 0
     },
     {
       "adapter_id": null,
@@ -127,70 +136,70 @@
       "has_active_adapter": false,
       "intent_id": "STORM_ALERT_GENERAL",
       "lifecycle": "unknown",
-      "miner_count": 29,
+      "miner_count": 30,
       "priority": false,
-      "ranked_count": 28,
+      "ranked_count": 0,
       "ranked_gte_0_5": 0
     },
     {
       "adapter_id": null,
-      "best_score": 0.9999,
+      "best_score": 0.0,
       "class": "judgment",
       "has_active_adapter": false,
       "intent_id": "MINING_HASHPRICE_VERIFY_GENERAL",
       "lifecycle": "unknown",
-      "miner_count": 44,
+      "miner_count": 46,
       "priority": false,
-      "ranked_count": 33,
-      "ranked_gte_0_5": 2
+      "ranked_count": 0,
+      "ranked_gte_0_5": 0
     },
     {
       "adapter_id": null,
-      "best_score": 1.0,
+      "best_score": 0.0,
       "class": "judgment",
       "has_active_adapter": false,
       "intent_id": "VULNERABILITY_TRIAGE_GENERAL",
       "lifecycle": "unknown",
-      "miner_count": 56,
+      "miner_count": 57,
       "priority": false,
-      "ranked_count": 29,
-      "ranked_gte_0_5": 4
+      "ranked_count": 0,
+      "ranked_gte_0_5": 0
     },
     {
       "adapter_id": null,
-      "best_score": 0.8684,
+      "best_score": 0.0,
       "class": "judgment",
       "has_active_adapter": false,
       "intent_id": "MACRO_ECONOMIC_INDICATOR_GENERAL",
       "lifecycle": "unknown",
       "miner_count": 44,
       "priority": false,
-      "ranked_count": 31,
-      "ranked_gte_0_5": 1
+      "ranked_count": 0,
+      "ranked_gte_0_5": 0
     },
     {
       "adapter_id": null,
-      "best_score": 0.5753,
+      "best_score": 0.0,
       "class": "judgment",
       "has_active_adapter": false,
       "intent_id": "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
       "lifecycle": "unknown",
-      "miner_count": 42,
+      "miner_count": 45,
       "priority": false,
-      "ranked_count": 36,
-      "ranked_gte_0_5": 6
+      "ranked_count": 0,
+      "ranked_gte_0_5": 0
     },
     {
       "adapter_id": null,
-      "best_score": 0.9998,
+      "best_score": 0.0,
       "class": "judgment",
       "has_active_adapter": false,
       "intent_id": "VENDOR_VERIFY_GENERAL",
       "lifecycle": "unknown",
       "miner_count": 35,
       "priority": false,
-      "ranked_count": 14,
-      "ranked_gte_0_5": 2
+      "ranked_count": 0,
+      "ranked_gte_0_5": 0
     },
     {
       "adapter_id": null,
@@ -199,14 +208,14 @@
       "has_active_adapter": false,
       "intent_id": "CVE_LOOKUP_CVSS",
       "lifecycle": "unknown",
-      "miner_count": 46,
+      "miner_count": 47,
       "priority": false,
-      "ranked_count": 39,
-      "ranked_gte_0_5": 32
+      "ranked_count": 40,
+      "ranked_gte_0_5": 31
     },
     {
       "adapter_id": null,
-      "best_score": 0.975,
+      "best_score": 1.0,
       "class": "deterministic",
       "has_active_adapter": false,
       "intent_id": "WEATHER_CHECK_TEMPERATURE",
@@ -218,7 +227,7 @@
     },
     {
       "adapter_id": null,
-      "best_score": 0.98,
+      "best_score": 1.0,
       "class": "deterministic",
       "has_active_adapter": false,
       "intent_id": "CURRENCY_EXCHANGE_CONVERT",
@@ -226,7 +235,7 @@
       "miner_count": 41,
       "priority": false,
       "ranked_count": 36,
-      "ranked_gte_0_5": 23
+      "ranked_gte_0_5": 22
     },
     {
       "adapter_id": null,
@@ -235,7 +244,7 @@
       "has_active_adapter": false,
       "intent_id": "FX_NOW_EUR",
       "lifecycle": "unknown",
-      "miner_count": 51,
+      "miner_count": 52,
       "priority": false,
       "ranked_count": 0,
       "ranked_gte_0_5": 0
@@ -247,7 +256,7 @@
       "has_active_adapter": false,
       "intent_id": "FX_NOW_CAD",
       "lifecycle": "unknown",
-      "miner_count": 50,
+      "miner_count": 51,
       "priority": false,
       "ranked_count": 0,
       "ranked_gte_0_5": 0
@@ -259,34 +268,34 @@
       "has_active_adapter": false,
       "intent_id": "FX_NOW_SEK",
       "lifecycle": "unknown",
-      "miner_count": 50,
+      "miner_count": 51,
       "priority": false,
-      "ranked_count": 47,
-      "ranked_gte_0_5": 35
+      "ranked_count": 48,
+      "ranked_gte_0_5": 36
     },
     {
       "adapter_id": null,
-      "best_score": 0.9235,
+      "best_score": 0.0,
       "class": "judgment",
       "has_active_adapter": false,
       "intent_id": "WALLET_BALANCE_CHECK_GENERAL",
       "lifecycle": "unknown",
-      "miner_count": 38,
+      "miner_count": 40,
       "priority": false,
-      "ranked_count": 25,
-      "ranked_gte_0_5": 11
+      "ranked_count": 0,
+      "ranked_gte_0_5": 0
     },
     {
       "adapter_id": null,
-      "best_score": 1.0,
+      "best_score": 0.0,
       "class": "judgment",
       "has_active_adapter": false,
       "intent_id": "DNS_RECORD_LOOKUP_GENERAL",
       "lifecycle": "unknown",
       "miner_count": 52,
       "priority": false,
-      "ranked_count": 22,
-      "ranked_gte_0_5": 13
+      "ranked_count": 0,
+      "ranked_gte_0_5": 0
     },
     {
       "adapter_id": null,
@@ -295,15 +304,15 @@
       "has_active_adapter": false,
       "intent_id": "TRAVEL_DISRUPTION_GENERAL",
       "lifecycle": "unknown",
-      "miner_count": 22,
+      "miner_count": 23,
       "priority": false,
-      "ranked_count": 17,
+      "ranked_count": 0,
       "ranked_gte_0_5": 0
     }
   ],
   "latency_ms": {
-    "node_epoch": 616.7,
-    "worker_health": 196.8
+    "node_epoch": 610.5,
+    "worker_health": 95.5
   },
   "mainnet_readiness": {
     "cost_envelope": {
@@ -314,29 +323,32 @@
       "sepolia_miner_19_intent_update_delta_usdc": 0.0
     },
     "gates": {
-      "adapter_registered": false,
+      "adapter_registered": true,
       "eval_pool_has_eligible": true,
       "miner_active": false,
       "no_rejected_intents": false,
       "worker_healthy": true,
       "zero_real_spend": true
     },
-    "passed": 3,
+    "passed": 4,
     "total": 6
   },
   "miner_7152": {
     "activation_status": "rejected",
     "intent_counts": {
-      "approved": 4,
-      "cancelled": 15,
-      "rejected": 1
+      "cancelled": 17,
+      "rejected": 2
     },
     "mode": "enforce",
     "registration_id": 7152,
     "rejected_intents": [
       {
-        "intent_id": "TRAVEL_DISRUPTION_GENERAL",
-        "reason": "no answer to 2 of 4 questions; at most 1 allowed"
+        "intent_id": "VULNERABILITY_TRIAGE_GENERAL",
+        "reason": "answered 2 of 3; 0 of 3 graded answers scored at least halfway from the known-bad to the known-good answer; needs 2"
+      },
+      {
+        "intent_id": "MINING_HASHPRICE_VERIFY_GENERAL",
+        "reason": "answered 5 of 5; 0 of 5 graded answers scored at least halfway from the known-bad to the known-good answer; needs 3"
       }
     ],
     "slug": "intelmesh"
@@ -345,7 +357,48 @@
     "commit": "41584ed7999021700b86b52081f6eccb5d0307d5",
     "miners": 15,
     "note": "Counts cover this process since it started.",
-    "sources": {},
+    "sources": {
+      "Blockstream Explorer": {
+        "last_error": null,
+        "latency_ms": 236,
+        "paused": false,
+        "requests": 1,
+        "succeeded": 1,
+        "success_rate": 1
+      },
+      "CVE Program": {
+        "last_error": null,
+        "latency_ms": 131,
+        "paused": false,
+        "requests": 2,
+        "succeeded": 2,
+        "success_rate": 1
+      },
+      "FIRST EPSS": {
+        "last_error": null,
+        "latency_ms": 31,
+        "paused": false,
+        "requests": 1,
+        "succeeded": 1,
+        "success_rate": 1
+      },
+      "NIST National Vulnerability Database": {
+        "last_error": null,
+        "latency_ms": 115,
+        "paused": false,
+        "requests": 2,
+        "succeeded": 2,
+        "success_rate": 1
+      },
+      "mempool.space": {
+        "last_error": null,
+        "latency_ms": 92,
+        "paused": false,
+        "requests": 1,
+        "succeeded": 1,
+        "success_rate": 1
+      }
+    },
     "status": "ok",
     "version": "1.0.0"
   }

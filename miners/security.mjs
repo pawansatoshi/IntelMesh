@@ -131,7 +131,10 @@ export const triage={
     if(!epss)checks.push({source:EPSS,check:'EPSS scores available',agrees:false})
     // The scored field describes the first CVE the caller named, not the first in the ranking.
     const first=ranked.find(r=>r.cve_id===ids[0])??ranked[0]
-    return {result:{cvss_base_score:first.cvss_base_score,cve_id:first.cve_id,ranking:ranked.map(({checks,...r},i)=>({rank:i+1,...r})),unresolved,
+    const top=ranked[0]
+    const prose=ranked.map((r,i)=>`#${i+1} ${r.cve_id} (Tier ${r.tier}, ${r.action}): ${r.cvss_base_score!==null?'CVSS '+r.cvss_base_score:'no CVSS score yet'}${r.known_exploited_since?', CISA KEV since '+String(r.known_exploited_since).slice(0,10):''}${r.epss_probability!==null?', EPSS '+(100*r.epss_probability).toFixed(1)+'%':''}.`).join(' ')
+    const answer=`${first.cve_id}: CVSS base score ${first.cvss_base_score!==null?first.cvss_base_score:'unavailable'}${first.known_exploited_since?' (CISA KEV since '+String(first.known_exploited_since).slice(0,10)+')':''}${first.epss_probability!==null?', EPSS '+(100*first.epss_probability).toFixed(1)+'%':''}, Tier ${first.tier} (${first.action}). ${ranked.length>1?'Priority order: '+prose+' Top priority: '+top.cve_id+'.':''}${unresolved.length?' Unresolved: '+unresolved.map(u=>u.cve_id).join(', ')+'.':''}`.trim()
+    return {result:{cvss_base_score:first.cvss_base_score,cve_id:first.cve_id,answer,ranking:ranked.map(({checks,...r},i)=>({rank:i+1,...r})),unresolved,
       epss_available:!!epss,rule:'Known exploitation first. Then an EPSS probability of 10% or more with CVSS '+(q.internet_facing?7:9)+' or more. Then either one. EPSS and CVSS break ties.'},
       verification:{status:kinds.includes('conflict')?'conflict':kinds.every(k=>k==='corroborated')?'corroborated':'single_source',method:'CVSS compared per CVE',checks}}
   }
