@@ -34,10 +34,15 @@ A codespace stops after 12 hours at most and has to be started again. The free a
 
 ## Registration values
 
-- Family: `ACADEMIC_SEARCH`
-- File: `https://raw.githubusercontent.com/pawansatoshi/IntelMesh/6e19cb32ebe782e140ef2ef4e42263c1fed47916/packages/evaluators/adapters/ACADEMIC_SEARCH/ACADEMIC_SEARCH.safetensors`
-- keccak256: `0x6a2be4dadba8e0afd271e4eb695bba5e4d3e266cb52eb50db980f29102583b07`
-- Server: `https://intelmesh.pawansatoshi.workers.dev/adapter/runnable`
+One server answers for all three adapters. Each request names its adapter by hash, and `relay.py` loads the right file, one at a time. A batch for an adapter it does not hold gets a 503. A server that runs the code from before 29 December 2026 answers only for `ACADEMIC_SEARCH`, and its answer to the other two would get them rejected.
+
+| Family | Registration | File at a fixed commit | keccak256 |
+|---|---|---|---|
+| `ACADEMIC_SEARCH` | 2156, pending | [`6e19cb3`](https://raw.githubusercontent.com/pawansatoshi/IntelMesh/6e19cb32ebe782e140ef2ef4e42263c1fed47916/packages/evaluators/adapters/ACADEMIC_SEARCH/ACADEMIC_SEARCH.safetensors) | `0x6a2be4dadba8e0afd271e4eb695bba5e4d3e266cb52eb50db980f29102583b07` |
+| `VULNERABILITY_TRIAGE` | not registered | [`14d72d0`](https://raw.githubusercontent.com/pawansatoshi/IntelMesh/14d72d099ea71f27494059e30e57e65ae65fea54/packages/evaluators/adapters/VULNERABILITY_TRIAGE/VULNERABILITY_TRIAGE.safetensors) | `0x030757e5f7b8ce0eecb213038fbdd89c5598edea481f84d1f93755d4a6c2d770` |
+| `EVENT_OUTCOME_RESOLUTION` | not registered | [`14d72d0`](https://raw.githubusercontent.com/pawansatoshi/IntelMesh/14d72d099ea71f27494059e30e57e65ae65fea54/packages/evaluators/adapters/EVENT_OUTCOME_RESOLUTION/EVENT_OUTCOME_RESOLUTION.safetensors) | `0x14e23277333cd43ed3ec9b3d557fb553e2344e58b48ac8b0e724cfa04fb71228` |
+
+Server address for each: `https://intelmesh.pawansatoshi.workers.dev/adapter/runnable`
 
 ## The fixed address
 
