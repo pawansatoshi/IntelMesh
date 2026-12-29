@@ -1,0 +1,39 @@
+# Weather forecast for a place
+
+Weather forecast for any place, up to 10 days ahead, for field work, deliveries and events. It gives the high, low, chance of rain and conditions for the hours asked. US places are compared between two public weather services. Not for safety decisions: follow official warnings.
+
+Telegraph Intent: `WEATHER_FORECAST_GENERAL`
+
+## Guided demo
+
+It takes about two minutes and needs no key or account. It is meant as the accessible equivalent of a demo video. Every link calls the live public service.
+
+1. [`WEATHER_FORECAST_GENERAL?location=Boston,+US&window_hours=24`](https://intelmesh.pawansatoshi.workers.dev/v1/WEATHER_FORECAST_GENERAL?location=Boston,+US&window_hours=24)
+   The next 24 hours in Boston, compared between the US National Weather Service and MET Norway.
+2. [`WEATHER_FORECAST_GENERAL?location=Sydney,+Australia&window_hours=120`](https://intelmesh.pawansatoshi.workers.dev/v1/WEATHER_FORECAST_GENERAL?location=Sydney,+Australia&window_hours=120)
+   Five days in Sydney. Outside the US one source answers, and the reply says `single_source`.
+3. [`WEATHER_FORECAST_GENERAL?location=Qwzxville`](https://intelmesh.pawansatoshi.workers.dev/v1/WEATHER_FORECAST_GENERAL?location=Qwzxville)
+   A place that does not exist.
+4. [`WEATHER_FORECAST_GENERAL?location=London&window_hours=900`](https://intelmesh.pawansatoshi.workers.dev/v1/WEATHER_FORECAST_GENERAL?location=London&window_hours=900)
+   Too many hours ahead. The reply gives the limit.
+
+Every reply also has `provenance`, which lists the sources read, and `limitations`.
+
+## Send your own question
+
+location (city, "City, Country" or latitude,longitude), required. window_hours (1 to 240), optional.
+
+You get the high, low, chance of precipitation where published, conditions, the exact hours covered, and every source with its licence, time and content hash.
+
+## In this repository
+
+- Code: [`miners/science.mjs`](../../../miners/science.mjs)
+- Registration file for Telegraph: [`intelmesh-forecast.yaml`](../../registration/single/intelmesh-forecast.yaml)
+- Live cases, run in every release: [`deploy.yml` runs](https://github.com/pawansatoshi/IntelMesh/actions/workflows/deploy.yml)
+- Record of every scheduled call since 24 December 2026: [live-record](../../live-record/README.md)
+
+## Sources and limits
+
+Sources: MET Norway (CC BY 4.0), US National Weather Service (US public domain), GeoNames (CC BY 4.0), OpenStreetMap search for places not in GeoNames (ODbL 1.0).
+
+Limits: outside the United States one source answers, and the chance of rain is then missing. Not for safety decisions. Nobody outside the project has tested the service.

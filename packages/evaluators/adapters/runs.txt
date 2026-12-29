@@ -1,3 +1,5 @@
 # GitHub Actions training runs whose packages are stored here
 51461839532
 51462317685
+51600520677 triage-adapter VULNERABILITY_TRIAGE
+51605631797 event-adapter EVENT_OUTCOME_RESOLUTION

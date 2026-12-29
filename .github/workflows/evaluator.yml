@@ -22,7 +22,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: telegraphprotocol/telegraph-wasm-baseline
-          ref: 702b82c89e62d7811e9764179a8ab7d2333a083a
+          ref: 5a91ed1fcb0937a257f9f0107ea617a7f2ad221a
           path: kit
           persist-credentials: false
       - uses: actions/setup-go@v5
@@ -95,7 +95,7 @@ jobs:
         run: |
           bash scripts/download-foundation.sh foundation
           python tools/minicheck/export_adapter.py --peft runs/adapter --intent "$FAMILY" --class judgment --manifest foundation/foundation.json --max-tokens 512 --out runs/adapter.safetensors
-          go run ./cmd/adapterbuild lora --intent "$FAMILY" --package runs/adapter.safetensors --foundation foundation/foundation.json --score --engine foundation/foundation_engine.wasm --engine-hash 7927d9c857e575ac21b3f2a7b6d5b2fa0d1af8f2c8dd68ef75078ff56ef9a5e8
+          go run ./cmd/adapterbuild lora --intent "$FAMILY" --package runs/adapter.safetensors --foundation foundation/foundation.json --score --engine foundation/foundation_engine.wasm --engine-hash 95436331aebd81ba5db9c21aa77fdf338cafbe270d574dd1299ab98a82f369bf
           sha256sum runs/adapter.safetensors
       - uses: actions/upload-artifact@v4
         if: hashFiles('kit/runs/eligible-for-smoke') != '' || (env.FAMILY == 'TASK_EXECUTION_QUALITY' && hashFiles('kit/runs/diagnostic-only') != '')
@@ -114,7 +114,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: telegraphprotocol/telegraph-wasm-baseline
-          ref: 702b82c89e62d7811e9764179a8ab7d2333a083a
+          ref: 5a91ed1fcb0937a257f9f0107ea617a7f2ad221a
           path: kit
           persist-credentials: false
       - uses: actions/setup-go@v5
