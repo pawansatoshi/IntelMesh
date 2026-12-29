@@ -4,11 +4,13 @@ Copy one track at a time into the [official form](https://anjoman.ai/dashboard/s
 
 Public showcase: yes for every track, decided by the owner on 24 December 2026. The owner has the entrant details. They go in the form only, never here.
 
-| Track | Ready to submit? | Still missing |
+**The text to use now is in [entries/](entries/), one page per entry.** The sections below are the older, longer versions.
+
+| Track | State on 29 December 2026 | Text |
 |---|---|---|
-| Evaluator adapters | Text ready, entry blocked | Registered adapter (artifact hashes + local 30-item `adapterexec` + `relay.py` verified; live champion `#1197` is `24/28`; Codespace not started) |
-| Miners | Blocked (`#7152` `rejected` 13:54Z) | Fix/drop `TRAVEL_DISRUPTION_GENERAL` (0/4, 2 unanswered) & re-submit `updateMiner()` with owner approval, then capture 1 routed MCP receipt (`[[receipt after registration]]`) |
-| Evaluation material | Text ready with dated eligible counts | 37 saved via portal; **1,220** remaining (`FACT_CHECK` 444 = 8.19% global, `GAME_RESULT` 776 = 9.53% global); signer access, batch IDs, independent review |
+| Miners | #7337 and #7329 are active and ready to enter. #7152 is entered, but its registration was rejected | [#7337](entries/miner-7337.md), [#7329](entries/miner-7329.md) |
+| Evaluator adapters | #2156 is entered and pending at Telegraph | [#2156](entries/adapter-2156.md) |
+| Evaluation material | 1,350 rows entered, each as its own entry | They cannot be edited, only withdrawn and sent again |
 | Contract security | No entry | No new in-scope vulnerability was found |
 
 Do not submit a track while its text contains `[[ ]]`.
@@ -49,7 +51,7 @@ Format lora-v2, about 3 MB, for minicheck-deberta-v3-large. SHA-256 e4d752dfbbdc
 
 **Costs:** None to use the file. We did not pay for training.
 
-**Limits:** Our own program wrote the training answers and the 240-pair test. HALLMARK's errors are by other authors, but we chose the layout and ran the test. The adapter still misses 16 of 76 invented DOIs there. We have not compared it with the adapter now live for this family. None of this shows accuracy on real Miner answers. The papers cover computational linguistics only. The adapter is not registered with Telegraph and is not running on a server. Nobody outside the project has reviewed it.
+**Limits:** Our own program wrote the training answers and the 240-pair test. HALLMARK's errors are by other authors, but we chose the layout and ran the test. The adapter still misses 16 of 76 invented DOIs there. We have not compared it with the adapter now live for this family. None of this shows accuracy on real Miner answers. The papers cover computational linguistics only. The adapter is registered as #2156 and still pending. Its server is not always on. Nobody outside the project has reviewed it.
 
 ---
 
