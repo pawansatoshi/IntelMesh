@@ -7,6 +7,8 @@ import csv, gzip, io, json, math, statistics, urllib.error, urllib.parse, urllib
 STORE = 'https://noaa-ghcn-pds.s3.amazonaws.com/'
 DAYS = [('Detroit', '2022-07-21'), ('Boston', '2026-09-03'), ('Wellington', '2026-11-02'), ('Chicago', '2024-01-16'), ('Phoenix', '2023-07-19'), ('Paris', '2019-07-25'), ('London', '2022-07-19'), ('Berlin', '2025-07-02'),
         ('Tokyo', '2024-07-29'), ('New Delhi', '2024-05-29'), ('Sydney', '2020-01-04'), ('Nairobi', '2025-03-10'), ('Sao Paulo', '2023-11-13'), ('Seattle', '2021-06-28'), ('Oslo', '2018-07-27'), ('Miami', '2026-10-15')]
+PLACES = {'Detroit': (42.33, -83.05), 'Boston': (42.36, -71.06), 'Wellington': (-41.29, 174.78), 'Chicago': (41.88, -87.63), 'Phoenix': (33.45, -112.07), 'Paris': (48.86, 2.35), 'London': (51.51, -0.13), 'Berlin': (52.52, 13.40),
+          'Tokyo': (35.68, 139.69), 'New Delhi': (28.61, 77.21), 'Sydney': (-33.87, 151.21), 'Nairobi': (-1.29, 36.82), 'Sao Paulo': (-23.55, -46.63), 'Seattle': (47.61, -122.33), 'Oslo': (59.91, 10.75), 'Miami': (25.77, -80.19)}
 NAMES = ['Detroit Metro', 'Greater Boston', 'Greater Noida, India', 'Central Falls, Rhode Island', 'Bay Area', 'Greater London', 'Downtown Los Angeles', 'Central, Louisiana']
 
 
@@ -60,15 +62,24 @@ def main():
                 pairs = [(c.get('high_c'), raw.get('TMAX')), (c.get('low_c'), raw.get('TMIN')), (c.get('precipitation_mm'), raw.get('PRCP'))]
                 bad = [(a, b) for a, b in pairs if a is not None and (b is None or abs(a - b[0]) > .06)]
                 print('  STATION', 'DIFFERENT' if bad else 'SAME', c['station'], c.get('name'), c.get('distance_km'), 'km', pairs)
-        near = sorted((km(ours['latitude'], ours['longitude'], la, lo), s) for s, la, lo, first, last in inventory if first <= int(date[:4]) <= last and abs(la - ours['latitude']) < .6) if 'latitude' in ours else []
+        for c in checks:
+            if 'NCEI' not in (c.get('source') or ''):
+                print('  OTHER', json.dumps(c))
+        lat, lon = PLACES[place]
+        near = sorted((km(lat, lon, la, lo), s) for s, la, lo, first, last in inventory if first <= int(date[:4]) <= last and abs(la - lat) < .6)
         days = [(round(d), s, station(s, date)) for d, s in near[:14] if d <= 45]
         full = [(d, s, r) for d, s, r in days if 'TMAX' in r and 'TMIN' in r and r['TMAX'][1] in ('', '2400')]
         if full:
             highs, lows = [r['TMAX'][0] for _, _, r in full], [r['TMIN'][0] for _, _, r in full]
             gap = ours['temp_max_c'] - statistics.median(highs), ours['temp_min_c'] - statistics.median(lows)
             print('  AREA', 'NEAR' if max(map(abs, gap)) <= 2 else 'FAR', f'high {gap[0]:+.1f}, low {gap[1]:+.1f} against the median of {len(full)} stations, highs {min(highs)} to {max(highs)}, lows {min(lows)} to {max(lows)}')
+            if max(map(abs, gap)) > 2:
+                for distance, name, values in days:
+                    print('    FILE', distance, 'km', name, values)
         else:
             print('  AREA no station file within 45 km')
+    for day in range(16, 22):
+        print('HEATHROW FILE', day, station('UKE00107650', f'2022-07-{day}'), 'miner', ask('London', f'2022-07-{day}')[1].get('answer'))
     for name in NAMES:
         code, ours, _ = ask(name, '2026-12-20')
         print('NAME', name, '|', code, ours.get('location'), '|', ours.get('answer') or ours)
