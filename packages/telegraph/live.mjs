@@ -3,8 +3,8 @@
 //   node live.mjs schemas out.json  free, adds the request and answer fields of every open intent
 //   node live.mjs paid out.json   five routed asks compared with sources outside Telegraph, then five questions
 //                                 put to two miners each. At most $0.05 an ask and $0.55 a run
-//   node live.mjs ours out.json   our own miners by name: checks each example against the live schema for free, then
-//                                 asks every one that Telegraph lists, at most $0.05 an ask and $0.50 a run
+//   node live.mjs ours out.json   our own active miners by name, one question for each question type they are registered
+//                                 for, at most $0.05 an ask and $0.10 a run
 import assert from 'node:assert/strict'
 import {mkdtempSync,writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
@@ -14,11 +14,10 @@ import {markets} from '../../markets.mjs'
 import {weather} from '../../weather.mjs'
 import {ethereum} from '../../ethereum.mjs'
 import {miners} from '../../miners/index.mjs'
-import {bundles} from '../../miners/manifest.mjs'
 
 const [mode,out]=process.argv.slice(2)
 assert(['free','schemas','paid','ours'].includes(mode)&&out,'Usage: node live.mjs free|schemas|paid|ours out.json')
-const NODE='https://devnode.telegraphprotocol.com',WORKER='https://intelmesh.pawansatoshi.workers.dev'
+const NODE='https://devnode.telegraphprotocol.com',WORKER='https://intelmesh.pawansatoshi.workers.dev',WALLET='0x58d1694d46b991d5b57f9675ac966b8db8de8411'
 const get=async url=>{
   const r=await fetch(url,{signal:AbortSignal.timeout(30_000)})
   assert(r.ok,`HTTP ${r.status} from ${new URL(url).hostname}`)
@@ -146,39 +145,54 @@ const agrees=(a,b)=>typeof a==='number'&&typeof b==='number'?Math.abs(a-b)<=Math
   a&&b&&typeof a==='object'&&typeof b==='object'?[...new Set([...Object.keys(a),...Object.keys(b)])].every(k=>agrees(a[k],b[k])):(a??null)===(b??null)
 // Telegraph declares no parameters for this one, so it can only be asked in words.
 const IN_WORDS={CVE_LOOKUP_CVSS:'What is the CVSS v3 base score of CVE-2021-44228?'}
+// One question a business in a Part 2 mission would ask, with a source outside our service to compare with.
+const past=days=>new Date(Date.now()-days*86400000).toISOString().slice(0,10)
+const MISSION={
+  MACRO_ECONOMIC_INDICATOR_GENERAL:{mission:'Institutional Markets',why:'Labour market input for a country risk review',params:{indicator:'unemployment rate',country:'Germany',year:2024},check:async a=>{
+    const [,rows]=await get('https://api.worldbank.org/v2/country/DEU/indicator/SL.UEM.TOTL.ZS?format=json&date=2024')
+    return {source:'World Bank, read directly',note:'The same publisher that our service reads, so this checks delivery, not the figure itself',...near(Number(a.rate_pct),rows[0].value,.05)}}},
+  WEATHER_FORECAST_VERIFY_GENERAL:{mission:'Commodities',why:'Recorded weather at a grain trading hub, to check an earlier forecast',params:{location:'Chicago',date:past(4)},check:async a=>{
+    const [day]=(await get(`https://mesonet.agron.iastate.edu/api/1/daily.json?station=ORD&network=IL_ASOS&date=${past(4)}`)).data
+    const c=f=>(f-32)/1.8
+    return {source:"Iowa Environmental Mesonet, O'Hare airport",note:'Clock day there, solar day in our answer',high:near(Number(a.temp_max_c),c(day.max_tmpf),2),low:near(Number(a.temp_min_c),c(day.min_tmpf),2)}}}}
+// Asks every active Miner of ours by name, once for each question type it is registered for.
 async function ours(client){
   evidence.ours=[]
-  const [slug,,,intents]=bundles['intelmesh-all']
-    for(const intent of intents){
-      const {example,answer}=miners.find(m=>Object.hasOwn(m.intents,intent)).intents[intent]
-      const row={miner:slug,intent,params:example}
-      evidence.ours.push(row)
-      let schema
-      try{
-        schema=(await client.intent(intent)).data
-        const fields=(schema.answer_fields??[]).map(f=>f.name)
-        const listed=(await client.miners({intent,limit:100})).data.miners.find(m=>m.slug===slug)
-        Object.assign(row,{schema_params:schema.params,schema_fields:schema.answer_fields,param_problems:schema.params.length?paramProblems(schema,example):IN_WORDS[intent]?[]:['Telegraph declares no parameters'],fields_we_miss:fields.filter(f=>!answer.includes(f)),
-          fields_not_in_schema:answer.filter(f=>!fields.includes(f)),listed:!!listed,rank:listed?.rank??null,score:listed?.score??null,price_usd:listed?.price_usd??null})
-      }catch(error){row.error={stage:'discovery',message:error.message};continue}
-      if(!row.listed||row.param_problems.length)continue
-      try{
-        const reply=await client.askMiner({miner:slug,intent,...(schema.params.length?{params:example}:{question:IN_WORDS[intent]})})
-        Object.assign(row,{ask:reply})
-        // The same question straight to our address shows whether Telegraph passed the answer on unchanged. It is not a check of the facts.
-        const direct=(await get(`${WORKER}/v1/${intent}?${new URLSearchParams(example)}`)).result
-        const pick=o=>Object.fromEntries(answer.map(k=>[k,o?.[k]??null]))
-        row.direct=pick(direct)
-        row.passed_on_unchanged=agrees(pick(reply.answer),row.direct)
-      }catch(error){row.error={stage:row.ask?'direct':'ask',code:error.code,message:error.message,may_be_billed:!!error.mayBeBilled}}
-    }
+  const list=await get(`${NODE}/api/miners`)
+  // The registering wallet decides whose Miner it is; anyone could pick a name like ours.
+  const active=(Array.isArray(list)?list:list.miners).filter(m=>m.slug.startsWith('intelmesh')&&m.activation_status==='active'&&m.wallet_address?.toLowerCase()===WALLET)
+    .map(m=>({slug:m.slug,id:m.id,supported_intents:m.supported_intents??m.semantics?.supported_intents??[]}))
+  assert(active.length,'Telegraph lists no active Miner under our wallet')
+  const before=(await client.account()).data.balance.spendable_usd
+  for(const m of active)for(const intent of m.supported_intents){
+    const {example,answer}=miners.find(x=>Object.hasOwn(x.intents,intent)).intents[intent]
+    const {params=example,check,...reason}=MISSION[intent]??{}
+    const row={miner:m.slug,registration:m.id,intent,...reason,params}
+    evidence.ours.push(row)
+    try{
+      const schema=(await client.intent(intent)).data,listed=(await client.miners({intent,limit:100})).data.miners.find(x=>x.slug===m.slug)
+      Object.assign(row,{schema_params:schema.params,param_problems:schema.params.length?paramProblems(schema,params):IN_WORDS[intent]?[]:['Telegraph declares no parameters'],
+        listed:!!listed,rank:listed?.rank??null,score:listed?.score??null,price_usd:listed?.price_usd??null})
+    }catch(error){row.error={stage:'discovery',message:error.message};continue}
+    if(!row.listed||row.param_problems.length)continue
+    try{
+      row.ask=await client.askMiner({miner:m.slug,intent,...(row.schema_params.length?{params}:{question:IN_WORDS[intent]})})
+      // The same question straight to our address shows whether Telegraph passed the answer on unchanged. It is not a check of the facts.
+      const direct=(await get(`${WORKER}/v1/${intent}?${new URLSearchParams(params)}`)).result
+      const pick=o=>Object.fromEntries(answer.map(k=>[k,o?.[k]??null]))
+      row.direct=pick(direct)
+      row.passed_on_unchanged=agrees(pick(row.ask.answer),row.direct)
+    }catch(error){row.error={stage:row.ask?'direct':'ask',code:error.code,message:error.message,may_be_billed:!!error.mayBeBilled}}
+    if(row.ask&&check)try{row.comparison=await check(row.ask.answer??{})}catch(error){row.comparison={unavailable:error.message}}
+  }
+  evidence.spend={before_usd:before,after_usd:(await client.account()).data.balance.spendable_usd}
   const asked=evidence.ours.filter(r=>r.ask)
-  evidence.summary={intents:evidence.ours.length,listed:evidence.ours.filter(r=>r.listed).length,example_fits:evidence.ours.filter(r=>r.param_problems?.length===0).length,
+  evidence.summary={intents:evidence.ours.length,listed:evidence.ours.filter(r=>r.listed).length,params_fit:evidence.ours.filter(r=>r.param_problems?.length===0).length,
     answered:asked.length,passed_on_unchanged:asked.filter(r=>r.passed_on_unchanged).length,
     paid_usd:asked.flatMap(r=>r.ask.payments).reduce((s,p)=>s+Number(p.amount_uusdc??0),0)/1e6}
 }
 
-const client=await telegraph(mode==='ours'?{paid:true,apiKey:process.env.TELEGRAPH_API_KEY,home:mkdtempSync(join(tmpdir(),'telegraph-ours-')),maxAskUsd:MAX_ASK_USD,dailyLimitUsd:.5}:mode==='paid'?{paid:true,apiKey:process.env.TELEGRAPH_API_KEY,home:mkdtempSync(join(tmpdir(),'telegraph-live-')),maxAskUsd:MAX_ASK_USD,dailyLimitUsd:.55}:{})
+const client=await telegraph(mode==='ours'?{paid:true,apiKey:process.env.TELEGRAPH_API_KEY,home:mkdtempSync(join(tmpdir(),'telegraph-ours-')),maxAskUsd:MAX_ASK_USD,dailyLimitUsd:.1}:mode==='paid'?{paid:true,apiKey:process.env.TELEGRAPH_API_KEY,home:mkdtempSync(join(tmpdir(),'telegraph-live-')),maxAskUsd:MAX_ASK_USD,dailyLimitUsd:.55}:{})
 evidence.server=client.server
 try{await ({paid,ours}[mode]??free)(client)}
 catch(error){evidence.failure=error.message;process.exitCode=1}
