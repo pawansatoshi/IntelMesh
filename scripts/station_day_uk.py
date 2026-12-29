@@ -2,7 +2,7 @@
 import collections, datetime, json, statistics
 from past_weather_check import STORE, files, get, station
 
-YEARS = (1995, 2010, 2018, 2022, 2024, 2025, 2026)
+YEARS = (2018, 2022, 2024, 2026)
 KINDS = {'TMAX': 'T2M_MAX', 'TMIN': 'T2M_MIN', 'PRCP': 'PRECTOTCORR'}
 
 
@@ -20,7 +20,9 @@ def main():
         if line[:2] == 'UK' and line[31:35] == 'TMAX' and int(line[41:45]) >= 1995:
             listed.append((line[:11], float(line[12:20]), float(line[21:30]), int(line[36:40]), int(line[41:45])))
     print('British stations with highs since 1995:', len(listed), 'still reporting in 2026:', sum(x[4] >= 2026 for x in listed), 'in 2025:', sum(x[4] >= 2025 for x in listed))
-    chosen = sorted(listed, key=lambda x: (-x[4], x[0]))[:40][::3] + [x for x in listed if x[0] == 'UKE00107650']
+    print('By kind of id:', dict(collections.Counter(x[0][:3] for x in listed)))
+    # NOAA has two kinds of British files: European climate data (UKE, UK0) and hourly reports made into days (UKM).
+    chosen = [x for kind in ('UK0', 'UKE', 'UKM') for x in sorted((y for y in listed if y[0][:3] == kind), key=lambda y: (-y[4], y[0]))[:24][::3]] + [x for x in listed if x[0] in ('UKE00107650', 'UKM00003772')]
     tally = collections.Counter()
     for name, lat, lon, first, last in chosen:
         station(name, '2022-07-01')
@@ -49,8 +51,8 @@ def main():
                         out[shift] = -statistics.mean(abs((a - b) - statistics.mean(p[0] - p[1] for p in pairs)) for a, b in pairs)
                 if out:
                     best = max(out, key=out.get)
-                    tally[kind, year, best] += 1
-                    print('UK', name, year, kind, len(values[kind]), 'days, best', best, ' '.join(f'{s:+d}:{abs(v):.2f}' for s, v in out.items()))
+                    tally[name[:3] + ' ' + kind, year, best] += 1
+                    print('UK', name, year, kind, len(values[kind]), 'days, source', dict(collections.Counter(r[6] for r in rows if r[1][:4] == str(year) and r[2] == kind)), 'best', best, ' '.join(f'{s:+d}:{abs(v):.2f}' for s, v in out.items()))
     for (kind, year, best), n in sorted(tally.items()):
         print('TALLY', kind, year, f'{best:+d}', n)
 
