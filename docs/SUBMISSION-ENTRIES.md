@@ -37,7 +37,7 @@ Checked 24 December 2026, 04:37 UTC. The Miner entry is otherwise ready.
 
 **Summary.** IntelMesh answers business questions from official and openly available records. Where more than one source exists, it compares them and shows any conflict. Each answer lists its sources, times, licences and content hashes. When no source can answer, it returns an error instead of a guess.
 
-**Inventory.** 15 services with 20 Miner–Intent pairs, all callable at the public address. The four FX Intents are one capability, and so are the first three weather Intents. They will be registered as one Telegraph Miner, `intelmesh`. The first file covers cve, triage, macro, fx and the temperature question: 8 Intents. An update then adds the other 12.
+**Inventory.** 15 services with 20 Miner–Intent pairs, all callable at the public address. The four FX Intents are one capability, and so are the first three weather Intents. On 29 December 2026 two of them are active on Telegraph: #7337 (macro) and #7329 (observed). Registration #7152, which held them together, was rejected.
 
 | Service | Canonical Intents | Main mission |
 |---|---|---|
@@ -61,11 +61,12 @@ Checked 24 December 2026, 04:37 UTC. The Miner entry is otherwise ready.
 
 **Access.** https://intelmesh.pawansatoshi.workers.dev, on a free Cloudflare Worker. No key is needed. `GET /v1/miners` lists the services and their inputs, `GET /v1/<INTENT>` answers, and `GET /v1/health` shows the deployed commit.
 
-**Version.** Commit [`41584ed`](https://github.com/pawansatoshi/IntelMesh/commit/41584ed7999021700b86b52081f6eccb5d0307d5), which also serves the website. If a later commit is deployed, replace this and the runs below before submitting.
+**Version.** The live commit since 27 December 2026 is [`f660d3f`](https://github.com/pawansatoshi/IntelMesh/commit/f660d3f99d76424e9d260062a7d46d09fe5aa636). If a later commit is deployed, replace this before submitting. The texts for the form are in [entries/](entries/).
 
 **Evidence.** The live cases include valid questions, unknown items and malformed inputs.
 
-- [Release run for the live commit](https://github.com/pawansatoshi/IntelMesh/actions/runs/51604763371), 24 December 2026, 14:31 UTC: 82 of 84 cases passed, so the run is marked failed. The US National Weather Service and mempool.space did not reply in time, and the service returned an error (503) instead of an answer.
+- [Release run for the live commit](https://github.com/pawansatoshi/IntelMesh/actions/runs/52054076802), 27 December 2026: 84 of 84 cases passed.
+- [Release `41584ed`](https://github.com/pawansatoshi/IntelMesh/actions/runs/51604763371), 24 December 2026, 14:31 UTC: 82 of 84 cases passed, so the run is marked failed. The US National Weather Service and mempool.space did not reply in time, and the service returned an error (503) instead of an answer.
 - [The release just before](https://github.com/pawansatoshi/IntelMesh/actions/runs/51603337346), `a8c75e2`, 14:22 UTC: 84 of 84 cases passed. We chose the cases ourselves, so this is not a measure of accuracy on questions we haven't seen.
 - [An earlier release the same day](https://github.com/pawansatoshi/IntelMesh/actions/runs/51555813590): 83 of 84. The dns service answered for a full web address instead of refusing it.
 - [The release before that](https://github.com/pawansatoshi/IntelMesh/actions/runs/51516459274): 73 of 74. A search for the paper "Attention is all you need" returned other papers, because two sources did not answer.
