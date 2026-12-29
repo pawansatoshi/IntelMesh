@@ -580,8 +580,10 @@ test('airport reports overrule daily records that disagree with them or lie far 
   let r=await go('FRE00100000',27.2,51.5,-0.2,airport);assert.equal(r.result.temp_max_c,39);assert.equal(r.verification.status,'conflict')
   r=await go('FRE00100000',39.6,51.5,-0.2,airport);assert.equal(r.result.temp_max_c,39.6)
   r=await go('FRE00100000',39.6,51.5,-0.65,airport);assert.equal(r.result.temp_max_c,39)
-  // A British file on its own is not used for the high, because its days are shifted.
-  await assert.rejects(go('UKE00107650',27.2,51.5,-0.2,[]))
+  // A British file holds the high of the 19th under the 18th.
+  const row=(DATE,TMAX,TMIN)=>({DATE,STATION:'UKE00107650',NAME:'HEATHROW',TMAX,TMAX_ATTRIBUTES:',,E',TMIN,TMIN_ATTRIBUTES:',,E',PRCP:'5',PRCP_ATTRIBUTES:',,E'}),asked=[]
+  r=await service(network([['search/v1',{results:[{stations:[{id:'UKE00107650'}],location:{coordinates:[-0.45,51.48]}}]}],['data/v1',(_,url)=>{asked.push(url);return [row('2022-07-18','40.2','17'),row(day,'27.2','20.1')]}]]).options).run('observed',{location:'London',date:day})
+  assert.equal(r.result.temp_max_c,40.2);assert.equal(r.result.temp_min_c,20.1);assert.equal(r.result.precipitation_mm,null);assert.match(asked[0],/startDate=2022-07-18&endDate=2022-07-19/)
   assert.match(findPlace('Bay Area').name,/San Francisco/)
 })
 test('a foreign branch never stands in for the company that owns it',async()=>{
