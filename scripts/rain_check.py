@@ -3,7 +3,7 @@
 US places: the National Weather Service. Nordic places: MET Norway's own probabilities, a region the estimate was not fitted to.
 The first run, on 29 December 2026 at 09:41 UTC, also counted six-hour blocks that ran past the window, which made the Nordic chances too high.
 """
-import datetime, json, math, statistics, time, urllib.request
+import datetime, json, math, statistics, time, urllib.parse, urllib.request
 
 AGENT = {'User-Agent': 'IntelMesh/1.0 github.com/pawansatoshi/IntelMesh', 'Accept': 'application/json'}
 US = {'Astoria OR': (46.19, -123.83), 'Forks WA': (47.95, -124.39), 'Eureka CA': (40.80, -124.16), 'Fresno CA': (36.75, -119.77), 'Barstow CA': (34.90, -117.02), 'Yuma AZ': (32.69, -114.63),
@@ -47,6 +47,19 @@ def model(series, start, end):
     return mm, max(x['data']['instant']['details']['relative_humidity'] for x in rows), max(chance, default=None)
 
 
+def live():
+    """Ask the live service and work out the same window from the source with this file's own code."""
+    for place, window in (('Oslo', 24), ('Oslo', 48), ('Bergen', 72), ('Tromso', 120), ('Helsinki', 24), ('Singapore', 24), ('Tokyo', 72), ('Jakarta', 48), ('Mumbai', 120), ('Sydney', 240)):
+        ours = get('https://intelmesh.pawansatoshi.workers.dev/v1/WEATHER_FORECAST_GENERAL?' + urllib.parse.urlencode({'location': place, 'window_hours': window}))['result']
+        start, end = map(stamp, ours['when'].split(' to '))
+        series = [{'at': stamp(x['time']), 'data': x['data']} for x in get(f"https://api.met.no/weatherapi/locationforecast/2.0/complete?lat={ours['latitude']:.3f}&lon={ours['longitude']:.3f}")['properties']['timeseries']]
+        mm, humidity, own = model(series, start, end)
+        heat = [x['data']['instant']['details']['air_temperature'] for x in series if start <= x['at'] < end]
+        chance = estimate(mm, humidity) if own is None else own
+        same = abs(ours['precipitation_probability_pct'] - chance) <= (10 if own is None else 1) and -.2 <= ours['precipitation_mm'] - mm <= 6 and ours['temp_max_c'] >= max(heat) - .2 and ours['temp_min_c'] <= min(heat) + .2
+        print('LIVE', 'SAME' if same else 'DIFFERENT', place, window, ours['answer'], f'| own reading: {mm:.1f} mm in whole blocks, chance {chance}, {min(heat)} to {max(heat)}')
+
+
 def estimate(mm, humidity):
     return min(95, max(5, 10 * round(10 / (1 + math.exp(4.08 - 2.5 * math.log10(1 + 10 * mm) - 0.84 * max(0, humidity - 70) / 30)))))
 
@@ -60,6 +73,7 @@ def report(name, pairs):
 
 
 def main():
+    live()
     start = int(time.time() // HOUR * HOUR)
     out = {}
     for region, places in (('US', US), ('Nordic', NORDIC)):
