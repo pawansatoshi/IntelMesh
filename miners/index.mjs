@@ -14,14 +14,16 @@ export const miners=[papers,weather,cve,triage,registry,fx,macro,vendor,power,ha
 export const held={filings:'The SEC refuses requests whose contact has no email address, and the owner shares only the project name and link'}
 const bySlug=new Map(miners.map(m=>[m.slug,m])),byIntent=new Map(miners.flatMap(m=>Object.keys(m.intents).map(i=>[i,m])))
 
-function check(spec,input){
-  if(!input||typeof input!=='object'||Array.isArray(input))throw invalid('Send the inputs as a JSON object')
+// `question` is the caller's own words, which every question type accepts. It decides emphasis, such as the order asked for, and never replaces an input.
+function check(spec,given){
+  if(!given||typeof given!=='object'||Array.isArray(given))throw invalid('Send the inputs as a JSON object')
+  const {question,...input}=given,asked=typeof question==='string'?question.trim().slice(0,2000):''
   const out={},extra=Object.keys(input).find(k=>!Object.hasOwn(spec,k))
   if(extra!==undefined)throw invalid('Unknown input "'+extra.slice(0,40)+'". Expected: '+Object.keys(spec).join(', '))
   for(const [name,p] of Object.entries(spec)){
     let v=input[name]
     if(v===undefined||v===null||v===''){
-      if(p.required)throw invalid(name+' is required. '+(p.description??''))
+      if(p.required&&!p.lenient)throw invalid(name+' is required. '+(p.description??''))
       if(p.default!==undefined)out[name]=p.default
       continue
     }
@@ -42,6 +44,7 @@ function check(spec,input){
     }
     out[name]=v
   }
+  if(asked)out.question=asked
   return out
 }
 // Several intents can share a miner. Pick by name, or by which inputs were sent.
@@ -61,7 +64,7 @@ function choose(miner,intent,input){
   return all[0]
 }
 export const describe=m=>({slug:m.slug,name:m.name,summary:m.summary,missions:m.missions,sources:m.sources,limitations:m.limitations,
-  intents:Object.entries(m.intents).map(([intent,i])=>({intent,answer:i.answer,example:i.example,params:Object.entries(i.params).map(([name,{pattern,...p}])=>({name,required:false,...p}))}))})
+  intents:Object.entries(m.intents).map(([intent,i])=>({intent,answer:i.answer,example:i.example,params:Object.entries(i.params).map(([name,{pattern,lenient,...p}])=>({name,required:false,...p}))}))})
 
 // Deterministic question routing. It abstains instead of guessing.
 const codes='EUR|USD|GBP|CAD|SEK|INR|JPY|CHF|AUD|NOK|DKK|CNY|NZD|SGD|HKD|ZAR|BRL|MXN|PLN|KRW|TRY'

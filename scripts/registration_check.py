@@ -10,7 +10,8 @@ from pathlib import Path
 import yaml
 
 RAW = "https://raw.githubusercontent.com/pawansatoshi/IntelMesh/{}/docs/registration/{}"
-FILES = ["intelmesh-first.yaml", "intelmesh-all.yaml"]
+FILES = ["intelmesh-first.yaml", "intelmesh-all.yaml", "specialists/intelmesh-macro.yaml", "specialists/intelmesh-weather-verify.yaml"]
+FILES += ["single/" + f["file"] for f in json.loads(Path("docs/registration/single/manifest.json").read_text())["files"]]
 
 
 def get(url, timeout=30):

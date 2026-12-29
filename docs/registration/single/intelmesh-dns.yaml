@@ -1,0 +1,125 @@
+version: '1'
+kind: miner
+slug: intelmesh-dns
+protocol: generic
+name: IntelMesh DNS records
+description: Whether a domain has a DNS record of one type, and its values, compared across two resolvers.
+base_url: https://intelmesh.pawansatoshi.workers.dev
+docs:
+  repository: https://github.com/pawansatoshi/IntelMesh
+auth:
+  type: none
+rate_limit_per_sec: 5
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+errors:
+  message_path: error.message
+  code_path: error.code
+endpoints:
+- path: /v1/DNS_RECORD_LOOKUP_GENERAL
+  external_path: /v1/DNS_RECORD_LOOKUP_GENERAL
+  method: GET
+  description: Whether a domain has a DNS record of one type, and its values, compared across two independent
+    resolvers. Large sites give different addresses to different resolvers, so differing addresses are
+    listed and not treated as an error.
+  intents:
+  - DNS_RECORD_LOOKUP_GENERAL
+  params:
+    query:
+      required:
+      - name: name
+        type: string
+        intents:
+        - '*'
+        description: Domain name, for example example.com or _dmarc.example.com. For PTR, an IPv4 address
+          also works.
+      - name: record_type
+        type: string
+        intents:
+        - '*'
+        description: 'One of: A, AAAA, CNAME, MX, NS, TXT, SOA, CAA, SRV, PTR'
+      optional:
+      - name: expected
+        type: string
+        intents:
+        - '*'
+        description: Optional. A value the record should contain. Send it to get a verdict.
+input_schema:
+  type: object
+  properties:
+    name:
+      type: string
+      description: Domain name, for example example.com or _dmarc.example.com. For PTR, an IPv4 address
+        also works.
+    record_type:
+      type: string
+      description: 'One of: A, AAAA, CNAME, MX, NS, TXT, SOA, CAA, SRV, PTR'
+    expected:
+      type: string
+      description: Optional. A value the record should contain. Send it to get a verdict.
+output_schema:
+  type: object
+  properties:
+    miner:
+      type: string
+      description: The service that answered.
+    intent:
+      type: string
+      description: The question type answered.
+    version:
+      type: string
+      description: Version of the service.
+    result:
+      type: object
+      description: The answer. Each question type fills its own fields.
+      properties:
+        answer:
+          type:
+          - string
+          - 'null'
+          description: The answer in plain sentences.
+        has_record:
+          type:
+          - boolean
+          - 'null'
+          description: Returned by DNS_RECORD_LOOKUP_GENERAL.
+    verification:
+      type: object
+      description: Whether a second source agreed, and how that was checked.
+    provenance:
+      type: array
+      description: Every source read, with its address, license, time and SHA-256.
+      items:
+        type: object
+    limitations:
+      type: array
+      description: What the answer does not cover.
+      items:
+        type: string
+    served_at:
+      type: string
+      description: Time of the answer, ISO 8601.
+    ms:
+      type: integer
+      description: Milliseconds taken.
+semantics:
+  supported_intents:
+  - DNS_RECORD_LOOKUP_GENERAL
+  signal_mapping:
+    reason_field: result.answer
+intent_mapping:
+  DNS_RECORD_LOOKUP_GENERAL:
+    endpoint: /v1/DNS_RECORD_LOOKUP_GENERAL
+    input:
+      name:
+        from: name
+        how: Domain name, for example example.com or _dmarc.example.com. For PTR, an IPv4 address also
+          works.
+      record_type:
+        from: record_type
+        how: 'One of: A, AAAA, CNAME, MX, NS, TXT, SOA, CAA, SRV, PTR'
+    output:
+      has_record:
+        path: result.has_record
+      answer:
+        path: result.answer
