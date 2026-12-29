@@ -61,11 +61,12 @@ Checked 24 December 2026, 04:37 UTC. The Miner entry is otherwise ready.
 
 **Access.** https://intelmesh.pawansatoshi.workers.dev, on a free Cloudflare Worker. No key is needed. `GET /v1/miners` lists the services and their inputs, `GET /v1/<INTENT>` answers, and `GET /v1/health` shows the deployed commit.
 
-**Version.** The live commit since 29 December 2026 is [`213454f`](https://github.com/pawansatoshi/IntelMesh/commit/213454f39ef901ff3a09173a1d46f9b245ae832a). If a later commit is deployed, replace this before submitting. The texts for the form are in [entries/](entries/).
+**Version.** The entry texts cite the release [`213454f`](https://github.com/pawansatoshi/IntelMesh/commit/213454f39ef901ff3a09173a1d46f9b245ae832a) of 29 December 2026. `GET /v1/health` shows the commit that is live now, and [every release run is listed here](https://github.com/pawansatoshi/IntelMesh/actions/workflows/deploy.yml). The texts for the form are in [entries/](entries/).
 
 **Evidence.** The live cases include valid questions, unknown items and malformed inputs.
 
-- [Release run for the live commit](https://github.com/pawansatoshi/IntelMesh/actions/runs/52425461645), 29 December 2026: 94 of 94 cases passed.
+- [Release `d2ac49f`](https://github.com/pawansatoshi/IntelMesh/actions/runs/52461592070), 29 December 2026: 92 of 94 cases passed, so the run is marked failed. A Solana token balance got no answer, and a paper search returned the wrong paper.
+- [Release `213454f`](https://github.com/pawansatoshi/IntelMesh/actions/runs/52425461645), 29 December 2026: 94 of 94 cases passed.
 - [Release `3a93c6b`](https://github.com/pawansatoshi/IntelMesh/actions/runs/52424926815), a few minutes earlier: 90 of 92 cases passed, so the run is marked failed. Both misses were in the wallet service: a Solana read that its nodes refused, and a Bitcoin case with a wrong expectation of ours.
 - [Release `f660d3f`](https://github.com/pawansatoshi/IntelMesh/actions/runs/52054076802), 27 December 2026: 84 of 84 cases passed.
 - [Release `41584ed`](https://github.com/pawansatoshi/IntelMesh/actions/runs/51604763371), 24 December 2026, 14:31 UTC: 82 of 84 cases passed, so the run is marked failed. The US National Weather Service and mempool.space did not reply in time, and the service returned an error (503) instead of an answer.
