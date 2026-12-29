@@ -75,6 +75,7 @@ Cost: the file is free to use, and we did not pay for training. The scoring serv
 Input and result: each pair has a question about a real paper, a reference, one right and one wrong answer. The judge must score the right one higher. Test papers, conference editions and question wording do not appear in training. The ACL conference series appears in both.
 Integrity: the test includes wrong answers that copy the reference, long wrong answers against short right ones, and changed DOIs, authors and titles. A separate checker reads the source records again. File hashes are published.
 Status: Telegraph lists the adapter as pending, "awaiting_compatible_material" (read 29 December 2026, 01:07 UTC). It is not live and has no network score.
+Engine: these results use the scoring engine Telegraph published before 28 December 2026. Telegraph's new engine gives slightly different scores. On it we have only run a 30-text batch per adapter, not the full tests: https://github.com/pawansatoshi/IntelMesh/actions/runs/52461204122
 Failures and limits: it misses 16 of 76 invented DOIs in HALLMARK. Papers cover computational linguistics only. None of this shows accuracy on real Miner answers. Nobody outside the project has reviewed it.
 Licences: Telegraph's adapter kit (MIT) and its MiniCheck foundation model. Paper records from ACL Anthology (CC BY 4.0).
 ```
