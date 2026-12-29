@@ -34,4 +34,4 @@ You get up to about ten papers with title, authors, year, venue and DOI, the ind
 
 Sources: Crossref and Europe PMC (their terms), OpenAlex (CC0 1.0), arXiv metadata (CC0 1.0), DataCite (CC0 1.0).
 
-Limits: titles and identifiers only, no abstracts. Replies can take 5 to 10 seconds. A famous paper can come back as a later copy: on 29 December 2026 "Attention is all you need" was listed first with a 2025 DOI, not the 2017 original. Retractions are removed only when an index has recorded them. Nobody outside the project has tested the service.
+Limits: titles and identifiers only, no abstracts. Replies can take 5 to 10 seconds. Copies of a paper under another DOI can be listed; only for arXiv papers is the older original preferred. Retractions are removed only when an index has recorded them. Nobody outside the project has tested the service.

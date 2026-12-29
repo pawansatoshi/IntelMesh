@@ -1,6 +1,6 @@
 # Weather forecast for a place
 
-Weather forecast for any place, up to 10 days ahead, for field work, deliveries and events. It gives the high, low, chance of rain and conditions for the hours asked. US places are compared between two public weather services. Not for safety decisions: follow official warnings.
+Weather forecast for any place, up to 10 days ahead, for field work, deliveries and events. It gives the high, low, chance and amount of rain and conditions for the hours asked. Where no official chance of rain exists, the reply marks its own as an estimate. US places are compared between two public weather services. Not for safety decisions: follow official warnings.
 
 Telegraph Intent: `WEATHER_FORECAST_GENERAL`
 
