@@ -1,0 +1,81 @@
+name: IntelMesh evaluation MCP evidence
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/eval-mcp-evidence.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: intelmesh-eval-mcp-evidence
+jobs:
+  capture:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[eval-mcp-approved]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: packages/telegraph
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Capture two real MCP requests, at most $0.10 test USDC
+        env:
+          TELEGRAPH_API_KEY: ${{ secrets.TELEGRAPH_API_KEY }}
+        run: |
+          node --input-type=module <<'JS'
+          import { telegraph } from './client.mjs'
+          import { mkdtempSync, writeFileSync } from 'node:fs'
+          import { tmpdir } from 'node:os'
+          import { join } from 'node:path'
+          const cap=.05
+          const e={network:'Telegraph testnet, Ethereum Sepolia',client:'IntelMesh stdio client 0.1.0',budget_test_usdc:.10,run:'https://github.com/'+process.env.GITHUB_REPOSITORY+'/actions/runs/'+process.env.GITHUB_RUN_ID,started_at:new Date().toISOString(),asks:[]}
+          const file=join(process.env.RUNNER_TEMP,'eval-mcp-evidence.json')
+          let c
+          try {
+            if(!process.env.TELEGRAPH_API_KEY)throw Error('TELEGRAPH_API_KEY is not configured')
+            c=await telegraph({paid:true,apiKey:process.env.TELEGRAPH_API_KEY,home:mkdtempSync(join(tmpdir(),'intelmesh-eval-')),maxAskUsd:cap,dailyLimitUsd:.10})
+            e.server=c.server
+            const before=(await c.account()).data.balance.spendable_usd
+            e.before_test_usdc=before
+            if(Number(before)<.10)throw Error('Insufficient test escrow')
+            const plan=[
+              {intent:'FACT_CHECK_GENERAL',question:'Fact-check this claim using World Bank World Development Indicators: India had a population exceeding 1 billion in 2010. Provide verdict and reference.',reference:'https://data.worldbank.org/indicator/SP.POP.TOTL?locations=IN'},
+              {intent:'GAME_RESULT_GENERAL',question:'What was the final score and winner of the FIFA World Cup final on 18 December 2022 between Argentina and France, including the penalty shootout?',reference:'https://github.com/openfootball/worldcup'}
+            ]
+            for(const {intent,question,reference} of plan){
+              const row={intent,question,reference}
+              e.asks.push(row)
+              try{
+                const d=await c.ask({intent,question,maxBudgetUsd:cap})
+                Object.assign(row,d)
+              }catch(err){
+                row.error={code:err.code??'error',message:err.message,may_be_billed:!!err.mayBeBilled}
+              }
+              // An ambiguous outcome is not retried. Stop rather than risk additional charges.
+              if(row.error?.may_be_billed)break
+              const now=(await c.account()).data.balance.spendable_usd
+              row.remaining_test_usdc=now
+              if((Number(before)-Number(now))>.050001)break
+            }
+            e.after_test_usdc=(await c.account()).data.balance.spendable_usd
+          } catch(err){e.failure=String(err.message).replaceAll(process.env.TELEGRAPH_API_KEY||'NO_KEY','[redacted]');process.exitCode=1}
+          finally{
+            c?.close()
+            e.finished_at=new Date().toISOString()
+            writeFileSync(file,JSON.stringify(e,null,2))
+            console.log('EVAL_MCP_EVIDENCE '+JSON.stringify(e))
+          }
+          if(e.asks.length!==2||e.asks.some(r=>r.error||!r.answer||(!r.receipt&&!r.payments?.length)))process.exitCode=1
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evaluation-mcp-evidence
+          path: ${{ runner.temp }}/eval-mcp-evidence.json
+          if-no-files-found: ignore
+          retention-days: 30

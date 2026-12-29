@@ -15,7 +15,7 @@ async function reports(s,p,from){
   // The US stations are also archived by the National Weather Service, so a slow first archive does not lose the day.
   const spare=async()=>(await Promise.all(ids.map(async id=>{
     const d=await s.get(NWS,'https://api.weather.gov/stations/'+id+'/observations?start='+new Date(from).toISOString().slice(0,19)+'Z&end='+new Date(end).toISOString().slice(0,19)+'Z',{ttl:hour,stale:day,limit:3000000,timeout:7000,retries:0,accept:'application/geo+json',license:'US public domain'})
-    return d.features.map(f=>f.properties).filter(o=>o.temperature?.unitCode==='wmoUnit:degC'&&o.temperature.value!==null).map(o=>({icaoId:id,obsTime:Date.parse(o.timestamp)/1000,temp:o.temperature.value,wxString:(o.rawMessage??'').split(' RMK')[0].split(' ').slice(2).filter(w=>/^(?:[-+]|VC)?(?:SH|TS|FZ)?(?:RA|DZ|SN|SG|PL|GR|GS|UP)[A-Z]*$/.test(w)).join(' ')}))
+    return d.features.map(f=>f.properties).filter(o=>o.temperature?.unitCode==='wmoUnit:degC'&&o.temperature.value!==null).map(o=>{const msg=(o.rawMessage??'').trim();return {icaoId:id,obsTime:Date.parse(o.timestamp)/1000,temp:o.temperature.value,wxString:msg?msg.split(' RMK')[0].split(' ').slice(2).filter(w=>/^(?:[-+]|VC)?(?:SH|TS|FZ)?(?:RA|DZ|SN|SG|PL|GR|GS|UP)[A-Z]*$/.test(w)).join(' '):null}})
   }))).flat()
   let source=AWC
   const rows=await archive().catch(error=>{
@@ -29,8 +29,8 @@ async function reports(s,p,from){
     // A day with long gaps could hide its warmest or coldest hour.
     const hours=new Set(mine.map(m=>Math.floor((m.obsTime*1000-from)/hour)))
     if(hours.size<20)continue
-    const t=mine.map(m=>m.temp)
-    found.push({source,station,name,distance_km,max:Math.max(...t),min:Math.min(...t),reports:mine.length,wet:mine.filter(m=>wet.test(String(m.wxString??''))).length})
+    const t=mine.map(m=>m.temp),wetCount=mine.filter(m=>m.wxString!==null&&wet.test(String(m.wxString))).length,wxKnown=mine.some(m=>m.wxString!==null)
+    found.push({source,station,name,distance_km,max:Math.max(...t),min:Math.min(...t),reports:mine.length,wet:wetCount,wx_known:wxKnown})
   }
   return found.length?found:null
 }
@@ -64,15 +64,19 @@ export const observed={
     const near=answers.find(a=>a.source===AWC)?.value,area=answers.find(a=>a.source===POWER)?.value
     if(!near&&!area)throw failures[0]?.error??missing('No observations are published for that place and day yet')
     // Stations measure the air directly, so they decide the temperature. The satellite analysis covers a cell about 50 km wide.
-    const max=near?median(near.map(x=>x.max)):area.max,min=near?median(near.map(x=>x.min)):area.min,rainy=near?near.some(x=>x.wet>0):null,rain=area?.rain??(rainy===false?0:null)
+    const max=near?median(near.map(x=>x.max)):area.max,min=near?median(near.map(x=>x.min)):area.min,rainy=near?(near.some(x=>x.wet>0)?true:near.every(x=>x.wx_known!==false)?false:null):null,rain=area?.rain??(rainy===false?0:null)
     const checks=[...(near??[]).map(x=>({source:x.source,station:x.station,high_c:x.max,low_c:x.min,reports:x.reports,reports_with_precipitation:x.wet,distance_km:x.distance_km,agrees:Math.abs(x.max-max)<=3&&Math.abs(x.min-min)<=3})),
-      ...(area?[{source:POWER,high_c:round(area.max),low_c:round(area.min),precipitation_mm:round(area.rain),agrees:!near||area.max===null||(Math.abs(area.max-max)<=4&&Math.abs(area.min-min)<=4)}]:[])]
+      ...(area?[{source:POWER,high_c:round(area.max),low_c:round(area.min),precipitation_mm:round(area.rain),agrees:!near||((area.max===null||Math.abs(area.max-max)<=4)&&(area.min===null||Math.abs(area.min-min)<=4))}]:[])]
     const verdicts=[['high',q.forecast_temp_max_c,max,v=>Math.abs(v-max)<=2,'within 2 °C'],['low',q.forecast_temp_min_c,min,v=>Math.abs(v-min)<=2,'within 2 °C'],
       ['rainfall',q.forecast_precipitation_mm,rain,v=>v<1||rain<1?(v<1)===(rain<1):Math.abs(v-rain)<=Math.max(5,0.5*rain),'both under 1 mm, or within 5 mm or half of the observed amount']]
       .filter(([,said])=>said!==undefined).map(([what,said,seen,ok,rule])=>({what,forecast:said,observed:round(seen),held:seen===null?null:ok(said),rule}))
     const settled=verdicts.filter(v=>v.held!==null)
-    return {result:{location:p.name,date:q.date,temp_max_c:round(max),temp_min_c:round(min),precipitation_mm:round(rain),condition:rain===null?rainy===null?null:rainy?'precipitation reported':'no precipitation reported':rain>=10?'wet':rain>=1?'some precipitation':'dry',
-      forecast_held:settled.length&&settled.length===verdicts.length?settled.every(v=>v.held):settled.some(v=>!v.held)?false:null,verdicts,rain_reported_by_stations:rainy,window:new Date(from).toISOString()+' to '+new Date(from+day).toISOString(),basis:near?area?'station reports and NASA analysis':'station reports':'NASA analysis'},
+    const condition=rain===null?rainy===null?null:rainy?'precipitation reported':'no precipitation reported':rain>=10?'wet':rain>=1?'some precipitation':'dry'
+    const held=settled.length&&settled.length===verdicts.length?settled.every(v=>v.held):settled.some(v=>!v.held)?false:null
+    const basis=near?area?'station reports and NASA analysis':'station reports':'NASA analysis'
+    const answer=`On ${q.date} at ${p.name}: high ${round(max)} °C, low ${round(min)} °C, precipitation ${rain!==null?round(rain)+' mm':'unavailable'}${condition?' ('+condition+')':''}, from ${basis}.${held!==null?' Forecast verdict: '+(held?'HELD':'MISSED')+'.':''}`
+    return {result:{location:p.name,date:q.date,temp_max_c:round(max),temp_min_c:round(min),precipitation_mm:round(rain),condition,answer,
+      forecast_held:held,verdicts,rain_reported_by_stations:rainy,window:new Date(from).toISOString()+' to '+new Date(from+day).toISOString(),basis},
       verification:{status:checks.length<2?'single_source':checks.every(c=>c.agrees)?'corroborated':'conflict',method:'station highs and lows compared with each other and with NASA’s analysis',checks}}
   }
 }

@@ -54,8 +54,9 @@ export function kernel({request=fetch,clock=Date.now,sleep=ms=>new Promise(r=>se
       if(o.absent?.includes(response.status))return null
       const error=new MinerError(response.status===429?429:503,'source_http_'+response.status,source+' returned HTTP '+response.status)
       error.transient=response.status===429||response.status>=500
-      const wait=Number(response.headers.get('retry-after'))
-      error.wait=Number.isFinite(wait)&&wait>0?wait*1000:null
+      const retryRaw=response.headers.get('retry-after'),wait=retryRaw===null?NaN:Number(retryRaw)
+      const waitMs=Number.isFinite(wait)&&wait>0?wait*1000:(retryRaw?Math.max(0,Date.parse(retryRaw)-clock()):0)
+      error.wait=Number.isFinite(waitMs)&&waitMs>0?waitMs:null
       throw error
     }
     if(!o.binary)return readText(response,o.limit??1000000)
@@ -76,7 +77,8 @@ export function kernel({request=fetch,clock=Date.now,sleep=ms=>new Promise(r=>se
         record(source,true,now-began)
         // A reply that reports a fault is passed on once, but not kept for the next caller.
         const good=o.keep?.(value)??true
-        const entry={value,fetched:now,until:good?now+(o.ttl??300000):0,keep:good?now+(o.stale??0):0,ms:now-began,
+        const ttl=value===null?Math.min(o.ttl??300000,60000):(o.ttl??300000)
+        const entry={value,fetched:now,until:good?now+ttl:0,keep:good&&value!==null?now+(o.stale??0):0,ms:now-began,
           sha256:text===null?null:createHash('sha256').update(text).digest('hex')}
         if(cache.size>=maxEntries)cache.delete(cache.keys().next().value)
         cache.delete(key)
@@ -90,7 +92,8 @@ export function kernel({request=fetch,clock=Date.now,sleep=ms=>new Promise(r=>se
         const failure=known?error:error instanceof SyntaxError||error.status===502
           ?new MinerError(502,'bad_source_data',source+' returned data that could not be read')
           :new MinerError(503,error.name==='TimeoutError'?'source_timeout':'source_unreachable',source+' could not be reached')
-        record(source,false,0,failure.code)
+        const callerSide=failure.code==='source_busy'||(failure.code.startsWith('source_http_4')&&failure.code!=='source_http_429')
+        if(!callerSide)record(source,false,0,failure.code)
         throw failure
       }
     }
