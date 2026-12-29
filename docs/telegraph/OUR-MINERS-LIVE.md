@@ -1,6 +1,27 @@
 # Real requests to our own Miners
 
-On 2026-12-29 we asked each of our two active Miners one question through the Telegraph MCP server, by name. Both answered. This is our own use, not outside demand.
+We ask each of our active Miners one question through the Telegraph MCP server, by name. All four asked so far answered. This is our own use, not outside demand.
+
+## 29 December 2026, 12:09 UTC
+
+| | intelmesh-certificate (7667) | intelmesh-cve (7665) |
+| --- | --- | --- |
+| Purpose | Whether a payment service can be trusted before connecting a shop to it | Severity of a firewall flaw, to set its place in a patch plan |
+| Request | host api.stripe.com | CVE-2024-3400 |
+| Answer | certificate valid: true | CVSS score 10 |
+| Asked (UTC) | 12:09:48, 6.5 s | 12:09:57, 17.9 s |
+| Cost | $0.01 test USDC | $0.01 test USDC |
+| Receipt | `0x5828565effbb829b8f15f9fa2fa600770feb0b3e562432715f7952231bc47628` | `0xa70365f8141956a70f7cd7af64aa04d04a4452c02df12689fde897e1f7bc56ee` |
+| Signal | `0x50623643b3149336dbc43c86bd9fd345104f46a4734f308f0d4fd703296a895c` | `0x4dedb121d446839bb91a960766037ed67546fac73e2f51b30930556857d2fbf2` |
+| Checked against | A direct TLS connection from the test runner: valid and trusted | US National Vulnerability Database, read directly: 10. Our service reads the same publisher, so this proves delivery, not the figure |
+| Rank when asked | none yet | none yet |
+
+- [Run](https://github.com/pawansatoshi/IntelMesh/actions/runs/52517429715), commit `3573119`, epoch 302, same network and client as below. The account went from $9.82 to $9.80.
+- Telegraph's mission catalogue does not list either question type.
+- For the CVE, Telegraph passed on only the score, the one field it declares. Our own address also returns severity, description, date and references.
+- Everything returned: [our-miners-live-2026-12-29-1209.json](our-miners-live-2026-12-29-1209.json).
+
+## 29 December 2026, 01:12 UTC
 
 | | intelmesh-macro (7337) | intelmesh-weather-verify (7329) |
 | --- | --- | --- |

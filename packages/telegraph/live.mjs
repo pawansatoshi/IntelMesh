@@ -3,8 +3,8 @@
 //   node live.mjs schemas out.json  free, adds the request and answer fields of every open intent
 //   node live.mjs paid out.json   five routed asks compared with sources outside Telegraph, then five questions
 //                                 put to two miners each. At most $0.05 an ask and $0.55 a run
-//   node live.mjs ours out.json   our own active miners by name, one question for each question type they are registered
-//                                 for unless a record in docs/telegraph holds it. At most $0.05 an ask and $0.65 a run
+//   node live.mjs ours out.json   our own active miners by name, one question each unless a record in docs/telegraph
+//                                 holds an answer from them. At most $0.05 an ask and $0.65 a run
 //   node live.mjs rehearse out.json  free, the same questions sent straight to our address
 //   node live.mjs judged out.json   one question in words for each registered adapter family of ours, at most $0.10 a run
 import assert from 'node:assert/strict'
@@ -237,9 +237,9 @@ async function judged(client){
 const RECORDS=new URL('../../docs/telegraph/',import.meta.url)
 const done=new Set(readdirSync(RECORDS).filter(f=>/^our-(miners|adapters)-live-.*\.json$/.test(f)).flatMap(f=>{
   const d=JSON.parse(readFileSync(new URL(f,RECORDS)))
-  return [...(d.ours??[]).filter(r=>r.ask).map(r=>r.miner+' '+r.intent),...(d.judged??[]).filter(r=>r.ask).map(r=>'judged '+r.intent)]
+  return [...(d.ours??[]).filter(r=>r.ask).map(r=>r.miner),...(d.judged??[]).filter(r=>r.ask).map(r=>'judged '+r.intent)]
 }))
-// Asks every active Miner of ours by name, once for each question type it is registered for.
+// Asks every active Miner of ours by name, one question each, unless a record already holds an answer from it.
 async function ours(client){
   evidence.ours=[]
   const list=await get(`${NODE}/api/miners`)
@@ -251,7 +251,7 @@ async function ours(client){
   for(const m of active)for(const intent of m.supported_intents){
     const {example,answer}=miners.find(x=>Object.hasOwn(x.intents,intent)).intents[intent]
     const {params=example,check,words,...reason}=MISSION[intent]??{}
-    if(done.has(m.slug+' '+intent)){evidence.already_recorded=[...(evidence.already_recorded??[]),m.slug+' '+intent];continue}
+    if(done.has(m.slug)||evidence.ours.some(r=>r.miner===m.slug&&r.ask)){evidence.not_asked=[...(evidence.not_asked??[]),m.slug+' '+intent];continue}
     const row={miner:m.slug,registration:m.id,intent,...reason,params}
     evidence.ours.push(row)
     try{
