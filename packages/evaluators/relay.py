@@ -75,10 +75,12 @@ class Adapters:
 
 
 def named(body):
+    """The adapter a batch asks for: its hash, '' for a batch without one, None if this is no batch."""
     try:
-        return str(json.loads(body)['adapter_hash']).removeprefix('0x').lower()
-    except (ValueError, KeyError, TypeError):
-        return ''
+        ask = json.loads(body)
+        return str(ask.get('adapter_hash') or '').removeprefix('0x').lower() if ask.get('batch') is not None else None
+    except (ValueError, AttributeError):
+        return None
 
 
 class Relay(BaseHTTPRequestHandler):
@@ -137,10 +139,14 @@ class Relay(BaseHTTPRequestHandler):
             self.close_connection = True
             self.busy.release()
             return self.reply(400, b'{"error": "could not read request body"}')
-        result, name = {}, named(body)
+        result, name = {}, named(body) if self.adapters else None
+        if name is not None and name not in self.adapters.known:      # scores from another adapter would get the entry rejected
+            self.busy.release()
+            print('refused adapter', repr(name), flush=True)
+            return self.reply(503, b'{"error": "this server does not hold that adapter"}')
 
         def score():
-            ours = self.adapters if self.adapters and name in self.adapters.known else None      # adapterexec itself refuses the rest
+            ours = self.adapters if name is not None else None      # adapterexec itself refuses what is no batch
             if ours:
                 ours.lock.acquire()
             try:
