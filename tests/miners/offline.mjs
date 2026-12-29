@@ -567,6 +567,10 @@ test('an older day is read from official station records, and from archived airp
   const csv='station,valid,tmpc,wxcodes\n'+Array.from({length:24},(_,i)=>'DTW,'+new Date(from+i*3600000+60000).toISOString().slice(0,16).replace('T',' ')+','+(i===14?31:20)+','+(i===3?'-RA':'')).join('\n')
   r=await go('Detroit',['search/v1',{results:[]}],['aviationweather',metar],['agron.iastate.edu',()=>new Response(csv)])
   assert.equal(r.result.temp_max_c,31);assert.equal(r.result.rain_reported_by_stations,true);assert.equal(r.result.precipitation_mm,1.4);assert.match(r.result.basis,/station reports/)
+  // A recent day, while NOAA's own archive is down.
+  const lately=Date.parse('2026-12-20T06:00:00Z'),recent='station,valid,tmpc,wxcodes\n'+Array.from({length:24},(_,i)=>'DTW,'+new Date(lately+i*3600000+60000).toISOString().slice(0,16).replace('T',' ')+','+(i===14?3:-5)+',').join('\n')
+  const now=await service(network([['bbox',metar],['agron.iastate.edu',()=>new Response(recent)]]).options).run('observed',{location:'Detroit',date:'2026-12-20'})
+  assert.equal(now.result.temp_max_c,3);assert.equal(now.verification.checks[0].source,'Iowa Environmental Mesonet')
   r=await go('Detroit');assert.equal(r.result.temp_max_c,31.5);assert.match(r.result.answer,/estimate for the surrounding area/)
 })
 test('a foreign branch never stands in for the company that owns it',async()=>{

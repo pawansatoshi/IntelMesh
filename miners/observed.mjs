@@ -102,7 +102,11 @@ export const observed={
     const from=noon-Math.round(p.lon/15)*hour,age=(s.now()-from-day)/day
     if(age<0)throw invalid('That day is not over yet at '+p.name+'. Use a past date.')
     if(noon<Date.parse('1981-01-01'))throw invalid('Records start on 1981-01-01')
-    const recent=age<=13,options=[...(recent?[{source:AWC,read:()=>reports(s,p,from)}]:[]),...(age>=1.5?[{source:NCEI,read:()=>records(s,p,q.date)}]:[]),...(recent?[]:[{source:IEM,read:()=>archived(s,p,from)}]),...(age>=1?[{source:POWER,read:()=>satellite(s,p,q.date)}]:[])]
+    const recent=age<=13,options=[...(recent?[{source:AWC,read:async()=>{
+      // The second archive steps in where the first one is down or has gaps in the day.
+      const spare=()=>archived(s,p,from).catch(()=>null)
+      try{return await reports(s,p,from)??await spare()}catch(error){const found=await spare();if(found)return found;throw error}
+    }}]:[]),...(age>=1.5?[{source:NCEI,read:()=>records(s,p,q.date)}]:[]),...(recent?[]:[{source:IEM,read:()=>archived(s,p,from)}]),...(age>=1?[{source:POWER,read:()=>satellite(s,p,q.date)}]:[])]
     // Station readings decide the temperature, so NASA's area estimate never goes out alone while they can still arrive.
     const {answers,failures}=await s.consult(options,{quorum:Math.min(2,options.length),needs:recent?AWC:NCEI,...(recent?{}:{patience:6000,grace:12000,settled:list=>list.some(a=>a.source===NCEI&&a.value.both.length)&&list.some(a=>a.source===POWER)})})
     const read=name=>answers.find(a=>a.source===name)?.value,daily=read(NCEI),hourly=read(AWC)??read(IEM),area=read(POWER)
