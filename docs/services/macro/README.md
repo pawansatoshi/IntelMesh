@@ -25,4 +25,4 @@ It takes about two to three minutes and needs no key or account. It is meant as 
 
 Sources and licences: World Bank (CC BY 4.0), OECD (CC BY 4.0), Eurostat (reuse with attribution), and six central banks under their own terms.
 
-Limits: annual figures can trail the current year by one or two. Most answers rest on one official source and say single_source. Policy rates cover the United States, euro area, United Kingdom, Canada, Norway and Sweden, and only the current rate. Debt, deficits, wages and per-capita figures are not covered. Nobody outside the project has tested the service.
+Limits: annual figures can trail the current year by one or two. For the current year the reply gives the newest month from Eurostat or the OECD where one is published, or else the latest annual figure, and says which. Most answers rest on one official source and say single_source. Policy rates cover the United States, euro area, United Kingdom, Canada, Norway and Sweden, and only the current rate. Debt, deficits, wages and per-capita figures are not covered. Nobody outside the project has tested the service.
