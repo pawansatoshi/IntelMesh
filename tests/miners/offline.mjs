@@ -553,7 +553,7 @@ test('a busy tax register is asked again, and companies that share a name are li
   const r=await two.run('registry',{company:'Infosys'});assert.equal(r.result.registration_id,'L85110');assert.match(r.result.answer,/Other companies share this name: INFOSYS S\.R\.L\. \(Italy\)/)
 })
 test('a website certificate is judged on its dates, its name and its chain to a trusted root',()=>{
-  const read=f=>new X509Certificate(readFileSync(new URL('../fixtures/'+f,import.meta.url))),site=read('site.pem'),root=read('root.pem'),trust=new Map([[root.subject,[root]]]),now=Date.parse('2027-01-01T00:00:00Z')
+  const read=f=>new X509Certificate(readFileSync(new URL('../fixtures/'+f,import.meta.url))),site=read('site-certificate.txt'),root=read('root-certificate.txt'),trust=new Map([[root.subject,[root]]]),now=Date.parse('2027-01-01T00:00:00Z')
   const ok=judge('good.example.com',[site.raw,root.raw],now,trust);assert.equal(ok.valid,true);assert.equal(ok.issuer,'Test Trust');assert.equal(judge('a.good.example.com',[site.raw],now,trust).valid,true)
   assert.match(judge('bad.com',[site.raw],now,trust).faults.join(),/issued for good\.example\.com/);assert.match(judge('good.example.com',[site.raw],Date.parse('2045-01-01'),trust).faults.join(),/expired on 2035/)
   assert.match(judge('good.example.com',[site.raw,root.raw],now).faults.join(),/does not lead to a certificate authority/);assert.match(judge('x.com',[root.raw],now).faults.join(),/self-signed/)
