@@ -1,6 +1,18 @@
 # IntelMesh progress
 
-Last checked 24 December 2026, 14:09 UTC (7:39 PM IST). This is the only current status document. Older handoffs and checkpoints are history. The newest copy is on [`feat/science-workbench`](https://github.com/pawansatoshi/IntelMesh/blob/feat/science-workbench/docs/PROGRESS.md).
+## Current checkpoint — 26 December 2026 (20:23 UTC)
+
+- **[Live completion ledger](COMPLETION-LEDGER-2026-12-26.md)** | **[Research ledger](research/README.md)** | **[WFV adapter plan](evaluators/WEATHER-FORECAST-VERIFY-PLAN-2026-12-26.md)** | **[Specialists](registration/specialists/manifest.json)**.
+- **Miner `#7152` — `rejected` again (`20:06:43Z` / `20:09:18Z`):** `VULNERABILITY_TRIAGE_GENERAL` (`2/3` answered, `0/3` halfway) and `MINING_HASHPRICE_VERIFY_GENERAL` (`5/5` answered, `0/5` halfway); `17` cancelled. **ROOT CAUSE FOUND:** `7/7` top-ranked judgment leaders declare `semantics.signal_mapping.reason_field` + plain-English `answer` prose; `intelmesh-v4-recovery.yaml` declared **`0/19`**. Added verdict-first `result.answer` prose to all 13 judgment miners (+ `hashprice_sats_per_th_day`), fixed `STORM_ALERT_GENERAL` so missing observations return **`UNKNOWN/null`** (never `LOW`), and generated [`intelmesh-v5-recovery.yaml`](registration/intelmesh-v5-recovery.yaml) + **10 fault-isolated specialist YAMLs** (`$0` extra bond on unique intents per Telegraph docs!).
+- **Adapter `#2156` (`ACADEMIC_SEARCH`):** Still `pending` (`awaiting_seed_epoch`; Epoch 283 `next_epoch_at: 23:17:35Z`). Blueprint ready for **`WEATHER_FORECAST_VERIFY`** (`champion: null`, 31 scored miners).
+- **Eval Pool (`20:23 UTC`):** **`1,284` distinct non-ambiguous eligible** (+16!). Readiness gates: **`4/6` passing**.
+- **Connected plugins:** `github`, `HF_TOKEN` (`pawansatoshi`, HTTP `200`), `google-cloud-agy-remote-beta` (connected, nothing deployed), `gdrive` (logged in; backup check logged separately).
+- **PARL tooling & verification:** Added UCB1 bandit, beam search, Beta-Binomial reliability, failure clustering, Brier score, and champion-challenger gate to [`scripts/research_cycle.py`](../scripts/research_cycle.py). `67/67` miner/adapter tests, all JS/Python suites, and `4/4` `UNKNOWN`/prose checks **pass**.
+- Owner approval required before Worker deploy, registration changes, spending, or submissions. Deadline 2 January 2027 05:29 IST.
+
+## Historical checkpoint (24 December; superseded where inconsistent)
+
+Last checked 24 December 2026, 14:34 UTC (8:04 PM IST). This section is historical. The current checkpoint above supersedes it. The newest copy is on [`feat/science-workbench`](https://github.com/pawansatoshi/IntelMesh/blob/feat/science-workbench/docs/PROGRESS.md).
 
 > **Registration is still blocked. Nothing is registered, and Telegraph has not yet read the corrected file.** To retry, empty the address box, paste `https://intelmesh.pawansatoshi.workers.dev/miner-v1.yaml` and check that the box ends in `miner-v1.yaml`. Its SHA-256 is `0xfb29947e80d11e5135925ab71ef9ac7a4206ed58532a27913d2286aed1c492a5`. Telegraph's page refused these attempts on 24 December:
 >
@@ -21,8 +33,8 @@ Last checked 24 December 2026, 14:09 UTC (7:39 PM IST). This is the only current
 | # | Item | State | Evidence or next step |
 |---|---|---|---|
 | 1 | One progress document and dependency map | Done | This page |
-| 2 | Pull requests reconciled | Verified. 1 to 54 are merged | [Pull requests](https://github.com/pawansatoshi/IntelMesh/pulls?q=is%3Apr) |
-| 3 | Miners at a public address | Commit `ddaffaf` is live since 14:04 UTC and stays until the Miner is active. All 20 question types answered at the addresses in the registration files. In the wider test 83 of 84 checks passed: the past weather for Chicago failed because its station source could not be reached. The release before it, `fa2ad42`, also passed 83 of 84, with a different failure | [Release and tests](https://github.com/pawansatoshi/IntelMesh/actions/runs/51600662520), [the one before](https://github.com/pawansatoshi/IntelMesh/actions/runs/51555813590) |
+| 2 | Pull requests reconciled | Verified. 1 to 62 are merged | [Pull requests](https://github.com/pawansatoshi/IntelMesh/pulls?q=is%3Apr) |
+| 3 | Miners at a public address | Commit `41584ed` is live since 14:29 UTC and stays until the Miner is active. It passed the health check, and all 20 question types answered at the addresses in the registration files. In the wider test 82 of 84 checks passed: past weather and one mining question failed because outside sources did not answer. The release before it, `a8c75e2`, passed 84 of 84. The only difference is a second copy of the official vulnerability records and a shorter wait in weather answers | [Release and tests](https://github.com/pawansatoshi/IntelMesh/actions/runs/51604763371), [the one before](https://github.com/pawansatoshi/IntelMesh/actions/runs/51603337346) |
 | 4 | Limit of 300 calls a minute per caller | Verified. Of 700 calls in 1.6 seconds, 125 were refused, and calls worked again after a minute. The limit is approximate | [Production test](https://github.com/pawansatoshi/IntelMesh/actions/runs/51513793010) |
 | 5 | Company filings service | Held back. Reported: the SEC still refuses requests that name only the project and its repository, because it wants an email address | None, unless the owner chooses to share one |
 | 6 | Miner registration files | Corrected and downloadable. Not yet judged by Telegraph. One Miner, `intelmesh`, with 8 question types first and 20 after an update | [Steps](REGISTRATION.md), [audit](https://github.com/pawansatoshi/IntelMesh/actions/runs/51516871527) |
@@ -31,27 +43,29 @@ Last checked 24 December 2026, 14:09 UTC (7:39 PM IST). This is the only current
 | 9 | Telegraph MCP requests to other Miners | Verified. 13 of 15 answered, $0.14 of test USDC | [Paid run](telegraph/PAID-RUN.md) |
 | 10 | Evaluation material | Uploaded, being checked by Telegraph. See the counts below | [Entry draft](SUBMISSION-ENTRIES.md) |
 | 11 | Rejected vulnerability pairs | Fixed for new pairs. This intent wants several CVEs ranked, not one score looked up. The owner uploaded 800 replacement pairs, and so far one ranking and one lookup are accepted, with 19 of each held for review. Most of the 670 old vulnerability pairs will probably be rejected | [Details](evaluators/README.md) |
-| 12 | Evaluator adapter for academic search | Results verified by recount: 859 of 889 pairs on [HALLMARK](https://github.com/rpatrik96/hallmark), errors written by others, against 744 for the unmodified judge. On our own pairs 240 of 240, against 151. We ran both tests ourselves, so this is not an outside review. **The entry is blocked** until the adapter is registered, which needs a public server during Telegraph's check. A free one is prepared, but not yet started | [Outside data](https://github.com/pawansatoshi/IntelMesh/actions/runs/51551119839), [server](evaluators/SERVER.md), [demo](DEMO-ADAPTER.md) |
+| 12 | Evaluator adapter for academic search | Results verified by recount: 859 of 889 pairs on [HALLMARK](https://github.com/rpatrik96/hallmark), errors written by others, against 744 for the unmodified judge. On our own pairs 240 of 240, against 151. We ran both tests ourselves, so this is not an outside review. **The entry is blocked** until the adapter is registered, which needs a public server during Telegraph's check. A free server is prepared, and a fixed address on our Worker leads to it. It has not been started yet, so the whole path is untested | [Outside data](https://github.com/pawansatoshi/IntelMesh/actions/runs/51551119839), [server](evaluators/SERVER.md), [demo](DEMO-ADAPTER.md) |
 | 13 | Website | Verified on `c1903ae`. All 15 services answered, every page is within 90 KB, Lighthouse 99 to 100. Not tested on a real low-end phone or in Safari | [Production test](https://github.com/pawansatoshi/IntelMesh/actions/runs/51513793010) |
 | 14 | Daily copy to Google Drive | Reported. The first copy matched its SHA-256 | [Recovery guide](RECOVERY.md) |
 | 15 | Six-hour backup on GitHub | Working, but GitHub skips slots: 06:23 UTC ran, 00:23 and 12:23 did not. It is now offered every three hours | [Run](https://github.com/pawansatoshi/IntelMesh/actions/runs/51526913179) |
 | 16 | Contract security | Closed. No new in-scope vulnerability found, so no entry | [Audit log](security) |
-| 17 | Full production test | Passed on `c1903ae`. The page checks have not been repeated on `ddaffaf`, which changed only the Miners and the registration files | [Run](https://github.com/pawansatoshi/IntelMesh/actions/runs/51513793010) |
+| 17 | Full production test | Passed on `c1903ae`. The page checks have not been repeated on `41584ed`, which changed only the Miners and the registration files | [Run](https://github.com/pawansatoshi/IntelMesh/actions/runs/51513793010) |
 | 18 | Working branch merged into `main` | Done at 05:33 UTC with the owner's approval, checks passed. Later document changes follow in batches | [Pull request 39](https://github.com/pawansatoshi/IntelMesh/pull/39) |
 | 19 | Entries submitted | None | Needs the rows above for each track |
 | 20 | Automatic cycle without a person or AI | Once every four hours it asks all 20 question types, records each result, runs all checks and merges the record. GitHub skips many scheduled runs, so it is offered every hour and stops early if the record is there. A test run opened, checked and merged [pull request 50](https://github.com/pawansatoshi/IntelMesh/pull/50) by itself. [Fixed rules](../scripts/low_risk.py) stop every other kind of change. Not yet proven: it counts only after three scheduled runs in a row | [Workflow](../.github/workflows/cycle.yml), [record](live-record/README.md) |
 | 21 | Automatic return to the previous version after a bad release | Verified on the live site at 09:28 UTC. We released a version, treated it as faulty, and the workflow went back to `2e6b18d` and confirmed it healthy within 40 seconds. That run is marked failed on purpose | [Rehearsal](https://github.com/pawansatoshi/IntelMesh/actions/runs/51555481890), [release workflow](../.github/workflows/deploy.yml) |
 
-**Evaluation counts** at 09:01 UTC, from [Telegraph's own status](https://github.com/pawansatoshi/IntelMesh/actions/runs/51551071478). They have not changed since 05:13 UTC and are not final:
+**Evaluation counts** at 14:04 UTC, from Telegraph's own status. They are not final. The owner uploaded a third batch of 112 pairs in files of 16 rows, and 107 of them were accepted. In larger files Telegraph has so far judged only the first 16 to 20 rows:
 
 | Status | Question pairs |
 |---|---:|
-| Accepted | 40 |
+| Accepted | 147 |
 | Waiting for the first check | 3,275 |
-| Held for review | 65 |
+| Held for review | 70 |
 | Rejected | 19 |
 
-Of the 16 reference sources, 7 were accepted, 5 rejected and 4 were duplicates of sources Telegraph already had.
+Of 21 uploaded reference sources, 7 were accepted, 10 rejected and 4 were duplicates of sources Telegraph already had.
+
+**Accuracy** on the live service at 14:23 UTC, commit `a8c75e2`, with questions drawn at random just before the test and answers from outside references: 126 of 139 right, 9 different from the reference and 4 refused. 22 more had no reference to compare, mostly weather and power prices. A different random draw 14 minutes earlier, before the last fixes, gave 108 of 141. Each draw is small, and the two contain different questions, so read this as an indication, not as an exact gain. The weakest type is vulnerability scores, where 7 of 16 differ from the reference because bodies score the same vulnerability differently or because we returned no score. The release that followed should fix the missing scores, and no new draw has measured it yet. The testing workstream recounted both draws from the raw rows. This is our own test, not Telegraph's score.
 
 ## What depends on what
 
@@ -67,7 +81,7 @@ flowchart TD
   Q --> E1
   V[Free server started for the check] --> R[Adapter registered]
   R --> E2[Adapter entry]
-  U[3,399 pairs uploaded] --> C[Final admission counts]
+  U[3,511 pairs uploaded] --> C[Final admission counts]
   C --> E3[Material entry]
 ```
 
@@ -79,7 +93,7 @@ The adapter entry does not wait for the Miners. A new release changes the commit
 |---|---|---|
 | Miners | 15 services, 20 question types, demo, live evidence | Telegraph's acceptance of the file, registration, one request answered by our Miner |
 | Evaluator adapters | One adapter, results, demo, form text | The free server started, then registration |
-| Evaluation material | 3,399 pairs and 16 sources uploaded, demo | Final accepted counts, batch IDs, review evidence |
+| Evaluation material | 3,511 pairs and 21 sources uploaded, demo | Final accepted counts, batch IDs, review evidence |
 | Contract security | No entry | Nothing |
 
 The text to paste is in [FORM-TEXT.md](FORM-TEXT.md), and its evidence and open items are in [SUBMISSION-ENTRIES.md](SUBMISSION-ENTRIES.md). Rules and scoring are in [SUBMISSION-PLAN.md](SUBMISSION-PLAN.md).

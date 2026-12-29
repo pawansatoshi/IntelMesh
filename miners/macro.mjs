@@ -13,10 +13,12 @@ const supported='Supported indicators: unemployment rate, youth unemployment rat
 // Which statistic the words ask for. A qualified statistic must not be answered with the plain one.
 export function indicatorOf(text){
   const t=text.toLowerCase(),has=r=>r.test(t)
-  if(has(/debt|deficit|deflator|per capita|nominal|balance|long[- ]term|female|male|women|\bmen\b|wage|producer|ppi|food|housing|energy|mortgage|lending|bond|yield/))return null
+  const corePhrase=has(/\bcore\b|\bex[- ]food\b|excluding\s+(?:food|energy)/)
+  const cleaned=corePhrase?t.replace(/(?:excluding|ex[- ]?)\s*food(?:\s*(?:and|&)\s*energy)?|ex[- ]energy/g,' '):t
+  if(/debt|deficit|deflator|per capita|nominal|balance|long[- ]term|female|male|women|\bmen\b|wage|producer|ppi|food|housing|energy|mortgage|lending|bond|yield/.test(cleaned))return null
   if(has(/policy|fed(eral)? funds|target range|bank rate|repo rate|deposit facility|key rate|overnight|interest/))return {kind:'policy'}
   if(has(/unemploy|jobless/))return {kind:'annual',id:has(/youth|young|15.{1,4}24/)?3:0}
-  if(has(/inflation|\bcpi\b|consumer price|hicp/))return {kind:'prices',core:has(/\bcore\b|excluding|ex[- ]food/)}
+  if(has(/inflation|\bcpi\b|consumer price|hicp/))return {kind:'prices',core:corePhrase}
   if(has(/growth|\bgdp\b|gross domestic/))return {kind:'annual',id:2}
   return null
 }
@@ -41,7 +43,7 @@ function copy(three,id,year){
 async function yearly(s,e,id,year){
   const {name,definition}=annual[id],kept=copy(e.three,id,year)
   const live=async()=>{
-    const data=await s.get(WB,'https://api.worldbank.org/v2/country/'+e.three+'/indicator/'+codes[id]+'?format=json&'+(year?'date='+year:'mrnev=1'),{ttl:6*hour,stale:7*day,timeout:kept?2000:9000,retries:kept?0:1,license:'CC BY 4.0'})
+    const data=await s.get(WB,'https://api.worldbank.org/v2/country/'+e.three+'/indicator/'+codes[id]+'?format=json&'+(year?'date='+year:'mrnev=1'),{ttl:6*hour,stale:7*day,timeout:kept?1500:9000,retries:kept?0:1,license:'CC BY 4.0'})
     const row=Array.isArray(data)&&Array.isArray(data[1])?data[1].find(r=>Number.isFinite(r.value)):null
     if(!row)return null
     expect(row.indicator.id===codes[id]&&row.countryiso3code===e.three,'The World Bank returned another series')
@@ -55,14 +57,15 @@ async function yearly(s,e,id,year){
     throw missing('The World Bank publishes no '+name+' for '+e.name+(year?' in '+year:''))
   }
   const row=now??kept,same=now&&kept&&now.year===kept.year?Math.abs(now.value-kept.value)<=0.05*Math.max(1,Math.abs(now.value)):null
-  return {result:{rate_pct:+row.value.toFixed(6),indicator:name,definition,series:codes[id],country:e.name,country_code:e.three,year:row.year,frequency:'annual',source_updated:now?.updated??published,read_from:now?'live service':'official bulk file of '+published},
+  return {result:{rate_pct:+row.value.toFixed(6),indicator:name,definition,series:codes[id],country:e.name,country_code:e.three,year:row.year,frequency:'annual',answer:`${e.name} ${name} (${row.year}): ${+row.value.toFixed(2)}% (${definition}). Source: World Bank.`,source_updated:now?.updated??published,read_from:now?'live service':'official bulk file of '+published},
     verification:{status:'single_source',method:'official series lookup',checks:[...(now?[{check:'live service answered',source:WB,value:now.value,year:now.year,agrees:true}]:[{check:'live service answered',source:WB,agrees:false}]),
       ...(kept?[{check:'official bulk file of '+published,source:COPY,value:kept.value,year:kept.year,agrees:same??true}]:[])]}}
 }
 const union=new Set('AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE NO IS CH'.split(' '))
 // Economies whose national consumer price index the OECD carries monthly.
 const monthly=new Set('AT BE CA CH CL CO CR CZ DE DK EE ES FI FR GB GR HU IE IL IS IT JP KR LT LU LV MX NL NO PL PT SE SI SK TR US BR CN IN ID ZA'.split(' '))
-const rows=text=>{const [head,...lines]=text.replace(/^\uFEFF/,'').trim().split(/\r?\n/).map(l=>l.split(','));return lines.map(l=>Object.fromEntries(head.map((h,i)=>[h,l[i]])))}
+const splitCsv=line=>{const out=[];let cur='',q=false;for(let i=0;i<line.length;i++){const c=line[i];if(c==='"'){if(q&&line[i+1]==='"'){cur+='"';i++}else q=!q}else if(c===','&&!q){out.push(cur);cur=''}else cur+=c}out.push(cur);return out}
+const rows=text=>{const [head,...lines]=text.replace(/^\uFEFF/,'').trim().split(/\r?\n/).map(splitCsv);return lines.map(l=>Object.fromEntries(head.map((h,i)=>[h,l[i]])))}
 async function prices(s,e,core){
   const area=e.three==='EMU'?'EA':e.three==='EUU'?'EU27_2020':e.two==='GR'?'EL':e.two,options=[]
   if(monthly.has(e.two))options.push({source:OECD,read:async()=>{
@@ -71,7 +74,7 @@ async function prices(s,e,core){
     const newest=list.sort((a,b)=>b.TIME_PERIOD.localeCompare(a.TIME_PERIOD))[0]
     return newest?{period:newest.TIME_PERIOD,value:+newest.OBS_VALUE,index:'national consumer price index'}:null
   }})
-  if(area&&(union.has(e.two)||!e.two))options.push({source:EU,read:async()=>{
+  if(area&&(union.has(e.two)||e.three==='EMU'||e.three==='EUU'))options.push({source:EU,read:async()=>{
     const d=await s.get(EU,'https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_minr?format=JSON&unit=RCH_A&coicop18='+(core?'TOT_X_NRG_FOOD':'TOTAL')+'&geo='+area+'&lastTimePeriod=3',{ttl:6*hour,stale:14*day,timeout:5000,retries:0,license:'Eurostat, reuse with attribution',absent:[400,404]})
     const times=Object.entries(d?.dimension?.time?.category?.index??{}).filter(([,i])=>Number.isFinite(d.value[i])).sort(([a],[b])=>b.localeCompare(a))
     return times.length?{period:times[0][0],value:d.value[times[0][1]],index:'harmonised index of consumer prices'}:null
@@ -83,7 +86,7 @@ async function prices(s,e,core){
   if(!fresh.length)return null
   // The national and the harmonised index weigh goods differently, so a gap of half a point is normal.
   const {source,value:v}=fresh[0],checks=fresh.map(a=>({source:a.source,index:a.value.index,value:+a.value.value.toFixed(2),period:a.value.period,agrees:a.value.period!==v.period||Math.abs(a.value.value-v.value)<=0.75})),pair=fresh.length>1&&fresh[1].value.period===v.period
-  return {result:{rate_pct:+v.value.toFixed(2),indicator:core?'core inflation':'inflation',definition:'change in consumer prices over 12 months, '+v.index+(core?', without food and energy':''),series:source+' monthly consumer prices',country:e.name,country_code:e.three,year:+v.period.slice(0,4),period:v.period,frequency:'monthly'},
+  return {result:{rate_pct:+v.value.toFixed(2),indicator:core?'core inflation':'inflation',definition:'change in consumer prices over 12 months, '+v.index+(core?', without food and energy':''),series:source+' monthly consumer prices',country:e.name,country_code:e.three,year:+v.period.slice(0,4),period:v.period,frequency:'monthly',answer:`${e.name} ${core?'core inflation':'inflation'} (${v.period}, monthly YoY): ${+v.value.toFixed(2)}% (${v.index}). Source: ${source}.`},
     verification:{status:!pair?'single_source':checks.every(c=>c.agrees)?'corroborated':'conflict',method:'latest monthly release',checks}}
 }
 const banks={
@@ -97,13 +100,17 @@ const banks={
     const [o]=(await s.get(n,'https://www.bankofcanada.ca/valet/observations/V39079/json?recent=1',{ttl:hour,stale:3*day,license:'Bank of Canada terms, source attribution'})).observations
     return {date:o.d,value:+o.V39079.v}}],
   NO:['Norges Bank','key policy rate',async(s,n)=>{
-    const [head,row]=(await s.get(n,'https://data.norges-bank.no/api/data/IR/B.KPRA.SD.R?format=csv&locale=en&lastNObservations=1',{parse:t=>t,ttl:hour,stale:3*day,accept:'text/csv',license:'NLOD 2.0'})).replace(/^\uFEFF/,'').trim().split(/\r?\n/).map(l=>l.split(';'))
-    return {date:row[head.indexOf('TIME_PERIOD')],value:+row[head.indexOf('OBS_VALUE')]}}],
-  SE:['Sveriges Riksbank','policy rate',async(s,n)=>s.get(n,'https://api.riksbank.se/swea/v1/Observations/Latest/SECBREPOEFF',{ttl:hour,stale:3*day,license:'Sveriges Riksbank, source attribution'})],
+    const lines=(await s.get(n,'https://data.norges-bank.no/api/data/IR/B.KPRA.SD.R?format=csv&locale=en&lastNObservations=1',{parse:t=>t,ttl:hour,stale:3*day,accept:'text/csv',license:'NLOD 2.0'})).replace(/^\uFEFF/,'').trim().split(/\r?\n/).map(l=>l.split(';').map(c=>c.replace(/^"|"$/g,'')))
+    const [head,row]=lines,di=head?.indexOf('TIME_PERIOD')??-1,vi=head?.indexOf('OBS_VALUE')??-1
+    expect(row&&di>=0&&vi>=0,'Unexpected Norges Bank CSV format')
+    return {date:row[di],value:+row[vi]}}],
+  SE:['Sveriges Riksbank','policy rate',async(s,n)=>{const r=expect(await s.get(n,'https://api.riksbank.se/swea/v1/Observations/Latest/SECBREPOEFF',{ttl:hour,stale:3*day,license:'Sveriges Riksbank, source attribution'}));return {date:r.date,value:r.value}}],
   GB:['Bank of England','Bank Rate',async(s,n)=>{
     const d=new Date(s.now()-14*day),from=String(d.getUTCDate()).padStart(2,'0')+'/'+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getUTCMonth()]+'/'+d.getUTCFullYear()
-    const last=(await s.get(n,'https://www.bankofengland.co.uk/boeapps/database/_iadb-fromshowcolumns.asp?csv.x=yes&Datefrom='+from+'&Dateto=now&SeriesCodes=IUDBEDR&CSVF=TN&UsingCodes=Y&VPD=Y&VFD=N',{parse:t=>t,ttl:hour,stale:3*day,accept:'*/*',license:'Open Government Licence'})).trim().split(/\r?\n/).at(-1).split(',')
-    return {date:new Date(Date.parse(last[0]+' UTC')).toISOString().slice(0,10),value:+last[1]}}]
+    const raw=(await s.get(n,'https://www.bankofengland.co.uk/boeapps/database/_iadb-fromshowcolumns.asp?csv.x=yes&Datefrom='+from+'&Dateto=now&SeriesCodes=IUDBEDR&CSVF=TN&UsingCodes=Y&VPD=Y&VFD=N',{parse:t=>t,ttl:hour,stale:3*day,accept:'*/*',license:'Open Government Licence'})).trim().split(/\r?\n/)
+    const last=raw.at(-1)?.split(',')??[],ts=Date.parse((last[0]??'')+' UTC')
+    expect(last.length>=2&&Number.isFinite(ts),'Unexpected Bank of England CSV format')
+    return {date:new Date(ts).toISOString().slice(0,10),value:+last[1]}}]
 }
 const euro=new Set('AT BE BG HR CY EE FI FR DE GR IE IT LV LT LU MT NL PT SK SI ES'.split(' '))
 async function policy(s,e){
@@ -111,7 +118,7 @@ async function policy(s,e){
   if(!name)throw missing('No policy rate source here covers '+e.name+'. Covered: United States, euro area, United Kingdom, Canada, Norway and Sweden.')
   const r=await read(s,name)
   expect(Number.isFinite(r.value)&&/^\d{4}-\d\d-\d\d$/.test(r.date)&&s.now()-Date.parse(r.date)<15*day,'The policy rate is out of date')
-  return {result:{rate_pct:r.value,...r.more,indicator:'policy rate',definition,series:name,country:e.name,country_code:e.three,year:+r.date.slice(0,4),as_of:r.date,frequency:'daily'},
+  return {result:{rate_pct:r.value,...r.more,indicator:'policy rate',definition,series:name,country:e.name,country_code:e.three,year:+r.date.slice(0,4),as_of:r.date,frequency:'daily',answer:`${e.name} policy rate (${definition}, as of ${r.date}): ${r.value}%. Source: ${name}.`},
     verification:{status:'single_source',method:'read from the central bank that sets the rate',checks:[{check:'recent observation',source:name,value:r.date,agrees:true}]}}
 }
 export const macro={

@@ -14,7 +14,7 @@ async function paidBlocks(s,height,old){
   const rows=lists.flatMap(l=>l??[]).filter((b,i,all)=>b.height<=height&&b.height>height-15&&all.findIndex(x=>x.height===b.height)===i)
   if(!rows.some(b=>b.height===height))return null
   return Promise.all(rows.map(async b=>{
-    const [first]=await s.get(BS,'https://blockstream.info/api/block/'+b.id+'/txs/0',{...chainFacts,gap:60,ttl:24*hour})
+    const [first]=await s.get(BS,'https://blockstream.info/api/block/'+b.id+'/txs/0',{...chainFacts,gap:60,ttl:24*hour,retries:0})
     expect(first?.vin?.[0]?.is_coinbase&&Array.isArray(first.vout))
     const reward=first.vout.reduce((t,o)=>t+o.value,0)
     return {...b,extras:{reward,totalFees:reward-subsidyAt(b.height)}}
@@ -50,8 +50,10 @@ export const hashprice={
     const work=tip.difficulty*2**32,value=reward=>reward*86400*1e15/work
     const checks=[{check:'block subsidy matches the height',value:subsidy,agrees:tip.extras.reward-tip.extras.totalFees===subsidy&&tip.extras.totalFees>=0},
       ...(peer?[{check:'block hash',source:BS,value:peer.id,agrees:peer.id===tip.id},{check:'difficulty',source:BS,value:peer.difficulty,agrees:Math.abs(peer.difficulty/tip.difficulty-1)<1e-9}]:[])]
-    return {result:{hashprice_sats_per_ph_day:+value(subsidy+fees).toFixed(3),block_height:height,hashrate_eh_s:+(work/600/1e18).toFixed(3),subsidy_only_sats_per_ph_day:+value(subsidy).toFixed(3),average_fees_sats:Math.round(fees),
-      difficulty:tip.difficulty,block_hash:tip.id,mined_at:new Date(tip.timestamp*1000).toISOString(),formula:'(subsidy + average fees) × 86,400 × 10^15 ÷ (difficulty × 2^32)'},
+    const hp=+value(subsidy+fees).toFixed(3),hr=+(work/600/1e18).toFixed(3),subHp=+value(subsidy).toFixed(3),avgFees=Math.round(fees)
+    const answer=`At Bitcoin block ${height}, hashprice is ${hp} sats/PH/day (${+(hp/1000).toFixed(4)} sats/TH/day; subsidy-only ${subHp} sats/PH/day). Implied network hashrate: ${hr} EH/s (difficulty ${tip.difficulty}, 15-block avg fees ${avgFees} sats).`
+    return {result:{hashprice_sats_per_ph_day:hp,hashprice_sats_per_th_day:+(hp/1000).toFixed(4),block_height:height,hashrate_eh_s:hr,subsidy_only_sats_per_ph_day:subHp,average_fees_sats:avgFees,
+      difficulty:tip.difficulty,block_hash:tip.id,mined_at:new Date(tip.timestamp*1000).toISOString(),answer,formula:'(subsidy + average fees) × 86,400 × 10^15 ÷ (difficulty × 2^32)'},
       verification:{status:!peer?'single_source':checks.every(c=>c.agrees)?'corroborated':'conflict',method:'calculated from block data matched on two explorers',checks}}
   }
 }
@@ -63,9 +65,12 @@ export function unzip(bytes){
   while(end>=0&&v.getUint32(end,true)!==0x06054b50)end--
   expect(end>=0,'Not a ZIP file')
   const dir=v.getUint32(end+16,true)
-  expect(v.getUint32(dir,true)===0x02014b50)
+  expect(dir+46<=bytes.length&&v.getUint32(dir,true)===0x02014b50,'Invalid ZIP directory')
   const method=v.getUint16(dir+10,true),size=v.getUint32(dir+20,true),at=v.getUint32(dir+42,true)
-  const from=at+30+v.getUint16(at+26,true)+v.getUint16(at+28,true),raw=bytes.subarray(from,from+size)
+  expect(at+30<=bytes.length,'Invalid ZIP entry offset')
+  const from=at+30+v.getUint16(at+26,true)+v.getUint16(at+28,true)
+  expect(from+size<=bytes.length,'Truncated ZIP entry')
+  const raw=bytes.subarray(from,from+size)
   expect(method===8||method===0)
   return new TextDecoder().decode(method?inflateRawSync(raw,{maxOutputLength:5000000}):raw)
 }
@@ -94,10 +99,12 @@ export async function chartsPrice(s,zone,start){
 // ERCOT shows one operating day per page, with a column for each trading hub and load zone.
 const TX='ERCOT',GB='Elexon BMRS'
 const texas=name=>{
-  const n=name.replace(/^ERCOT[\s:_-]*/,'').replace(/[\s-]+/g,'_').replace(/_(HUB|ZONE)$/,'')
+  const cleaned=name.replace(/^ERCOT[\s:_-]*/,'').replace(/[\s-]+/g,'_')
+  const isZone=/(?:^|_)ZONE(?:_|$)/.test(cleaned)
+  const n=cleaned.replace(/_(HUB|ZONE)$/,'')
   if(/^(HB|LZ)_[A-Z]+$/.test(n))return n
   const place=n.replace(/^(HUB|ZONE)_/,'')
-  if(/^(HOUSTON|NORTH|SOUTH|WEST|PAN|HUBAVG|BUSAVG)$/.test(place)&&(/ERCOT/.test(name)||place==='HOUSTON'))return 'HB_'+place
+  if(/^(HOUSTON|NORTH|SOUTH|WEST|PAN|HUBAVG|BUSAVG)$/.test(place)&&(/ERCOT/.test(name)||place==='HOUSTON'))return (isZone?'LZ_':'HB_')+place
   return /^(ERCOT|TEXAS)$/.test(name)?'HB_HUBAVG':null
 }
 // Texas keeps US Central time. Its pages count the hours of the local day from 1 to 24.
@@ -113,7 +120,9 @@ async function ercot(s,node,start,asked){
   if(!ahead)throw missing('ERCOT shows no day-ahead prices for that day. Its public pages go back about a week.')
   const price=cell(ahead,ahead.rows.find(r=>r[0]===label&&+r[1]===h+1)),last=now?.rows.at(-1)
   if(price===null)throw missing('ERCOT has no day-ahead price for that hub and hour')
-  return {price,real_time:last?{lmp_usd_per_mwh:cell(now,last),interval_ending:last[0]+' '+last[1].replace(/(\d\d)$/,':$1')+' US Central'}:null}
+  let rtPrice=null
+  if(last){try{rtPrice=cell(now,last)}catch{rtPrice=null}}
+  return {price,real_time:last&&rtPrice!==null?{lmp_usd_per_mwh:rtPrice,interval_ending:last[0]+' '+last[1].replace(/(\d\d)$/,':$1')+' US Central'}:null}
 }
 async function britain(s,start){
   const at=t=>new Date(t).toISOString().slice(0,16)+'Z'
@@ -133,11 +142,16 @@ export const power={
     const at=q.interval_start?Date.parse(/(Z|[+-]\d\d:?\d\d)$/.test(q.interval_start)||/^\d{4}-\d\d-\d\d$/.test(q.interval_start)?q.interval_start:q.interval_start+'Z'):s.now()
     if(!Number.isFinite(at)||at<Date.UTC(2015)||at>s.now()+48*hour)throw invalid('interval_start must be an ISO 8601 time no more than two days ahead')
     const start=Math.floor(at/hour)*hour,name=q.node_or_zone.trim().toUpperCase().replace(/^CAISO[\s:_-]*/,''),zone=zones[name]??(zoneNames.includes(name)?name==='IT-NORTH'?'IT-North':name:null)
-    const done=(value,extra,verification)=>({result:{lmp_usd_per_mwh:+value.toFixed(5),market:'day-ahead',interval_start:new Date(start).toISOString(),currency:'USD',...extra},verification})
+    const done=(value,extra,verification)=>{
+      const price=+value.toFixed(5),nz=extra.node_or_zone,iso=extra.interval_start??new Date(start).toISOString(),mkt=extra.market??'day-ahead'
+      const nat=extra.native_price!==undefined&&extra.native_currency&&extra.native_currency!=='USD'?` (${extra.native_price} ${extra.native_currency}/MWh)`:''
+      const answer=`${nz} ${mkt} electricity price for ${iso}: $${price}/MWh USD${nat}.`
+      return {result:{lmp_usd_per_mwh:price,market:mkt,interval_start:iso,currency:'USD',answer,...extra},verification}
+    }
     if(zone){
-      const {answers,failures}=await s.consult([{source:SM,read:()=>smardPrice(s,zone,start)},...(zone==='DE-LU'?[{source:EC,read:()=>chartsPrice(s,zone,start)}]:[])])
+      const [{answers,failures},fx]=await Promise.all([s.consult([{source:SM,read:()=>smardPrice(s,zone,start)},...(zone==='DE-LU'?[{source:EC,read:()=>chartsPrice(s,zone,start)}]:[])]),dollarRate(s,'EUR')])
       if(!answers.length)throw failures[0]?.error??missing('No published price for that zone and hour')
-      const eur=answers[0].value,{rate,reference_date}=await dollarRate(s,'EUR')
+      const eur=answers[0].value,{rate,reference_date}=fx
       const checks=answers.map(a=>({source:a.source,value:+a.value.toFixed(3),unit:'EUR/MWh',agrees:Math.abs(a.value-eur)<=0.02}))
       return done(eur/rate,{node_or_zone:zone,native_price:+eur.toFixed(3),native_currency:'EUR',usd_per_eur:+(1/rate).toFixed(5),fx_date:reference_date},
         {status:checks.length<2?'single_source':checks.every(c=>c.agrees)?'corroborated':'conflict',method:'official day-ahead auction result, compared in euros',checks})
@@ -149,9 +163,10 @@ export const power={
     }
     if(/^(GB|UK|GREAT BRITAIN|BRITAIN|UNITED KINGDOM|ENGLAND)$/.test(name)){
       // Without a time, answer for the last full hour, because the index is published after the fact.
-      const from=q.interval_start?start:start-hour,price=await britain(s,from)
+      const from=q.interval_start?start:start-hour
+      const [price,fx]=await Promise.all([britain(s,from),dollarRate(s,'GBP')])
       if(price===null)throw missing('No market index price for Great Britain at that hour')
-      const {rate,reference_date}=await dollarRate(s,'GBP')
+      const {rate,reference_date}=fx
       return done(price/rate,{node_or_zone:'GB',market:'intraday market index',interval_start:new Date(from).toISOString(),native_price:+price.toFixed(3),native_currency:'GBP',usd_per_gbp:+(1/rate).toFixed(5),fx_date:reference_date},{status:'single_source',method:'market index price, average of two half hours',checks:[]})
     }
     const node=hubs[name]??name
@@ -208,26 +223,29 @@ export const airport={
 }
 
 // Free public nodes limit how often one address may ask, so most chains have a spare. Any two that agree are enough.
-const PN='PublicNode',DR='dRPC',FB='Flashbots',MB='MEV Blocker'
+const PN='PublicNode',DR='dRPC',FB='Flashbots',MB='MEV Blocker',TD='Tenderly'
 const chains={
-  ethereum:{id:1,nodes:{[PN]:'ethereum-rpc.publicnode.com',[DR]:'eth.drpc.org',[FB]:'rpc.flashbots.net',[MB]:'rpc.mevblocker.io'}},
-  base:{id:8453,nodes:{[PN]:'base-rpc.publicnode.com',[DR]:'base.drpc.org','Base':'mainnet.base.org'}},
-  arbitrum:{id:42161,nodes:{[PN]:'arbitrum-one-rpc.publicnode.com',[DR]:'arbitrum.drpc.org','Arbitrum':'arb1.arbitrum.io/rpc'}},
-  optimism:{id:10,nodes:{[PN]:'optimism-rpc.publicnode.com',[DR]:'optimism.drpc.org','Optimism':'mainnet.optimism.io'}},
-  polygon:{id:137,nodes:{[PN]:'polygon-bor-rpc.publicnode.com',[DR]:'polygon.drpc.org'}}}
+  ethereum:{id:1,nodes:{[PN]:'ethereum-rpc.publicnode.com',[DR]:'eth.drpc.org',[FB]:'rpc.flashbots.net',[MB]:'rpc.mevblocker.io',[TD]:'mainnet.gateway.tenderly.co'}},
+  base:{id:8453,nodes:{[PN]:'base-rpc.publicnode.com',[DR]:'base.drpc.org','Base':'mainnet.base.org',[TD]:'base.gateway.tenderly.co'}},
+  arbitrum:{id:42161,nodes:{[PN]:'arbitrum-one-rpc.publicnode.com',[DR]:'arbitrum.drpc.org','Arbitrum':'arb1.arbitrum.io/rpc',[TD]:'arbitrum.gateway.tenderly.co'}},
+  optimism:{id:10,nodes:{[PN]:'optimism-rpc.publicnode.com',[DR]:'optimism.drpc.org','Optimism':'mainnet.optimism.io',[TD]:'optimism.gateway.tenderly.co'}},
+  polygon:{id:137,nodes:{[PN]:'polygon-bor-rpc.publicnode.com',[DR]:'polygon.drpc.org',[TD]:'polygon.gateway.tenderly.co'}}}
 const tokens={ethereum:{USDC:'0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48',USDT:'0xdAC17F958D2ee523a2206206994597C13D831ec7',DAI:'0x6B175474E89094C44Da98b954EedeAC495271d0F',WETH:'0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2',WBTC:'0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599',
   LINK:'0x514910771AF9Ca656af840dff83E8264EcF986CA',UNI:'0x1f9840a85d5aF5bf1D1762F925BDADdC4201F984',AAVE:'0x7Fc66500c84A76Ad7e9c93437bFc5Ac33E2DDaE9',SHIB:'0x95aD61b0a150d79219dCF64E1E6Cc01f0B64C4cE',PEPE:'0x6982508145454Ce325dDbE47a25d4ec3d2311933'},
   base:{USDC:'0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913'},arbitrum:{USDC:'0xaf88d065e77c8cC2239327C5EDb3A432268e5831'},optimism:{USDC:'0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85'},polygon:{USDC:'0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359'}}
-const nodeSources=[{name:PN,terms:'https://www.publicnode.com/terms-of-service'},{name:DR,terms:'https://drpc.org/terms'},{name:FB,terms:'https://docs.flashbots.net/flashbots-protect/overview'},{name:MB,terms:'https://mevblocker.io'},{name:'Base, Arbitrum and Optimism public nodes',terms:'https://docs.base.org/'}]
+const nodeSources=[{name:PN,terms:'https://www.publicnode.com/terms-of-service'},{name:DR,terms:'https://drpc.org/terms'},{name:FB,terms:'https://docs.flashbots.net/flashbots-protect/overview'},{name:MB,terms:'https://mevblocker.io'},{name:TD,terms:'https://tenderly.co/terms'},{name:'Base, Arbitrum and Optimism public nodes',terms:'https://docs.base.org/'}]
 // One node saying the contract does not exist tells the caller more than another being busy.
 const firmest=failures=>(failures.find(f=>f.error.status===404)??failures[0]).error
 const pairUp={quorum:2,grace:250}
 const whole=rows=>Array.isArray(rows)&&rows.every(r=>r.result)
 function decodeText(hex){
+  if(typeof hex!=='string'||!/^0x[0-9a-f]*$/i.test(hex))return ''
   const b=Buffer.from(hex.slice(2),'hex')
+  if(b.length===0)return ''
   if(b.length===32)return b.toString().replace(/\0+$/,'')
+  if(b.length<64)return ''
   const n=Number(BigInt('0x'+b.subarray(32,64).toString('hex')))
-  return b.subarray(64,64+Math.min(n,64)).toString()
+  return Number.isFinite(n)&&n>=0?b.subarray(64,64+Math.min(n,64)).toString():''
 }
 // The chain a text names, or Ethereum when it names none.
 function chainIn(text){
@@ -236,7 +254,7 @@ function chainIn(text){
   return chain
 }
 // The newest block that both providers call final, and a reader for each provider that is on the right chain.
-async function finalized(s,chain){
+async function finalized(s,chain,level='finalized'){
   const {id,nodes:hosts}=chains[chain]
   // Several calls travel in one request, because the nodes count requests.
   const nodes=Object.entries(hosts).map(([source,host])=>({source,calls:async(list,ttl)=>{
@@ -248,7 +266,7 @@ async function finalized(s,chain){
     return list.map((_,i)=>{const r=rows.find(x=>x.id===i+1);return expect(r&&!r.error&&r.result,'Node returned an error')})
   }}))
   const heads=await s.consult(nodes.map(n=>({source:n.source,read:async()=>{
-    const [net,head]=await n.calls([['eth_chainId',[]],['eth_getBlockByNumber',['finalized',false]]],10000)
+    const [net,head]=await n.calls([['eth_chainId',[]],['eth_getBlockByNumber',[level,false]]],10000)
     expect(Number(net)===id,'Wrong chain')
     return {n,number:Number(head.number),time:Number(head.timestamp)}
   }})),pairUp)
@@ -256,10 +274,21 @@ async function finalized(s,chain){
   const oldest=heads.answers.map(h=>h.value).reduce((x,y)=>y.number<x.number?y:x)
   return {missed:heads.failures,block:oldest.number,time:oldest.time,tag:'0x'+oldest.number.toString(16),nodes:heads.answers.map(h=>h.value.n)}
 }
+// Read the same state from several providers. Some keep only recent state, which on a fast chain is newer than the finalized block.
+// When none can read the finalized block, the newest one is read instead, and the method says so.
+async function readState(s,chain,read,preset=null){
+  for(const level of ['finalized','latest']){
+    const at=level==='finalized'&&preset?preset:await finalized(s,chain,level),reads=await s.consult(at.nodes.map(n=>({source:n.source,read:()=>read(n,at.tag)})),pairUp)
+    if(!reads.answers.length&&level==='finalized'&&!reads.failures.some(f=>f.error.status===404))continue
+    return {...at,reads,where:level==='finalized'?'at one finalized block':'at one recent block that is not final yet, because no provider could read the finalized one'}
+  }
+}
 // Tokens that belong to one network are read there when the question names no chain.
 const home={OP:'optimism',ARB:'arbitrum',AERO:'base'}
 // Well-known contracts that the public token list leaves out.
-const extra={ethereum:{stETH:'0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84',wstETH:'0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0',USDe:'0x4c9EDD5852cd905f086C759E8383e09bff1E68B3'}}
+const extra={ethereum:{stETH:'0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84',wstETH:'0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0',USDe:'0x4c9EDD5852cd905f086C759E8383e09bff1E68B3',
+  WLD:'0x163f8c2467924be0ae7b5347228cabf260318753',crvUSD:'0xf939e0a03fb07f59a73314e73794be0e57ac1b4e',GHO:'0x40d16fc0246ad3160ccc09b8d0d3a2cd28ae6c2f',TUSD:'0x0000000000085d4780b73119b644ae5ecd22b376',rETH:'0xae78736cd615f374d3085123a210448e74fc6393',weETH:'0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee',
+  sUSDe:'0x9d39a5de30e57443bff2a8307a4256c8797a3497',sUSDS:'0xa3931d71877c0e7a3148cb7eb4463524fec27fbd',FDUSD:'0xc5f0f7b66764f6ec8c8dff7ba683102295e16409',LEO:'0x2af5d2ad76741191d15dfe7bf6ac92d4bd912ca3',POL:'0x455e53cbb86018ac2b8092fdcd39d8444affc3f6'}}
 let lists
 function listedToken(chain,symbol){
   lists??=new Map(listed.split('\n').map(l=>{const [name,rows]=l.split('|');return [name,new Map(rows.split(',').map(r=>{const [k,v]=r.split(':');return [k.toUpperCase(),v]}))]}))
@@ -287,20 +316,20 @@ export const supply={
       if(!symbol)throw missing('Unknown symbol on '+chain+'. Send the contract address.')
       address=listedToken(chain,symbol)
     }
-    const {block,tag,nodes,missed}=await finalized(s,chain)
-    const reads=await s.consult(nodes.map(n=>({source:n.source,read:async()=>{
+    const {block,missed,reads,where}=await readState(s,chain,async(n,tag)=>{
       const [raw,dec,sym]=await n.calls(['0x18160ddd','0x313ce567','0x95d89b41'].map(data=>['eth_call',[{to:address,data},tag]]),24*hour)
       if(raw==='0x'||dec==='0x')throw missing('That address is not a token contract on '+chain)
       return {raw:BigInt(raw).toString(),decimals:Number(dec),symbol:decodeText(sym)}
-    }})),pairUp)
+    })
     if(!reads.answers.length)throw firmest(reads.failures)
     const first=reads.answers[0].value
     expect(first.decimals<=36)
     if(symbol)expect(first.symbol.toUpperCase()===symbol||(symbol==='USDT'&&/USD.?T/i.test(first.symbol)),'Contract symbol does not match')
     const exact=decimal(first.raw,first.decimals)
     const checks=reads.answers.map(r=>({source:r.source,value:r.value.raw,agrees:r.value.raw===first.raw&&r.value.decimals===first.decimals})),unanswered=[...missed,...reads.failures].map(f=>({source:f.source,reason:f.error.message}))
-    return {result:{total_supply:Number(exact),total_supply_exact:exact,token:first.symbol,address,chain,block,decimals:first.decimals},
-      verification:{status:checks.length<2?'single_source':checks.every(c=>c.agrees)?'corroborated':'conflict',method:'same contract call at one finalized block on two providers',checks,unanswered}}
+    const answer=`${first.symbol} (${address}) on ${chain}: total supply ${exact} at block ${block} (decimals ${first.decimals}).`
+    return {result:{total_supply:Number(exact),total_supply_exact:exact,token:first.symbol,address,chain,block,decimals:first.decimals,answer},
+      verification:{status:checks.length<2?'single_source':checks.every(c=>c.agrees)?'corroborated':'conflict',method:'same contract call '+where+' on two providers',checks,unanswered}}
   }
 }
 
@@ -308,7 +337,7 @@ const native={ethereum:'ETH',base:'ETH',arbitrum:'ETH',optimism:'ETH',polygon:'P
 const registryAddress='0x00000000000C2E074eC69A0dFb2997BA6C7d2e1e',nobody='0x'+'0'.repeat(40)
 // Both providers must resolve a name to the same address, because a wrong one would answer about someone else's wallet.
 async function resolveName(s,name){
-  const {tag,block,nodes}=await finalized(s,'ethereum'),node=namehash(name).slice(2)
+  const at=await finalized(s,'ethereum'),{tag,block,nodes}=at,node=namehash(name).slice(2)
   const word=v=>{expect(/^0x[0-9a-f]{64}$/i.test(v),'Unexpected name record');return '0x'+v.slice(26).toLowerCase()}
   const found=await s.consult(nodes.map(n=>({source:n.source,read:async()=>{
     const resolver=word((await n.calls([['eth_call',[{to:registryAddress,data:'0x0178b8bf'+node},tag]]],24*hour))[0])
@@ -320,7 +349,7 @@ async function resolveName(s,name){
   const all=[...new Set(found.answers.map(a=>a.value))]
   if(all.length>1)throw unavailable('The two providers resolve '+name+' differently, so no balance is given')
   if(all[0]===nobody)throw missing('No address is set for '+name+' on Ethereum')
-  return {address:all[0],block,providers:found.answers.length}
+  return {address:all[0],block,providers:found.answers.length,at}
 }
 export const wallet={
   slug:'wallet',name:'Wallet balance',summary:'The coin or token balance of one address or ENS name, read at one finalized block by at least two node providers.',
@@ -341,21 +370,21 @@ export const wallet={
     const token=coin?null:/^0x[0-9a-f]{40}$/i.test(symbol)?q.token.trim():listedToken(chain,symbol)
     if(!coin&&!token)throw missing('Unknown token on '+chain+'. Send its contract address.')
     const name=named?await resolveName(s,given.toLowerCase()):null,address=name?.address??given.toLowerCase()
-    const {block,time,tag,nodes,missed}=await finalized(s,chain)
-    const reads=await s.consult(nodes.map(n=>({source:n.source,read:async()=>{
+    const {block,time,missed,reads,where}=await readState(s,chain,async(n,tag)=>{
       if(coin)return {raw:BigInt((await n.calls([['eth_getBalance',[address,tag]]],24*hour))[0]).toString(),decimals:18,symbol:native[chain]}
       const [raw,dec,sym]=await n.calls(['0x70a08231'+address.slice(2).padStart(64,'0'),'0x313ce567','0x95d89b41'].map(data=>['eth_call',[{to:token,data},tag]]),24*hour)
       if(raw==='0x'||dec==='0x')throw missing('That address is not a token contract on '+chain)
       return {raw:BigInt(raw).toString(),decimals:Number(dec),symbol:decodeText(sym)}
-    }})),pairUp)
+    },chain==='ethereum'?name?.at:null)
     if(!reads.answers.length)throw firmest(reads.failures)
     const first=reads.answers[0].value
     expect(first.decimals<=36)
     if(token&&!/^0X/.test(symbol))expect(first.symbol.toUpperCase()===symbol||(symbol==='USDT'&&/USD.?T/i.test(first.symbol)),'Contract symbol does not match')
     const checks=reads.answers.map(r=>({check:'balance at block '+block,source:r.source,value:r.value.raw,agrees:r.value.raw===first.raw&&r.value.decimals===first.decimals})),unanswered=[...missed,...reads.failures].map(f=>({source:f.source,reason:f.error.message}))
     if(name)checks.push({check:given+' resolves to one address',value:address,agrees:name.providers>1})
-    const exact=decimal(first.raw,first.decimals)
-    return {result:{address,chain,balance:Number(exact),token_symbol:first.symbol,balance_exact:exact,...(name?{name:given.toLowerCase()}:{}),...(token?{token_address:token}:{}),block,as_of:new Date(time*1000).toISOString()},
-      verification:{status:reads.answers.length<2||(name&&name.providers<2)?'single_source':checks.every(c=>c.agrees)?'corroborated':'conflict',method:'same read at one finalized block on two providers',checks,unanswered}}
+    const exact=decimal(first.raw,first.decimals),asOf=new Date(time*1000).toISOString()
+    const answer=`${name?given.toLowerCase()+' ('+address+')':address} on ${chain}: ${exact} ${first.symbol} at block ${block} (${asOf}).`
+    return {result:{address,chain,balance:Number(exact),token_symbol:first.symbol,balance_exact:exact,answer,...(name?{name:given.toLowerCase()}:{}),...(token?{token_address:token}:{}),block,as_of:asOf},
+      verification:{status:reads.answers.length<2||(name&&name.providers<2)?'single_source':checks.every(c=>c.agrees)?'corroborated':'conflict',method:'same read '+where+' on two providers',checks,unanswered}}
   }
 }

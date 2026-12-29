@@ -29,7 +29,7 @@ async function gleif(s,company,country){
   // Registers often hold the legal form in full: "Siemens Aktiengesellschaft", not "Siemens AG".
   const wide=company.replace(/\b(AG|AB|A\/S|Oyj?|N\.?V\.?|B\.?V\.?)(?=[\s.,]*$)|^AB(?=\s)/,f=>forms[f.replace(/\./g,'')]??f)
   const spelled=wide.includes('|')?wide.match(/\S+\|\S+/)[0].split('|').map(f=>wide.replace(/\S+\|\S+/,f)):wide===company?[]:[wide]
-  const more=spelled.length?(await Promise.all(spelled.map(n=>query({'filter[entity.legalName]':n})))).flat():exact.length?[]:await query({'filter[fulltext]':company})
+  const more=spelled.length?(await Promise.all(spelled.map(n=>query({'filter[entity.legalName]':n})))).flat():await query({'filter[fulltext]':company})
   return [...exact,...more.filter(r=>!exact.some(x=>x.lei===r.lei))]
 }
 async function norway(s,company){
@@ -86,13 +86,14 @@ export const registry={
       const near=candidates.map(c=>c.legal_name).slice(0,3)
       throw missing('No confident match'+(country?' in '+countryName(country):'')+(near.length?'. Closest: '+near.join('; '):'')+'. This does not prove that the company is unregistered.')
     }
-    const checks=peer?[{check:'registration number',source:peer.source,value:peer.number,agrees:!digits(best.number)||digits(peer.number)===digits(best.number)},
+    const checks=peer?[...(digits(best.number)&&digits(peer.number)?[{check:'registration number',source:peer.source,value:peer.number,agrees:digits(peer.number)===digits(best.number)}]:[]),
       {check:'active status',source:peer.source,value:peer.active,agrees:peer.active===best.active},
       {check:'legal name',source:peer.source,value:peer.legal_name,agrees:nameScore(companyWords(peer.legal_name),companyWords(best.legal_name))>=0.9}]:[]
     // A national register is the authority for its own companies. The LEI record follows it.
-    const lead=peer&&best.source===GLEIF?peer:best,lei=best.lei??peer?.lei??null
-    return {result:{legal_name:lead.legal_name,registration_id:lead.number??best.lei,lei,active:lead.active,jurisdiction:lead.jurisdiction,registered_address:lead.address,
-      incorporated:lead.incorporated??best.incorporated,match_score:best.score,other_candidates:candidates.map(brief)},
+    const lead=peer&&best.source===GLEIF?peer:best,lei=best.lei??peer?.lei??null,regId=lead.number??best.lei
+    const answer=`${lead.legal_name} is ${lead.active?'ACTIVE':'INACTIVE'} in ${lead.jurisdiction} (registration ID ${regId}${lei&&lei!==regId?', LEI '+lei:''}${lead.incorporated?', incorporated '+lead.incorporated:''}${lead.address?', address: '+lead.address:''}). Source: ${lead.source}.`
+    return {result:{legal_name:lead.legal_name,registration_id:regId,lei,active:lead.active,jurisdiction:lead.jurisdiction,registered_address:lead.address,
+      incorporated:lead.incorporated??best.incorporated,answer,match_score:best.score,other_candidates:candidates.map(brief)},
       verification:{status:!checks.length?'single_source':checks.every(c=>c.agrees)?'corroborated':'conflict',method:'register records compared',checks}}
   }
 }
@@ -119,10 +120,12 @@ export const vendor={
       if(lei?.best)checks.push({check:'active company in the register',source:lei.best.source,value:lei.best.legal_name,lei:lei.best.lei??null,agrees:lei.best.active})
     }
     const nameOk=score===null?null:score>=0.82
+    const decision=!d.valid?'reject':nameOk===false?'review':nameOk===null?'review':'pass'
+    const reason=!d.valid?'The VAT number is not valid.':nameOk===false?'The VAT number belongs to a different name.':nameOk===null?'The number is valid, but the register does not disclose the name.':'The VAT number is valid and the name matches.'
+    const answer=`VAT ${number} for ${q.vendor}: ${decision.toUpperCase()}. ${reason}${name?' Registered name: '+name+'.':''}`
     return {result:{vendor:q.vendor,vat_number:number,valid:d.valid,registered_name:name,registered_address:known(d.address),name_matches:nameOk,
-      decision:!d.valid?'reject':nameOk===false?'review':nameOk===null?'review':'pass',
-      reason:!d.valid?'The VAT number is not valid.':nameOk===false?'The VAT number belongs to a different name.':nameOk===null?'The number is valid, but the register does not disclose the name.':'The VAT number is valid and the name matches.'},
-      verification:{status:checks.some(c=>!c.agrees)?'conflict':new Set(checks.map(c=>c.source)).size>1?'corroborated':'single_source',method:'VAT register, name comparison and company register',checks}}
+      decision,reason,answer},
+      verification:{status:checks.some(c=>!c.agrees)?'conflict':nameOk!==null&&new Set(checks.map(c=>c.source)).size>1?'corroborated':'single_source',method:'VAT register, name comparison and company register',checks}}
   }
 }
 
@@ -140,7 +143,9 @@ export const filings={
     const text=q.entity.trim(),cik=/^\d{1,10}$/.test(text)?+text:null
     let hit=cik?list.find(x=>x.cik_str===cik)??{cik_str:cik}:list.find(x=>x.ticker===text.toUpperCase().replace(/^\$/,'').replace('.','-'))
     if(!hit){
-      const want=companyWords(text),stem=want.reduce((a,b)=>b.length>a.length?b:a).slice(0,4)
+      const want=companyWords(text)
+      if(!want.length)throw missing('No SEC registrant matches that name or ticker')
+      const stem=want.reduce((a,b)=>b.length>a.length?b:a).slice(0,4)
       // Score only titles that share the start of the longest word. Scoring all 10,000 is needlessly slow.
       const best=list.filter(x=>x.title.toLowerCase().includes(stem)).map(x=>({x,score:nameScore(want,companyWords(x.title))})).reduce((a,b)=>b.score>a.score?b:a,{score:0})
       if(best.score<0.88)throw missing('No SEC registrant matches that name or ticker')
