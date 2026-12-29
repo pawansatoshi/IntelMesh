@@ -40,10 +40,10 @@ function copy(three,id,year){
   if(year!==undefined)return values[year-first]?{year,value:+values[year-first]}:null
   return {year:+first+values.length-1,value:+values.at(-1)}
 }
-async function yearly(s,e,id,year){
+async function yearly(s,e,id,year,quick=false){
   const {name,definition}=annual[id],kept=copy(e.three,id,year)
   const live=async()=>{
-    const data=await s.get(WB,'https://api.worldbank.org/v2/country/'+e.three+'/indicator/'+codes[id]+'?format=json&'+(year?'date='+year:'mrnev=1'),{ttl:6*hour,stale:7*day,timeout:kept?1500:9000,retries:kept?0:1,license:'CC BY 4.0'})
+    const data=await s.get(WB,'https://api.worldbank.org/v2/country/'+e.three+'/indicator/'+codes[id]+'?format=json&'+(year?'date='+year:'mrnev=1'),{ttl:6*hour,stale:7*day,timeout:kept?1500:quick?4000:9000,retries:kept||quick?0:1,license:'CC BY 4.0'})
     const row=Array.isArray(data)&&Array.isArray(data[1])?data[1].find(r=>Number.isFinite(r.value)):null
     if(!row)return null
     expect(row.indicator.id===codes[id]&&row.countryiso3code===e.three,'The World Bank returned another series')
@@ -70,7 +70,7 @@ async function prices(s,e,core){
   const area=e.three==='EMU'?'EA':e.three==='EUU'?'EU27_2020':e.two==='GR'?'EL':e.two,options=[]
   if(monthly.has(e.two))options.push({source:OECD,read:async()=>{
     const list=rows(await s.get(OECD,'https://sdmx.oecd.org/public/rest/data/OECD.SDD.TPS,DSD_PRICES@DF_PRICES_ALL,1.0/'+e.three+'.M.N.CPI.PA.'+(core?'_TXCP01_NRG':'_T')+'.N.GY?lastNObservations=3&format=csvfile',
-      {parse:t=>t,ttl:6*hour,stale:14*day,timeout:5000,retries:0,accept:'*/*',license:'CC BY 4.0',absent:[404]})??'').filter(r=>/^\d{4}-\d\d$/.test(r.TIME_PERIOD)&&r.OBS_VALUE!==''&&Number.isFinite(+r.OBS_VALUE))
+      {parse:t=>t,ttl:6*hour,stale:14*day,timeout:5000,retries:0,accept:'*/*',headers:{'Accept-Language':'en'},license:'CC BY 4.0',absent:[404]})??'').filter(r=>/^\d{4}-\d\d$/.test(r.TIME_PERIOD)&&r.OBS_VALUE!==''&&Number.isFinite(+r.OBS_VALUE))
     const newest=list.sort((a,b)=>b.TIME_PERIOD.localeCompare(a.TIME_PERIOD))[0]
     return newest?{period:newest.TIME_PERIOD,value:+newest.OBS_VALUE,index:'national consumer price index'}:null
   }})
@@ -92,12 +92,13 @@ async function prices(s,e,core){
 // A question about a year that has just begun or ended.
 async function dated(s,e,id,year){
   const today=new Date(s.now()).getUTCFullYear(),recent=year!==undefined&&year<=today&&year>=today-2
+  if(year>today)throw missing('No figure can exist for '+year+' yet. Leave the year out for the latest.')
   if(!recent)return yearly(s,e,id,year)
   if(year===today){
     const month=await (id===0?jobless(s,e):id===1?prices(s,e,false):null)
     if(month?.result.year===year)return month
   }
-  try{return await yearly(s,e,id,year)}catch(error){
+  try{return await yearly(s,e,id,year,true)}catch(error){
     // Annual figures trail by a year or two. The newest one is given, and the reply says that it is not the year asked for.
     const last=await yearly(s,e,id).catch(()=>{throw error})
     if(last.result.year>=year)throw error
@@ -109,7 +110,7 @@ async function jobless(s,e){
   const area=e.three==='EMU'?['EA21','EA20']:e.three==='EUU'?['EU27_2020']:e.two==='GR'?['EL']:union.has(e.two)?[e.two]:null,options=[]
   if(monthly.has(e.two))options.push({source:OECD,read:async()=>{
     const list=rows(await s.get(OECD,'https://sdmx.oecd.org/public/rest/data/OECD.SDD.TPS,DSD_LFS@DF_IALFS_UNE_M,1.0/'+e.three+'.UNE_LF_M.PT_LF_SUB._Z.Y._T.Y_GE15._Z.M?lastNObservations=3&dimensionAtObservation=AllDimensions&format=csvfile',
-      {parse:t=>t,ttl:6*hour,stale:14*day,timeout:6000,retries:0,accept:'*/*',license:'CC BY 4.0',absent:[404]})??'').filter(x=>x.REF_AREA===e.three&&/^\d{4}-\d\d$/.test(x.TIME_PERIOD)&&x.OBS_VALUE!==''&&Number.isFinite(+x.OBS_VALUE))
+      {parse:t=>t,ttl:6*hour,stale:14*day,timeout:6000,retries:0,accept:'*/*',headers:{'Accept-Language':'en'},license:'CC BY 4.0',absent:[404]})??'').filter(x=>x.REF_AREA===e.three&&/^\d{4}-\d\d$/.test(x.TIME_PERIOD)&&x.OBS_VALUE!==''&&Number.isFinite(+x.OBS_VALUE))
     const newest=list.sort((a,b)=>b.TIME_PERIOD.localeCompare(a.TIME_PERIOD))[0]
     return newest?{period:newest.TIME_PERIOD,value:+newest.OBS_VALUE}:null
   }})

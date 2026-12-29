@@ -594,5 +594,5 @@ test('macro answers for the current year with the newest month, or the latest an
   const a=await go({country:'EUR',year:2026},['eurostat',eu]);assert.deepEqual([a.result.country_code,a.result.rate_pct,a.result.period,a.result.frequency],['EMU',6.5,'2026-10','monthly'])
   const b=await go({country:'United States',year:2026},['sdmx.oecd',json(['REF_AREA,TIME_PERIOD,OBS_VALUE','USA,2026-11,4','USA,2026-10,4.1'].join('\n'))]);assert.deepEqual([b.result.rate_pct,b.result.year,b.verification.status],[4,2026,'single_source'])
   const c=await go({country:'India',year:2026});assert.ok(c.result.year<2026);assert.equal(c.result.requested_year,2026);assert.match(c.result.answer,/^The 2026 annual figure is not published yet/)
-  await assert.rejects(go({country:'India',year:2031}));await assert.rejects(go({country:'India',year:1961},['worldbank.org',[{},null]]),{status:404})
+  await assert.rejects(go({country:'India',year:2031}),{status:404});await assert.rejects(go({country:'India',year:1961},['worldbank.org',[{},null]]),{status:404})
 })
