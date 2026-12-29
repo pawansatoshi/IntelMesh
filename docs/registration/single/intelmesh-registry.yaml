@@ -1,0 +1,148 @@
+version: '1'
+kind: miner
+slug: intelmesh-registry
+protocol: generic
+name: IntelMesh company registry
+description: Official registration details for a company, from the global LEI register and national registers.
+base_url: https://intelmesh.pawansatoshi.workers.dev
+docs:
+  repository: https://github.com/pawansatoshi/IntelMesh
+auth:
+  type: none
+rate_limit_per_sec: 5
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+errors:
+  message_path: error.message
+  code_path: error.code
+endpoints:
+- path: /v1/CORPORATE_REGISTRY_LOOKUP_GENERAL
+  external_path: /v1/CORPORATE_REGISTRY_LOOKUP_GENERAL
+  method: GET
+  description: Official registration details for a company, from the global LEI register and national
+    registers. Outside Norway and France, only entities with a Legal Entity Identifier are covered.
+  intents:
+  - CORPORATE_REGISTRY_LOOKUP_GENERAL
+  params:
+    query:
+      required:
+      - name: company
+        type: string
+        intents:
+        - '*'
+        description: Company name, company number or LEI
+      optional:
+      - name: jurisdiction
+        type: string
+        intents:
+        - '*'
+        description: Country of registration, as a name or ISO code
+input_schema:
+  type: object
+  properties:
+    company:
+      type: string
+      description: Company name, company number or LEI
+    jurisdiction:
+      type: string
+      description: Country of registration, as a name or ISO code
+output_schema:
+  type: object
+  properties:
+    miner:
+      type: string
+      description: The service that answered.
+    intent:
+      type: string
+      description: The question type answered.
+    version:
+      type: string
+      description: Version of the service.
+    result:
+      type: object
+      description: The answer. Each question type fills its own fields.
+      properties:
+        answer:
+          type:
+          - string
+          - 'null'
+          description: The answer in plain sentences.
+        legal_name:
+          type:
+          - string
+          - 'null'
+          description: Returned by CORPORATE_REGISTRY_LOOKUP_GENERAL.
+        registration_id:
+          type:
+          - string
+          - 'null'
+          description: Returned by CORPORATE_REGISTRY_LOOKUP_GENERAL.
+        active:
+          type:
+          - boolean
+          - 'null'
+          description: Returned by CORPORATE_REGISTRY_LOOKUP_GENERAL.
+        jurisdiction:
+          type:
+          - string
+          - 'null'
+          description: Returned by CORPORATE_REGISTRY_LOOKUP_GENERAL.
+        registered_address:
+          type:
+          - string
+          - 'null'
+          description: Returned by CORPORATE_REGISTRY_LOOKUP_GENERAL.
+        incorporated:
+          type:
+          - string
+          - 'null'
+          description: Returned by CORPORATE_REGISTRY_LOOKUP_GENERAL.
+    verification:
+      type: object
+      description: Whether a second source agreed, and how that was checked.
+    provenance:
+      type: array
+      description: Every source read, with its address, license, time and SHA-256.
+      items:
+        type: object
+    limitations:
+      type: array
+      description: What the answer does not cover.
+      items:
+        type: string
+    served_at:
+      type: string
+      description: Time of the answer, ISO 8601.
+    ms:
+      type: integer
+      description: Milliseconds taken.
+semantics:
+  supported_intents:
+  - CORPORATE_REGISTRY_LOOKUP_GENERAL
+  signal_mapping:
+    reason_field: result.answer
+intent_mapping:
+  CORPORATE_REGISTRY_LOOKUP_GENERAL:
+    endpoint: /v1/CORPORATE_REGISTRY_LOOKUP_GENERAL
+    input:
+      company:
+        from: company
+        how: Company name, company number or LEI
+      jurisdiction:
+        from: jurisdiction
+        how: Country of registration, as a name or ISO code
+    output:
+      legal_name:
+        path: result.legal_name
+      registration_id:
+        path: result.registration_id
+      active:
+        path: result.active
+      jurisdiction:
+        path: result.jurisdiction
+      registered_address:
+        path: result.registered_address
+      incorporated:
+        path: result.incorporated
+      answer:
+        path: result.answer

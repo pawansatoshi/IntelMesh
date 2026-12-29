@@ -11,7 +11,7 @@ IntelMesh weather check: did the forecast hold?
 ## GitHub repository
 
 ```text
-https://github.com/pawansatoshi/IntelMesh
+https://github.com/pawansatoshi/IntelMesh/tree/main/docs/services/weather-verify
 ```
 
 ## Working links and reviewer access
@@ -37,9 +37,9 @@ One Miner, one Miner-Intent pair.
 Miner: registration 7329, slug intelmesh-weather-verify, Ethereum Sepolia.
 Intent: WEATHER_FORECAST_VERIFY_GENERAL.
 Quality: Telegraph's validation asked 4 questions. All 4 were answered and 3 passed; 3 were needed. Approved 27 December 2026, 04:51 UTC. Network ranking score: 0 in the readings from 27 and 28 December, then 0.487 (place 20) on 29 December.
-Availability: 18 of 18 of our own recorded calls were answered from 24 to 28 December, 17 of them started by the schedule, median 0.5 seconds, 95 of 100 within 8.8 seconds. These are our tests, not use by others.
+Availability: 19 of 19 of our own recorded calls were answered from 24 to 29 December, 18 of them started by the schedule, median 0.5 seconds, 95 of 100 within 8.8 seconds. These are our tests, not use by others.
 Serving: public address, no key, price floor 0.01 test USDC.
-Version: commit f660d3f99d76424e9d260062a7d46d09fe5aa636.
+Version: commit 213454f39ef901ff3a09173a1d46f9b245ae832a (release of 29 December 2026). Later releases change other services at the same address. The health link shows the current commit, and every release run is listed at https://github.com/pawansatoshi/IntelMesh/actions/workflows/deploy.yml.
 ```
 
 ## Consumption claims (optional)
@@ -79,13 +79,13 @@ Cost: it runs on Cloudflare's free plan, which allows 100,000 requests a day acr
 ## Reproduction and test evidence
 
 ```text
-Release run: https://github.com/pawansatoshi/IntelMesh/actions/runs/52054076802. All 84 live cases passed, including 4 for this service. We chose the cases ourselves.
+Release run: https://github.com/pawansatoshi/IntelMesh/actions/runs/52425461645 (29 December 2026). All 94 live cases passed, including 4 for this service. We chose the cases ourselves. The next release, d2ac49f, passed 92 of 94, so its run is marked failed: https://github.com/pawansatoshi/IntelMesh/actions/runs/52461592070. The two misses were in other services (wallet balance and paper search). All 4 cases for this service passed.
 Working cases: Lisbon, 21 December 2026, with a forecast high of 45 °C (a wrong forecast). Chicago, 25 December 2026. Mumbai, 26 July 2005, with a forecast of no rain (the day of the great flood).
 Failure case: London on a day that is not over yet returns a 400 that says so.
 Every call we schedule is kept, good or bad: https://github.com/pawansatoshi/IntelMesh/blob/main/docs/live-record/README.md
 Sources and licences: NOAA Aviation Weather Center and US National Weather Service (US public domain), NASA POWER (CC BY 4.0), GeoNames (CC BY 4.0).
 How a verdict is made: temperatures hold within 2 °C. Rainfall holds if both are under 1 mm, or within 5 mm or half of the observed amount.
-Limits: a forecast can be sent only at the direct address, not through Telegraph. Station readings go back about two weeks. Older days use NASA's analysis only, and its cell is about 50 km wide. Rainfall amounts appear a few days late, and are empty until then if rain was reported. A day runs midnight to midnight in local solar time. A release on 24 December missed one Chicago question because the National Weather Service did not reply in time. Nobody outside the project has tested the service.
+Limits: a forecast can be sent only at the direct address, not through Telegraph. Station readings go back about two weeks. Older days use NASA's analysis only, and its cell is about 50 km wide. The answer can change slightly with the station archive that replies first. On 29 December, for Chicago on 25 December, the main archive gave 2.8 and -6.7 °C and the spare gave 3 and -7 °C. Before a fix the same day, NASA sometimes answered alone and gave 2 and -3.9 °C. After the fix, 9 of 9 repeated requests gave 2.8 and -6.7 °C. The reply names the sources used and says single_source when only one answered. Rainfall amounts appear a few days late, and are empty until then if rain was reported. A day runs midnight to midnight in local solar time. A release on 24 December missed one Chicago question because the National Weather Service did not reply in time. Nobody outside the project has tested the service.
 ```
 
 ## Short public summary
@@ -98,5 +98,5 @@ Checks whether a past weather forecast held at a place, for crop, energy and log
 
 ```text
 https://github.com/pawansatoshi/IntelMesh/blob/main/docs/live-record/README.md
-https://github.com/pawansatoshi/IntelMesh/actions/runs/52054076802
+https://github.com/pawansatoshi/IntelMesh/actions/runs/52425461645
 ```

@@ -1,0 +1,100 @@
+version: '1'
+kind: miner
+slug: intelmesh-certificate
+protocol: generic
+name: IntelMesh website certificate
+description: Whether a website’s TLS certificate is currently valid and trusted, read from the server
+  itself.
+base_url: https://intelmesh.pawansatoshi.workers.dev
+docs:
+  repository: https://github.com/pawansatoshi/IntelMesh
+auth:
+  type: none
+rate_limit_per_sec: 5
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+errors:
+  message_path: error.message
+  code_path: error.code
+endpoints:
+- path: /v1/SSL_VERIFICATION_CERT
+  external_path: /v1/SSL_VERIFICATION_CERT
+  method: GET
+  description: 'Whether a website’s TLS certificate is currently valid and trusted: its dates, the host
+    name, and its signatures up to a trusted root. Revocation is not checked.'
+  intents:
+  - SSL_VERIFICATION_CERT
+  params:
+    query:
+      required:
+      - name: host
+        type: string
+        intents:
+        - '*'
+        description: Host name of the website exactly as given, for example example.com
+input_schema:
+  type: object
+  properties:
+    host:
+      type: string
+      description: Host name of the website exactly as given, for example example.com
+output_schema:
+  type: object
+  properties:
+    miner:
+      type: string
+      description: The service that answered.
+    intent:
+      type: string
+      description: The question type answered.
+    version:
+      type: string
+      description: Version of the service.
+    result:
+      type: object
+      description: The answer. Each question type fills its own fields.
+      properties:
+        answer:
+          type:
+          - string
+          - 'null'
+          description: The answer in plain sentences.
+        certificate_valid:
+          type:
+          - boolean
+          - 'null'
+          description: Returned by SSL_VERIFICATION_CERT.
+    verification:
+      type: object
+      description: Whether a second source agreed, and how that was checked.
+    provenance:
+      type: array
+      description: Every source read, with its address, license, time and SHA-256.
+      items:
+        type: object
+    limitations:
+      type: array
+      description: What the answer does not cover.
+      items:
+        type: string
+    served_at:
+      type: string
+      description: Time of the answer, ISO 8601.
+    ms:
+      type: integer
+      description: Milliseconds taken.
+semantics:
+  supported_intents:
+  - SSL_VERIFICATION_CERT
+intent_mapping:
+  SSL_VERIFICATION_CERT:
+    endpoint: /v1/SSL_VERIFICATION_CERT
+    input:
+      host:
+        from: host
+        how: Host name of the website exactly as given, for example example.com
+    output:
+      certificate_valid:
+        path: result.certificate_valid
+      answer:
+        path: result.answer

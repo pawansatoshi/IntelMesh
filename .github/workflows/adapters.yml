@@ -27,7 +27,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: telegraphprotocol/telegraph-wasm-baseline
-          ref: 702b82c89e62d7811e9764179a8ab7d2333a083a
+          ref: 5a91ed1fcb0937a257f9f0107ea617a7f2ad221a
           path: kit
           persist-credentials: false
       - uses: actions/checkout@v4
@@ -73,7 +73,7 @@ jobs:
           python tools/minicheck/export_adapter.py --peft runs/x/adapter --manifest foundation/foundation.json --class judgment --intent ${{ matrix.family }} --max-tokens 512 --out ../${{ matrix.family }}.safetensors
           cp ../packages/evaluators/network_classes.go cmd/adapterbuild/
           export NETWORK_CATALOG="$PWD/../bounties/catalog/intents.json"
-          go run ./cmd/adapterbuild lora --class judgment --intent ${{ matrix.family }} --package ../${{ matrix.family }}.safetensors --foundation foundation/foundation.json --score --engine foundation/foundation_engine.wasm --engine-hash 7927d9c857e575ac21b3f2a7b6d5b2fa0d1af8f2c8dd68ef75078ff56ef9a5e8 | tee ../package.json
+          go run ./cmd/adapterbuild lora --class judgment --intent ${{ matrix.family }} --package ../${{ matrix.family }}.safetensors --foundation foundation/foundation.json --score --engine foundation/foundation_engine.wasm --engine-hash 95436331aebd81ba5db9c21aa77fdf338cafbe270d574dd1299ab98a82f369bf | tee ../package.json
           cp runs/x/result.json ../training.json
       - uses: actions/upload-artifact@v4
         if: always()

@@ -10,7 +10,7 @@ from pathlib import Path
 
 print('| Family | Pairs | Unmodified | Adapter | Fixed | Broken | p | Best trivial rule | Chance |\n|---|---:|---:|---:|---:|---:|---:|---:|---:|')
 for folder in sorted(p for p in Path(__file__).parent.iterdir() if p.is_dir()):
-    base, tuned = (json.loads((folder / f'{x}.json').read_text())['test'] for x in ('foundation', 'adapter'))
+    base, tuned = (next(iter(json.loads((folder / f'{x}.json').read_text()).values())) for x in ('foundation', 'adapter'))
     assert base['sha256'] == tuned['sha256']
     pairs = [(a > 0, b > 0) for a, b in zip(base['margins'], tuned['margins'], strict=True)]
     fixed, broken = pairs.count((False, True)), pairs.count((True, False))

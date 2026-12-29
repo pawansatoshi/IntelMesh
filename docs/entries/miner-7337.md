@@ -11,7 +11,7 @@ IntelMesh macro: official economic indicators with sources
 ## GitHub repository
 
 ```text
-https://github.com/pawansatoshi/IntelMesh
+https://github.com/pawansatoshi/IntelMesh/tree/main/docs/services/macro
 ```
 
 ## Working links and reviewer access
@@ -37,9 +37,9 @@ One Miner, one Miner-Intent pair.
 Miner: registration 7337, slug intelmesh-macro, Ethereum Sepolia.
 Intent: MACRO_ECONOMIC_INDICATOR_GENERAL.
 Quality: Telegraph's validation asked 5 questions. All 5 were answered and 4 passed; 3 were needed. Approved 28 December 2026, 10:04 UTC. Network ranking score: 0.958 on 28 December, then 0.50 (place 6) one reading later on 29 December. Scores change from epoch to epoch.
-Availability: 18 of 18 of our own recorded calls were answered from 24 to 28 December, 17 of them started by the schedule, median 0.2 seconds, 95 of 100 within 1.6 seconds. These are our tests, not use by others.
+Availability: 19 of 19 of our own recorded calls were answered from 24 to 29 December, 18 of them started by the schedule, median 0.2 seconds, 95 of 100 within 1.6 seconds. These are our tests, not use by others.
 Serving: public address, no key, price floor 0.01 test USDC.
-Version: commit f660d3f99d76424e9d260062a7d46d09fe5aa636.
+Version: commit 213454f39ef901ff3a09173a1d46f9b245ae832a (release of 29 December 2026). Later releases change other services at the same address. The health link shows the current commit, and every release run is listed at https://github.com/pawansatoshi/IntelMesh/actions/workflows/deploy.yml.
 ```
 
 ## Consumption claims (optional)
@@ -78,7 +78,7 @@ Cost: it runs on Cloudflare's free plan, which allows 100,000 requests a day acr
 ## Reproduction and test evidence
 
 ```text
-Release run: https://github.com/pawansatoshi/IntelMesh/actions/runs/52054076802. All 84 live cases passed, including 7 for this service. We chose the cases ourselves.
+Release run: https://github.com/pawansatoshi/IntelMesh/actions/runs/52425461645 (29 December 2026). All 94 live cases passed, including 7 for this service. We chose the cases ourselves. The next release, d2ac49f, passed 92 of 94, so its run is marked failed: https://github.com/pawansatoshi/IntelMesh/actions/runs/52461592070. The two misses were in other services (wallet balance and paper search). All 7 cases for this service passed.
 Working cases: India unemployment 2020, Kenya unemployment (latest), United States inflation 2022, United States inflation (latest) and policy rate.
 Failure cases: "government debt to gdp" for Japan and "moon phase" for India both return a 400 that lists the supported indicators. The service does not answer a different indicator than the one asked.
 Every call we schedule is kept, good or bad: https://github.com/pawansatoshi/IntelMesh/blob/main/docs/live-record/README.md
@@ -96,5 +96,5 @@ Unemployment, inflation, GDP growth and central bank policy rates for reports an
 
 ```text
 https://github.com/pawansatoshi/IntelMesh/blob/main/docs/live-record/README.md
-https://github.com/pawansatoshi/IntelMesh/actions/runs/52054076802
+https://github.com/pawansatoshi/IntelMesh/actions/runs/52425461645
 ```

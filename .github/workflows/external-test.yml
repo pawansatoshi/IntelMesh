@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@v4
         with: {persist-credentials: false}
       - uses: actions/checkout@v4
-        with: {repository: telegraphprotocol/telegraph-wasm-baseline, ref: 702b82c89e62d7811e9764179a8ab7d2333a083a, path: kit, persist-credentials: false}
+        with: {repository: telegraphprotocol/telegraph-wasm-baseline, ref: 5a91ed1fcb0937a257f9f0107ea617a7f2ad221a, path: kit, persist-credentials: false}
       - uses: actions/checkout@v4
         with: {repository: rpatrik96/hallmark, ref: 848b453eb37c5cabeaa5ed73c2865e0f95af52c6, path: hallmark, persist-credentials: false}
       - uses: actions/setup-python@v5

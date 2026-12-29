@@ -1,0 +1,181 @@
+{
+ "files": [
+  {
+   "file": "intelmesh-fx.yaml",
+   "slug": "intelmesh-fx",
+   "sha256": "0x96f496be15fa9fd982bde812f4bb25deecf6a92d4d0581a60de80e8944f5a8b1",
+   "intents": [
+    "FX_NOW_EUR",
+    "FX_NOW_SEK",
+    "CURRENCY_EXCHANGE_CONVERT"
+   ],
+   "inputs": {
+    "FX_NOW_EUR": [
+     "currency"
+    ],
+    "FX_NOW_SEK": [
+     "currency"
+    ],
+    "CURRENCY_EXCHANGE_CONVERT": [
+     "from_currency",
+     "to_currency",
+     "amount"
+    ]
+   }
+  },
+  {
+   "file": "intelmesh-cve.yaml",
+   "slug": "intelmesh-cve",
+   "sha256": "0x7e93799a44a30d0f74e28266ee7d859ac95a3cf85393fbea2e2a339d99c2ba79",
+   "intents": [
+    "CVE_LOOKUP_CVSS"
+   ],
+   "inputs": {
+    "CVE_LOOKUP_CVSS": [
+     "cve_id"
+    ]
+   }
+  },
+  {
+   "file": "intelmesh-forecast.yaml",
+   "slug": "intelmesh-forecast",
+   "sha256": "0x0d14c5e6bc9597e8a7e5dab9beabe0e5ee1111d3dceee9d468cec7a639ecd065",
+   "intents": [
+    "WEATHER_FORECAST_GENERAL"
+   ],
+   "inputs": {
+    "WEATHER_FORECAST_GENERAL": [
+     "location",
+     "window_hours"
+    ]
+   }
+  },
+  {
+   "file": "intelmesh-grid-price.yaml",
+   "slug": "intelmesh-grid-price",
+   "sha256": "0x5e8fb798f6df4c9849a4c52b1f7860519a481fb0e5947b78934c30aea888984c",
+   "intents": [
+    "GRID_POWER_PRICE_GENERAL"
+   ],
+   "inputs": {
+    "GRID_POWER_PRICE_GENERAL": [
+     "node_or_zone",
+     "interval_start"
+    ]
+   }
+  },
+  {
+   "file": "intelmesh-wallet.yaml",
+   "slug": "intelmesh-wallet",
+   "sha256": "0x80e59d422f6e82c24f45c7d71d8e4d0f0a16a80cceb99f45cda909f914a3601d",
+   "intents": [
+    "WALLET_BALANCE_CHECK_GENERAL"
+   ],
+   "inputs": {
+    "WALLET_BALANCE_CHECK_GENERAL": [
+     "address",
+     "chain",
+     "token"
+    ]
+   }
+  },
+  {
+   "file": "intelmesh-vendor.yaml",
+   "slug": "intelmesh-vendor",
+   "sha256": "0x0e13cd808804dcb62e72f029281aedf24561e12b8a1cf9bd445f1a2a6d7bbbac",
+   "intents": [
+    "VENDOR_VERIFY_GENERAL"
+   ],
+   "inputs": {
+    "VENDOR_VERIFY_GENERAL": [
+     "vendor",
+     "vat_number"
+    ]
+   }
+  },
+  {
+   "file": "intelmesh-registry.yaml",
+   "slug": "intelmesh-registry",
+   "sha256": "0x1db6b936abd8ef5c6300842fededdd397602e2b904d0e9e2b7539b11afa74f66",
+   "intents": [
+    "CORPORATE_REGISTRY_LOOKUP_GENERAL"
+   ],
+   "inputs": {
+    "CORPORATE_REGISTRY_LOOKUP_GENERAL": [
+     "company",
+     "jurisdiction"
+    ]
+   }
+  },
+  {
+   "file": "intelmesh-dns.yaml",
+   "slug": "intelmesh-dns",
+   "sha256": "0xb29f18330d4e4fbdd138c6a6f67fa3153ea2c73a289cceadebf6ed410dfe6fbe",
+   "intents": [
+    "DNS_RECORD_LOOKUP_GENERAL"
+   ],
+   "inputs": {
+    "DNS_RECORD_LOOKUP_GENERAL": [
+     "name",
+     "record_type",
+     "expected"
+    ]
+   }
+  },
+  {
+   "file": "intelmesh-storm.yaml",
+   "slug": "intelmesh-storm",
+   "sha256": "0xa3aea20534c81265b955eef8aef354205ffae1d60bf986d754b69190938fddc1",
+   "intents": [
+    "STORM_ALERT_GENERAL"
+   ],
+   "inputs": {
+    "STORM_ALERT_GENERAL": [
+     "location",
+     "window_hours"
+    ]
+   }
+  },
+  {
+   "file": "intelmesh-patch-order.yaml",
+   "slug": "intelmesh-patch-order",
+   "sha256": "0x08f38a37d0be48b34895a3ad1cf973f435f4832984adcedf85ae7317d17ebae8",
+   "intents": [
+    "VULNERABILITY_TRIAGE_GENERAL"
+   ],
+   "inputs": {
+    "VULNERABILITY_TRIAGE_GENERAL": [
+     "cve_id",
+     "internet_facing",
+     "question"
+    ]
+   }
+  },
+  {
+   "file": "intelmesh-literature.yaml",
+   "slug": "intelmesh-literature",
+   "sha256": "0x5a1c2df6846ee83e29cec49b7935c349d43a791b09f63f0a8f745226da9f8793",
+   "intents": [
+    "ACADEMIC_SEARCH_GENERAL"
+   ],
+   "inputs": {
+    "ACADEMIC_SEARCH_GENERAL": [
+     "query"
+    ]
+   }
+  },
+  {
+   "file": "intelmesh-certificate.yaml",
+   "slug": "intelmesh-certificate",
+   "sha256": "0xe250dc947d71d787781883fa82ade7d2588c7286c9022889cac38df0839385e5",
+   "intents": [
+    "SSL_VERIFICATION_CERT"
+   ],
+   "inputs": {
+    "SSL_VERIFICATION_CERT": [
+     "host"
+    ]
+   }
+  }
+ ]
+}
