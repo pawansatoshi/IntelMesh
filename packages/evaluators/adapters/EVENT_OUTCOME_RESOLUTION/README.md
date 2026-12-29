@@ -18,7 +18,7 @@ The unmodified judge is already right on 93% of the events our program wrote, so
 
 ## Data
 
-Facts come from international football results (CC0 1.0), NBA games by FiveThirtyEight (CC BY 4.0) and World Bank indicators (CC BY 4.0). Our program wrote the conditions and both answers. An event is in one split only, and test wording does not appear in training.
+Facts come from international football results (CC0 1.0), NBA games by FiveThirtyEight (CC BY 4.0) and World Bank indicators (CC BY 4.0). Our program wrote the conditions and both answers. An event is in one split only, and test wording does not appear in training. One half of the Answer Equivalence dataset (Apache 2.0) was also used in training, and the test judged by people uses the other half.
 
 ## Files
 
