@@ -18,10 +18,15 @@ async function reports(s,p,from){
     return d.features.map(f=>f.properties).filter(o=>o.temperature?.unitCode==='wmoUnit:degC'&&o.temperature.value!==null).map(o=>{const msg=(o.rawMessage??'').trim();return {icaoId:id,obsTime:Date.parse(o.timestamp)/1000,temp:o.temperature.value,wxString:msg?msg.split(' RMK')[0].split(' ').slice(2).filter(w=>/^(?:[-+]|VC)?(?:SH|TS|FZ)?(?:RA|DZ|SN|SG|PL|GR|GS|UP)[A-Z]*$/.test(w)).join(' '):null}})
   }))).flat()
   let source=AWC
-  const rows=await archive().catch(error=>{
-    if(p.country!=='US'||s.now()-from>6.5*day)throw error
-    source=NWS
-    return spare()
+  // The spare starts early, so that a first archive that ends in a timeout still leaves time for it. The first archive wins whenever it answers.
+  const covered=p.country==='US'&&s.now()-from<=6.5*day
+  let begin,timer
+  const second=covered?new Promise((done,fail)=>{begin=()=>{clearTimeout(timer);begin=()=>{};spare().then(done,fail)};timer=setTimeout(()=>begin(),2500)}):null
+  second?.catch(()=>{})
+  const rows=await archive().then(r=>{clearTimeout(timer);return r},error=>{
+    if(!covered)throw error
+    source=NWS;begin()
+    return second
   })
   const found=[]
   for(const {station,name,distance_km} of near){
@@ -60,7 +65,8 @@ export const observed={
     const from=noon-Math.round(p.lon/15)*hour,age=(s.now()-from-day)/day
     if(age<0)throw invalid('That day is not over yet at '+p.name+'. Use a past date.')
     if(noon<Date.parse('1981-01-01'))throw invalid('Records start on 1981-01-01')
-    const {answers,failures}=await s.consult([...(age<=13?[{source:AWC,read:()=>reports(s,p,from)}]:[]),...(age>=1?[{source:POWER,read:()=>satellite(s,p,q.date)}]:[])],{quorum:age<=13&&age>=1?2:1})
+    const {answers,failures}=await s.consult([...(age<=13?[{source:AWC,read:()=>reports(s,p,from)}]:[]),...(age>=1?[{source:POWER,read:()=>satellite(s,p,q.date)}]:[])],// Station readings decide the temperature, so NASA's area estimate never goes out alone while they can still arrive.
+      {quorum:age<=13&&age>=1?2:1,...(age<=13?{needs:AWC}:{})})
     const near=answers.find(a=>a.source===AWC)?.value,area=answers.find(a=>a.source===POWER)?.value
     if(!near&&!area)throw failures[0]?.error??missing('No observations are published for that place and day yet')
     // Stations measure the air directly, so they decide the temperature. The satellite analysis covers a cell about 50 km wide.
@@ -74,7 +80,7 @@ export const observed={
     const condition=rain===null?rainy===null?null:rainy?'precipitation reported':'no precipitation reported':rain>=10?'wet':rain>=1?'some precipitation':'dry'
     const held=settled.length&&settled.length===verdicts.length?settled.every(v=>v.held):settled.some(v=>!v.held)?false:null
     const basis=near?area?'station reports and NASA analysis':'station reports':'NASA analysis'
-    const answer=`On ${q.date} at ${p.name}: high ${round(max)} °C, low ${round(min)} °C, precipitation ${rain!==null?round(rain)+' mm':'unavailable'}${condition?' ('+condition+')':''}, from ${basis}.${held!==null?' Forecast verdict: '+(held?'HELD':'MISSED')+'.':''}`
+    const answer=`On ${q.date} at ${p.name}: high ${round(max)} °C, low ${round(min)} °C, precipitation ${rain!==null?round(rain)+' mm':'unavailable'}${condition?' ('+condition+')':''}, from ${basis}.${!near&&age<=13?' No complete station report was available, so this is an estimate for the surrounding area and can differ from the thermometer by a few degrees.':''}${held!==null?' Forecast verdict: '+(held?'HELD':'MISSED')+'.':''}`
     return {result:{location:p.name,date:q.date,temp_max_c:round(max),temp_min_c:round(min),precipitation_mm:round(rain),condition,answer,
       forecast_held:held,verdicts,rain_reported_by_stations:rainy,window:new Date(from).toISOString()+' to '+new Date(from+day).toISOString(),basis},
       verification:{status:checks.length<2?'single_source':checks.every(c=>c.agrees)?'corroborated':'conflict',method:'station highs and lows compared with each other and with NASA’s analysis',checks}}

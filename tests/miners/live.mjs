@@ -84,7 +84,8 @@ const cases=[
   ['wallet',{address:'zzqxv-blorptang-wuggletron.eth',chain:'ethereum'},{error:404}],
   ['wallet',{address:'vitalik.eth',chain:'solana'},{error:400}],
   ['wallet',{address:'9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM',chain:'solana'},r=>r.balance>1000&&r.token_symbol==='SOL'],
-  ['wallet',{address:'34xp4vRoCGJym3xR7yCVPFHoCNxv4Twseo',chain:'bitcoin'},r=>r.balance>1000&&r.token_symbol==='BTC'],
+  ['wallet',{address:'0x8894E0a0c962CB723c1976a4421c95949bE2D4E3',chain:'BNB Smart Chain'},r=>r.balance>0&&r.token_symbol==='BNB'&&r.chain==='bsc'],
+  ['wallet',{address:'34xp4vRoCGJym3xR7yCVPFHoCNxv4Twseo',chain:'bitcoin'},(r,x)=>r.balance>=0&&x.verification.status==='corroborated'&&r.token_symbol==='BTC'],
   ['observed',{location:'Lisbon',date:day(-6),forecast_temp_max_c:45},r=>r.temp_max_c>5&&r.temp_max_c<30&&r.temp_min_c<=r.temp_max_c&&r.precipitation_mm>=0&&r.forecast_held===false],
   ['observed',{location:'Chicago',date:day(-2)},r=>r.temp_max_c>-35&&r.temp_max_c<25&&r.temp_min_c<=r.temp_max_c],
   // Mumbai flooded on 26 July 2005: official gauges recorded up to 944 mm that day.

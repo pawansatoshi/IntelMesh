@@ -3,7 +3,7 @@ kind: miner
 slug: intelmesh-wallet
 protocol: generic
 name: IntelMesh wallet balances
-description: Coin and token balances on five EVM chains, Solana and Bitcoin, read from separate public
+description: Coin and token balances on six EVM chains, Solana and Bitcoin, read from separate public
   nodes.
 base_url: https://intelmesh.pawansatoshi.workers.dev
 docs:
@@ -21,7 +21,8 @@ endpoints:
   external_path: /v1/WALLET_BALANCE_CHECK_GENERAL
   method: GET
   description: The coin or token balance of one address on Ethereum, Base, Arbitrum, Optimism, Polygon,
-    Solana or Bitcoin. The balance can be several minutes old, and the answer gives its time.
+    BNB Smart Chain, Solana or Bitcoin. The balance can be several minutes old, and the answer gives its
+    time.
   intents:
   - WALLET_BALANCE_CHECK_GENERAL
   params:
@@ -37,7 +38,7 @@ endpoints:
         type: string
         intents:
         - '*'
-        description: 'One of: ethereum, base, arbitrum, optimism, polygon, solana, bitcoin.'
+        description: 'One of: ethereum, base, arbitrum, optimism, polygon, bsc, solana, bitcoin.'
       optional:
       - name: token
         type: string
@@ -54,7 +55,7 @@ input_schema:
         or an ENS name such as vitalik.eth.'
     chain:
       type: string
-      description: 'One of: ethereum, base, arbitrum, optimism, polygon, solana, bitcoin.'
+      description: 'One of: ethereum, base, arbitrum, optimism, polygon, bsc, solana, bitcoin.'
     token:
       type: string
       description: Token symbol, contract address or Solana mint address. Leave empty for the chain’s
@@ -139,7 +140,7 @@ intent_mapping:
           ENS name such as vitalik.eth.'
       chain:
         from: chain
-        how: 'One of: ethereum, base, arbitrum, optimism, polygon, solana, bitcoin.'
+        how: 'One of: ethereum, base, arbitrum, optimism, polygon, bsc, solana, bitcoin.'
       token:
         from: token
         how: Token symbol, contract address or Solana mint address. Leave empty for the chain’s own coin.

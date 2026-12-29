@@ -527,3 +527,13 @@ test('one DOI is looked up as one record, and an author narrows a search',async(
   const c=readQuery('AlexNet (Krizhevsky, Sutskever, & Hinton, NeurIPS 2012)',T);assert.equal(c.author,'Krizhevsky');assert.equal(c.held,2012);assert.deepEqual(c.terms,['alexnet'])
   assert.equal(q.author,'Mihi');assert.equal(q.journal,'Advanced materials');assert.equal(q.held,2014);assert.deepEqual(q.terms,['solar','cells','light','trapping'])
 })
+test('the spare weather archive starts early, wins only when the first one fails, and an area estimate is named as one',async()=>{
+  const from=Date.parse('2026-12-20T06:00:00Z'),nws={features:Array.from({length:24},(_,i)=>({properties:{timestamp:new Date(from+i*3600000+60000).toISOString(),temperature:{unitCode:'wmoUnit:degC',value:i===14?7:-2},rawMessage:''}}))}
+  const station={icaoId:'KORD',name:'Chicago',lat:41.98,lon:-87.9,temp:1,obsTime:T/1000-600}
+  const slow=async(_,url)=>{if(url.includes('bbox'))return [station];await new Promise(r=>setTimeout(r,2800));return Array.from({length:24},(_,i)=>({icaoId:'KORD',obsTime:from/1000+i*3600+60,temp:i===14?9:-4,wxString:null}))}
+  const nasa={properties:{parameter:{T2M_MAX:{20261220:3},T2M_MIN:{20261220:-1},PRECTOTCORR:{20261220:0}}}}
+  let r=await service(network([['aviationweather',slow],['api.weather.gov',nws],['nasa.gov',nasa]]).options).run('observed',{location:'Chicago',date:'2026-12-20'})
+  assert.equal(r.result.temp_max_c,9);assert.equal(r.verification.checks[0].source,'NOAA Aviation Weather Center')
+  r=await service(network([['aviationweather',json({},500)],['api.weather.gov',json({},500)],['nasa.gov',nasa]]).options).run('observed',{location:'Chicago',date:'2026-12-20'})
+  assert.equal(r.result.temp_max_c,3);assert.match(r.result.answer,/estimate for the surrounding area/)
+})
