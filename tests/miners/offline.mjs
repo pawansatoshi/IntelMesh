@@ -413,6 +413,8 @@ test('DNS answers ignore notation, keep a definite answer over a fault, and refu
   assert.deepEqual([...new Set(seen)],['4.4.8.8.in-addr.arpa'])
   assert.deepEqual(route('Does example.com have a DMARC record?').input,{name:'_dmarc.example.com',record_type:'TXT'})
   assert.equal(route('What are the MX records of gmail.com?').miner,'dns')
+  for(const [q,host] of [['is the certificate of github.com valid','github.com'],['Has the SSL cert on https://expired.badssl.com/ run out?','expired.badssl.com'],['Does Example.co.uk have working HTTPS?','example.co.uk']]){const r=route(q);assert.equal(r.miner,'certificate',q);assert.deepEqual(r.input,{host})}
+  assert.equal(route('Which CAA records does example.com publish for certificates?').miner,'dns');assert.equal(route('Is my certificate valid?').routed,false);assert.notEqual(route('What does https://example.com/page say?').miner,'certificate')
 })
 
 test('a miner the host cannot serve is left out everywhere, not offered and then failed',async()=>{
