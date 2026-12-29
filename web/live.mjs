@@ -45,10 +45,12 @@ export const title=i=>titles[i]||(i.startsWith('FX_NOW')?'Rate per US dollar':wo
 const labels={cve_id:'CVE identifiers',from_currency:'From',to_currency:'To',window_hours:'Hours ahead',node_or_zone:'Grid node or zone',interval_start:'Hour starting',route_or_flight:'Airport or route',vat_number:'VAT number',query:'Topic',hashrate_eh_s:'Network hashrate, EH/s',subsidy_only_sats_per_ph_day:'Without fees, sats',average_fees_sats:'Average fees, sats',peak_wind_kmh:'Peak wind, km/h',faa_updated:'FAA updated',official_alerts_checked:'Official alerts checked',when:'Covers',window:'Covers',total_supply_exact:'Exact supply',epss_available:'EPSS available'}
 const label=k=>labels[k]||words(k)
 
+// Our own estimate comes in steps of ten, where 5 and 95 stand for the open ends.
+const rain=r=>{const p=r.precipitation_probability_pct,chance='% chance of rain or snow';return /estimate/.test(r.precipitation_probability_basis)?(p<10?'under 10':p>90?'over 90':'roughly '+p)+chance+' (our estimate)':p+chance}
 // How each answer reads at a glance. Anything not listed falls back to the first declared answer field.
 const heads={
   WEATHER_CHECK_TEMPERATURE:r=>[number(r.temperature_c)+' °C',r.location],
-  WEATHER_FORECAST_GENERAL:r=>[number(r.temp_min_c)+' to '+number(r.temp_max_c)+' °C',r.location+'. '+cap(r.condition)+(r.precipitation_probability_pct===null?'':', '+r.precipitation_probability_pct+'% chance of rain or snow'+(/^estimate/.test(r.precipitation_probability_basis)?' (our estimate)':''))],
+  WEATHER_FORECAST_GENERAL:r=>[number(r.temp_min_c)+' to '+number(r.temp_max_c)+' °C',r.location+'. '+cap(r.condition)+(r.precipitation_probability_pct===null?'':', '+rain(r))],
   STORM_ALERT_GENERAL:r=>[words(r.risk_level)+' risk',r.location+'. Gusts to '+number(r.peak_gust_kmh)+' km/h, '+number(r.precipitation_mm)+' mm of rain or snow'],
   CVE_LOOKUP_CVSS:r=>[r.cvss_score===null?'Not scored yet':r.cvss_score+' out of 10',r.cve_id+(r.severity?', '+r.severity.toLowerCase()+' severity':'')],
   VULNERABILITY_TRIAGE_GENERAL:r=>[r.ranking[0].action+': '+r.ranking[0].cve_id,r.ranking.length>1?r.ranking.length+' vulnerabilities, most urgent first':''],
