@@ -1,6 +1,7 @@
 """Compare our estimated chance of rain with official ones, using none of the miners' code.
 
 US places: the National Weather Service. Nordic places: MET Norway's own probabilities, a region the estimate was not fitted to.
+The first run, on 29 December 2026 at 09:41 UTC, also counted six-hour blocks that ran past the window, which made the Nordic chances too high.
 """
 import datetime, json, math, statistics, time, urllib.request
 
@@ -34,18 +35,20 @@ def stamp(text):
 
 
 def model(series, start, end):
-    """Millimetres, highest humidity and MET Norway's own highest probability in the window."""
+    """Millimetres, highest humidity and MET Norway's own highest chance, from blocks that lie wholly inside the window."""
     rows, mm, chance = [x for x in series if start <= x['at'] < end], 0, []
     for here, after in zip(rows, rows[1:] + [None]):
-        data = here['data']
-        hourly = 'next_1_hours' in data and not (after and after['at'] - here['at'] > HOUR)
-        mm += data.get('next_1_hours' if hourly else 'next_6_hours', {}).get('details', {}).get('precipitation_amount', 0)
-        chance += [data[k]['details']['probability_of_precipitation'] for k in ('next_1_hours', 'next_6_hours') if 'probability_of_precipitation' in data.get(k, {}).get('details', {})]
+        hourly = 'next_1_hours' in here['data'] and not (after and after['at'] - here['at'] > HOUR)
+        if here['at'] + (1 if hourly else 6) * HOUR > end:
+            continue
+        block = here['data'].get('next_1_hours' if hourly else 'next_6_hours', {}).get('details', {})
+        mm += block.get('precipitation_amount', 0)
+        chance += [block['probability_of_precipitation']] if 'probability_of_precipitation' in block else []
     return mm, max(x['data']['instant']['details']['relative_humidity'] for x in rows), max(chance, default=None)
 
 
 def estimate(mm, humidity):
-    return round(100 / (1 + math.exp(4.08 - 2.5 * math.log10(1 + 10 * mm) - 0.84 * max(0, humidity - 70) / 30)))
+    return min(95, max(5, 10 * round(10 / (1 + math.exp(4.08 - 2.5 * math.log10(1 + 10 * mm) - 0.84 * max(0, humidity - 70) / 30)))))
 
 
 def report(name, pairs):
@@ -84,6 +87,7 @@ def main():
         every = [p for (r, _), pairs in out.items() if r == region for p in pairs]
         report(region + ' all', every)
         report(region + ' official 20 to 80%', [p for p in every if 20 <= p[1] <= 80])
+        report(region + ' 1 to 5 days', [p for (r, w), pairs in out.items() if r == region and w <= 120 for p in pairs])
 
 
 if __name__ == '__main__':
