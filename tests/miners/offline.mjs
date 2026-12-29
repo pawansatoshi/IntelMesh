@@ -6,7 +6,7 @@ import {test} from 'node:test'
 import {deflateRawSync} from 'node:zlib'
 import {agree,kernel,MinerError} from '../../miners/kernel.mjs'
 import {service,miners,route,describe} from '../../miners/index.mjs'
-import {readQuery,findPlace} from '../../miners/science.mjs'
+import {readQuery,findPlace,outlook,rainChance} from '../../miners/science.mjs'
 import {indicatorOf} from '../../miners/macro.mjs'
 import {countryCode,companyWords,nameScore} from '../../miners/text.mjs'
 import {unzip,readStatus} from '../../miners/infrastructure.mjs'
@@ -211,6 +211,13 @@ test('wallet balance needs both nodes, resolves names and never answers about a 
   for(const input of [{address:'0x123'},{address:'vitalik'},{chain:'solana'},{chain:'constructor'}])await assert.rejects(go({},{},input),e=>e.status===400,JSON.stringify(input))
   assert.deepEqual(route('How much USDC does vitalik.eth hold on base?').input,{address:'vitalik.eth',chain:'base',token:'USDC'})
   assert.equal(route('How many holders does USDC have on ethereum?').routed,false)
+})
+test('a forecast names the rain of the wet hours and estimates its chance',()=>{
+  const h=(code,mm,hours=1)=>({code,mm,hours}),dry=Array(18).fill(h('partlycloudy_day',0))
+  assert.equal(outlook([...dry,h('heavyrain',5.4),h('heavyrain',1.4),h('rain',1)]),'partly cloudy with rain at times')
+  assert.equal(outlook([...dry,h('heavyrainshowersandthunder_day',9)]),'partly cloudy with heavy rain showers and thunder at times')
+  assert.equal(outlook([...dry,h('lightrain',0.1)]),'partly cloudy');assert.equal(outlook(Array(24).fill(h('lightsnow',0.3))),'light snow');assert.equal(outlook([]),null)
+  assert.ok(rainChance(0,60)<=3&&rainChance(14,95)>=85&&rainChance(1,80)>rainChance(0.2,80))
 })
 test('past forecasts are judged on observations, and missing rain data gives no verdict',async()=>{
   // Noon on 23 December. Lisbon is at UTC-1 in solar time, so its 20 December ran from 01:00Z.

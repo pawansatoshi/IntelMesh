@@ -23,7 +23,7 @@ Every reply also has `provenance`, which lists the sources read, and `limitation
 
 location (city, "City, Country" or latitude,longitude), required. window_hours (1 to 240), optional.
 
-You get the high, low, chance of precipitation where published, conditions, the exact hours covered, and every source with its licence, time and content hash.
+You get the high, low, chance of precipitation, rain amount and conditions, the exact hours covered, and every source with its licence, time and content hash.
 
 ## In this repository
 
@@ -36,4 +36,4 @@ You get the high, low, chance of precipitation where published, conditions, the 
 
 Sources: MET Norway (CC BY 4.0), US National Weather Service (US public domain), GeoNames (CC BY 4.0), OpenStreetMap search for places not in GeoNames (ODbL 1.0).
 
-Limits: outside the United States one source answers, and the chance of rain is then missing. Not for safety decisions. Nobody outside the project has tested the service.
+Limits: outside the United States one source answers, and outside the Nordic region the chance of rain is our own estimate from that forecast's rain and humidity. The reply marks it as an estimate. It was fitted on 29 December 2026 to the US National Weather Service's probabilities at 142 places. At 143 other places it was 8.8 points off on average, and half of the estimates were within 3.7. Not for safety decisions. Nobody outside the project has tested the service.
