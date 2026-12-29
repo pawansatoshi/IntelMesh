@@ -6,9 +6,13 @@ Telegraph checks a new adapter by calling a public address that runs it. The gui
 
 **The server need not run all that time.** The guide says that the server is not called until the first epoch after the registration has settled. A call that fails with a server error is retried at the next epoch or within the hour, and three failures reject the entry. So start the server to get its address, register, stop it, and start the same codespace again shortly before decisions reach entries of the same age. We have not tried this sequence yet.
 
+## Telegraph's engine of 28 December 2026
+
+Telegraph published a new scoring engine (`95436331`, kit commit `5a91ed1`). It gives slightly different scores, and Telegraph rejects an entry whose server scores differ from its own by more than about 1e-5. `serve.sh` pins the new pair and downloads it again if it finds the old one. **A codespace made before 29 December must not be used.** On a clean GitHub machine with the new engine, one server answered a 30-text batch for each of the three adapters in turn: 14, 15 and 15 of 15 pairs in the right order, in 121, 210 and 61 seconds including the change of adapter ([run 52461204122](https://github.com/pawansatoshi/IntelMesh/actions/runs/52461204122)). We have not seen which engine Telegraph's validators run.
+
 ## What it needs
 
-The adapter runs in Telegraph's own runtime, unchanged. On a clean GitHub machine it used 2.7 GB of memory and took 144 seconds for a validator-sized batch of 30 texts ([run 51552671355](https://github.com/pawansatoshi/IntelMesh/actions/runs/51552671355), whose last step then failed on a log command). All 15 pairs came back in the right order. The codespace itself has not been started yet.
+The adapter runs in Telegraph's own runtime, unchanged. On a clean GitHub machine it used 2.7 GB of memory and took 144 seconds for a validator-sized batch of 30 texts ([run 51552671355](https://github.com/pawansatoshi/IntelMesh/actions/runs/51552671355), whose last step then failed on a log command). All 15 pairs came back in the right order. The codespace was first used on 26 December ([record](LIVE-ACADEMIC-SMOKE-2026-12-26.md)).
 
 | Host | Fits | Why |
 |---|---|---|
@@ -25,7 +29,7 @@ A codespace stops after 12 hours at most and has to be started again. The free a
 ## Start it
 
 1. In [GitHub's codespace settings](https://github.com/settings/codespaces), set the default idle timeout to 240 minutes. The default is 30. This applies to codespaces created afterwards.
-2. Open [a new codespace](https://codespaces.new/pawansatoshi/IntelMesh/tree/feat/science-workbench?devcontainer_path=.devcontainer%2Fadapter%2Fdevcontainer.json) and choose the 2-core machine.
+2. Open [a new codespace](https://codespaces.new/pawansatoshi/IntelMesh/tree/claude/project-thread-o246jk?devcontainer_path=.devcontainer%2Fadapter%2Fdevcontainer.json) and choose the 2-core machine.
 3. Wait for the setup, about 10 minutes. The terminal prints `READY` once the fixed address below reaches this server. Do not register before that.
 4. If it says that port 8080 is not public, open the Ports tab, press and hold 8080, then choose Port Visibility and Public.
 5. Leave the page open. The terminal prints one line a minute, and [GitHub counts terminal output as activity](https://docs.github.com/en/codespaces/setting-your-user-preferences/setting-your-timeout-period-for-github-codespaces). We have not tested this with a phone browser in the background, so do not rely on it without step 1.
@@ -50,6 +54,6 @@ Telegraph rejects a registration at once when the server answers with a 4xx, but
 
 On start, `serve.sh` writes the codespace's address to `adapter-server.json` on the branch `adapter-server`, which holds only that file. The Worker reads it from there and accepts only port 8080 of a GitHub codespace. If the codespace is replaced, the registered address stays the same.
 
-The Worker's part passes offline tests. The whole path, from the Worker to a codespace and back, has not been tried yet.
+The Worker's part passes offline tests. On 26 December a 30-text batch passed the whole path, from the Worker to a codespace and back ([record](LIVE-ACADEMIC-SMOKE-2026-12-26.md)). It has not been repeated with the new engine.
 
 `relay.py` stands in front of Telegraph's `adapterexec`. It sends a space every 10 seconds while a batch is scored, because public tunnels drop silent connections. It passes scores through unchanged. `check_server.py` sends a server the same kind of batch a validator sends.
