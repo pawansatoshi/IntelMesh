@@ -48,7 +48,7 @@ To undo one bad change on a branch, revert the commit on GitHub instead of resto
 
 ```sh
 git fetch origin '+refs/heads/*:refs/remotes/origin/*' --prune --tags
-scripts/backup.sh create ~/backup   # for Drive, then: split -n 4 -d -a 1 <bundle> <bundle>.part
+scripts/backup.sh create ~/backup   # for Drive, then: split -b 6M -d -a 1 <bundle> <bundle>.part
 ```
 
 ## Resume the work
