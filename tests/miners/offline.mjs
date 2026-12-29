@@ -572,3 +572,19 @@ test('a website certificate is judged on its dates, its name and its chain to a 
   assert.equal(presented(flow.subarray(0,400)),null);assert.equal(presented(flow.subarray(0,900)),null);assert.deepEqual(presented(flow).map(c=>c.length),[site.raw.length,root.raw.length])
   assert.throws(()=>presented(Buffer.from([21,3,3,0,2,2,70])),e=>e.alert===70);assert.equal(greeting('a.com')[0],22)
 })
+test('a named paper is the arXiv original, not a later copy that is cited more',async()=>{
+  const title='Attention Is All You Need'
+  const app=service(network([['api.crossref.org',{message:{'total-results':1,items:[{DOI:'10.65215/copy',title:[title],issued:{'date-parts':[[2025]]},'is-referenced-by-count':900}]}}],['europepmc',{hitCount:0,resultList:{result:[]}}],['openalex',json('',429)],
+    ['datacite',{data:[{attributes:{doi:'10.48550/arxiv.1706.03762',titles:[{title}],publicationYear:2017,creators:[{familyName:'Vaswani',name:'Vaswani, Ashish'}],citationCount:3}}],meta:{total:1}}],['export.arxiv',json('',429)]]).options)
+  const r=await app.run('papers',{query:title});assert.equal(r.result.dois[0],'10.48550/arxiv.1706.03762');assert.ok(!r.result.dois.includes('10.65215/copy'))
+})
+test('the chance of rain covers the hours asked, not the six hours after them',async()=>{
+  const row=i=>({time:new Date(T+i*3600000).toISOString(),data:{instant:{details:{air_temperature:3,relative_humidity:70}},next_1_hours:{summary:{symbol_code:'clearsky_day'},details:{precipitation_amount:0,probability_of_precipitation:2}},
+    next_6_hours:{summary:{symbol_code:i>18?'rain':'clearsky_day'},details:{precipitation_amount:i>18?4:0,probability_of_precipitation:i>18?94:3,air_temperature_max:4,air_temperature_min:2}}}})
+  const r=await service(network([['api.met.no',{properties:{meta:{units:{air_temperature:'celsius'}},timeseries:Array.from({length:60},(_,i)=>row(i))}}]]).options).run('weather',{location:'Oslo',window_hours:24},'WEATHER_FORECAST_GENERAL')
+  assert.equal(r.result.precipitation_probability_pct,2);assert.equal(r.result.condition,'clear sky');assert.match(r.result.precipitation_probability_basis,/^official/)
+  // Six-hourly rows: 27 hours from noon end three hours into the fifth block, so half of its 6 mm counts.
+  const block=i=>({time:new Date(T+i*6*3600000).toISOString(),data:{instant:{details:{air_temperature:3,relative_humidity:70}},next_6_hours:{summary:{symbol_code:'rain'},details:{precipitation_amount:i===4?6:0,probability_of_precipitation:i===4?90:4,air_temperature_max:4,air_temperature_min:2}}}})
+  const l=await service(network([['api.met.no',{properties:{meta:{units:{air_temperature:'celsius'}},timeseries:Array.from({length:20},(_,i)=>block(i))}}]]).options).run('weather',{location:'Oslo',window_hours:27},'WEATHER_FORECAST_GENERAL')
+  assert.equal(l.result.precipitation_mm,3);assert.equal(l.result.precipitation_probability_pct,4)
+})
