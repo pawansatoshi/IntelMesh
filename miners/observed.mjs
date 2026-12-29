@@ -43,8 +43,8 @@ async function reports(s,p,from){
 // Volunteers and Australian stations read their gauge in the morning, so their rain belongs mostly to the day before.
 // The search asks for stations with a thermometer, or volunteers' snow gauges would crowd out the airports.
 // NOAA's copy of the British files stores a day's high under the day before, for example Heathrow's 40.2 °C of 19 July 2022.
-// Compared with NASA in 96 of 97 station-years. Their gauges are read in the morning.
-const early=id=>id.startsWith('UK')
+// Only values with source mark E are shifted, and one station can change its source between years. Their gauges are read in the morning.
+const fromE=x=>x?.TMAX_ATTRIBUTES?.split(',')[2]==='E',early=id=>id.startsWith('UK')
 // One South African station has both values a day late.
 const doubtful=new Set(['SF000456110'])
 const morning=new Set(['7','N','a','0','6','K'])
@@ -60,7 +60,7 @@ async function records(s,p,date){
   const found=expect(Array.isArray(rows)&&rows).filter(x=>x.DATE===date).map(x=>{
     if(early(x.STATION)){
       const last=rows.find(r=>r.STATION===x.STATION&&r.DATE===before)
-      x={...x,TMAX:last?.TMAX,TMAX_ATTRIBUTES:last?.TMAX_ATTRIBUTES}
+      if(fromE(x)||fromE(last)){const right=fromE(last)?last:null;x={...x,TMAX:right?.TMAX,TMAX_ATTRIBUTES:right?.TMAX_ATTRIBUTES}}
     }
     // Attributes are: measurement, quality, source and reading time. Any quality mark means that NOAA doubts the value.
     const read=k=>{const [,quality,source,time]=(x[k+'_ATTRIBUTES']??'').split(','),v=x[k]===undefined||x[k]===''?NaN:+x[k];return Number.isFinite(v)&&!quality?{v,late:(k==='PRCP'?morning.has(source)||early(x.STATION):source==='7')||(!!time&&time!=='2400')}:null}
