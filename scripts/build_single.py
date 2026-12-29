@@ -28,7 +28,12 @@ FILES = [
     ('intelmesh-patch-order', 'IntelMesh patch priority', 'Which vulnerability to patch first, from confirmed exploitation, likelihood of exploitation and severity.', ['VULNERABILITY_TRIAGE_GENERAL']),
     ('intelmesh-literature', 'IntelMesh paper search', 'Finds papers by subject, title, author or DOI across four scholarly indexes and removes retractions.', ['ACADEMIC_SEARCH_GENERAL']),
     ('intelmesh-certificate', 'IntelMesh website certificate', 'Whether a website’s TLS certificate is currently valid and trusted, read from the server itself.', ['SSL_VERIFICATION_CERT']),
+    # Second version of the forecast, after the answers were repaired on 29 December 2026.
+    ('intelmesh-outlook', 'IntelMesh weather outlook', 'High, low, chance and amount of rain and conditions for any place, from MET Norway and the US National Weather Service.', ['WEATHER_FORECAST_GENERAL']),
 ]
+
+# A rejected first version stays as published. Its replacement names it.
+REPLACES = {'intelmesh-outlook': 'intelmesh-forecast'}
 
 # What each endpoint and input says where the published text no longer fits the service.
 ENDPOINT = {
@@ -110,7 +115,7 @@ def main():
         doc, inputs = build(slug, name, description, intents)
         raw = yaml.safe_dump(doc, sort_keys=False, allow_unicode=True, width=100).encode()
         (OUT / f'{slug}.yaml').write_bytes(raw)
-        files.append({'file': f'{slug}.yaml', 'slug': slug, 'sha256': '0x' + hashlib.sha256(raw).hexdigest(), 'intents': intents, 'inputs': inputs})
+        files.append({'file': f'{slug}.yaml', 'slug': slug, 'sha256': '0x' + hashlib.sha256(raw).hexdigest(), 'intents': intents, 'inputs': inputs, **({'replaces': f'{REPLACES[slug]}.yaml'} if slug in REPLACES else {})})
     (OUT / 'manifest.json').write_text(json.dumps({'files': files}, indent=1) + '\n')
     for f in files:
         print(f['sha256'], f['file'], len(f['intents']))

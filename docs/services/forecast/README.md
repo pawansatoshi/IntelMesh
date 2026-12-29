@@ -23,12 +23,12 @@ Every reply also has `provenance`, which lists the sources read, and `limitation
 
 location (city, "City, Country" or latitude,longitude), required. window_hours (1 to 240), optional.
 
-You get the high, low, chance of precipitation where published, conditions, the exact hours covered, and every source with its licence, time and content hash.
+You get the high, low, chance of precipitation, rain amount and conditions, the exact hours covered, and every source with its licence, time and content hash.
 
 ## In this repository
 
 - Code: [`miners/science.mjs`](../../../miners/science.mjs)
-- Registration file for Telegraph: [`intelmesh-forecast.yaml`](../../registration/single/intelmesh-forecast.yaml)
+- Registration file for Telegraph: [`intelmesh-outlook.yaml`](../../registration/single/intelmesh-outlook.yaml)
 - Live cases, run in every release: [`deploy.yml` runs](https://github.com/pawansatoshi/IntelMesh/actions/workflows/deploy.yml)
 - Record of every scheduled call since 24 December 2026: [live-record](../../live-record/README.md)
 
@@ -36,4 +36,4 @@ You get the high, low, chance of precipitation where published, conditions, the 
 
 Sources: MET Norway (CC BY 4.0), US National Weather Service (US public domain), GeoNames (CC BY 4.0), OpenStreetMap search for places not in GeoNames (ODbL 1.0).
 
-Limits: outside the United States one source answers, and the chance of rain is then missing. Not for safety decisions. Nobody outside the project has tested the service.
+Limits: outside the United States one source answers, and outside the Nordic region the chance of rain is our own estimate from that forecast's rain and humidity. The reply marks it as a rough estimate and gives it in steps of 10. It was fitted on 29 December 2026 to the US National Weather Service's chances at 142 US places. At 143 other US places it was 8.8 points off on average, and half of the estimates were within 3.7. [`rain_chance_fit.py`](../../../scripts/rain_chance_fit.py) repeats this from [the data](rain-chance-2026-12-29.csv). A [separate check](https://github.com/pawansatoshi/IntelMesh/actions/runs/52493340832) found it 11.3 off at 42 US places and 20.5 off at 25 Nordic places, where it was usually too low. Where the official chance was between 20 and 80%, it was about 22 off, so read it as likely or unlikely. Other regions have no official chance to compare with, and estimates beyond five days are untested. Telegraph rejected the first version on 29 December 2026 with 2 of 5 answers passed. It often left out expected rain, which this version repairs. Not for safety decisions. Nobody outside the project has tested the service.

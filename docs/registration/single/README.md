@@ -10,7 +10,7 @@ Register a file from an address that names a commit, so that its content can nev
 |---|---|
 | `intelmesh-fx.yaml` | US dollar to euro and krona, and conversions between currencies |
 | `intelmesh-cve.yaml` | CVSS score of one vulnerability |
-| `intelmesh-forecast.yaml` | Weather forecast for a place |
+| `intelmesh-forecast.yaml` | Weather forecast for a place, first version. Telegraph rejected it on 29 December 2026 with 2 of 5 answers passed |
 | `intelmesh-grid-price.yaml` | Hourly wholesale electricity price |
 | `intelmesh-registry.yaml` | Official registration of a company |
 | `intelmesh-dns.yaml` | One DNS record type of a domain |
@@ -20,3 +20,4 @@ Register a file from an address that names a commit, so that its content can nev
 | `intelmesh-wallet.yaml` | Coin or token balance of an address |
 | `intelmesh-literature.yaml` | Papers by subject, title, author or DOI |
 | `intelmesh-certificate.yaml` | Whether a website's TLS certificate is valid |
+| `intelmesh-outlook.yaml` | Weather forecast for a place, after the repair |
