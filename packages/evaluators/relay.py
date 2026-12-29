@@ -92,6 +92,12 @@ class Relay(BaseHTTPRequestHandler):
     def log_message(self, form, *args):
         print(time.strftime('%H:%M:%SZ', time.gmtime()), form % args, flush=True)
 
+    def handle(self):
+        try:
+            super().handle()
+        except ConnectionError:      # the caller left
+            pass
+
     def reply(self, status, body):
         self.send_response(status)
         self.send_header('Content-Type', 'application/json')

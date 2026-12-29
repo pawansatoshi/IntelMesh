@@ -50,8 +50,8 @@ run() {
       echo $! > relay.pid
     fi
     echo "Loading the model. This takes a minute or two."
-    for _ in $(seq 120); do sleep 3; curl -fs "localhost:$PORT/health" > /dev/null && break; done
-    curl -fs "localhost:$PORT/health" > /dev/null || { tail -5 "$HOME_DIR/relay.log"; echo "The adapter did not start."; exit 1; }
+    for _ in $(seq 120); do sleep 3; curl -fs "localhost:$PORT/health" > /dev/null && break; ! grep -q "did not start" relay.log || break; done
+    curl -fs "localhost:$PORT/health" > /dev/null || { grep -v "GET /health" "$HOME_DIR/relay.log" | tail -20; echo "The adapter did not start."; exit 1; }
   fi
   [ -n "${CODESPACE_NAME:-}" ] || return 0
   URL="https://$CODESPACE_NAME-$PORT.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-app.github.dev}"
