@@ -47,6 +47,11 @@ test('an empty 204 reply means nothing is held, not that the source failed',asyn
   assert.equal(await s.get('A','https://a.test/x',{absent:[204]}),null);assert.equal(k.report().A.succeeded,1)
   await assert.rejects(s.get('A','https://a.test/y'))
 })
+test('a cap on the whole search shortens the wait for late sources',async()=>{
+  const s=kernel({clock:Date.now}).session(),began=Date.now()
+  const {answers,failures}=await s.consult([{source:'A',read:()=>new Promise(r=>setTimeout(r,60,1))},{source:'B',read:()=>new Promise(r=>setTimeout(r,1500,2))}],{patience:1000,within:150})
+  assert.equal(answers.length,1);assert.equal(failures[0].source,'B');assert.ok(Date.now()-began<700)
+})
 test('never follows a redirect',async()=>{
   const net=network([['a.test',()=>new Response(null,{status:302,headers:{location:'http://169.254.169.254/'}})]])
   await assert.rejects(kernel(net.options).session().get('A','https://a.test/x'),e=>e.code==='source_http_302');assert.equal(net.calls.length,1)
@@ -621,6 +626,8 @@ test('a named paper is the arXiv original, not a later copy that is cited more',
   const app=service(network([['api.crossref.org',{message:{'total-results':1,items:[{DOI:'10.65215/copy',title:[title],issued:{'date-parts':[[2025]]},'is-referenced-by-count':900}]}}],['europepmc',{hitCount:0,resultList:{result:[]}}],['openalex',json('',429)],
     ['datacite',{data:[{attributes:{doi:'10.48550/arxiv.1706.03762',titles:[{title}],publicationYear:2017,creators:[{familyName:'Vaswani',name:'Vaswani, Ashish'}],citationCount:3}}],meta:{total:1}}],['export.arxiv',json('',429)]]).options)
   const r=await app.run('papers',{query:title});assert.equal(r.result.dois[0],'10.48550/arxiv.1706.03762');assert.ok(!r.result.dois.includes('10.65215/copy'))
+  const alone=service(network([['crossref',{message:{'total-results':1,items:[{DOI:'10.65215/copy',title:[title],issued:{'date-parts':[[2025]]},type:'posted-content'}]}}]]).options)
+  const later=await alone.run('papers',{query:title});assert.match(later.result.brief,/arXiv did not answer/)
 })
 test('the chance of rain covers the hours asked, not the six hours after them',async()=>{
   const row=i=>({time:new Date(T+i*3600000).toISOString(),data:{instant:{details:{air_temperature:3,relative_humidity:70}},next_1_hours:{summary:{symbol_code:'clearsky_day'},details:{precipitation_amount:0,probability_of_precipitation:2}},
