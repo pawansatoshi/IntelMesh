@@ -47,6 +47,11 @@ test('an empty 204 reply means nothing is held, not that the source failed',asyn
   assert.equal(await s.get('A','https://a.test/x',{absent:[204]}),null);assert.equal(k.report().A.succeeded,1)
   await assert.rejects(s.get('A','https://a.test/y'))
 })
+test('a cap on the whole search shortens the wait for late sources',async()=>{
+  const s=kernel({clock:Date.now}).session(),began=Date.now()
+  const {answers,failures}=await s.consult([{source:'A',read:()=>new Promise(r=>setTimeout(r,60,1))},{source:'B',read:()=>new Promise(r=>setTimeout(r,1500,2))}],{patience:1000,within:150})
+  assert.equal(answers.length,1);assert.equal(failures[0].source,'B');assert.ok(Date.now()-began<700)
+})
 test('never follows a redirect',async()=>{
   const net=network([['a.test',()=>new Response(null,{status:302,headers:{location:'http://169.254.169.254/'}})]])
   await assert.rejects(kernel(net.options).session().get('A','https://a.test/x'),e=>e.code==='source_http_302');assert.equal(net.calls.length,1)

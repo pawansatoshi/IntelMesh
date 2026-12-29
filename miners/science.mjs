@@ -119,7 +119,7 @@ export const papers={
     if(!want.terms.length&&!want.author)throw invalid('Add a subject to search for')
     if(want.terms.length>16)want.terms=want.terms.slice(0,16)
     const search=()=>s.consult(Object.entries(indexes).map(([source,read])=>({source,read:()=>read(s,want)})),// Only Crossref holds the DOI of most published versions. When a venue is named, a preprint is not the answer, so wait for it.
-      {patience:want.held||want.titled?9000:4000,quorum:2,needs:CR,
+      {patience:want.held||want.titled?9000:4000,within:24000,quorum:2,needs:CR,
         // The named paper is found in a published version. From 1992 on it may be a copy of an arXiv paper, so arXiv is heard first.
         settled:list=>want.titled&&!want.held&&list.some(a=>a.source!==AX&&a.value.items.some(x=>x.doi&&words(x.title).join(' ')===words(want.title).join(' ')&&(x.year<1992||list.some(b=>b.source===AX))))})
     let {answers,failures}=await search()
