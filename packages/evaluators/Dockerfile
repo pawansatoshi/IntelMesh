@@ -6,7 +6,7 @@
 #   docker run --rm -p 8080:8080 intelmesh-adapter
 
 FROM golang:1.25-bookworm AS builder
-ARG KIT_COMMIT=702b82c89e62d7811e9764179a8ab7d2333a083a
+ARG KIT_COMMIT=5a91ed1fcb0937a257f9f0107ea617a7f2ad221a
 WORKDIR /build
 RUN git clone https://github.com/telegraphprotocol/telegraph-wasm-baseline kit \
  && git -C kit checkout "${KIT_COMMIT}" \

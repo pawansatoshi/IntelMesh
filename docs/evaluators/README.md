@@ -1,6 +1,6 @@
 # Evaluators
 
-Work for the Telegraph adapter and evaluation material tracks. **State.** The question pairs are uploaded and Telegraph has accepted 40 so far. No adapter is registered. Nobody outside the project has reviewed this work.
+Work for the Telegraph adapter and evaluation material tracks. **State.** On 29 December 2026 Telegraph had judged all 3,660 uploaded rows and accepted 1,351. Adapter 2156 (academic search) is registered and pending. The vulnerability and event adapters are ready but not registered. Nobody outside the project has reviewed this work.
 
 ## Question pairs
 
@@ -26,7 +26,7 @@ Work for the Telegraph adapter and evaluation material tracks. **State.** The qu
 
 **Second upload batch.** 400 ranking pairs for VULNERABILITY_TRIAGE (three to five CVEs, ordered by NVD score or with CISA's exploited list first) and 400 single lookups for CVE_LOOKUP_CVSS, on CVEs that had no question in the first batch. `verify.py` confirmed all 800 against the NVD records and refused all 800 with the answers swapped. Only 20 ranking pairs use the exploited list. The owner uploaded it on 2026-12-24.
 
-**What Telegraph decided so far** (its own status, 2026-12-24 09:01 UTC, [run 51551071478](https://github.com/pawansatoshi/IntelMesh/actions/runs/51551071478)). These are not final counts.
+**What Telegraph had decided on 24 December** (its own status, 09:01 UTC, [run 51551071478](https://github.com/pawansatoshi/IntelMesh/actions/runs/51551071478)). These are not final counts.
 
 | Intent | Pairs | Accepted | Waiting | Held for a person | Rejected as off intent |
 |---|---:|---:|---:|---:|---:|
@@ -60,11 +60,24 @@ Work for the Telegraph adapter and evaluation material tracks. **State.** The qu
 | FACT_CHECK | 240 | 232 | 240 | 8 | 0 | 0.0078 | 154.5 | 27% |
 | GAME_RESULT | 240 | 229 | 240 | 11 | 0 | 0.00098 | 142 | 41% |
 | MACRO_ECONOMIC_INDICATOR | 240 | 230 | 238 | 8 | 0 | 0.0078 | 167.5 | 26% |
-| VULNERABILITY_TRIAGE | 155 | 133 | 146 | 13 | 0 | 0.00024 | 116 | 77% |
+| VULNERABILITY_TRIAGE, first version | 155 | 133 | 146 | 13 | 0 | 0.00024 | 116 | 77% |
 
 Run `python packages/evaluators/adapters/summary.py` to rebuild this table. "Fixed" and "Broken" count pairs that only the adapter or only the unmodified model gets right. p is a two-sided sign test. The trivial rules are longer, shorter, and most words shared with the reference. "Chance" is how often a random 30-pair draw from this test shows the two extra correct pairs that registration asks for. Telegraph's hidden pairs may be very different.
 
 **Reading.** Only ACADEMIC_SEARCH shows a large gain. The unmodified model got 0 of 40 short correct answers and 0 of 45 pairs where the wrong answer copied the reference with another DOI. The adapter got all of them (85 of the 89 fixed synthetic pairs are `reference_copy` + `terse_right` de-biasing, and +4 are factual: `wrong_doi` +3, `wrong_author` +1). `pairs.py`'s `wrong_doi` swaps another real ACL DOI rather than inventing a synthetic one, which matches the remaining 16/76 invented-DOI misses on HALLMARK. VULNERABILITY_TRIAGE is a moderate gain, and it still misses 9 of 35 pairs with a wrong attack route. The other three start above 95%, so little room is left to show a gain. Note that `GAME_RESULT` was trained with `bfloat16=false` (`training.json`), unlike the other four adapters.
+
+**Two later adapters.** Both were measured against the unmodified model on the same pairs, by us. The stored packages and measurements replace the first vulnerability adapter, which trained on single scores that Telegraph rejects as off intent.
+
+| Family | Test | Pairs | Unmodified | Adapter | Fixed | Broken |
+|---|---|---:|---:|---:|---:|---:|
+| VULNERABILITY_TRIAGE | Rankings | 240 | 140 | 230 | 91 | 1 |
+| | Second set of rankings | 480 | 282 | 450 | 180 | 12 |
+| | Single scores | 155 | 133 | 141 | 12 | 4 |
+| EVENT_OUTCOME_RESOLUTION | Settled events | 300 | 280 | 299 | 19 | 0 |
+| | Second set of events | 400 | 373 | 400 | 27 | 0 |
+| | Answers by other systems, judged by people | 211 | 170 | 179 | 10 | 1 |
+
+The last row uses the [Answer Equivalence dataset](https://github.com/google-research-datasets/answer-equivalence-dataset) (Apache 2.0). Its questions are general, not about event settlement, and its other half was part of the training data. It is the only test here whose answers our program did not write, and the gain is small. Training runs: [vulnerability](https://github.com/pawansatoshi/IntelMesh/actions/runs/51600520677), [event](https://github.com/pawansatoshi/IntelMesh/actions/runs/51605631797).
 
 **Why perfect scores need caution.** Test questions use new records and new wording, but the same program writes the answers. A perfect score shows the adapter learned these error types. It does not show the same accuracy on real Miner answers.
 
@@ -91,7 +104,8 @@ The adapter fixed 115 pairs and broke none (96 of 115 are invented DOIs and none
 
 ## Limits
 
-- The VULNERABILITY_TRIAGE adapter was trained and tested on single score lookups, not on rankings. It does not fit what Telegraph's catalogue asks of that intent, so it should not be entered.
+- The first VULNERABILITY_TRIAGE adapter was trained on single score lookups, which Telegraph calls off intent for this type, and must not be entered. The stored second version was trained mainly on rankings of several CVEs. Its rankings test comes from the same generator as its training pairs.
+- The full tests ran in PyTorch, not in Telegraph's engine, so its new engine of 28 December does not change them. On that engine we ran one 30-text batch per adapter. For the vulnerability and event adapters its score gaps differed from PyTorch by at most 0.00003.
 - Our own pairs come from templates, so results may not carry over to freely written answers.
 - One program author wrote both the generator and the verifier. That is not independent review.
 - Public records can be wrong or revised. Values match the pinned revisions only.
