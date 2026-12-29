@@ -120,8 +120,8 @@ export const papers={
     if(want.terms.length>16)want.terms=want.terms.slice(0,16)
     const search=()=>s.consult(Object.entries(indexes).map(([source,read])=>({source,read:()=>read(s,want)})),// Only Crossref holds the DOI of most published versions. When a venue is named, a preprint is not the answer, so wait for it.
       {patience:want.held?9000:4000,quorum:2,needs:CR,
-        // The named paper is found in a published version, so another index would add nothing.
-        settled:list=>want.titled&&!want.held&&list.some(a=>a.source!==AX&&a.value.items.some(x=>x.doi&&words(x.title).join(' ')===words(want.title).join(' ')))})
+        // The named paper is found in a published version. From 1992 on it may be a copy of an arXiv paper, so arXiv is heard first.
+        settled:list=>want.titled&&!want.held&&list.some(a=>a.source!==AX&&a.value.items.some(x=>x.doi&&words(x.title).join(' ')===words(want.title).join(' ')&&(x.year<1992||list.some(b=>b.source===AX))))})
     let {answers,failures}=await search()
     if(!answers.length)throw failures[0].error
     const wantedName=want.author&&words(want.author).join(' '),hasAuthor=m=>(m.authors??[]).some(a=>words(a).join(' ').includes(wantedName))
@@ -154,9 +154,10 @@ export const papers={
     const found=[...merged.values()]
     let removed=found.filter(m=>m.retracted).length
     // One title can have several DOIs, such as a talk and the later article. The most cited one stands for all, or the earliest when neither is cited more.
-    const cited=m=>m.cited??0
+    // An arXiv paper at least four years older is the original, however often a later copy of it is cited.
+    const cited=m=>m.cited??0,original=m=>found.filter(o=>o.key===m.key&&!o.retracted&&(o.indexes.includes(AX)||o.doi.startsWith('10.48550/arxiv'))&&o.year&&o.year<=m.year-4).sort((a,b)=>a.year-b.year)[0]??m
     const top=found.filter(m=>!m.retracted&&m.match>=0.34).sort((a,b)=>b.rank-a.rank).filter((m,i,all)=>all.findIndex(o=>o.key===m.key)===i)
-      .map(m=>found.filter(o=>o.key===m.key&&!o.retracted).reduce((x,y)=>cited(y)>2*cited(x)||(cited(x)<=2*cited(y)&&y.year&&y.year<x.year)?y:x,m)).slice(0,10)
+      .map(m=>found.filter(o=>o.key===m.key&&!o.retracted).reduce((x,y)=>cited(y)>2*cited(x)||(cited(x)<=2*cited(y)&&y.year&&y.year<x.year)?y:x,m)).map(original).slice(0,10)
     // Look up papers found in only one index by DOI in another, so each identifier is checked twice where possible.
     const confirm=async(source,list)=>{
       const ask=list.filter(m=>!m.indexes.includes(source)&&!/[,|]/.test(m.doi))

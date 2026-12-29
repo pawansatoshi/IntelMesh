@@ -572,3 +572,9 @@ test('a website certificate is judged on its dates, its name and its chain to a 
   assert.equal(presented(flow.subarray(0,400)),null);assert.equal(presented(flow.subarray(0,900)),null);assert.deepEqual(presented(flow).map(c=>c.length),[site.raw.length,root.raw.length])
   assert.throws(()=>presented(Buffer.from([21,3,3,0,2,2,70])),e=>e.alert===70);assert.equal(greeting('a.com')[0],22)
 })
+test('a named paper is the arXiv original, not a later copy that is cited more',async()=>{
+  const title='Attention Is All You Need'
+  const app=service(network([['api.crossref.org',{message:{'total-results':1,items:[{DOI:'10.65215/copy',title:[title],issued:{'date-parts':[[2025]]},'is-referenced-by-count':900}]}}],['europepmc',{hitCount:0,resultList:{result:[]}}],['openalex',json('',429)],
+    ['datacite',{data:[{attributes:{doi:'10.48550/arxiv.1706.03762',titles:[{title}],publicationYear:2017,creators:[{familyName:'Vaswani',name:'Vaswani, Ashish'}],citationCount:3}}],meta:{total:1}}],['export.arxiv',json('',429)]]).options)
+  const r=await app.run('papers',{query:title});assert.equal(r.result.dois[0],'10.48550/arxiv.1706.03762');assert.ok(!r.result.dois.includes('10.65215/copy'))
+})
