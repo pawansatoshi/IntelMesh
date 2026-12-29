@@ -8,7 +8,7 @@ Public showcase: yes for every track, decided by the owner on 24 December 2026. 
 
 | Track | State on 29 December 2026 | Text |
 |---|---|---|
-| Miners | #7337 and #7329 are active and submitted; both received confirmation on Anjoman on 29 December 2026. #7665 and #7667 are active and not entered yet. #7152 is entered, but its registration was rejected | [#7337](entries/miner-7337.md), [#7329](entries/miner-7329.md), [#7665](entries/miner-7665.md), [#7667](entries/miner-7667.md) |
+| Miners | #7337 and #7329 are active and submitted; both received confirmation on Anjoman on 29 December 2026. #7665, #7666 and #7667 are active and not entered yet. #7152 is entered, but its registration was rejected | [#7337](entries/miner-7337.md), [#7329](entries/miner-7329.md), [#7665](entries/miner-7665.md), [#7666](entries/miner-7666.md), [#7667](entries/miner-7667.md) |
 | Evaluator adapters | #2156 is entered and pending at Telegraph | [#2156](entries/adapter-2156.md) |
 | Evaluation material | 1,350 rows entered, each as its own entry | They cannot be edited, only withdrawn and sent again |
 | Contract security | No entry | No new in-scope vulnerability was found |
