@@ -53,6 +53,46 @@ jobs:
           python3 scripts/file_check.py "$commit" "$folder" < tests/file_questions.txt
         env:
           MESSAGE: ${{ github.event.head_commit.message }}
+  rain:
+    # Our estimated chance of rain against official ones: "[rain-check]"
+    if: contains(github.event.head_commit.message, '[rain-check]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 scripts/rain_check.py
+  macro:
+    # Live economic figures against other publications of them: "[macro-check]"
+    if: contains(github.event.head_commit.message, '[macro-check]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 scripts/macro_check.py
+  past-weather:
+    # Live answers about past days against NOAA's raw station files: "[past-weather-check]"
+    if: contains(github.event.head_commit.message, '[past-weather-check]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 scripts/past_weather_check.py
+  station-days:
+    # Countries whose daily station files are dated a day off: "[station-day-check]"
+    if: contains(github.event.head_commit.message, '[station-day-check]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 scripts/station_day_uk.py && python3 scripts/station_day_check.py
   portal:
     if: contains(github.event.head_commit.message, '[portal-schema]')
     runs-on: ubuntu-latest

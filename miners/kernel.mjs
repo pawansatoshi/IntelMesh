@@ -38,10 +38,10 @@ export function kernel({request=fetch,clock=Date.now,sleep=ms=>new Promise(r=>se
     }
   }
   // Queue calls to a host. `burst` allows several requests per window, for sources that publish such a quota.
-  async function pace(host,{gap=250,burst=1,window=gap}){
+  async function pace(host,{gap=250,burst=1,window=gap,queue=8000}){
     const past=slots.get(host)??[],now=clock()
     const start=Math.max(now,past.length>=burst?past[past.length-burst]+window:0,past.at(-1)??0)
-    if(start-now>8000)throw new MinerError(429,'source_busy','The source queue is full. Try again shortly.')
+    if(start-now>queue)throw new MinerError(429,'source_busy','The source queue is full. Try again shortly.')
     slots.set(host,[...past,start].slice(-burst))
     if(start>now)await sleep(start-now)
   }
@@ -59,6 +59,8 @@ export function kernel({request=fetch,clock=Date.now,sleep=ms=>new Promise(r=>se
       error.wait=Number.isFinite(waitMs)&&waitMs>0?waitMs:null
       throw error
     }
+    // An empty reply has no body to read. It means that the source holds nothing here, not that it failed.
+    if(response.status===204&&o.absent?.includes(204))return null
     if(!o.binary)return readText(response,o.limit??1000000)
     const bytes=new Uint8Array(await response.arrayBuffer())
     return expect(bytes.length<=(o.limit??1000000)&&bytes,source+' sent too much data')

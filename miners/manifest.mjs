@@ -8,7 +8,9 @@ export {held}
 // The first file holds only types with one exact, official answer. Once it is active, an update with the second file adds the rest:
 // updates to an active miner go live at once. Both files share one slug, because they describe the same miner at two times.
 const exact=['CVE_LOOKUP_CVSS','VULNERABILITY_TRIAGE_GENERAL','MACRO_ECONOMIC_INDICATOR_GENERAL','WEATHER_CHECK_TEMPERATURE','FX_NOW_EUR','FX_NOW_CAD','FX_NOW_SEK','CURRENCY_EXCHANGE_CONVERT']
-const every=miners.filter(m=>!Object.hasOwn(held,m.slug)).flatMap(m=>Object.keys(m.intents))
+// Added after the second file was published. Each has a file of its own in docs/registration/single.
+export const later=['certificate']
+const every=miners.filter(m=>!Object.hasOwn(held,m.slug)&&!later.includes(m.slug)).flatMap(m=>Object.keys(m.intents))
 const about='Answers from official and openly available records, checked against a second source where one exists, with every source listed.'
 export const bundles={
   'intelmesh-first':['intelmesh','IntelMesh',about,exact],
@@ -16,7 +18,7 @@ export const bundles={
 }
 // The type of each answer field. A field is null when the source has no value for it.
 const types={
-  boolean:['active','valid','disrupted','has_record'],array:['references','paper_titles','dois'],
+  boolean:['certificate_valid','active','valid','disrupted','has_record'],array:['references','paper_titles','dois'],
   number:['cvss_score','cvss_base_score','rate_pct','temperature_c','rate','converted_amount','total_matches','temp_max_c','temp_min_c','precipitation_probability_pct','risk_score','peak_gust_kmh','precipitation_mm','lmp_usd_per_mwh','hashprice_sats_per_ph_day','block_height','hashrate_eh_s','total_supply','balance','delay_minutes']
 }
 const typeOf=field=>Object.keys(types).find(t=>types[t].includes(field))??'string'
@@ -50,7 +52,7 @@ export function manifest(file,base){
     endpoints:pairs.map(({m,intent,i})=>{
       const params=Object.entries(i.params).map(([key,p])=>[p.required,{name:key,type:p.type,intents:['*'],description:p.description??key}]),group=r=>params.filter(([q])=>!!q===r).map(([,p])=>p)
       const query={...(group(true).length?{required:group(true)}:{}),...(group(false).length?{optional:group(false)}:{})}
-      return {path:'/v1/'+intent,external_path:'/v1/'+intent,method:'GET',description:m.summary+' '+m.limitations[0],intents:[intent],params:{query}}
+      return {path:'/v1/'+intent,external_path:'/v1/'+intent,method:'GET',description:m.summary+' '+(m.registered??m.limitations[0]),intents:[intent],params:{query}}
     }),
     ...schemas(pairs),
     semantics:{supported_intents:pairs.map(p=>p.intent)},

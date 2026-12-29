@@ -1,0 +1,159 @@
+version: '1'
+kind: miner
+slug: intelmesh-wallet
+protocol: generic
+name: IntelMesh wallet balances
+description: Coin and token balances on six EVM chains, Solana and Bitcoin, read from separate public
+  nodes.
+base_url: https://intelmesh.pawansatoshi.workers.dev
+docs:
+  repository: https://github.com/pawansatoshi/IntelMesh
+auth:
+  type: none
+rate_limit_per_sec: 5
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+errors:
+  message_path: error.message
+  code_path: error.code
+endpoints:
+- path: /v1/WALLET_BALANCE_CHECK_GENERAL
+  external_path: /v1/WALLET_BALANCE_CHECK_GENERAL
+  method: GET
+  description: The coin or token balance of one address on Ethereum, Base, Arbitrum, Optimism, Polygon,
+    BNB Smart Chain, Solana or Bitcoin. The balance can be several minutes old, and the answer gives its
+    time.
+  intents:
+  - WALLET_BALANCE_CHECK_GENERAL
+  params:
+    query:
+      required:
+      - name: address
+        type: string
+        intents:
+        - '*'
+        description: 'Wallet address exactly as given: 0x and 40 hex digits, a Solana or Bitcoin address,
+          or an ENS name such as vitalik.eth.'
+      - name: chain
+        type: string
+        intents:
+        - '*'
+        description: 'One of: ethereum, base, arbitrum, optimism, polygon, bsc, solana, bitcoin.'
+      optional:
+      - name: token
+        type: string
+        intents:
+        - '*'
+        description: Token symbol, contract address or Solana mint address. Leave empty for the chain’s
+          own coin.
+input_schema:
+  type: object
+  properties:
+    address:
+      type: string
+      description: 'Wallet address exactly as given: 0x and 40 hex digits, a Solana or Bitcoin address,
+        or an ENS name such as vitalik.eth.'
+    chain:
+      type: string
+      description: 'One of: ethereum, base, arbitrum, optimism, polygon, bsc, solana, bitcoin.'
+    token:
+      type: string
+      description: Token symbol, contract address or Solana mint address. Leave empty for the chain’s
+        own coin.
+output_schema:
+  type: object
+  properties:
+    miner:
+      type: string
+      description: The service that answered.
+    intent:
+      type: string
+      description: The question type answered.
+    version:
+      type: string
+      description: Version of the service.
+    result:
+      type: object
+      description: The answer. Each question type fills its own fields.
+      properties:
+        answer:
+          type:
+          - string
+          - 'null'
+          description: The answer in plain sentences.
+        address:
+          type:
+          - string
+          - 'null'
+          description: Returned by WALLET_BALANCE_CHECK_GENERAL.
+        chain:
+          type:
+          - string
+          - 'null'
+          description: Returned by WALLET_BALANCE_CHECK_GENERAL.
+        balance:
+          type:
+          - number
+          - 'null'
+          description: Returned by WALLET_BALANCE_CHECK_GENERAL.
+        token_symbol:
+          type:
+          - string
+          - 'null'
+          description: Returned by WALLET_BALANCE_CHECK_GENERAL.
+        as_of:
+          type:
+          - string
+          - 'null'
+          description: Returned by WALLET_BALANCE_CHECK_GENERAL.
+    verification:
+      type: object
+      description: Whether a second source agreed, and how that was checked.
+    provenance:
+      type: array
+      description: Every source read, with its address, license, time and SHA-256.
+      items:
+        type: object
+    limitations:
+      type: array
+      description: What the answer does not cover.
+      items:
+        type: string
+    served_at:
+      type: string
+      description: Time of the answer, ISO 8601.
+    ms:
+      type: integer
+      description: Milliseconds taken.
+semantics:
+  supported_intents:
+  - WALLET_BALANCE_CHECK_GENERAL
+  signal_mapping:
+    reason_field: result.answer
+intent_mapping:
+  WALLET_BALANCE_CHECK_GENERAL:
+    endpoint: /v1/WALLET_BALANCE_CHECK_GENERAL
+    input:
+      address:
+        from: address
+        how: 'Wallet address exactly as given: 0x and 40 hex digits, a Solana or Bitcoin address, or an
+          ENS name such as vitalik.eth.'
+      chain:
+        from: chain
+        how: 'One of: ethereum, base, arbitrum, optimism, polygon, bsc, solana, bitcoin.'
+      token:
+        from: token
+        how: Token symbol, contract address or Solana mint address. Leave empty for the chain’s own coin.
+    output:
+      address:
+        path: result.address
+      chain:
+        path: result.chain
+      balance:
+        path: result.balance
+      token_symbol:
+        path: result.token_symbol
+      as_of:
+        path: result.as_of
+      answer:
+        path: result.answer

@@ -1,6 +1,47 @@
 # Real requests to our own Miners
 
-On 2026-12-29 we asked each of our two active Miners one question through the Telegraph MCP server, by name. Both answered. This is our own use, not outside demand.
+We ask each of our active Miners one question through the Telegraph MCP server, by name. All five asked so far answered. This is our own use, not outside demand.
+
+## 29 December 2026, 19:37 UTC
+
+| | intelmesh-fx (7666) |
+| --- | --- |
+| Mission | Institutional Markets |
+| Purpose | Euro rate to value a dollar position |
+| Request | FX_NOW_EUR, currency EUR |
+| Answer | 0.9379080499 EUR per USD, reference date 2026-12-29 |
+| Asked (UTC) | 19:37:33, 3.6 s |
+| Cost | $0.01 test USDC |
+| Receipt | `0xcc6e931f87d48492f9f1db72e928ea6e250f742d097f4c366aef4a124d854201` |
+| Signal | `0xa1ce6ceaf6d15e4195d5e6f4e6592e66658f490e0fbe150d084c1896623cf929` |
+| Checked against | open.er-api.com daily rate: 0.936437, 0.16% apart, within our 1% limit |
+| Rank when asked | 7th, score 1.0 |
+
+- [Run](https://github.com/pawansatoshi/IntelMesh/actions/runs/52598180394), commit `35069c5`, epoch 305, same network and client as below. The account went from $9.80 to $9.79.
+- Asked by question type, Telegraph refused this Miner with 503 "could not route this question now" at 15:21, 15:51 and 19:31 UTC ([first run](https://github.com/pawansatoshi/IntelMesh/actions/runs/52551058820), [later tries](https://github.com/pawansatoshi/IntelMesh/actions/runs/52556797245)). Nothing was charged. The answer above came from calling the Miner's address `/v1/FX_NOW_EUR` through Telegraph, the client's documented second form. This is our only Miner with several addresses, which may be the cause. We have not confirmed that.
+- In this form the buyer receives the whole reply: the three central banks read, their values, dates and licences.
+- Everything returned: [our-miners-live-2026-12-29-1937.json](our-miners-live-2026-12-29-1937.json).
+
+## 29 December 2026, 12:09 UTC
+
+| | intelmesh-certificate (7667) | intelmesh-cve (7665) |
+| --- | --- | --- |
+| Purpose | Whether a payment service can be trusted before connecting a shop to it | Severity of a firewall flaw, to set its place in a patch plan |
+| Request | host api.stripe.com | CVE-2024-3400 |
+| Answer | certificate valid: true | CVSS score 10 |
+| Asked (UTC) | 12:09:48, 6.5 s | 12:09:57, 17.9 s |
+| Cost | $0.01 test USDC | $0.01 test USDC |
+| Receipt | `0x5828565effbb829b8f15f9fa2fa600770feb0b3e562432715f7952231bc47628` | `0xa70365f8141956a70f7cd7af64aa04d04a4452c02df12689fde897e1f7bc56ee` |
+| Signal | `0x50623643b3149336dbc43c86bd9fd345104f46a4734f308f0d4fd703296a895c` | `0x4dedb121d446839bb91a960766037ed67546fac73e2f51b30930556857d2fbf2` |
+| Checked against | A direct TLS connection from the test runner: valid and trusted | US National Vulnerability Database, read directly: 10. Our service reads the same publisher, so this proves delivery, not the figure |
+| Rank when asked | none yet | none yet |
+
+- [Run](https://github.com/pawansatoshi/IntelMesh/actions/runs/52517429715), commit `3573119`, epoch 302, same network and client as below. The account went from $9.82 to $9.80.
+- Telegraph's mission catalogue does not list either question type.
+- For the CVE, Telegraph passed on only the score, the one field it declares. Our own address also returns severity, description, date and references.
+- Everything returned: [our-miners-live-2026-12-29-1209.json](our-miners-live-2026-12-29-1209.json).
+
+## 29 December 2026, 01:12 UTC
 
 | | intelmesh-macro (7337) | intelmesh-weather-verify (7329) |
 | --- | --- | --- |

@@ -1,0 +1,92 @@
+version: '1'
+kind: miner
+slug: intelmesh-cve
+protocol: generic
+name: IntelMesh CVE severity
+description: CVSS score and severity for one CVE, compared across NVD and the CVE Program.
+base_url: https://intelmesh.pawansatoshi.workers.dev
+docs:
+  repository: https://github.com/pawansatoshi/IntelMesh
+auth:
+  type: none
+rate_limit_per_sec: 5
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+errors:
+  message_path: error.message
+  code_path: error.code
+endpoints:
+- path: /v1/CVE_LOOKUP_CVSS
+  external_path: /v1/CVE_LOOKUP_CVSS
+  method: GET
+  description: CVSS score, severity and references for one CVE, compared across NVD and the CVE Program.
+    This product uses data from the NVD API but is not endorsed or certified by the NVD.
+  intents:
+  - CVE_LOOKUP_CVSS
+  params:
+    query:
+      required:
+      - name: cve_id
+        type: string
+        intents:
+        - '*'
+        description: One CVE identifier, for example CVE-2021-44228
+input_schema:
+  type: object
+  properties:
+    cve_id:
+      type: string
+      description: One CVE identifier, for example CVE-2021-44228
+output_schema:
+  type: object
+  properties:
+    miner:
+      type: string
+      description: The service that answered.
+    intent:
+      type: string
+      description: The question type answered.
+    version:
+      type: string
+      description: Version of the service.
+    result:
+      type: object
+      description: The answer. Each question type fills its own fields.
+      properties:
+        cvss_score:
+          type:
+          - number
+          - 'null'
+          description: Returned by CVE_LOOKUP_CVSS.
+    verification:
+      type: object
+      description: Whether a second source agreed, and how that was checked.
+    provenance:
+      type: array
+      description: Every source read, with its address, license, time and SHA-256.
+      items:
+        type: object
+    limitations:
+      type: array
+      description: What the answer does not cover.
+      items:
+        type: string
+    served_at:
+      type: string
+      description: Time of the answer, ISO 8601.
+    ms:
+      type: integer
+      description: Milliseconds taken.
+semantics:
+  supported_intents:
+  - CVE_LOOKUP_CVSS
+intent_mapping:
+  CVE_LOOKUP_CVSS:
+    endpoint: /v1/CVE_LOOKUP_CVSS
+    input:
+      cve_id:
+        from: cve_id
+        how: One CVE identifier, for example CVE-2021-44228
+    output:
+      cvss_score:
+        path: result.cvss_score

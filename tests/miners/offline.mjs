@@ -1,4 +1,4 @@
-import {createHash} from 'node:crypto'
+import {createHash,X509Certificate} from 'node:crypto'
 // Deterministic tests with fixed upstream replies. No network.
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
@@ -6,10 +6,11 @@ import {test} from 'node:test'
 import {deflateRawSync} from 'node:zlib'
 import {agree,kernel,MinerError} from '../../miners/kernel.mjs'
 import {service,miners,route,describe} from '../../miners/index.mjs'
-import {readQuery,findPlace} from '../../miners/science.mjs'
+import {readQuery,findPlace,outlook,rainChance} from '../../miners/science.mjs'
 import {indicatorOf} from '../../miners/macro.mjs'
 import {countryCode,companyWords,nameScore} from '../../miners/text.mjs'
 import {unzip,readStatus} from '../../miners/infrastructure.mjs'
+import {greeting,judge,presented} from '../../miners/certificate.mjs'
 import {keccak256,namehash} from '../../miners/keccak.mjs'
 const T=Date.parse('2026-12-23T12:00:00Z')
 const json=(v,status=200,headers={})=>new Response(typeof v==='string'?v:JSON.stringify(v),{status,headers})
@@ -40,6 +41,11 @@ test('retries a transient failure once, then answers',async()=>{
 test('does not retry a client error',async()=>{
   const net=network([['a.test',json('',400)]])
   await assert.rejects(kernel(net.options).session().get('A','https://a.test/x'),e=>e instanceof MinerError&&e.code==='source_http_400');assert.equal(net.calls.length,1)
+})
+test('an empty 204 reply means nothing is held, not that the source failed',async()=>{
+  const k=kernel(network([['a.test',()=>new Response(null,{status:204})]]).options),s=k.session()
+  assert.equal(await s.get('A','https://a.test/x',{absent:[204]}),null);assert.equal(k.report().A.succeeded,1)
+  await assert.rejects(s.get('A','https://a.test/y'))
 })
 test('never follows a redirect',async()=>{
   const net=network([['a.test',()=>new Response(null,{status:302,headers:{location:'http://169.254.169.254/'}})]])
@@ -115,7 +121,8 @@ test('registry matches on number, prefers the national register and exposes a st
   const go=(b)=>service(network([['gleif',{data:[lei('EQUINOR ASA','923609016')]}],['brreg',b]]).options).run('registry',{company:'Equinor',jurisdiction:'Norway'})
   let r=await go(brreg('EQUINOR ASA','923609016'));assert.equal(r.verification.status,'corroborated');assert.equal(r.result.registration_id,'923609016')
   r=await go(brreg('EQUINOR ASA','923609016',true));assert.equal(r.verification.status,'conflict');assert.equal(r.result.active,false)
-  await assert.rejects(service(network([['gleif',{data:[lei('TOTALLY OTHER GMBH','1','DE')]}]]).options).run('registry',{company:'Equinor',jurisdiction:'DE'}),e=>e.status===404&&/does not prove/.test(e.message))
+  r=await service(network([['gleif',{data:[lei('TOTALLY OTHER GMBH','1','DE')]}]]).options).run('registry',{company:'Equinor',jurisdiction:'DE'});assert.equal(r.result.found,false);assert.equal(r.result.active,null);assert.match(r.result.answer,/does not prove/)
+  await assert.rejects(service(network([]).options).run('registry',{company:'Equinor',jurisdiction:'DE'}),{status:503})
 })
 test('vendor treats a silent VAT register as unavailable, not invalid',async()=>{
   const go=v=>service(network([['vies',v],['gleif',{data:[]}]]).options).run('vendor',{vendor:'Acme GmbH',vat_number:'DE 123456789'})
@@ -210,6 +217,13 @@ test('wallet balance needs both nodes, resolves names and never answers about a 
   assert.deepEqual(route('How much USDC does vitalik.eth hold on base?').input,{address:'vitalik.eth',chain:'base',token:'USDC'})
   assert.equal(route('How many holders does USDC have on ethereum?').routed,false)
 })
+test('a forecast names the rain of the wet hours and estimates its chance',()=>{
+  const h=(code,mm,hours=1)=>({code,mm,hours}),dry=Array(18).fill(h('partlycloudy_day',0))
+  assert.equal(outlook([...dry,h('heavyrain',5.4),h('heavyrain',1.4),h('rain',1)]),'partly cloudy with rain at times')
+  assert.equal(outlook([...dry,h('heavyrainshowersandthunder_day',9)]),'partly cloudy with heavy rain showers and thunder at times')
+  assert.equal(outlook([...dry,h('lightrain',0.1)]),'partly cloudy');assert.equal(outlook(Array(24).fill(h('lightsnow',0.3))),'light snow');assert.equal(outlook([]),null)
+  assert.ok(rainChance(0,60)===5&&rainChance(14,95)>=85&&rainChance(1,80)>rainChance(0.2,80))
+})
 test('past forecasts are judged on observations, and missing rain data gives no verdict',async()=>{
   // Noon on 23 December. Lisbon is at UTC-1 in solar time, so its 20 December ran from 01:00Z.
   const from=Date.parse('2026-12-20T01:00:00Z')/1000,metar=(gap=1)=>(_,url)=>url.includes('bbox')?[{icaoId:'LPPT',name:'Lisbon',lat:38.77,lon:-9.13,temp:14,obsTime:T/1000-600}]
@@ -252,10 +266,10 @@ test('every example passes its own checks, and the catalogue is complete',()=>{
   for(const m of miners){
     const d=describe(m);assert.ok(d.sources.every(s=>s.terms.startsWith('https://')&&s.name));assert.ok(m.limitations.length)
     // The official mission map links no mission to these, so they must not claim one.
-    assert.equal(m.missions.length===0,['cve','weather','wallet','dns'].includes(m.slug),m.slug)
+    assert.equal(m.missions.length===0,['cve','weather','wallet','dns','certificate'].includes(m.slug),m.slug)
     for(const i of d.intents){assert.ok(!seen.has(i.intent));seen.add(i.intent);assert.ok(i.params.filter(p=>p.required).every(p=>p.name in i.example));assert.ok(Object.keys(i.example).every(k=>i.params.some(p=>p.name===k)))}
   }
-  assert.equal(seen.size,21)
+  assert.equal(seen.size,22)
 })
 test('bad inputs are refused as the caller\'s mistake, never a server error',async()=>{
   const net=network([]),app=service(net.options)
@@ -311,7 +325,7 @@ test('a company is found under its written-out legal form',async()=>{
   assert.equal((await app.run('registry',{company:'Volvo AB',jurisdiction:'Sweden'})).result.registration_id,'556012-5790')
   // A longer name belongs to another company, but a short name may stand for the full one.
   const other=service(network([['gleif',{data:[lei('Beltran Investor AB','556921-9412'),lei('Toyota Material Handling Europe AB','556116-8696')]}]]).options)
-  await assert.rejects(other.run('registry',{company:'Investor AB',jurisdiction:'Sweden'}),{status:404})
+  assert.equal((await other.run('registry',{company:'Investor AB',jurisdiction:'Sweden'})).result.legal_name,null)
   assert.match((await other.run('registry',{company:'Toyota Material Handling',jurisdiction:'Sweden'})).result.legal_name,/Toyota/)
 })
 test('ERCOT hubs and Great Britain are priced at the right local hour',async()=>{
@@ -340,7 +354,7 @@ test('routes plain questions and abstains when unsure',()=>{
   for(const q of ['Tell me a joke','Who will win the election?','What is the meaning of life?'])assert.equal(route(q).routed,false,q)
 })
 test('miner files use only keys the Telegraph schema allows',async()=>{
-  const {manifest,bundles,held,yaml}=await import('../../miners/manifest.mjs'),all=[]
+  const {manifest,bundles,held,later,yaml}=await import('../../miners/manifest.mjs'),all=[]
   for(const slug of Object.keys(bundles)){
     const m=manifest(slug,'https://miners.example.com');all.push(m.semantics.supported_intents);assert.equal(m.slug,'intelmesh')
     for(const e of m.endpoints){assert.deepEqual(Object.keys(e),['path','external_path','method','description','intents','params']);for(const p of Object.values(e.params.query).flat())assert.ok(['string','integer','number','boolean'].includes(p.type)&&p.description)}
@@ -350,7 +364,7 @@ test('miner files use only keys the Telegraph schema allows',async()=>{
   // The files the owner signs must be exactly what the code generates, because their bytes are hashed on-chain.
   for(const slug of Object.keys(bundles))assert.equal(readFileSync(new URL('../../docs/registration/'+slug+'.yaml',import.meta.url),'utf8'),yaml(manifest(slug,'https://intelmesh.pawansatoshi.workers.dev'))+'\n',slug)
   const [first,every]=all;assert.equal(new Set(every).size,every.length)
-  assert.deepEqual([...every].sort(),miners.filter(m=>!(m.slug in held)).flatMap(m=>Object.keys(m.intents)).sort())
+  assert.deepEqual([...every].sort(),miners.filter(m=>!(m.slug in held)&&!later.includes(m.slug)).flatMap(m=>Object.keys(m.intents)).sort())
   // An update replaces the whole list, so it has to keep everything the first file registered.
   assert.equal(first.length,8);assert.ok(first.every(i=>every.includes(i)));assert.throws(()=>manifest('intelmesh-first','http://x'))
 })
@@ -365,6 +379,14 @@ test('the portal rule refuses the file Telegraph refused, and passes both correc
     assert.deepEqual(portalErrors(text.replace(/^input_schema:/m,'x:')),['(root): Must validate "then" as "if" was valid','(root): input_schema is required'],f)
     // A schema inside an endpoint is refused too, so each key appears once, in the first column.
     for(const k of ['input_schema','output_schema'])assert.equal(text.match(new RegExp(k+':','g')).length,1)
+  }
+})
+test('each single-capability file passes the portal rule and asks only for inputs the service takes',async()=>{
+  const {portalErrors}=await import('../../miners/portal.mjs'),dir=new URL('../../docs/registration/single/',import.meta.url),list=JSON.parse(readFileSync(new URL('manifest.json',dir),'utf8')).files
+  const seen=new Set()
+  for(const f of list){
+    const raw=readFileSync(new URL(f.file,dir));assert.equal('0x'+createHash('sha256').update(raw).digest('hex'),f.sha256,f.file);assert.deepEqual(portalErrors(raw.toString()),[],f.file)
+    for(const i of f.intents){assert.ok(f.replaces?list.some(x=>x.file===f.replaces&&x.intents.includes(i)):!seen.has(i),i);seen.add(i);const own=Object.values(miners).find(m=>m.intents[i]);assert.ok(own,i);for(const p of f.inputs[i])assert.ok(p==='question'||own.intents[i].params[p],i+' '+p)}
   }
 })
 test('the public copies are the exact registration files, and a published version never changes',()=>{
@@ -403,6 +425,8 @@ test('DNS answers ignore notation, keep a definite answer over a fault, and refu
   assert.deepEqual([...new Set(seen)],['4.4.8.8.in-addr.arpa'])
   assert.deepEqual(route('Does example.com have a DMARC record?').input,{name:'_dmarc.example.com',record_type:'TXT'})
   assert.equal(route('What are the MX records of gmail.com?').miner,'dns')
+  for(const [q,host] of [['is the certificate of github.com valid','github.com'],['Has the SSL cert on https://expired.badssl.com/ run out?','expired.badssl.com'],['Does Example.co.uk have working HTTPS?','example.co.uk']]){const r=route(q);assert.equal(r.miner,'certificate',q);assert.deepEqual(r.input,{host})}
+  assert.equal(route('Which CAA records does example.com publish for certificates?').miner,'dns');assert.equal(route('Is my certificate valid?').routed,false);assert.notEqual(route('What does https://example.com/page say?').miner,'certificate')
 })
 
 test('a miner the host cannot serve is left out everywhere, not offered and then failed',async()=>{
@@ -473,4 +497,146 @@ test('when NVD is busy its published copy gives the score, and a missing score i
   const bare={cveMetadata:{cveId:id,state:'PUBLISHED',datePublished:'2020-01-01'},containers:{cna:{descriptions:[{lang:'en',value:'d'}]}}}
   const r=await go(['fkie-cad/nvd-json-data-feeds/main/CVE-2019/CVE-2019-77xx/CVE-2019-7725.json',record],['cveawg',bare]).run('cve',{cve_id:id});assert.equal(r.result.cvss_score,9.8)
   for(const slug of ['cve','triage'])await assert.rejects(go(['cveawg',bare],['fkie-cad',json('',503)]).run(slug,{cve_id:id}),e=>e.status===503,slug)
+})
+
+test('triage leads with what to patch first, follows the order asked for, and says when a CVE does not exist',async()=>{
+  const cna=(id,score,kev)=>({cveMetadata:{cveId:id,state:'PUBLISHED'},containers:{cna:{descriptions:[{lang:'en',value:'A flaw in Acme '+id.slice(-4)+'. More detail.'}],metrics:[{cvssV3_1:{version:'3.1',baseScore:score,baseSeverity:'HIGH'}}]},adp:kev?[{metrics:[{other:{type:'kev',content:{dateAdded:'2025-01-02'}}}]}]:[]}})
+  const net=network([['CVE-2020-0001',cna('CVE-2020-0001',9.9)],['CVE-2020-0002',cna('CVE-2020-0002',7.1,true)],['cveawg',json('',404)],['nvd.nist.gov',{vulnerabilities:[]}],['fkie-cad',json('',404)],['first.org',{data:[]}]]),app=service(net.options)
+  let r=(await app.run('triage',{cve_id:'CVE-2020-0001, CVE-2020-0002'})).result
+  assert.match(r.answer,/^Patch CVE-2020-0002 first: exploited in the wild .*2025-01-02/);assert.match(r.answer,/CVE-2020-0002 > CVE-2020-0001/);assert.equal(r.cvss_base_score,9.9)
+  r=(await app.run('triage',{cve_id:'CVE-2020-0001, CVE-2020-0002',question:'Rank these by CVSS base score, highest first'})).result;assert.match(r.answer,/^Patch CVE-2020-0001 first/)
+  r=(await app.run('triage',{cve_id:'CVE-2027-7771, CVE-2027-7772'})).result;assert.equal(r.found,false);assert.equal(r.cvss_base_score,null);assert.match(r.answer,/no.* published record/)
+  // Silence is not absence.
+  await assert.rejects(service(network([]).options).run('triage',{cve_id:'CVE-2027-7771'}),{status:503})
+})
+test('suppliers outside the EU register are checked where possible and never called verified without proof',async()=>{
+  const e={navn:'ABETOR AS',organisasjonsnummer:'922083274',registrertIMvaregisteret:true},app=service(network([['enheter/922083274',e],['brreg',json('',404)],['vies',init=>({valid:JSON.parse(init.body).countryCode==='ES',userError:'VALID',name:'---'})],['gleif',{data:[]}]]).options),go=async(vendor,vat_number)=>(await app.run('vendor',{vendor,vat_number})).result
+  let r=await go('ABETOR AS','NO922083274MVA');assert.equal(r.decision,'pass');assert.equal(r.valid,true)
+  assert.equal((await go('Other Name AS','NO922083274MVA')).decision,'review');assert.equal((await go('Ghost AS','NO999999999MVA')).decision,'reject')
+  r=await go('BERDUSAN CALA, SL.','B17014531');assert.equal(r.vat_number,'ESB17014531');assert.equal(r.decision,'review')
+  r=await go('Vortex Global Petrochem FZE','AE470260001015549281101');assert.equal(r.decision,'reject');assert.match(r.answer,/15 digits/)
+  r=await go('Gulf Trading LLC','AE100123456789012');assert.equal(r.decision,'review');assert.equal(r.valid,null)
+  r=await go('Acme Ltd');assert.equal(r.decision,'review');assert.match(r.answer,/no tax number was given/)
+  assert.equal((await go('Tesco PLC','GB220430231')).valid,null);assert.equal((await go('Tesco PLC','GB220430232')).valid,false)
+})
+test('Solana and Bitcoin balances come from two sources, and an unknown mint is refused',async()=>{
+  const owner='9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM',sol=init=>{const {method,params}=JSON.parse(init.body);if(method==='getBalance')return {result:{context:{slot:5},value:1500000000}};if(method==='getTokenAccountsByOwner')return {result:{context:{slot:5},value:[1000000,250000].map(a=>({account:{data:{parsed:{info:{tokenAmount:{amount:String(a),decimals:6}}}}}}))}};return {error:{code:1}}}
+  const btc={chain_stats:{funded_txo_sum:300000000,spent_txo_sum:100000000}},app=service(network([['solana',sol],['/api/address/',btc]]).options)
+  let r=await app.run('wallet',{address:owner,chain:'solana'});assert.equal(r.result.balance,1.5);assert.equal(r.result.token_symbol,'SOL');assert.equal(r.verification.status,'corroborated')
+  r=await app.run('wallet',{address:owner,chain:'Solana',token:'USDC'});assert.equal(r.result.balance,1.25);assert.match(r.result.answer,/holds 1\.25 USDC on solana/)
+  await assert.rejects(app.run('wallet',{address:owner,chain:'solana',token:'NOSUCH'}),{status:404});await assert.rejects(app.run('wallet',{address:'0x1',chain:'solana'}),{status:400})
+  r=await app.run('wallet',{address:'bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq',chain:'bitcoin'});assert.equal(r.result.balance,2)
+})
+test('a place outside the list is looked up, and nonsense still fails',async()=>{
+  const day=n=>new Date(T+n*3600000).toISOString(),series=Array.from({length:80},(_,i)=>({time:day(i),data:{instant:{details:{air_temperature:5,wind_speed:3}},next_1_hours:{summary:{symbol_code:'cloudy'},details:{precipitation_amount:0}}}}))
+  const app=service(network([['q=Xyzzy',[]],['nominatim',[{display_name:'Sheffield, Ashtabula County, Ohio, United States',lat:'41.8',lon:'-80.7',name:'Sheffield',address:{state:'Ohio',country:'United States',country_code:'us'}}]],['photon',{features:[]}],['met.no',{properties:{meta:{updated_at:'x',units:{air_temperature:'celsius'}},timeseries:series}}]]).options)
+  const r=await app.run('WEATHER_FORECAST_GENERAL',{location:'Sheffield Township, Ohio',window_hours:6});assert.equal(r.result.location,'Sheffield, Ohio, United States');assert.equal(r.result.temp_max_c,5)
+  await assert.rejects(app.run('WEATHER_FORECAST_GENERAL',{location:'Xyzzyplugh'}),{status:404})
+})
+test('one DOI is looked up as one record, and an author narrows a search',async()=>{
+  const cr={message:{title:['Thin films'],author:[{given:'Ana',family:'Mihi'},{given:'B',family:'Two'}],'container-title':['Adv. Mater.'],issued:{'date-parts':[[2014]]},volume:'26','is-referenced-by-count':7}}
+  const app=service(network([['crossref.org/works/10.1063',cr],['crossref.org/works/',json('',404)],['europepmc',{resultList:{result:[{doi:'10.1063/1.3456626',title:'Thin films.',pmid:'123',isOpenAccess:'N',pubYear:'2014'}]}}],['datacite',json('',404)]]).options)
+  let r=await app.run('papers',{query:'Details of 10.1063/1.3456626: title and PMID.'});assert.deepEqual(r.result.dois,['10.1063/1.3456626']);assert.match(r.result.answer,/"Thin films" by Ana Mihi and B Two.*2014.*PMID: 123/);assert.equal(r.verification.status,'corroborated')
+  r=await app.run('papers',{query:'10.9999/none'});assert.equal(r.result.total_matches,0);assert.match(r.result.answer,/No record exists/)
+  const q=readQuery('peer-reviewed work on solar cells / light trapping with Mihi as first author, published in Advanced materials (Deerfield Beach, Fla.) in 2014',T)
+  const c=readQuery('AlexNet (Krizhevsky, Sutskever, & Hinton, NeurIPS 2012)',T);assert.equal(c.author,'Krizhevsky');assert.equal(c.held,2012);assert.deepEqual(c.terms,['alexnet'])
+  assert.equal(q.author,'Mihi');assert.equal(q.journal,'Advanced materials');assert.equal(q.held,2014);assert.deepEqual(q.terms,['solar','cells','light','trapping'])
+})
+test('the spare weather archive starts early, wins only when the first one fails, and an area estimate is named as one',async()=>{
+  const from=Date.parse('2026-12-20T06:00:00Z'),nws={features:Array.from({length:24},(_,i)=>({properties:{timestamp:new Date(from+i*3600000+60000).toISOString(),temperature:{unitCode:'wmoUnit:degC',value:i===14?7:-2},rawMessage:''}}))}
+  const station={icaoId:'KORD',name:'Chicago',lat:41.98,lon:-87.9,temp:1,obsTime:T/1000-600}
+  const slow=async(_,url)=>{if(url.includes('bbox'))return [station];await new Promise(r=>setTimeout(r,2800));return Array.from({length:24},(_,i)=>({icaoId:'KORD',obsTime:from/1000+i*3600+60,temp:i===14?9:-4,wxString:null}))}
+  const nasa={properties:{parameter:{T2M_MAX:{20261220:3},T2M_MIN:{20261220:-1},PRECTOTCORR:{20261220:0}}}}
+  let r=await service(network([['aviationweather',slow],['api.weather.gov',nws],['nasa.gov',nasa]]).options).run('observed',{location:'Chicago',date:'2026-12-20'})
+  assert.equal(r.result.temp_max_c,9);assert.equal(r.verification.checks[0].source,'NOAA Aviation Weather Center')
+  r=await service(network([['aviationweather',json({},500)],['api.weather.gov',json({},500)],['nasa.gov',nasa]]).options).run('observed',{location:'Chicago',date:'2026-12-20'})
+  assert.equal(r.result.temp_max_c,3);assert.match(r.result.answer,/estimate for the surrounding area/)
+})
+test('an older day is read from official station records, and from archived airport reports where there are none',async()=>{
+  const day='2022-07-21',at=(id,lat,lon)=>({stations:[{id}],location:{coordinates:[lon,lat]}}),row=(id,x)=>({DATE:day,STATION:id,NAME:id,...x})
+  const list={results:[at('USW00094847',42.23,-83.33),at('USW00014822',42.41,-83.01),at('USC00202015',42.3,-83.1),at('USW00000001',42.33,-83.05)]}
+  const rows=[row('USW00094847',{TMAX:'32.2',TMAX_ATTRIBUTES:',,W',TMIN:'21.1',TMIN_ATTRIBUTES:',,W',PRCP:'7.4',PRCP_ATTRIBUTES:',,W,2400'}),row('USW00014822',{TMAX:'33.9',TMAX_ATTRIBUTES:',,W',TMIN:'23.3',TMIN_ATTRIBUTES:',,W',PRCP:'1.4',PRCP_ATTRIBUTES:',,W,'}),
+    // Read at 7 in the morning, and a value that NOAA itself doubts.
+    row('USC00202015',{TMAX:'20',TMAX_ATTRIBUTES:',,7,0700',TMIN:'10',TMIN_ATTRIBUTES:',,7,0700',PRCP:'50',PRCP_ATTRIBUTES:',,7,0700'}),row('USW00000001',{TMAX:'55',TMAX_ATTRIBUTES:',X,W',TMIN:'1',TMIN_ATTRIBUTES:',,W'})]
+  const power={properties:{parameter:{T2M_MAX:{20220721:31.5},T2M_MIN:{20220721:21.5},PRECTOTCORR:{20220721:1.4}}}},go=(location,...more)=>service(network([...more,['nasa.gov',power]]).options).run('observed',{location,date:day})
+  const archive=[['search/v1',list],['data/v1',rows]]
+  let r=await go('Detroit Metro',...archive)
+  assert.equal(r.result.location,'Detroit, MI, US');assert.equal(r.result.temp_max_c,33);assert.equal(r.result.temp_min_c,22.2);assert.equal(r.result.precipitation_mm,4.4);assert.equal(r.verification.status,'corroborated')
+  r=await go('42.23, -83.33',...archive);assert.equal(r.result.temp_max_c,32.2);assert.equal(r.result.precipitation_mm,7.4)
+  const metar=[{icaoId:'KDTW',name:'Detroit',lat:42.23,lon:-83.33,temp:1,obsTime:T/1000-600}],from=Date.parse(day+'T06:00:00Z')
+  const csv='station,valid,tmpc,wxcodes\n'+Array.from({length:24},(_,i)=>'DTW,'+new Date(from+i*3600000+60000).toISOString().slice(0,16).replace('T',' ')+','+(i===14?31:20)+','+(i===3?'-RA':'')).join('\n')
+  r=await go('Detroit',['search/v1',{results:[]}],['aviationweather',metar],['agron.iastate.edu',()=>new Response(csv)])
+  assert.equal(r.result.temp_max_c,31);assert.equal(r.result.rain_reported_by_stations,true);assert.equal(r.result.precipitation_mm,1.4);assert.match(r.result.basis,/station reports/)
+  // A recent day, while NOAA's own archive is down.
+  const lately=Date.parse('2026-12-20T06:00:00Z'),recent='station,valid,tmpc,wxcodes\n'+Array.from({length:24},(_,i)=>'DTW,'+new Date(lately+i*3600000+60000).toISOString().slice(0,16).replace('T',' ')+','+(i===14?3:-5)+',').join('\n')
+  const now=await service(network([['bbox',metar],['agron.iastate.edu',()=>new Response(recent)]]).options).run('observed',{location:'Detroit',date:'2026-12-20'})
+  assert.equal(now.result.temp_max_c,3);assert.equal(now.verification.checks[0].source,'Iowa Environmental Mesonet')
+  r=await go('Detroit');assert.equal(r.result.temp_max_c,31.5);assert.match(r.result.answer,/estimate for the surrounding area/)
+})
+test('airport reports overrule daily records that disagree with them or lie far away',async()=>{
+  const day='2022-07-19',from=Date.parse(day+'T00:00:00Z')
+  const go=(id,max,lat,lon,extra)=>service(network([['search/v1',{results:[{stations:[{id}],location:{coordinates:[lon,lat]}}]}],['data/v1',[{DATE:day,STATION:id,NAME:id,TMAX:String(max),TMAX_ATTRIBUTES:',,E',TMIN:'20',TMIN_ATTRIBUTES:',,E'}]],...extra]).options).run('observed',{location:'London',date:day})
+  const airport=[['bbox',[{icaoId:'EGLC',name:'London City',lat:51.51,lon:0.05,temp:9,obsTime:T/1000-600}]],['agron.iastate.edu',()=>new Response('station,valid,tmpc,wxcodes\n'+Array.from({length:24},(_,i)=>'EGLC,'+new Date(from+i*3600000+60000).toISOString().slice(0,16).replace('T',' ')+','+(i===14?39:21)+',').join('\n'))]]
+  let r=await go('FRE00100000',27.2,51.5,-0.2,airport);assert.equal(r.result.temp_max_c,39);assert.equal(r.verification.status,'conflict')
+  r=await go('FRE00100000',39.6,51.5,-0.2,airport);assert.equal(r.result.temp_max_c,39.6)
+  r=await go('FRE00100000',39.6,51.5,-0.65,airport);assert.equal(r.result.temp_max_c,39)
+  // A British file holds the high of the 19th under the 18th.
+  const row=(DATE,TMAX,TMIN)=>({DATE,STATION:'UKE00107650',NAME:'HEATHROW',TMAX,TMAX_ATTRIBUTES:',,E',TMIN,TMIN_ATTRIBUTES:',,E',PRCP:'5',PRCP_ATTRIBUTES:',,E'}),asked=[]
+  r=await service(network([['search/v1',{results:[{stations:[{id:'UKE00107650'}],location:{coordinates:[-0.45,51.48]}}]}],['data/v1',(_,url)=>{asked.push(url);return [row('2022-07-18','40.2','17'),row(day,'27.2','20.1')]}]]).options).run('observed',{location:'London',date:day})
+  assert.equal(r.result.temp_max_c,40.2);assert.equal(r.result.temp_min_c,20.1);assert.equal(r.result.precipitation_mm,null);assert.match(asked[0],/startDate=2022-07-18&endDate=2022-07-19/)
+  // Heathrow's other file has another source, and its days are right.
+  const other=(DATE,TMAX,mark)=>({DATE,STATION:'UKM00003772',NAME:'HEATHROW',TMAX,TMAX_ATTRIBUTES:',,'+mark,TMIN:'18',TMIN_ATTRIBUTES:',,S'}),british=(...list)=>service(network([['search/v1',{results:[{stations:[{id:'UKM00003772'}],location:{coordinates:[-0.45,51.48]}}]}],['data/v1',list]]).options).run('observed',{location:'London',date:day})
+  assert.equal((await british(other('2022-07-18','37','S'),other(day,'39.8','S'))).result.temp_max_c,39.8)
+  assert.equal((await british(other('2022-07-18','39.9','E'),other(day,'27','S'))).result.temp_max_c,39.9)
+  await assert.rejects(british(other('2022-07-18','37','S'),other(day,'27','E')))
+  assert.match(findPlace('Bay Area').name,/San Francisco/)
+})
+test('a foreign branch never stands in for the company that owns it',async()=>{
+  const rec=(name,number,country,category)=>{const r=lei(name,number,country);r.attributes.entity.category=category;r.attributes.entity.legalAddress.country=country;return r}
+  const app=service(network([['gleif.org',{data:[rec('Tata Consultancy Services','990365474','NO','BRANCH'),rec('TATA CONSULTANCY SERVICES LIMITED','L22210','IN','GENERAL')]}]]).options)
+  assert.equal((await app.run('registry',{company:'Tata Consultancy Services'})).result.registration_id,'L22210')
+  const v=await app.run('vendor',{vendor:'Tata Consultancy Services'});assert.match(v.result.answer,/TATA CONSULTANCY SERVICES LIMITED is active.*Others share the name: Tata Consultancy Services \(Norway, branch\)/)
+})
+test('a busy tax register is asked again, and companies that share a name are listed',async()=>{
+  let n=0
+  const app=service(network([['taxation_customs',()=>++n<3?{valid:false,userError:'MS_MAX_CONCURRENT_REQ'}:{valid:true,userError:'VALID',name:'ACME GMBH',address:'A'}],['gleif.org',{data:[]}]]).options)
+  const v=await app.run('vendor',{vendor:'Acme GmbH',vat_number:'DE143454214'});assert.equal(v.result.valid,true);assert.equal(n,3)
+  const rec=(name,number,country,born)=>{const r=lei(name,number,country);r.attributes.entity.legalAddress.country=country;r.attributes.entity.creationDate=born+'T00:00:00Z';return r}
+  const two=service(network([['gleif.org',{data:[rec('INFOSYS S.R.L.','IT1','IT','2014-01-01'),rec('INFOSYS LIMITED','L85110','IN','1981-07-02')]}]]).options)
+  const r=await two.run('registry',{company:'Infosys'});assert.equal(r.result.registration_id,'L85110');assert.match(r.result.answer,/Other companies share this name: INFOSYS S\.R\.L\. \(Italy\)/)
+})
+test('a website certificate is judged on its dates, its name and its chain to a trusted root',()=>{
+  const read=f=>new X509Certificate(readFileSync(new URL('../fixtures/'+f,import.meta.url))),site=read('site-certificate.txt'),root=read('root-certificate.txt'),trust=new Map([[root.subject,[root]]]),now=Date.parse('2027-01-01T00:00:00Z')
+  const ok=judge('good.example.com',[site.raw,root.raw],now,trust);assert.equal(ok.valid,true);assert.equal(ok.issuer,'Test Trust');assert.equal(judge('a.good.example.com',[site.raw],now,trust).valid,true)
+  assert.match(judge('bad.com',[site.raw],now,trust).faults.join(),/issued for good\.example\.com/);assert.match(judge('good.example.com',[site.raw],Date.parse('2045-01-01'),trust).faults.join(),/expired on 2035/)
+  assert.match(judge('good.example.com',[site.raw,root.raw],now).faults.join(),/does not lead to a certificate authority/);assert.match(judge('x.com',[root.raw],now).faults.join(),/self-signed/)
+  // A server's reply may stop in the middle of a record or decline with an alert.
+  const certs=[site.raw,root.raw].map(c=>Buffer.concat([Buffer.from([c.length>>16,c.length>>8&255,c.length&255]),c])),list=Buffer.concat(certs),body=Buffer.concat([Buffer.from([list.length>>16,list.length>>8&255,list.length&255]),list]),message=Buffer.concat([Buffer.from([11,body.length>>16,body.length>>8&255,body.length&255]),body])
+  const cut=700,record=b=>Buffer.concat([Buffer.from([22,3,3,b.length>>8,b.length&255]),b]),flow=Buffer.concat([record(message.subarray(0,cut)),record(message.subarray(cut))])
+  assert.equal(presented(flow.subarray(0,400)),null);assert.equal(presented(flow.subarray(0,900)),null);assert.deepEqual(presented(flow).map(c=>c.length),[site.raw.length,root.raw.length])
+  assert.throws(()=>presented(Buffer.from([21,3,3,0,2,2,70])),e=>e.alert===70);assert.equal(greeting('a.com')[0],22)
+})
+test('a named paper is the arXiv original, not a later copy that is cited more',async()=>{
+  const title='Attention Is All You Need'
+  const app=service(network([['api.crossref.org',{message:{'total-results':1,items:[{DOI:'10.65215/copy',title:[title],issued:{'date-parts':[[2025]]},'is-referenced-by-count':900}]}}],['europepmc',{hitCount:0,resultList:{result:[]}}],['openalex',json('',429)],
+    ['datacite',{data:[{attributes:{doi:'10.48550/arxiv.1706.03762',titles:[{title}],publicationYear:2017,creators:[{familyName:'Vaswani',name:'Vaswani, Ashish'}],citationCount:3}}],meta:{total:1}}],['export.arxiv',json('',429)]]).options)
+  const r=await app.run('papers',{query:title});assert.equal(r.result.dois[0],'10.48550/arxiv.1706.03762');assert.ok(!r.result.dois.includes('10.65215/copy'))
+})
+test('the chance of rain covers the hours asked, not the six hours after them',async()=>{
+  const row=i=>({time:new Date(T+i*3600000).toISOString(),data:{instant:{details:{air_temperature:3,relative_humidity:70}},next_1_hours:{summary:{symbol_code:'clearsky_day'},details:{precipitation_amount:0,probability_of_precipitation:2}},
+    next_6_hours:{summary:{symbol_code:i>18?'rain':'clearsky_day'},details:{precipitation_amount:i>18?4:0,probability_of_precipitation:i>18?94:3,air_temperature_max:4,air_temperature_min:2}}}})
+  const r=await service(network([['api.met.no',{properties:{meta:{units:{air_temperature:'celsius'}},timeseries:Array.from({length:60},(_,i)=>row(i))}}]]).options).run('weather',{location:'Oslo',window_hours:24},'WEATHER_FORECAST_GENERAL')
+  assert.equal(r.result.precipitation_probability_pct,2);assert.equal(r.result.condition,'clear sky');assert.match(r.result.precipitation_probability_basis,/^official/)
+  // Six-hourly rows: 27 hours from noon end three hours into the fifth block, so half of its 6 mm counts.
+  const block=i=>({time:new Date(T+i*6*3600000).toISOString(),data:{instant:{details:{air_temperature:3,relative_humidity:70}},next_6_hours:{summary:{symbol_code:'rain'},details:{precipitation_amount:i===4?6:0,probability_of_precipitation:i===4?90:4,air_temperature_max:4,air_temperature_min:2}}}})
+  const l=await service(network([['api.met.no',{properties:{meta:{units:{air_temperature:'celsius'}},timeseries:Array.from({length:20},(_,i)=>block(i))}}]]).options).run('weather',{location:'Oslo',window_hours:27},'WEATHER_FORECAST_GENERAL')
+  assert.equal(l.result.precipitation_mm,3);assert.equal(l.result.precipitation_probability_pct,4)
+})
+test('macro answers for the current year with the newest month, or the latest annual figure and a note',async()=>{
+  const go=(q,...net)=>service(network(net).options).run('macro',q)
+  const eu={value:{'0':6.4,'1':6.5,'3':6.1,'4':6.2,'5':6.3},dimension:{geo:{category:{index:{EA21:0,EA20:1}}},time:{category:{index:{'2026-09':0,'2026-10':1,'2026-11':2}}}}}
+  const a=await go({country:'EUR',year:2026},['eurostat',eu]);assert.deepEqual([a.result.country_code,a.result.rate_pct,a.result.period,a.result.frequency],['EMU',6.5,'2026-10','monthly'])
+  const b=await go({country:'United States',year:2026},['sdmx.oecd',json(['REF_AREA,TIME_PERIOD,OBS_VALUE','USA,2026-11,4','USA,2026-10,4.1'].join('\n'))]);assert.deepEqual([b.result.rate_pct,b.result.year,b.verification.status],[4,2026,'single_source'])
+  const c=await go({country:'India',year:2026});assert.ok(c.result.year<2026);assert.equal(c.result.requested_year,2026);assert.match(c.result.answer,/^The 2026 annual figure is not published yet/)
+  await assert.rejects(go({country:'India',year:2031}),{status:404});await assert.rejects(go({country:'India',year:1961},['worldbank.org',[{},null]]),{status:404})
 })

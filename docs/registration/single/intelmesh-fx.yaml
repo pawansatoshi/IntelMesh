@@ -1,0 +1,174 @@
+version: '1'
+kind: miner
+slug: intelmesh-fx
+protocol: generic
+name: IntelMesh exchange rates
+description: Daily reference exchange rates and conversions, checked across up to three central banks.
+base_url: https://intelmesh.pawansatoshi.workers.dev
+docs:
+  repository: https://github.com/pawansatoshi/IntelMesh
+auth:
+  type: none
+rate_limit_per_sec: 5
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+errors:
+  message_path: error.message
+  code_path: error.code
+endpoints:
+- path: /v1/FX_NOW_EUR
+  external_path: /v1/FX_NOW_EUR
+  method: GET
+  description: Exchange rates and conversions checked across up to three central banks. Daily reference
+    rates, not tradable live quotes. Check reference_date.
+  intents:
+  - FX_NOW_EUR
+  params:
+    query:
+      optional:
+      - name: currency
+        type: string
+        intents:
+        - '*'
+        description: Quote currency per US dollar. Defaults to EUR.
+- path: /v1/FX_NOW_SEK
+  external_path: /v1/FX_NOW_SEK
+  method: GET
+  description: Exchange rates and conversions checked across up to three central banks. Daily reference
+    rates, not tradable live quotes. Check reference_date.
+  intents:
+  - FX_NOW_SEK
+  params:
+    query:
+      optional:
+      - name: currency
+        type: string
+        intents:
+        - '*'
+        description: Quote currency per US dollar. Defaults to SEK.
+- path: /v1/CURRENCY_EXCHANGE_CONVERT
+  external_path: /v1/CURRENCY_EXCHANGE_CONVERT
+  method: GET
+  description: Exchange rates and conversions checked across up to three central banks. Daily reference
+    rates, not tradable live quotes. Check reference_date.
+  intents:
+  - CURRENCY_EXCHANGE_CONVERT
+  params:
+    query:
+      required:
+      - name: from_currency
+        type: string
+        intents:
+        - '*'
+        description: ISO 4217 code, for example EUR
+      - name: to_currency
+        type: string
+        intents:
+        - '*'
+        description: ISO 4217 code, for example EUR
+      optional:
+      - name: amount
+        type: number
+        intents:
+        - '*'
+        description: Amount to convert. Defaults to 1.
+input_schema:
+  type: object
+  properties:
+    currency:
+      type: string
+      description: Quote currency per US dollar. Defaults to EUR. Quote currency per US dollar. Defaults
+        to SEK.
+    from_currency:
+      type: string
+      description: ISO 4217 code, for example EUR
+    to_currency:
+      type: string
+      description: ISO 4217 code, for example EUR
+    amount:
+      type: number
+      description: Amount to convert. Defaults to 1.
+output_schema:
+  type: object
+  properties:
+    miner:
+      type: string
+      description: The service that answered.
+    intent:
+      type: string
+      description: The question type answered.
+    version:
+      type: string
+      description: Version of the service.
+    result:
+      type: object
+      description: The answer. Each question type fills its own fields.
+      properties:
+        rate:
+          type:
+          - number
+          - 'null'
+          description: Returned by FX_NOW_EUR, FX_NOW_SEK.
+        converted_amount:
+          type:
+          - number
+          - 'null'
+          description: Returned by CURRENCY_EXCHANGE_CONVERT.
+    verification:
+      type: object
+      description: Whether a second source agreed, and how that was checked.
+    provenance:
+      type: array
+      description: Every source read, with its address, license, time and SHA-256.
+      items:
+        type: object
+    limitations:
+      type: array
+      description: What the answer does not cover.
+      items:
+        type: string
+    served_at:
+      type: string
+      description: Time of the answer, ISO 8601.
+    ms:
+      type: integer
+      description: Milliseconds taken.
+semantics:
+  supported_intents:
+  - FX_NOW_EUR
+  - FX_NOW_SEK
+  - CURRENCY_EXCHANGE_CONVERT
+intent_mapping:
+  FX_NOW_EUR:
+    endpoint: /v1/FX_NOW_EUR
+    input:
+      currency:
+        from: currency
+        how: Quote currency per US dollar. Defaults to EUR.
+    output:
+      rate:
+        path: result.rate
+  FX_NOW_SEK:
+    endpoint: /v1/FX_NOW_SEK
+    input:
+      currency:
+        from: currency
+        how: Quote currency per US dollar. Defaults to SEK.
+    output:
+      rate:
+        path: result.rate
+  CURRENCY_EXCHANGE_CONVERT:
+    endpoint: /v1/CURRENCY_EXCHANGE_CONVERT
+    input:
+      from_currency:
+        from: from_currency
+        how: ISO 4217 code, for example EUR
+      to_currency:
+        from: to_currency
+        how: ISO 4217 code, for example EUR
+      amount:
+        from: amount
+        how: Amount to convert. Defaults to 1.
+    output:
+      converted_amount:
+        path: result.converted_amount

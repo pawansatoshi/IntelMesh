@@ -45,16 +45,19 @@ export const title=i=>titles[i]||(i.startsWith('FX_NOW')?'Rate per US dollar':wo
 const labels={cve_id:'CVE identifiers',from_currency:'From',to_currency:'To',window_hours:'Hours ahead',node_or_zone:'Grid node or zone',interval_start:'Hour starting',route_or_flight:'Airport or route',vat_number:'VAT number',query:'Topic',hashrate_eh_s:'Network hashrate, EH/s',subsidy_only_sats_per_ph_day:'Without fees, sats',average_fees_sats:'Average fees, sats',peak_wind_kmh:'Peak wind, km/h',faa_updated:'FAA updated',official_alerts_checked:'Official alerts checked',when:'Covers',window:'Covers',total_supply_exact:'Exact supply',epss_available:'EPSS available'}
 const label=k=>labels[k]||words(k)
 
+// Our own estimate comes in steps of ten, where 5 and 95 stand for the open ends.
+const rain=r=>{const p=r.precipitation_probability_pct,chance='% chance of rain or snow';return /estimate/.test(r.precipitation_probability_basis)?(p<10?'under 10':p>90?'over 90':'roughly '+p)+chance+' (our estimate)':p+chance}
+const month=p=>new Date(p+'-01').toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'})
 // How each answer reads at a glance. Anything not listed falls back to the first declared answer field.
 const heads={
   WEATHER_CHECK_TEMPERATURE:r=>[number(r.temperature_c)+' °C',r.location],
-  WEATHER_FORECAST_GENERAL:r=>[number(r.temp_min_c)+' to '+number(r.temp_max_c)+' °C',r.location+'. '+cap(r.condition)+(r.precipitation_probability_pct===null?'':', '+r.precipitation_probability_pct+'% chance of rain or snow')],
+  WEATHER_FORECAST_GENERAL:r=>[number(r.temp_min_c)+' to '+number(r.temp_max_c)+' °C',r.location+'. '+cap(r.condition)+(r.precipitation_probability_pct===null?'':', '+rain(r))],
   STORM_ALERT_GENERAL:r=>[words(r.risk_level)+' risk',r.location+'. Gusts to '+number(r.peak_gust_kmh)+' km/h, '+number(r.precipitation_mm)+' mm of rain or snow'],
   CVE_LOOKUP_CVSS:r=>[r.cvss_score===null?'Not scored yet':r.cvss_score+' out of 10',r.cve_id+(r.severity?', '+r.severity.toLowerCase()+' severity':'')],
   VULNERABILITY_TRIAGE_GENERAL:r=>[r.ranking[0].action+': '+r.ranking[0].cve_id,r.ranking.length>1?r.ranking.length+' vulnerabilities, most urgent first':''],
   CORPORATE_REGISTRY_LOOKUP_GENERAL:r=>[r.legal_name,(r.active===true?'Active':r.active===false?'Not active':'Status unknown')+' in the register'],
   CURRENCY_EXCHANGE_CONVERT:r=>[number(r.converted_amount)+' '+r.to_currency,'for '+number(r.amount)+' '+r.from_currency],
-  MACRO_ECONOMIC_INDICATOR_GENERAL:r=>[number(r.rate_pct)+'%',words(r.indicator)+' in '+r.country+', '+r.year],
+  MACRO_ECONOMIC_INDICATOR_GENERAL:r=>[number(r.rate_pct)+'%',words(r.indicator)+' in '+r.country+', '+(r.frequency==='monthly'&&r.period?month(r.period):r.year)+(r.requested_year?'. No annual figure for '+r.requested_year+' is published yet':'')],
   VENDOR_VERIFY_GENERAL:r=>[r.decision==='pass'?'Supplier matches':r.valid===false?'VAT number not valid':'Needs a closer look',r.reason],
   GRID_POWER_PRICE_GENERAL:r=>['$'+r.lmp_usd_per_mwh.toFixed(2),'per MWh at '+r.node_or_zone+', '+r.market],
   MINING_HASHPRICE_VERIFY_GENERAL:r=>[number(r.hashprice_sats_per_ph_day)+' sats','per PH/s per day at block '+r.block_height],
@@ -63,10 +66,11 @@ const heads={
   WALLET_BALANCE_CHECK_GENERAL:r=>[number(r.balance)+' '+r.token_symbol,'held by '+(r.name||r.address)+' on '+cap(r.chain)],
   WEATHER_FORECAST_VERIFY_GENERAL:r=>[r.forecast_held===true?'The forecast held':r.forecast_held===false?'The forecast did not hold':r.temp_max_c===null?cap(r.condition||'No reading'):number(r.temp_min_c)+' to '+number(r.temp_max_c)+' °C',r.location+' on '+r.date+(r.condition?', '+r.condition:'')],
   DNS_RECORD_LOOKUP_GENERAL:r=>[r.has_record?r.record_count+' '+r.record_type+(r.record_count===1?' record':' records'):'No '+r.record_type+' record',r.name],
+  SSL_VERIFICATION_CERT:r=>[r.certificate_valid?'Certificate is valid':'Certificate is not valid',r.host+(r.reasons.length?': '+r.reasons.join('; '):'')],
   TRAVEL_DISRUPTION_GENERAL:r=>[r.disrupted?'Disrupted':'No disruption reported',cap(r.status)],
   ACADEMIC_SEARCH_GENERAL:r=>[r.papers.length+(r.papers.length===1?' paper':' papers'),'closest of '+number(r.total_matches)+' records']
 }
-const spent=new Set('answer brief paper_titles dois urls references latitude longitude decision reason active legal_name temperature_c temp_min_c temp_max_c condition precipitation_probability_pct location risk_level peak_gust_kmh precipitation_mm cvss_score cvss_base_score cve_id severity converted_amount amount from_currency to_currency rate_pct indicator country year lmp_usd_per_mwh hashprice_sats_per_ph_day total_supply block_height filing_count entity period disrupted status total_matches search_terms route_or_flight native_currency currency match_score valid name_matches'.split(' '))
+const spent=new Set('answer brief requested_year certificate_valid host reasons paper_titles dois urls references latitude longitude decision reason active legal_name temperature_c temp_min_c temp_max_c condition precipitation_probability_pct precipitation_probability_basis location risk_level peak_gust_kmh precipitation_mm cvss_score cvss_base_score cve_id severity converted_amount amount from_currency to_currency rate_pct indicator country year lmp_usd_per_mwh hashprice_sats_per_ph_day total_supply block_height filing_count entity period disrupted status total_matches search_terms route_or_flight native_currency currency match_score valid name_matches'.split(' '))
 const rows={
   ranking:x=>[x.rank+'. '+x.cve_id,x.reasons.join('. '),x.action],
   papers:x=>[out(x.title,'https://doi.org/'+x.doi.split('/').map(encodeURIComponent).join('/')),[x.venue,x.year,'found in '+x.indexes.join(' and ')].filter(Boolean).join(', ')],

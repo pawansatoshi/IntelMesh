@@ -1,0 +1,4 @@
+# Keep code reviews and CI enabled; suppress informational skipped-review comments.
+# https://docs.coderabbit.ai/reference/configuration
+reviews:
+  review_status: false

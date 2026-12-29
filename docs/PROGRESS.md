@@ -1,12 +1,47 @@
 # IntelMesh progress
 
-## Current checkpoint: 29 December 2026, 01:15 UTC (6:45 AM IST)
+## 29 December 2026, 16:52 UTC (10:22 PM IST): past weather repaired and checked
 
-- **Live service: verified.** The address runs `f660d3f`, released from `main` on 27 December. It gave filled answers to the example questions of all 20 question types at the addresses in both registration files, and all 15 services answered on the website ([registration check](https://github.com/pawansatoshi/IntelMesh/actions/runs/52422672322), [website check](https://github.com/pawansatoshi/IntelMesh/actions/runs/52422672308)). This shows that they answer, not that every answer is right.
-- **Miners: reported from Telegraph's public status on 29 December.** `7337` (economic indicators) and `7329` (forecast verification) are active. Eight of the ten specialists of 27 December and the older `7152` were rejected, with the reasons in the [readiness note](LIVE-READINESS-E289-2026-12-27.md). The two active Miners have not been entered yet. The files they were registered with stay unchanged.
-- **Adapter `2156`:** registered and entered, still pending.
+The active Miner `7329` now reads NOAA's station records for days older than two weeks. A separate check, which shares no code with the Miner, asked the live service about 22 past days and compared the stations it used with NOAA's raw files. [All 44 station values match](https://github.com/pawansatoshi/IntelMesh/actions/runs/52567428083).
+
+The first check found a wrong answer: 27.2 °C for London on 19 July 2022, a record heat day. NOAA's British files from one source, marked E, date the high one day early. This held in all [56 station-years tested](https://github.com/pawansatoshi/IntelMesh/actions/runs/52564657045). Files marked S were on the right day in all 10. The first repair moved both kinds, on our own wrong advice. The live version moves only those marked E. For London it now gives 30.8, 37.1, 40.2 and 27.2 °C for 17 to 20 July 2022, as in the Heathrow record. In a [test of 50 countries](https://github.com/pawansatoshi/IntelMesh/actions/runs/52561258133), one South African station was also a day off.
+
+Limits: we chose the days. Matching NOAA's files shows that the Miner reads them correctly, not that every station is right. Where no station report is complete, as for Cape Town on 10 February 2024, the answer is an estimate for the area and says so.
+
+## 29 December 2026, 15:48 UTC (9:18 PM IST): results of the four registrations
+
+Read from [Telegraph's public record](https://github.com/pawansatoshi/IntelMesh/actions/runs/52555270055):
+
+| Miner | Question types | Telegraph's result |
+|---|---|---|
+| `7665` CVE | CVE_LOOKUP_CVSS | **Active**, 2 of 2 passed |
+| `7667` Certificate | SSL_VERIFICATION_CERT | **Active**, 1 of 1 passed |
+| `7666` FX | FX_NOW_EUR, FX_NOW_SEK, CURRENCY_EXCHANGE_CONVERT | **Active**, 1 of 1 passed for each type |
+| `7664` Forecast | WEATHER_FORECAST_GENERAL | **Rejected**, 5 of 5 answered but 2 passed, 3 needed |
+
+With `7337` and `7329`, five Miners are active. The forecast left out expected rain. It is repaired and live, and a new file, `intelmesh-outlook.yaml`, is ready but not registered when this was written. Ten live forecasts [agreed](https://github.com/pawansatoshi/IntelMesh/actions/runs/52499570845) with a separate reading of the source. Outside the United States and the Nordic region the chance of rain is our own rough estimate: 13 points off on average at 42 US places and 15 at 25 Nordic ones. An earlier figure of 20.5 for the Nordic places was a mistake in our measurement, which counted hours after the window.
+
+## 29 December 2026 — four additional specialist registrations
+
+The signed-in Anjoman portal displayed **Miner registered** and returned a separate Sepolia transaction for each of these four descriptors pinned to `7628289e3db1453bbb325a5446643818ae37c045`. The owner approved a maximum 1.40 test USDC bond across the 12 candidates; actual quoted bonds for these four total 0.42 test USDC. Gas was sponsored. No existing registration was edited or deregistered.
+
+| Specialist | Intent(s) | Test USDC bond | Registration transaction |
+|---|---|---:|---|
+| Forecast | WEATHER_FORECAST_GENERAL | 0.07 | [Receipt](https://sepolia.etherscan.io/tx/0x012845cce4fe025c38698b5dee6c7b6474f58126f2e24639418ee97950573b31) |
+| CVE | CVE_LOOKUP_CVSS | 0.07 | [Receipt](https://sepolia.etherscan.io/tx/0x4f5b60818ddb479f7dcfc6c6e3e13b985c563c18fb9ab2c38982c87f823df414) |
+| FX | FX_NOW_EUR, FX_NOW_SEK, CURRENCY_EXCHANGE_CONVERT | 0.21 | [Receipt](https://sepolia.etherscan.io/tx/0xaf86391d3b74ea5fad781132cf34532a6b15608f083bfbbe7393a3857fa8ee95) |
+| Certificate | SSL_VERIFICATION_CERT | 0.07 | [Receipt](https://sepolia.etherscan.io/tx/0x3875b7589a143212fe5cd97525938ea6b59334b0b35cb3500aba14e032ea8bee) |
+
+These are **registration confirmations, not activation or hackathon entry confirmations**. The dashboard still showed two live and nine rejected older registrations immediately after the fourth receipt; the new registration IDs were not indexed in the visible list. Reconcile all four transaction receipts with the registry before any retry or further bond expenditure. The portal's endpoint preflight marked them accepted, including HTTP 400 responses on parameterless probes; that does not establish graded answer accuracy. Eight other candidate descriptors are still not registered: grid-price, wallet, vendor, registry, DNS, storm, patch-order, literature. The remaining approved ceiling is 0.98 test USDC, not an instruction to expend it blindly. Do not repeat these four transactions.
+
+## Current checkpoint: 29 December 2026 (submission reconciliation)
+
+- **Live service: verified.** The address runs `ffd10e5`, and `main` contains it. Its [release run](https://github.com/pawansatoshi/IntelMesh/actions/runs/52566482691) passed 115 of 116 live cases. The failed case is a paper search: arXiv was too slow and OpenAlex gave no result, so a later copy of the paper was listed first. The same case passed 20 minutes earlier. That Miner is not registered. We chose the cases ourselves, so this does not measure accuracy on other questions. An earlier release the same day repaired an error in the active Miner `7337`: it refused questions about 2026 and the country name "EUR". Twelve live monthly unemployment figures were [compared](https://github.com/pawansatoshi/IntelMesh/actions/runs/52554710772) with separately read sources. Ten match, and two are a month newer than the other source, so they could not be compared.
+- **Registration files: checked.** A [separate check](https://github.com/pawansatoshi/IntelMesh/actions/runs/52500161163) found every hash and input of the 13 single files correct. The certificate check [agreed](https://github.com/pawansatoshi/IntelMesh/actions/runs/52466347509) with Python's own TLS library on all 15 websites that both could judge. It does not check revocation. Known weakness of the supplier check: "Siemens" alone still picks a small Belgian company first, and lists others.
+- **Miners: reported from Telegraph's public status on 29 December.** `7337` (economic indicators) and `7329` (forecast verification) are active. Eight of the ten specialists of 27 December and the older `7152` were rejected, with the reasons in the [readiness note](LIVE-READINESS-E289-2026-12-27.md). Both active Miners have now been submitted in the signed-in Anjoman Part 2 portal on 29 December 2026. My submissions shows `intelmesh-macro` and `intelmesh-weather-verify`, and the portal displayed “Your Part 2 submission has been received.” Entries use the separate service folders, recorded validation, and actual named-miner MCP receipts from run [52423145771](https://github.com/pawansatoshi/IntelMesh/actions/runs/52423145771), with own-use and known limitations disclosed. No additional spend or registration change was made. The files they were registered with stay unchanged.
+- **Adapter `2156`:** registered and entered, still pending. Two more adapters are ready but not registered. By our recount of the stored scores, vulnerability ranking gets 230 of 240 pairs right against 140 for the unmodified model. Event outcomes gets 299 of 300 against 280, but on answers judged by people only 179 of 211 against 170. The full path with Telegraph's engine of 28 December has not been tried ([details](evaluators/README.md)).
 - **Cycle without a person or AI: proven.** From 24 to 28 December, 17 scheduled runs in a row asked all 20 question types, ran the checks and merged their own record, with every call answered ([record](live-record/README.md), [latest run](https://github.com/pawansatoshi/IntelMesh/actions/runs/52404354598)). Gaps between runs reached about ten hours, because GitHub skips scheduled runs. Backups ran 15 times in the same days, and each one restores its copy and tests it ([latest](https://github.com/pawansatoshi/IntelMesh/actions/runs/52401120944)).
-- **Failed checks on the automatic record's pull requests: no test failed.** The cycle runs all checks before it opens the pull request and merges about three seconds later. GitHub then started a second check run that ended without a single job. That second run is now skipped when only the record changed.
+- **Failed checks on the automatic record's pull requests: no test failed.** The cycle runs all checks before it opens the pull request and merges about three seconds later. GitHub then started a second check run that ended without a single job. That second run is now skipped when only the record changed, and the [next record](https://github.com/pawansatoshi/IntelMesh/pull/89) had no failed check.
 - **One line of work again.** `feat/science-workbench` now contains everything that is on `main`. Release only from this version or a newer one.
 
 ## Checkpoint of 26 December 2026 (20:23 UTC), superseded where different

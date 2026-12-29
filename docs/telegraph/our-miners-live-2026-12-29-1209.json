@@ -1,0 +1,350 @@
+{
+ "level": "network",
+ "mode": "ours",
+ "network": "Telegraph testnet, Ethereum Sepolia",
+ "started_at": "2026-12-29T12:09:40.479Z",
+ "commit": "3573119dbfef2c1c26b1b681304d13169dc5840b",
+ "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/52517429715",
+ "server": {
+  "version": "2.4.4",
+  "protocol": "2025-06-18",
+  "tools": [
+   "telegraph_ask",
+   "telegraph_ask_miner",
+   "telegraph_find_intents",
+   "telegraph_intent",
+   "telegraph_find_miners",
+   "telegraph_ranking",
+   "telegraph_account",
+   "telegraph_docs"
+  ],
+  "node": "https://devnode.telegraphprotocol.com"
+ },
+ "ours": [
+  {
+   "miner": "intelmesh-certificate",
+   "registration": "7667",
+   "intent": "SSL_VERIFICATION_CERT",
+   "why": "Whether a payment service can be trusted before connecting a shop to it",
+   "params": {
+    "host": "api.stripe.com"
+   },
+   "schema_params": [
+    {
+     "name": "host",
+     "type": "string",
+     "required": true,
+     "description": "Hostname"
+    }
+   ],
+   "param_problems": [],
+   "listed": true,
+   "rank": null,
+   "score": null,
+   "price_usd": 0.01,
+   "ask": {
+    "answer": {
+     "certificate_valid": true
+    },
+    "complete": null,
+    "miner": "IntelMesh website certificate (id 7667)",
+    "intent": "SSL_VERIFICATION_CERT",
+    "costUsd": 0.01,
+    "signalHash": "0x50623643b3149336dbc43c86bd9fd345104f46a4734f308f0d4fd703296a895c",
+    "receipt": {
+     "receipt_hash": "0x5828565effbb829b8f15f9fa2fa600770feb0b3e562432715f7952231bc47628",
+     "rail": "escrow",
+     "payer": "0x9544ca3319bff138bb9e75329d2297a1ee70eb32",
+     "miner": "7667",
+     "intent": "SSL_VERIFICATION_CERT",
+     "amount_uusdc": "10000",
+     "epoch_id": 302,
+     "settlement": "epoch",
+     "chain": "telegraph",
+     "timestamp": 1798546194
+    },
+    "payments": [
+     {
+      "miner": "intelmesh-certificate",
+      "intent": "SSL_VERIFICATION_CERT",
+      "amount_uusdc": 10000,
+      "receipt_hash": "0x5828565effbb829b8f15f9fa2fa600770feb0b3e562432715f7952231bc47628",
+      "signal_hash": "0x50623643b3149336dbc43c86bd9fd345104f46a4734f308f0d4fd703296a895c",
+      "raw_result": {
+       "intent": "SSL_VERIFICATION_CERT",
+       "limitations": [
+        "Revocation is not checked.",
+        "Port 443 only. A valid certificate does not show that a site is honest."
+       ],
+       "miner": "certificate",
+       "ms": 22,
+       "provenance": [
+        {
+         "cache": "miss",
+         "license": null,
+         "ms": 12,
+         "ok": true,
+         "retrieved_at": "2026-12-29T12:09:54.093Z",
+         "sha256": "71e0b040ab7caffbf45d70a2eb97b86da61e26b86af8f3e5d8186cf6c695b019",
+         "source": "The website’s own server",
+         "url": "https://api.stripe.com"
+        }
+       ],
+       "result": {
+        "answer": "Yes. The TLS certificate of api.stripe.com is valid: it was issued by DigiCert\\, Inc., matches the host name, leads to the trusted root DigiCert Assured ID Root G2 and is valid until 2027-05-19 (141 days left). Revocation was not checked.",
+        "certificate_valid": true,
+        "days_left": 141,
+        "host": "api.stripe.com",
+        "issuer": "DigiCert\\, Inc.",
+        "names": [
+         "api.stripe.com"
+        ],
+        "reasons": [],
+        "self_signed": false,
+        "subject": "api.stripe.com",
+        "trusted_root": "DigiCert Assured ID Root G2",
+        "valid_from": "2026-11-02T00:00:00.000Z",
+        "valid_to": "2027-05-19T23:59:59.000Z"
+       },
+       "served_at": "2026-12-29T12:09:54.103Z",
+       "verification": {
+        "checks": [
+         {
+          "agrees": true,
+          "check": "inside its validity dates",
+          "value": "2027-05-19T23:59:59.000Z"
+         },
+         {
+          "agrees": true,
+          "check": "issued by a trusted authority",
+          "source": "Mozilla root certificate list",
+          "value": "DigiCert Assured ID Root G2"
+         },
+         {
+          "agrees": true,
+          "check": "an HTTPS client accepts the certificate",
+          "value": true
+         }
+        ],
+        "method": "certificate read from the server, then its dates, name and signatures checked up to a trusted root",
+        "status": "corroborated"
+       },
+       "version": "1.0.0"
+      }
+     }
+    ],
+    "fulfillment": null,
+    "fieldStatus": {
+     "certificate_valid": "ok"
+    },
+    "warnings": null,
+    "repeated": false,
+    "meta": {
+     "tool": "telegraph_ask_miner",
+     "request": {
+      "miner": "intelmesh-certificate",
+      "intent": "SSL_VERIFICATION_CERT",
+      "params": {
+       "host": "api.stripe.com"
+      }
+     },
+     "at": "2026-12-29T12:09:48.070Z",
+     "latencyMs": 6491,
+     "server": "2.4.4",
+     "node": "https://devnode.telegraphprotocol.com"
+    }
+   },
+   "direct": {
+    "certificate_valid": true
+   },
+   "passed_on_unchanged": true,
+   "comparison": {
+    "source": "Direct TLS connection from the test runner",
+    "value": true,
+    "reference": true,
+    "within": true
+   }
+  },
+  {
+   "miner": "intelmesh-cve",
+   "registration": "7665",
+   "intent": "CVE_LOOKUP_CVSS",
+   "why": "Severity of a firewall flaw, to set its place in a patch plan",
+   "params": {
+    "cve_id": "CVE-2024-3400"
+   },
+   "schema_params": [],
+   "param_problems": [],
+   "listed": true,
+   "rank": null,
+   "score": null,
+   "price_usd": 0.01,
+   "ask": {
+    "answer": {
+     "cvss_score": 10
+    },
+    "complete": null,
+    "miner": "IntelMesh CVE severity (id 7665)",
+    "intent": "CVE_LOOKUP_CVSS",
+    "costUsd": 0.01,
+    "signalHash": "0x4dedb121d446839bb91a960766037ed67546fac73e2f51b30930556857d2fbf2",
+    "receipt": {
+     "receipt_hash": "0xa70365f8141956a70f7cd7af64aa04d04a4452c02df12689fde897e1f7bc56ee",
+     "rail": "escrow",
+     "payer": "0x9544ca3319bff138bb9e75329d2297a1ee70eb32",
+     "miner": "7665",
+     "intent": "CVE_LOOKUP_CVSS",
+     "amount_uusdc": "10000",
+     "epoch_id": 302,
+     "settlement": "epoch",
+     "chain": "telegraph",
+     "timestamp": 1798546213
+    },
+    "payments": [
+     {
+      "miner": "intelmesh-cve",
+      "intent": "CVE_LOOKUP_CVSS",
+      "amount_uusdc": 10000,
+      "receipt_hash": "0xa70365f8141956a70f7cd7af64aa04d04a4452c02df12689fde897e1f7bc56ee",
+      "signal_hash": "0x4dedb121d446839bb91a960766037ed67546fac73e2f51b30930556857d2fbf2",
+      "raw_result": {
+       "intent": "CVE_LOOKUP_CVSS",
+       "limitations": [
+        "This product uses data from the NVD API but is not endorsed or certified by the NVD.",
+        "New CVEs may not have a score yet."
+       ],
+       "miner": "cve",
+       "ms": 1103,
+       "provenance": [
+        {
+         "cache": "miss",
+         "license": "US public domain",
+         "ms": 811,
+         "ok": true,
+         "retrieved_at": "2026-12-29T12:10:13.307Z",
+         "sha256": "5cabb4ed33a0ff028f622fbd06680d796abf3f886e384c720bf851618599da5b",
+         "source": "NIST National Vulnerability Database",
+         "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2024-3400"
+        },
+        {
+         "cache": "miss",
+         "license": "CVE Program terms of use",
+         "ms": 1103,
+         "ok": true,
+         "retrieved_at": "2026-12-29T12:10:13.599Z",
+         "sha256": "69732ecef8c740e04f4fd60163258d350315f75c212ee811a94c798f565cee4a",
+         "source": "CVE Program",
+         "url": "https://cveawg.mitre.org/api/cve/CVE-2024-3400"
+        }
+       ],
+       "result": {
+        "affected": [
+         "Palo Alto Networks PAN-OS",
+         "Palo Alto Networks Cloud NGFW",
+         "Palo Alto Networks Prisma Access"
+        ],
+        "assessor": "nvd@nist.gov",
+        "cve_id": "CVE-2024-3400",
+        "cvss_score": 10,
+        "cvss_version": "3.1",
+        "description": "A command injection as a result of arbitrary file creation vulnerability in the GlobalProtect feature of Palo Alto Networks PAN-OS software for specific PAN-OS versions and distinct feature configurations may enable an unauthenticated attacker to execute arbitrary code with root privileges on the firewall.\n\nCloud NGFW, Panorama appliances, and Prisma Access are not impacted by this vulnerability.",
+        "known_exploited_since": "2024-04-12",
+        "published": "2024-04-12T08:15:06.230",
+        "references": [
+         "https://security.paloaltonetworks.com/CVE-2024-3400",
+         "https://unit42.paloaltonetworks.com/cve-2024-3400/",
+         "https://www.paloaltonetworks.com/blog/2024/04/more-on-the-pan-os-cve/",
+         "https://www.volexity.com/blog/2024/04/12/zero-day-exploitation-of-unauthenticated-remote-code-execution-vulnerability-in-globalprotect-cve-2024-3400/",
+         "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2024-3400"
+        ],
+        "severity": "CRITICAL",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H"
+       },
+       "served_at": "2026-12-29T12:10:13.599Z",
+       "verification": {
+        "checks": [
+         {
+          "agrees": true,
+          "assessor": "nvd@nist.gov",
+          "source": "NIST National Vulnerability Database",
+          "value": 10,
+          "version": "3.1"
+         },
+         {
+          "agrees": true,
+          "assessor": "palo_alto",
+          "source": "CVE Program",
+          "value": 10,
+          "version": "3.1"
+         }
+        ],
+        "method": "same CVSS version from separate databases",
+        "status": "corroborated"
+       },
+       "version": "1.0.0"
+      }
+     }
+    ],
+    "fulfillment": null,
+    "fieldStatus": {
+     "cvss_score": "ok"
+    },
+    "warnings": null,
+    "repeated": false,
+    "meta": {
+     "tool": "telegraph_ask_miner",
+     "request": {
+      "miner": "intelmesh-cve",
+      "question": "What is the CVSS v3 base score of CVE-2024-3400?",
+      "intent": "CVE_LOOKUP_CVSS"
+     },
+     "at": "2026-12-29T12:09:57.001Z",
+     "latencyMs": 17907,
+     "server": "2.4.4",
+     "node": "https://devnode.telegraphprotocol.com"
+    }
+   },
+   "direct": {
+    "cve_id": "CVE-2024-3400",
+    "cvss_score": 10,
+    "severity": "CRITICAL",
+    "description": "A command injection as a result of arbitrary file creation vulnerability in the GlobalProtect feature of Palo Alto Networks PAN-OS software for specific PAN-OS versions and distinct feature configurations may enable an unauthenticated attacker to execute arbitrary code with root privileges on the firewall.\n\nCloud NGFW, Panorama appliances, and Prisma Access are not impacted by this vulnerability.",
+    "published": "2024-04-12T08:15:06.230",
+    "references": [
+     "https://security.paloaltonetworks.com/CVE-2024-3400",
+     "https://unit42.paloaltonetworks.com/cve-2024-3400/",
+     "https://www.paloaltonetworks.com/blog/2024/04/more-on-the-pan-os-cve/",
+     "https://www.volexity.com/blog/2024/04/12/zero-day-exploitation-of-unauthenticated-remote-code-execution-vulnerability-in-globalprotect-cve-2024-3400/",
+     "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2024-3400"
+    ]
+   },
+   "passed_on_unchanged": false,
+   "comparison": {
+    "source": "US National Vulnerability Database, read directly",
+    "note": "The same publisher that our service reads, so this checks delivery, not the fact",
+    "value": 10,
+    "reference": 10,
+    "tolerance": 0.05,
+    "difference": 0,
+    "within": true
+   }
+  }
+ ],
+ "not_asked": [
+  "intelmesh-macro MACRO_ECONOMIC_INDICATOR_GENERAL",
+  "intelmesh-weather-verify WEATHER_FORECAST_VERIFY_GENERAL"
+ ],
+ "spend": {
+  "before_usd": "9.82",
+  "after_usd": "9.8"
+ },
+ "summary": {
+  "intents": 2,
+  "listed": 2,
+  "params_fit": 2,
+  "answered": 2,
+  "passed_on_unchanged": 1,
+  "paid_usd": 0.02
+ },
+ "finished_at": "2026-12-29T12:10:36.874Z"
+}
