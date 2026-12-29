@@ -1,15 +1,17 @@
 # Remaining steps on the phone
 
-Updated 29 December 2026, 01:20 UTC (6:50 AM India time). Entries close on **2 January 2027, 5:29 AM India time**. Chrome on the phone is enough. The entry form needs a sign-in and no wallet signature. It costs nothing.
+Updated 29 December 2026, 12:20 UTC (5:50 PM India time). Entries close on **2 January 2027, 5:29 AM India time**. Chrome on the phone is enough. The entry form needs a sign-in and no wallet signature. It costs nothing.
 
 | What | State on 29 December | Your step | Latest safe day |
 |---|---|---|---|
-| Miner #7337, macro | Active, not entered when last seen on 27 December | Step 1 | 31 December |
-| Miner #7329, weather check | Active, not entered when last seen on 27 December | Step 1 | 31 December |
+| Miners #7337 and #7329 | Active and entered | None | |
+| Miner #7665, CVE severity | Active, not entered | Step 1 | 31 December |
+| Miner #7667, website certificate | Active, not entered | Step 1 | 31 December |
+| Miner #7666, exchange rates | All three question types passed, not active yet | Wait for our message | |
 | Adapter #2156 | Entered. Telegraph still lists it as pending | Step 2 | 31 December |
 | Evaluation rows | 1,350 of 1,351 accepted rows entered. One is left out on purpose | None | |
 | Miner #7152 | Entered, but Telegraph rejected the registration | Step 4 | 31 December |
-| More Miners | Being repaired | Step 3, only after our message | Register by 30 December |
+| More Miners | Files ready | Step 3, as our message says | Register by 30 December |
 | Contract security | No finding, so no entry | None | |
 
 ## Step 1: enter the two active Miners
@@ -17,10 +19,10 @@ Updated 29 December 2026, 01:20 UTC (6:50 AM India time). Entries close on **2 J
 About 10 minutes for each.
 
 1. Open the [entry form](https://anjoman.ai/dashboard/submit) and sign in with the account that registered the Miners.
-2. Under **Miners / Providers**, tick registration 7337. Leave every other box unticked.
-3. Copy the text box by box from [Entry for Miner #7337](entries/miner-7337.md). The order is the same as in the form.
+2. Under **Miners / Providers**, tick registration 7665. Leave every other box unticked.
+3. Copy the text box by box from [Entry for Miner #7665](entries/miner-7665.md). The order is the same as in the form.
 4. Press **Submit contributions**.
-5. Do the same for 7329 with [Entry for Miner #7329](entries/miner-7329.md).
+5. Do the same for 7667 with [Entry for Miner #7667](entries/miner-7667.md).
 6. Open **My submissions** and check that both are there. Send us a screenshot.
 
 Don't press Withdraw on anything.
