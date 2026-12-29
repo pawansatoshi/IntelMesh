@@ -7,9 +7,10 @@ import {registry,vendor,filings} from './companies.mjs'
 import {findPlace,papers,weather} from './science.mjs'
 import {observed} from './observed.mjs'
 import {dns} from './names.mjs'
+import {certificate} from './certificate.mjs'
 import {hashprice,power,airport,supply,wallet} from './infrastructure.mjs'
 export const version='1.0.0'
-export const miners=[papers,weather,cve,triage,registry,fx,macro,vendor,power,hashprice,supply,wallet,observed,filings,airport,dns]
+export const miners=[papers,weather,cve,triage,registry,fx,macro,vendor,power,hashprice,supply,wallet,observed,filings,airport,dns,certificate]
 // Built and tested, but not offered at the public address or entered, with the reason.
 export const held={filings:'The SEC refuses requests whose contact has no email address, and the owner shares only the project name and link'}
 const bySlug=new Map(miners.map(m=>[m.slug,m])),byIntent=new Map(miners.flatMap(m=>Object.keys(m.intents).map(i=>[i,m])))

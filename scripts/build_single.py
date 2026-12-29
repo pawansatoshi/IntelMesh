@@ -27,6 +27,7 @@ FILES = [
     ('intelmesh-storm', 'IntelMesh storm risk', 'Storm risk for a place and time window, with active official US alerts.', ['STORM_ALERT_GENERAL']),
     ('intelmesh-patch-order', 'IntelMesh patch priority', 'Which vulnerability to patch first, from confirmed exploitation, likelihood of exploitation and severity.', ['VULNERABILITY_TRIAGE_GENERAL']),
     ('intelmesh-literature', 'IntelMesh paper search', 'Finds papers by subject, title, author or DOI across four scholarly indexes and removes retractions.', ['ACADEMIC_SEARCH_GENERAL']),
+    ('intelmesh-certificate', 'IntelMesh website certificate', 'Whether a website’s TLS certificate is currently valid and trusted, read from the server itself.', ['SSL_VERIFICATION_CERT']),
 ]
 
 # What each endpoint and input says where the published text no longer fits the service.
@@ -48,6 +49,22 @@ PARAM = {
 }
 OPTIONAL = {('VENDOR_VERIFY_GENERAL', 'vat_number')}
 QUESTION = 'The user’s full question, word for word. It decides the order when the question asks for one.'
+
+
+# Question types that came after the published recovery file, written out in full.
+NEW = {
+    'SSL_VERIFICATION_CERT': {
+        'description': 'Whether a website’s TLS certificate is currently valid and trusted: its dates, the host name, and its signatures up to a trusted root. Revocation is not checked.',
+        'params': [('host', 'string', True, 'Host name of the website exactly as given, for example example.com')],
+        'answers': {'certificate_valid': 'boolean', 'answer': 'string'},
+    },
+}
+for _intent, _new in NEW.items():
+    BASE['endpoints'].append({'path': f'/v1/{_intent}', 'external_path': f'/v1/{_intent}', 'method': 'GET', 'description': _new['description'], 'intents': [_intent], 'params': {'query': {
+        'required': [{'name': n, 'type': t, 'intents': ['*'], 'description': d} for n, t, needed, d in _new['params'] if needed]}}})
+    BASE['intent_mapping'][_intent] = {'endpoint': f'/v1/{_intent}', 'input': {n: {'from': n, 'how': d} for n, _, _, d in _new['params']}, 'output': {f: {'path': f'result.{f}'} for f in _new['answers']}}
+    for _field, _type in _new['answers'].items():
+        BASE['output_schema']['properties']['result']['properties'].setdefault(_field, {'type': [_type, 'null'], 'description': ''})
 
 
 def build(slug, name, description, intents):
