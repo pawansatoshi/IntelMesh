@@ -133,7 +133,7 @@ export function kernel({request=fetch,clock=Date.now,sleep=ms=>new Promise(r=>se
     }
     // Ask every source at once. Once one has answered, give the rest `patience` ms, then answer without them.
     // A late source still finishes in the background and fills the cache for the next caller.
-    async function consult(options,{patience=4000,grace=patience,needs,quorum=1,settled}={}){
+    async function consult(options,{patience=4000,grace=patience,needs,quorum=1,settled,within=Infinity}={}){
       const began=clock(),answers=[],failures=[],waiting=new Set(options.map(o=>o.source))
       await new Promise(done=>{
         if(!waiting.size)return done()
@@ -158,7 +158,8 @@ export function kernel({request=fetch,clock=Date.now,sleep=ms=>new Promise(r=>se
             if(enough&&waiting.size&&settled?.(answers))return leave(true)
             if(!answers.length||!waiting.size||firm||waiting.has(needs)||(timer!==null&&!enough))return
             clearTimeout(timer);firm=enough
-            timer=setTimeout(()=>leave(false),enough?grace:patience*2)
+            // `within` caps the whole search, counted from its start, when one slow source has already used up the time.
+            timer=setTimeout(()=>leave(false),Math.max(0,Math.min(enough?grace:patience*2,within-(clock()-began))))
           },error=>{
             if(waiting.delete(source))failures.push({source,error:error instanceof MinerError?error:new MinerError(502,'bad_source_data',source+' returned unexpected data')})
           }).finally(()=>{if(!waiting.size){clearTimeout(timer);done()}})

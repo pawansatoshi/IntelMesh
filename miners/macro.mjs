@@ -57,7 +57,7 @@ async function yearly(s,e,id,year,quick=false){
     throw missing('The World Bank publishes no '+name+' for '+e.name+(year?' in '+year:''))
   }
   const row=now??kept,same=now&&kept&&now.year===kept.year?Math.abs(now.value-kept.value)<=0.05*Math.max(1,Math.abs(now.value)):null
-  return {result:{rate_pct:+row.value.toFixed(6),indicator:name,definition,series:codes[id],country:e.name,country_code:e.three,year:row.year,frequency:'annual',answer:`${e.name} ${name} (${row.year}): ${+row.value.toFixed(2)}% (${definition}). Source: World Bank.`,source_updated:now?.updated??published,read_from:now?'live service':'official bulk file of '+published},
+  return {result:{rate_pct:+row.value.toFixed(6),indicator:name,definition,series:codes[id],country:e.name,country_code:e.three,year:row.year,frequency:'annual',answer:`${e.name} ${name.replace(/\bgdp\b/i,'GDP')} (${row.year}): ${+row.value.toFixed(2)}% (${definition}). Source: World Bank.`,source_updated:now?.updated??published,read_from:now?'live service':'official bulk file of '+published},
     verification:{status:'single_source',method:'official series lookup',checks:[...(now?[{check:'live service answered',source:WB,value:now.value,year:now.year,agrees:true}]:[{check:'live service answered',source:WB,agrees:false}]),
       ...(kept?[{check:'official bulk file of '+published,source:COPY,value:kept.value,year:kept.year,agrees:same??true}]:[])]}}
 }

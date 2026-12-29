@@ -144,3 +144,13 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 scripts/link_check.py
+  papers:
+    # Asks the live paper search for well-known papers by title.
+    if: contains(github.event.head_commit.message, '[paper-check]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -u scripts/paper_check.py
