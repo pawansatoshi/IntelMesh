@@ -45,7 +45,7 @@ const indexes={
   [CR]:async(s,q)=>{
     const filter=[q.from&&'from-pub-date:'+q.from,q.author&&q.held&&'from-pub-date:'+(q.held-1)+',until-pub-date:'+(q.held+1),q.reviewed&&'type:journal-article'].filter(Boolean).join(',')
     const {message:m}=await s.get(CR,'https://api.crossref.org/works?'+new URLSearchParams({rows:'20',select:'DOI,title,issued,container-title,type,is-referenced-by-count,author',...(q.author?{'query.author':q.author}:{}),...(q.journal?{'query.container-title':q.journal}:{}),[q.titled?'query.title':'query.bibliographic']:q.titled?q.title:q.terms.join(' '),...(filter?{filter}:{})}),
-      {ttl:hour,stale:24*hour,timeout:10000,gap:1000,limit:3000000,license:'Bibliographic facts, no restriction claimed'})
+      {ttl:hour,stale:24*hour,timeout:18000,gap:1000,limit:3000000,license:'Bibliographic facts, no restriction claimed'})
     return {total:m['total-results'],items:expect(Array.isArray(m.items)&&m.items).map(x=>({doi:doi(x.DOI),title:plain(x.title?.[0]),year:x.issued?.['date-parts']?.[0]?.[0]??null,venue:plain(x['container-title']?.[0])||null,cited:x['is-referenced-by-count']??null,authors:(x.author??[]).map(a=>a.family??a.name).filter(Boolean),
       retracted:/^\W*retracted/i.test(x.title?.[0]??''),part:['component','peer-review','journal-issue'].includes(x.type)}))}
   },
@@ -111,7 +111,7 @@ export const papers={
     if(!want.terms.length&&!want.author)throw invalid('Add a subject to search for')
     if(want.terms.length>16)want.terms=want.terms.slice(0,16)
     const search=()=>s.consult(Object.entries(indexes).map(([source,read])=>({source,read:()=>read(s,want)})),// Only Crossref holds the DOI of most published versions. When a venue is named, a preprint is not the answer, so wait for it.
-      {patience:want.held?9000:4000,quorum:2,
+      {patience:want.held?9000:4000,quorum:2,needs:CR,
         // The named paper is found in a published version, so another index would add nothing.
         settled:list=>want.titled&&!want.held&&list.some(a=>a.source!==AX&&a.value.items.some(x=>x.doi&&words(x.title).join(' ')===words(want.title).join(' ')))})
     let {answers,failures}=await search()
