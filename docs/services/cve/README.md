@@ -1,6 +1,6 @@
 # CVSS score of one vulnerability
 
-Severity of one known software vulnerability, for teams that decide what to fix. It reads the US National Vulnerability Database and the CVE Program, compares them, and gives the CVSS score, version, vector, description and references. An unknown or malformed CVE number gets a clear refusal, not a guess.
+Severity of one known software vulnerability, for teams that decide what to fix. It reads the US National Vulnerability Database and the CVE Program, compares them, and gives the CVSS score, version, vector, description and references. An unknown number, or text without a CVE number, gets a clear refusal, not a guess.
 
 Telegraph Intent: `CVE_LOOKUP_CVSS`
 

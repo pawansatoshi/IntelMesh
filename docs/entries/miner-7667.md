@@ -72,7 +72,7 @@ Inputs: host (the public host name of a website), required.
 You get yes or no, the reasons, issuer, names covered, dates, days left, the trusted root, and whether an ordinary HTTPS connection agrees.
 Through Telegraph: network is the testnet on Ethereum Sepolia. Ask with intent SSL_VERIFICATION_CERT through Telegraph MCP, or name the Miner. The price floor is 0.01 test USDC a call.
 Health and deployed commit: https://intelmesh.pawansatoshi.workers.dev/v1/health
-To run your own copy: clone https://github.com/pawansatoshi/IntelMesh, then use Node 24 and "node --test tests/miners/offline.mjs". docs/MINERS.md describes the code.
+To run your own copy: clone https://github.com/pawansatoshi/IntelMesh, then use Node 24. "node server.mjs" starts it at http://127.0.0.1:8765, and "node --test tests/miners/offline.mjs" runs the offline tests. docs/MINERS.md describes the code.
 Cost: it runs on Cloudflare's free plan, which allows 100,000 requests a day across the whole account.
 ```
 

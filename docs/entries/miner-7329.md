@@ -72,7 +72,7 @@ Inputs: location (city or latitude,longitude) and date (a past day), both requir
 The reply has the observed high, low and rainfall, whether each forecast value held, the rule used, and every source with its licence, time and content hash.
 Through Telegraph: network is the testnet on Ethereum Sepolia. Ask with intent WEATHER_FORECAST_VERIFY_GENERAL through Telegraph MCP, or name the Miner. The price floor is 0.01 test USDC a call.
 Health and deployed commit: https://intelmesh.pawansatoshi.workers.dev/v1/health
-To run your own copy: clone https://github.com/pawansatoshi/IntelMesh, then use Node 24 and "node --test tests/miners/offline.mjs". docs/MINERS.md describes the code.
+To run your own copy: clone https://github.com/pawansatoshi/IntelMesh, then use Node 24. "node server.mjs" starts it at http://127.0.0.1:8765, and "node --test tests/miners/offline.mjs" runs the offline tests. docs/MINERS.md describes the code.
 Cost: it runs on Cloudflare's free plan, which allows 100,000 requests a day across the whole account.
 ```
 

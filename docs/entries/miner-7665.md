@@ -72,7 +72,7 @@ Inputs: cve_id, one CVE identifier, required.
 You get the CVSS score, severity, version and vector, who assessed it, the description, references, and every source with its time and content hash.
 Through Telegraph: network is the testnet on Ethereum Sepolia. Ask with intent CVE_LOOKUP_CVSS through Telegraph MCP, or name the Miner. The price floor is 0.01 test USDC a call.
 Health and deployed commit: https://intelmesh.pawansatoshi.workers.dev/v1/health
-To run your own copy: clone https://github.com/pawansatoshi/IntelMesh, then use Node 24 and "node --test tests/miners/offline.mjs". docs/MINERS.md describes the code.
+To run your own copy: clone https://github.com/pawansatoshi/IntelMesh, then use Node 24. "node server.mjs" starts it at http://127.0.0.1:8765, and "node --test tests/miners/offline.mjs" runs the offline tests. docs/MINERS.md describes the code.
 Cost: it runs on Cloudflare's free plan, which allows 100,000 requests a day across the whole account.
 ```
 
@@ -89,7 +89,7 @@ Limits: new CVEs may not have a score yet. One CVE per request. A score is not a
 ## Short public summary
 
 ```text
-Severity of one known software vulnerability, for teams that decide what to fix. It reads the US National Vulnerability Database and the CVE Program, compares them, and gives the CVSS score, version, vector, description and references. An unknown or malformed CVE number gets a clear refusal, not a guess.
+Severity of one known software vulnerability, for teams that decide what to fix. It reads the US National Vulnerability Database and the CVE Program, compares them, and gives the CVSS score, version, vector, description and references. An unknown number, or text without a CVE number, gets a clear refusal, not a guess.
 ```
 
 ## Links to updates, demos, tutorials or evidence of independent testing (optional)
