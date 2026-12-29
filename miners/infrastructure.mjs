@@ -150,7 +150,7 @@ export const power={
     const done=(value,extra,verification)=>{
       const price=+value.toFixed(5),nz=extra.node_or_zone,iso=extra.interval_start??new Date(start).toISOString(),mkt=extra.market??'day-ahead'
       const nat=extra.native_price!==undefined&&extra.native_currency&&extra.native_currency!=='USD'?` (${extra.native_price} ${extra.native_currency}/MWh)`:''
-      const answer=`The ${mkt} electricity price for ${nz==='NO2'&&name!=='NO2'?'NO2, southern Norway (one of five Norwegian price zones)':nz} in the hour starting ${iso} was $${price} per MWh${nat}.`
+      const answer=`The ${mkt} electricity price for ${nz==='NO2'&&name!=='NO2'?'NO2, southern Norway (one of five Norwegian price zones)':nz===name?nz:q.node_or_zone.trim()+' ('+nz+')'} in the hour starting ${iso} was $${price} per MWh${nat}.`
       return {result:{lmp_usd_per_mwh:price,market:mkt,interval_start:iso,currency:'USD',answer,...extra},verification}
     }
     if(zone){
@@ -178,7 +178,7 @@ export const power={
     if(!/^[A-Z0-9_.#-]{4,60}$/.test(node)||!/[_-]/.test(node))throw missing('Unknown node or zone. Use a CAISO node, NP15, SP15, ZP26, an ERCOT hub such as HB_HOUSTON, GB or a European zone such as DE-LU.')
     const stamp=t=>new Date(t).toISOString().replace(/[-]/g,'').slice(0,14)+'-0000'
     const csv=await s.get(CAISO,'https://oasis.caiso.com/oasisapi/SingleZip?'+new URLSearchParams({queryname:'PRC_LMP',market_run_id:'DAM',version:'12',resultformat:'6',node,startdatetime:stamp(start),enddatetime:stamp(start+hour)}),
-      {binary:true,parse:unzip,ttl:6*hour,stale:72*hour,gap:5000,timeout:15000,license:'CAISO terms of use',accept:'*/*'})
+      {binary:true,parse:unzip,ttl:6*hour,stale:72*hour,gap:5000,queue:30000,timeout:15000,license:'CAISO terms of use',accept:'*/*'})
     const [head,...rows]=csv.trim().split(/\r?\n/).map(l=>l.split(',')),col=n=>head.indexOf(n)
     if(col('LMP_TYPE')<0||col('MW')<0)throw missing('CAISO has no day-ahead price for that node and hour')
     const pick=type=>rows.find(r=>r[col('LMP_TYPE')]===type&&r[col('NODE')]===node&&Date.parse(r[col('INTERVALSTARTTIME_GMT')])===start)?.[col('MW')]

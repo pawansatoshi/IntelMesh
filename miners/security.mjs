@@ -98,7 +98,7 @@ export const cve={
 }
 
 // The first sentence of an official description, short enough to read in a list.
-const brief=text=>{const one=text?.replace(/\s+/g,' ').trim().match(/^.*?[.!?](?=\s+[A-Z]|$)/)?.[0]??text?.trim();return !one?null:one.length>220?one.slice(0,217).replace(/\s\S*$/,'')+'...':one}
+const brief=text=>{const one=text?.replace(/\s+/g,' ').trim().match(/^.*?[.!?](?=\s+[A-Z]|$)/)?.[0]??text?.trim();return !one?null:one.length>180?one.slice(0,177).replace(/\s\S*$/,'')+'...':one}
 export const triage={
   slug:'triage',name:'Vulnerability triage',summary:'Ranks CVEs by confirmed exploitation, likelihood of exploitation and severity, with the reason for each place.',
   missions:['model-economy','web3-defi'],sources:[...sources,{name:EPSS,terms:'https://www.first.org/epss/'},{name:'CISA KEV and SSVC, carried in CVE records',license:'CC0 1.0',terms:'https://www.cisa.gov/known-exploited-vulnerabilities-catalog'}],
@@ -132,7 +132,7 @@ export const triage={
       // That an identifier does not exist is the finding, and the caller must not plan around it.
       if(down)throw down.reason
       const names=unresolved.map(u=>u.cve_id).join(', '),many=unresolved.length>1
-      return {result:{cvss_base_score:null,cve_id:ids[0],found:false,answer:`${names} cannot be ranked: ${many?'none of them has':'it has no'} published record in the CVE Program or NVD, so there is no CVSS score, exploitation status or affected product to go by. Check the identifier${many?'s':''} before assigning any priority.`,ranking:[],unresolved,epss_available:!!epss},
+      return {result:{cvss_base_score:null,cve_id:ids[0],found:false,answer:`${names} cannot be ranked: ${many?'none of them has a':'it has no'} published record in the CVE Program or NVD, so there is no CVSS score, exploitation status or affected product to go by. Check the identifier${many?'s':''} before assigning any priority.`,ranking:[],unresolved,epss_available:!!epss},
         verification:{status:'corroborated',method:'looked up in the CVE Program and NVD',checks:unresolved.map(u=>({cve_id:u.cve_id,check:'record exists',value:false,agrees:true}))}}
     }
     // Someone who asks for an order by severity score alone gets that order.
@@ -143,13 +143,12 @@ export const triage={
     // The scored field describes the first CVE the caller named, not the first in the ranking.
     const first=ranked.find(r=>r.cve_id===ids[0])??ranked[0]
     const top=ranked[0]
-    const facts=r=>[r.known_exploited_since?'it is in the CISA Known Exploited Vulnerabilities catalog since '+String(r.known_exploited_since).slice(0,10):r.tier===1?'CISA reports active exploitation':null,
-      r.cvss_base_score!==null?'CVSS '+r.cvss_base_score+(r.severity?' ('+r.severity+')':''):'no CVSS score is published yet',r.epss_probability!==null?'EPSS '+(100*r.epss_probability).toFixed(1)+'% chance of exploitation in 30 days':null].filter(Boolean).join(', ')
-    const about=r=>r.summary?' '+r.summary:''
-    const gone=unresolved.length?` Not ranked: ${unresolved.map(u=>u.cve_id+' ('+u.reason.replace(/^CVE-[\d-]+ /,'')+')').join('; ')}.`:''
+    const facts=r=>[r.known_exploited_since?'exploited in the wild (CISA KEV since '+String(r.known_exploited_since).slice(0,10)+')':r.tier===1?'active exploitation reported by CISA':null,
+      r.cvss_base_score!==null?'CVSS '+r.cvss_base_score+(r.severity?' '+r.severity:''):'no CVSS score published yet',r.epss_probability!==null?'EPSS '+(100*r.epss_probability).toFixed(1)+'%':null].filter(Boolean).join(', ')
+    const gone=unresolved.length?` Not ranked: ${unresolved.map(u=>u.cve_id+' ('+u.reason.replace(/^CVE-[\d-]+ /,'')+')').join('; ')}.`:'',what=top.summary?' '+top.summary:''
     const answer=ranked.length>1
-      ?`Patch ${top.cve_id} first: ${facts(top)}.${about(top)} Priority order: ${ranked.map(r=>r.cve_id).join(' > ')}. ${ranked.slice(1).map((r,i)=>`${i+2}. ${r.cve_id}, ${r.action.toLowerCase()}: ${facts(r)}.${about(r)}`).join(' ')}${gone}`
-      :`${top.cve_id}: ${top.action.toLowerCase()}. Priority tier ${top.tier} of 4, because ${facts(top)}.${about(top)}${gone}`
+      ?`Patch ${top.cve_id} first: ${facts(top)}.${what} Priority order: ${ranked.map(r=>r.cve_id).join(' > ')}. ${ranked.slice(1).map((r,i)=>`${i+2}. ${r.cve_id}: ${facts(r)}; ${r.action.toLowerCase()}.`).join(' ')}${bySeverity?' Ordered by CVSS score, as asked.':''}${gone}`
+      :`${top.cve_id}: ${top.action.toLowerCase()} (priority tier ${top.tier} of 4). Reasons: ${facts(top)}.${what}${gone}`
     return {result:{cvss_base_score:first.cvss_base_score,cve_id:first.cve_id,answer,ranking:ranked.map(({checks,...r},i)=>({rank:i+1,...r})),unresolved,
       epss_available:!!epss,rule:'Known exploitation first. Then an EPSS probability of 10% or more with CVSS '+(exposed?7:9)+' or more. Then either one. EPSS and CVSS break ties.'},
       verification:{status:kinds.includes('conflict')?'conflict':kinds.every(k=>k==='corroborated')?'corroborated':'single_source',method:'CVSS compared per CVE',checks}}

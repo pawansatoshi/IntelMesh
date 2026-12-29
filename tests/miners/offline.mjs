@@ -480,7 +480,7 @@ test('triage leads with what to patch first, follows the order asked for, and sa
   const cna=(id,score,kev)=>({cveMetadata:{cveId:id,state:'PUBLISHED'},containers:{cna:{descriptions:[{lang:'en',value:'A flaw in Acme '+id.slice(-4)+'. More detail.'}],metrics:[{cvssV3_1:{version:'3.1',baseScore:score,baseSeverity:'HIGH'}}]},adp:kev?[{metrics:[{other:{type:'kev',content:{dateAdded:'2025-01-02'}}}]}]:[]}})
   const net=network([['CVE-2020-0001',cna('CVE-2020-0001',9.9)],['CVE-2020-0002',cna('CVE-2020-0002',7.1,true)],['cveawg',json('',404)],['nvd.nist.gov',{vulnerabilities:[]}],['fkie-cad',json('',404)],['first.org',{data:[]}]]),app=service(net.options)
   let r=(await app.run('triage',{cve_id:'CVE-2020-0001, CVE-2020-0002'})).result
-  assert.match(r.answer,/^Patch CVE-2020-0002 first: .*Known Exploited.*2025-01-02/);assert.match(r.answer,/CVE-2020-0002 > CVE-2020-0001/);assert.equal(r.cvss_base_score,9.9)
+  assert.match(r.answer,/^Patch CVE-2020-0002 first: exploited in the wild .*2025-01-02/);assert.match(r.answer,/CVE-2020-0002 > CVE-2020-0001/);assert.equal(r.cvss_base_score,9.9)
   r=(await app.run('triage',{cve_id:'CVE-2020-0001, CVE-2020-0002',question:'Rank these by CVSS base score, highest first'})).result;assert.match(r.answer,/^Patch CVE-2020-0001 first/)
   r=(await app.run('triage',{cve_id:'CVE-2027-7771, CVE-2027-7772'})).result;assert.equal(r.found,false);assert.equal(r.cvss_base_score,null);assert.match(r.answer,/no.* published record/)
   // Silence is not absence.
@@ -506,7 +506,15 @@ test('Solana and Bitcoin balances come from two sources, and an unknown mint is 
 })
 test('a place outside the list is looked up, and nonsense still fails',async()=>{
   const day=n=>new Date(T+n*3600000).toISOString(),series=Array.from({length:80},(_,i)=>({time:day(i),data:{instant:{details:{air_temperature:5,wind_speed:3}},next_1_hours:{summary:{symbol_code:'cloudy'},details:{precipitation_amount:0}}}}))
-  const app=service(network([['q=Xyzzy',[]],['nominatim',[{display_name:'Sheffield, Ashtabula County, Ohio, United States',lat:'41.8',lon:'-80.7',address:{country_code:'us'}}]],['photon',{features:[]}],['met.no',{properties:{meta:{updated_at:'x',units:{air_temperature:'celsius'}},timeseries:series}}]]).options)
+  const app=service(network([['q=Xyzzy',[]],['nominatim',[{display_name:'Sheffield, Ashtabula County, Ohio, United States',lat:'41.8',lon:'-80.7',name:'Sheffield',address:{state:'Ohio',country:'United States',country_code:'us'}}]],['photon',{features:[]}],['met.no',{properties:{meta:{updated_at:'x',units:{air_temperature:'celsius'}},timeseries:series}}]]).options)
   const r=await app.run('WEATHER_FORECAST_GENERAL',{location:'Sheffield Township, Ohio',window_hours:6});assert.equal(r.result.location,'Sheffield, Ohio, United States');assert.equal(r.result.temp_max_c,5)
   await assert.rejects(app.run('WEATHER_FORECAST_GENERAL',{location:'Xyzzyplugh'}),{status:404})
+})
+test('one DOI is looked up as one record, and an author narrows a search',async()=>{
+  const cr={message:{title:['Thin films'],author:[{given:'Ana',family:'Mihi'},{given:'B',family:'Two'}],'container-title':['Adv. Mater.'],issued:{'date-parts':[[2014]]},volume:'26','is-referenced-by-count':7}}
+  const app=service(network([['crossref.org/works/10.1063',cr],['crossref.org/works/',json('',404)],['europepmc',{resultList:{result:[{doi:'10.1063/1.3456626',title:'Thin films.',pmid:'123',isOpenAccess:'N',pubYear:'2014'}]}}],['datacite',json('',404)]]).options)
+  let r=await app.run('papers',{query:'Details of 10.1063/1.3456626: title and PMID.'});assert.deepEqual(r.result.dois,['10.1063/1.3456626']);assert.match(r.result.answer,/"Thin films" by Ana Mihi and B Two.*2014.*PMID: 123/);assert.equal(r.verification.status,'corroborated')
+  r=await app.run('papers',{query:'10.9999/none'});assert.equal(r.result.total_matches,0);assert.match(r.result.answer,/No record exists/)
+  const q=readQuery('peer-reviewed work on solar cells / light trapping with Mihi as first author, published in Advanced materials (Deerfield Beach, Fla.) in 2014',T)
+  assert.equal(q.author,'Mihi');assert.equal(q.journal,'Advanced materials');assert.equal(q.held,2014);assert.deepEqual(q.terms,['solar','cells','light','trapping'])
 })

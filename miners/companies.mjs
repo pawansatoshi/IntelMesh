@@ -152,6 +152,14 @@ export const vendor={
     const nameOk=score===null?null:score>=0.82
     const decision=!d.valid?'reject':nameOk===false?'review':nameOk===null?'review':'pass'
     const reason=!d.valid?'The VAT number is not valid.':nameOk===false?'The VAT number belongs to a different name.':nameOk===null?'The number is valid, but the register does not disclose the name.':'The VAT number is valid and the name matches.'
+    // Spain lists only firms that trade across the EU, so an unlisted number with a correct check digit is not a false one.
+    const cif=!d.valid&&number.match(/^ES[A-Z](\d{7})([0-9A-J])$/),control=cif&&(10-[...cif[1]].reduce((t,c,i)=>t+(i%2?+c:Math.floor(c*2/10)+c*2%10),0)%10)%10
+    if(cif&&[String(control),'JABCDEFGHI'[control]].includes(cif[2])){
+      const lei=await findCompany(s,q.vendor,'ES').catch(()=>null),r=lei?.best
+      return {result:{vendor:q.vendor,vat_number:number,valid:false,registered_name:null,registered_address:r?.address??null,name_matches:null,decision:'review',reason:'A well-formed Spanish tax number that is not in the EU VAT register.',
+        answer:`${q.vendor} needs a manual check: ${number.slice(2)} is a well-formed Spanish company tax number, but it is not in the EU VAT register (VIES), which lists only Spanish firms registered for trade within the EU. The holder's name could not be confirmed.${r?` A company called ${r.legal_name} is ${r.active?'active':'inactive'} in the ${r.source} register.`:''} Ask the supplier for a tax agency certificate. Bank details, certifications and sanctions were not checked.`},
+        verification:{status:'single_source',method:'VAT register and tax number check digit',checks:[{check:'in the EU VAT register',source:VIES,value:number,agrees:false},{check:'tax number check digit',value:cif[2],agrees:true}]}}
+    }
     const held=checks.find(c=>c.check==='active company in the register'),place=known(d.address)
     const answer=(!d.valid?`${q.vendor} does not check out: VAT number ${number} is not valid in the EU VAT register (VIES). Do not onboard or pay on this number until the supplier corrects it.`
       :nameOk===false?`${q.vendor} needs review: VAT number ${number} is valid, but it belongs to ${name}${place?', '+place:''}, not to the name given.`
