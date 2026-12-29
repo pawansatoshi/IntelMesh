@@ -73,3 +73,6 @@ WEATHER_FORECAST_GENERAL?location=Oslo&window_hours=48
 WEATHER_FORECAST_GENERAL?location=Miami,%20Florida&window_hours=48
 WEATHER_FORECAST_GENERAL?location=Sydney&window_hours=240
 WEATHER_FORECAST_GENERAL?location=Cairo
+WEATHER_FORECAST_GENERAL?location=Reykjavik&window_hours=24
+WEATHER_FORECAST_GENERAL?location=Jakarta&window_hours=48
+ACADEMIC_SEARCH_GENERAL?query=Attention%20is%20all%20you%20need
