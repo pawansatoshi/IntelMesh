@@ -31,7 +31,7 @@ Don't press Withdraw on anything.
 
 In **My submissions**, press **Edit** on the adapter entry. Compare it with [Entry for adapter #2156](entries/adapter-2156.md), replace what differs, and press **Save changes**. The boxes "Adapter version", "How to run it" and "Reproduction and test evidence" changed on 29 December. Don't withdraw the entry. An entry can't be moved to another registration, so a new adapter gets its own entry.
 
-If you register a new adapter, start the codespace first and keep it on until Telegraph gives its verdict. Three failed calls reject the adapter.
+If you register a new adapter, start the codespace first and keep it on until Telegraph gives its verdict. It stops after 12 hours at most, so open the same one again every morning and evening. Three failed calls reject the adapter. The steps and limits are in the [server guide](evaluators/SERVER.md).
 
 ## Step 3: register and enter more Miners
 
