@@ -42,6 +42,11 @@ test('does not retry a client error',async()=>{
   const net=network([['a.test',json('',400)]])
   await assert.rejects(kernel(net.options).session().get('A','https://a.test/x'),e=>e instanceof MinerError&&e.code==='source_http_400');assert.equal(net.calls.length,1)
 })
+test('an empty 204 reply means nothing is held, not that the source failed',async()=>{
+  const k=kernel(network([['a.test',()=>new Response(null,{status:204})]]).options),s=k.session()
+  assert.equal(await s.get('A','https://a.test/x',{absent:[204]}),null);assert.equal(k.report().A.succeeded,1)
+  await assert.rejects(s.get('A','https://a.test/y'))
+})
 test('never follows a redirect',async()=>{
   const net=network([['a.test',()=>new Response(null,{status:302,headers:{location:'http://169.254.169.254/'}})]])
   await assert.rejects(kernel(net.options).session().get('A','https://a.test/x'),e=>e.code==='source_http_302');assert.equal(net.calls.length,1)
@@ -546,6 +551,45 @@ test('the spare weather archive starts early, wins only when the first one fails
   assert.equal(r.result.temp_max_c,9);assert.equal(r.verification.checks[0].source,'NOAA Aviation Weather Center')
   r=await service(network([['aviationweather',json({},500)],['api.weather.gov',json({},500)],['nasa.gov',nasa]]).options).run('observed',{location:'Chicago',date:'2026-12-20'})
   assert.equal(r.result.temp_max_c,3);assert.match(r.result.answer,/estimate for the surrounding area/)
+})
+test('an older day is read from official station records, and from archived airport reports where there are none',async()=>{
+  const day='2022-07-21',at=(id,lat,lon)=>({stations:[{id}],location:{coordinates:[lon,lat]}}),row=(id,x)=>({DATE:day,STATION:id,NAME:id,...x})
+  const list={results:[at('USW00094847',42.23,-83.33),at('USW00014822',42.41,-83.01),at('USC00202015',42.3,-83.1),at('USW00000001',42.33,-83.05)]}
+  const rows=[row('USW00094847',{TMAX:'32.2',TMAX_ATTRIBUTES:',,W',TMIN:'21.1',TMIN_ATTRIBUTES:',,W',PRCP:'7.4',PRCP_ATTRIBUTES:',,W,2400'}),row('USW00014822',{TMAX:'33.9',TMAX_ATTRIBUTES:',,W',TMIN:'23.3',TMIN_ATTRIBUTES:',,W',PRCP:'1.4',PRCP_ATTRIBUTES:',,W,'}),
+    // Read at 7 in the morning, and a value that NOAA itself doubts.
+    row('USC00202015',{TMAX:'20',TMAX_ATTRIBUTES:',,7,0700',TMIN:'10',TMIN_ATTRIBUTES:',,7,0700',PRCP:'50',PRCP_ATTRIBUTES:',,7,0700'}),row('USW00000001',{TMAX:'55',TMAX_ATTRIBUTES:',X,W',TMIN:'1',TMIN_ATTRIBUTES:',,W'})]
+  const power={properties:{parameter:{T2M_MAX:{20220721:31.5},T2M_MIN:{20220721:21.5},PRECTOTCORR:{20220721:1.4}}}},go=(location,...more)=>service(network([...more,['nasa.gov',power]]).options).run('observed',{location,date:day})
+  const archive=[['search/v1',list],['data/v1',rows]]
+  let r=await go('Detroit Metro',...archive)
+  assert.equal(r.result.location,'Detroit, MI, US');assert.equal(r.result.temp_max_c,33);assert.equal(r.result.temp_min_c,22.2);assert.equal(r.result.precipitation_mm,4.4);assert.equal(r.verification.status,'corroborated')
+  r=await go('42.23, -83.33',...archive);assert.equal(r.result.temp_max_c,32.2);assert.equal(r.result.precipitation_mm,7.4)
+  const metar=[{icaoId:'KDTW',name:'Detroit',lat:42.23,lon:-83.33,temp:1,obsTime:T/1000-600}],from=Date.parse(day+'T06:00:00Z')
+  const csv='station,valid,tmpc,wxcodes\n'+Array.from({length:24},(_,i)=>'DTW,'+new Date(from+i*3600000+60000).toISOString().slice(0,16).replace('T',' ')+','+(i===14?31:20)+','+(i===3?'-RA':'')).join('\n')
+  r=await go('Detroit',['search/v1',{results:[]}],['aviationweather',metar],['agron.iastate.edu',()=>new Response(csv)])
+  assert.equal(r.result.temp_max_c,31);assert.equal(r.result.rain_reported_by_stations,true);assert.equal(r.result.precipitation_mm,1.4);assert.match(r.result.basis,/station reports/)
+  // A recent day, while NOAA's own archive is down.
+  const lately=Date.parse('2026-12-20T06:00:00Z'),recent='station,valid,tmpc,wxcodes\n'+Array.from({length:24},(_,i)=>'DTW,'+new Date(lately+i*3600000+60000).toISOString().slice(0,16).replace('T',' ')+','+(i===14?3:-5)+',').join('\n')
+  const now=await service(network([['bbox',metar],['agron.iastate.edu',()=>new Response(recent)]]).options).run('observed',{location:'Detroit',date:'2026-12-20'})
+  assert.equal(now.result.temp_max_c,3);assert.equal(now.verification.checks[0].source,'Iowa Environmental Mesonet')
+  r=await go('Detroit');assert.equal(r.result.temp_max_c,31.5);assert.match(r.result.answer,/estimate for the surrounding area/)
+})
+test('airport reports overrule daily records that disagree with them or lie far away',async()=>{
+  const day='2022-07-19',from=Date.parse(day+'T00:00:00Z')
+  const go=(id,max,lat,lon,extra)=>service(network([['search/v1',{results:[{stations:[{id}],location:{coordinates:[lon,lat]}}]}],['data/v1',[{DATE:day,STATION:id,NAME:id,TMAX:String(max),TMAX_ATTRIBUTES:',,E',TMIN:'20',TMIN_ATTRIBUTES:',,E'}]],...extra]).options).run('observed',{location:'London',date:day})
+  const airport=[['bbox',[{icaoId:'EGLC',name:'London City',lat:51.51,lon:0.05,temp:9,obsTime:T/1000-600}]],['agron.iastate.edu',()=>new Response('station,valid,tmpc,wxcodes\n'+Array.from({length:24},(_,i)=>'EGLC,'+new Date(from+i*3600000+60000).toISOString().slice(0,16).replace('T',' ')+','+(i===14?39:21)+',').join('\n'))]]
+  let r=await go('FRE00100000',27.2,51.5,-0.2,airport);assert.equal(r.result.temp_max_c,39);assert.equal(r.verification.status,'conflict')
+  r=await go('FRE00100000',39.6,51.5,-0.2,airport);assert.equal(r.result.temp_max_c,39.6)
+  r=await go('FRE00100000',39.6,51.5,-0.65,airport);assert.equal(r.result.temp_max_c,39)
+  // A British file holds the high of the 19th under the 18th.
+  const row=(DATE,TMAX,TMIN)=>({DATE,STATION:'UKE00107650',NAME:'HEATHROW',TMAX,TMAX_ATTRIBUTES:',,E',TMIN,TMIN_ATTRIBUTES:',,E',PRCP:'5',PRCP_ATTRIBUTES:',,E'}),asked=[]
+  r=await service(network([['search/v1',{results:[{stations:[{id:'UKE00107650'}],location:{coordinates:[-0.45,51.48]}}]}],['data/v1',(_,url)=>{asked.push(url);return [row('2022-07-18','40.2','17'),row(day,'27.2','20.1')]}]]).options).run('observed',{location:'London',date:day})
+  assert.equal(r.result.temp_max_c,40.2);assert.equal(r.result.temp_min_c,20.1);assert.equal(r.result.precipitation_mm,null);assert.match(asked[0],/startDate=2022-07-18&endDate=2022-07-19/)
+  // Heathrow's other file has another source, and its days are right.
+  const other=(DATE,TMAX,mark)=>({DATE,STATION:'UKM00003772',NAME:'HEATHROW',TMAX,TMAX_ATTRIBUTES:',,'+mark,TMIN:'18',TMIN_ATTRIBUTES:',,S'}),british=(...list)=>service(network([['search/v1',{results:[{stations:[{id:'UKM00003772'}],location:{coordinates:[-0.45,51.48]}}]}],['data/v1',list]]).options).run('observed',{location:'London',date:day})
+  assert.equal((await british(other('2022-07-18','37','S'),other(day,'39.8','S'))).result.temp_max_c,39.8)
+  assert.equal((await british(other('2022-07-18','39.9','E'),other(day,'27','S'))).result.temp_max_c,39.9)
+  await assert.rejects(british(other('2022-07-18','37','S'),other(day,'27','E')))
+  assert.match(findPlace('Bay Area').name,/San Francisco/)
 })
 test('a foreign branch never stands in for the company that owns it',async()=>{
   const rec=(name,number,country,category)=>{const r=lei(name,number,country);r.attributes.entity.category=category;r.attributes.entity.legalAddress.country=country;return r}

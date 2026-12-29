@@ -119,7 +119,7 @@ export const papers={
     if(!want.terms.length&&!want.author)throw invalid('Add a subject to search for')
     if(want.terms.length>16)want.terms=want.terms.slice(0,16)
     const search=()=>s.consult(Object.entries(indexes).map(([source,read])=>({source,read:()=>read(s,want)})),// Only Crossref holds the DOI of most published versions. When a venue is named, a preprint is not the answer, so wait for it.
-      {patience:want.held?9000:4000,quorum:2,needs:CR,
+      {patience:want.held||want.titled?9000:4000,quorum:2,needs:CR,
         // The named paper is found in a published version. From 1992 on it may be a copy of an arXiv paper, so arXiv is heard first.
         settled:list=>want.titled&&!want.held&&list.some(a=>a.source!==AX&&a.value.items.some(x=>x.doi&&words(x.title).join(' ')===words(want.title).join(' ')&&(x.year<1992||list.some(b=>b.source===AX))))})
     let {answers,failures}=await search()
@@ -191,7 +191,7 @@ export const papers={
 }
 
 const table=places.split('\n').map(l=>{const [name,country,state,lat,lon]=l.split('|');return {name,country,state,lat:+lat,lon:+lon,key:words(name).join(' ')}})
-const known={'new york':'new york city',nyc:'new york city',bangalore:'bengaluru',bombay:'mumbai',calcutta:'kolkata',madras:'chennai',la:'los angeles',sf:'san francisco',saigon:'ho chi minh city',kiev:'kyiv','washington dc':'washington'}
+const known={'bay area':'san francisco','san francisco bay area':'san francisco','new york':'new york city',nyc:'new york city',bangalore:'bengaluru',bombay:'mumbai',calcutta:'kolkata',madras:'chennai',la:'los angeles',sf:'san francisco',saigon:'ho chi minh city',kiev:'kyiv','washington dc':'washington'}
 const states=Object.fromEntries('AL Alabama,AK Alaska,AZ Arizona,AR Arkansas,CA California,CO Colorado,CT Connecticut,DE Delaware,FL Florida,GA Georgia,HI Hawaii,ID Idaho,IL Illinois,IN Indiana,IA Iowa,KS Kansas,KY Kentucky,LA Louisiana,ME Maine,MD Maryland,MA Massachusetts,MI Michigan,MN Minnesota,MS Mississippi,MO Missouri,MT Montana,NE Nebraska,NV Nevada,NH New Hampshire,NJ New Jersey,NM New Mexico,NY New York,NC North Carolina,ND North Dakota,OH Ohio,OK Oklahoma,OR Oregon,PA Pennsylvania,RI Rhode Island,SC South Carolina,SD South Dakota,TN Tennessee,TX Texas,UT Utah,VT Vermont,VA Virginia,WA Washington,WV West Virginia,WI Wisconsin,WY Wyoming,DC District of Columbia'
   .split(',').flatMap(x=>[[x.slice(3).toLowerCase(),x.slice(0,2)],[x.slice(0,2).toLowerCase(),x.slice(0,2)]]))
 // Towns outside the main list. The table is searched as text, so it costs nothing until it is needed.
@@ -245,6 +245,9 @@ const OSM='OpenStreetMap Nominatim',PHOTON='Photon, OpenStreetMap data'
 export async function locate(s,text){
   try{return findPlace(text)}catch(error){
     if(error.status!==404)throw error
+    // "Detroit Metro" and "Greater Boston" mean the city. A geocoder would find a street of that name instead.
+    const [first,...rest]=text.split(','),city=first.trim().replace(/^(?:greater|downtown|central|metropolitan)\s+/i,'').replace(/\s+(?:metro(?:politan)?(?:\s+area)?|area|region|downtown|city cent(?:er|re))$/i,'')
+    if(city&&city!==first.trim())try{return findPlace([city,...rest].join(','))}catch{}
     const tries=[text,...(/\s+to\s+/i.test(text)?[text.split(/\s+to\s+/i)[0]]:[])],o={ttl:24*hour,stale:240*hour,timeout:5000,retries:0,gap:1100,limit:300000,license:'ODbL 1.0, © OpenStreetMap contributors'}
     for(const q of tries){
       const {answers}=await s.consult([{source:OSM,read:async()=>{const [r]=await s.get(OSM,'https://nominatim.openstreetmap.org/search?'+new URLSearchParams({q,format:'jsonv2',limit:'1',addressdetails:'1','accept-language':'en'}),o);return r?{name:[r.name||r.display_name.split(', ')[0],r.address?.state,r.address?.country].filter(Boolean).join(', '),lat:+r.lat,lon:+r.lon,country:r.address?.country_code?.toUpperCase()}:null}},
@@ -255,6 +258,7 @@ export async function locate(s,text){
     throw error
   }
 }
+export const distance=(a,b)=>km(a,b)
 const km=(a,b)=>{const r=Math.PI/180,x=Math.sin((b.lat-a.lat)*r/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin((b.lon-a.lon)*r/2)**2;return 12742*Math.asin(Math.sqrt(x))}
 const MET='MET Norway',AWC='NOAA Aviation Weather Center',NWS='US National Weather Service'
 async function met(s,p){
@@ -262,15 +266,16 @@ async function met(s,p){
   expect(d.properties?.meta?.units?.air_temperature==='celsius')
   return {updated:d.properties.meta.updated_at,series:expect(d.properties.timeseries?.length&&d.properties.timeseries).map(x=>({at:Date.parse(x.time),...x.data}))}
 }
-export async function nearbyStations(s,p,count=2,o={}){
+// `hours` widens the look back, for callers that need to know which stations exist rather than what they read now.
+export async function nearbyStations(s,p,count=2,{hours,...o}={}){
   const dx=0.9/Math.max(0.2,Math.cos(p.lat*Math.PI/180))
   const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v))
   const box=[clamp(p.lat-0.7,-90,90),clamp(p.lon-dx,-180,180),clamp(p.lat+0.7,-90,90),clamp(p.lon+dx,-180,180)].map(v=>v.toFixed(2)).join(',')
-  const d=await s.get(AWC,'https://aviationweather.gov/api/data/metar?format=json&bbox='+box,{ttl:5*minute,limit:3000000,absent:[204,404],accept:'*/*',parse:t=>t.trim()?JSON.parse(t):[],license:'US public domain',...o})
+  const d=await s.get(AWC,'https://aviationweather.gov/api/data/metar?format=json&bbox='+box+(hours?'&hours='+hours:''),{ttl:5*minute,limit:3000000,absent:[204,404],accept:'*/*',parse:t=>t.trim()?JSON.parse(t):[],license:'US public domain',...o})
   const latest=new Map()
   for(const m of d??[]){
     const at=m.obsTime*1000
-    if(!Number.isFinite(at)||!Number.isFinite(m.lat)||!Number.isFinite(m.lon)||!Number.isFinite(m.temp)||m.temp<-90||m.temp>60||s.now()-at>90*minute||at-s.now()>10*minute)continue
+    if(!Number.isFinite(at)||!Number.isFinite(m.lat)||!Number.isFinite(m.lon)||!Number.isFinite(m.temp)||m.temp<-90||m.temp>60||s.now()-at>(hours?hours*60:90)*minute||at-s.now()>10*minute)continue
     if(!(latest.get(m.icaoId)?.at>at))latest.set(m.icaoId,{station:m.icaoId,name:m.name,value:m.temp,at,distance_km:+km(p,m).toFixed(1)})
   }
   return [...latest.values()].filter(x=>x.distance_km<=60).sort((a,b)=>a.distance_km-b.distance_km).slice(0,count)

@@ -102,7 +102,7 @@ async function dated(s,e,id,year){
     // Annual figures trail by a year or two. The newest one is given, and the reply says that it is not the year asked for.
     const last=await yearly(s,e,id).catch(()=>{throw error})
     if(last.result.year>=year)throw error
-    return {...last,result:{...last.result,requested_year:year,answer:`The ${year} annual figure is not published yet. The latest is: ${last.result.answer}`}}
+    return {...last,result:{...last.result,requested_year:year,answer:`The ${year} annual figure ${error.status===404||year===today?'is not published yet':'could not be read just now'}. The latest is: ${last.result.answer}`}}
   }
 }
 // Unemployment of the newest month, for a year whose annual figure is not out yet.
