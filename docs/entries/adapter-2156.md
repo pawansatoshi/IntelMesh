@@ -11,7 +11,7 @@ IntelMesh ACADEMIC_SEARCH judge adapter
 ## GitHub repository
 
 ```text
-https://github.com/pawansatoshi/IntelMesh
+https://github.com/pawansatoshi/IntelMesh/tree/main/packages/evaluators/adapters/ACADEMIC_SEARCH
 ```
 
 ## Working links and reviewer access

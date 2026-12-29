@@ -11,7 +11,7 @@ IntelMesh macro: official economic indicators with sources
 ## GitHub repository
 
 ```text
-https://github.com/pawansatoshi/IntelMesh
+https://github.com/pawansatoshi/IntelMesh/tree/main/docs/services/macro
 ```
 
 ## Working links and reviewer access

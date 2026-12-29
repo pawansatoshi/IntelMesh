@@ -11,7 +11,7 @@ IntelMesh weather check: did the forecast hold?
 ## GitHub repository
 
 ```text
-https://github.com/pawansatoshi/IntelMesh
+https://github.com/pawansatoshi/IntelMesh/tree/main/docs/services/weather-verify
 ```
 
 ## Working links and reviewer access
