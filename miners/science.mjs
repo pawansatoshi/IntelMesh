@@ -397,8 +397,8 @@ export const weather={
       expect(rows.length&&reach>=Math.min(end,start+204*hour),'Forecast does not reach that far')
       // Beyond about 60 hours the feed is six-hourly, so include its six-hour extremes.
       const sparse=rows.filter((x,i)=>rows[i+1]?rows[i+1].at-x.at>hour:x.next_1_hours===undefined).map(x=>x.next_6_hours?.details??{})
-      const steps=rows.map((x,i)=>{const hours=x.next_1_hours&&!(rows[i+1]?.at-x.at>hour)?1:6,d=hours===1?x.next_1_hours:x.next_6_hours;return d&&{hours,mm:d.details?.precipitation_amount??0,code:d.summary?.symbol_code}}).filter(Boolean),mm=steps.reduce((n,x)=>n+x.mm,0)
-      const t=rows.map(x=>x.instant.details.air_temperature),rain=rows.flatMap(x=>[x.next_1_hours,x.next_6_hours].map(n=>n?.details?.probability_of_precipitation)).filter(Number.isFinite)
+      const steps=rows.map((x,i)=>{const hours=x.next_1_hours&&!(rows[i+1]?.at-x.at>hour)?1:6,d=hours===1?x.next_1_hours:x.next_6_hours;return d&&{hours,chance:d.details?.probability_of_precipitation,mm:d.details?.precipitation_amount??0,code:d.summary?.symbol_code}}).filter(Boolean),mm=steps.reduce((n,x)=>n+x.mm,0)
+      const t=rows.map(x=>x.instant.details.air_temperature),rain=steps.map(x=>x.chance).filter(Number.isFinite)
       return {max:Math.max(...t,...sparse.map(d=>d.air_temperature_max).filter(Number.isFinite)),min:Math.min(...t,...sparse.map(d=>d.air_temperature_min).filter(Number.isFinite)),rain:rain.length?Math.max(...rain):null,mm,condition:outlook(steps),until:Math.min(end,reach),
         estimate:rainChance(mm,Math.max(...rows.map(x=>x.instant.details.relative_humidity).filter(Number.isFinite),0))}
     }}]

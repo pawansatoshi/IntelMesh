@@ -71,6 +71,7 @@ const cases=[
   // The five places Telegraph asked about on 29 December 2026, when rain was left out, and a window longer than the feed.
   ...[['San Antonio, Paraguay',36],['Singapore',24],['Mbeya, Tanzania',72],['Los Angeles, USA',24],['Tokyo',24],['Sydney, Australia',240]].map(([location,window_hours])=>
     ['WEATHER_FORECAST_GENERAL',{location,window_hours},r=>Number.isFinite(r.temp_max_c)&&Number.isFinite(r.precipitation_probability_pct)&&(r.precipitation_mm<1||/rain|snow|sleet|shower|drizzle|storm/i.test(r.condition))]),
+  ['WEATHER_FORECAST_GENERAL',{location:'Oslo, Norway',window_hours:24},r=>/^official/.test(r.precipitation_probability_basis)&&(r.precipitation_mm>0||r.precipitation_probability_pct<60)],
   ['ACADEMIC_SEARCH_GENERAL',{query:'Attention is all you need'},r=>r.dois[0]==='10.48550/arxiv.1706.03762'],
   ['WEATHER_FORECAST_GENERAL',{location:'Sheffield, Ohio',window_hours:6},r=>/Ohio/.test(r.location)&&Number.isFinite(r.temp_max_c)],
   ['hashprice',{block_height:840000},r=>r.block_height===840000&&r.hashprice_sats_per_ph_day>r.subsidy_only_sats_per_ph_day],
