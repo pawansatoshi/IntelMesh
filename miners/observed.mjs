@@ -43,7 +43,8 @@ async function reports(s,p,from){
 // Volunteers and Australian stations read their gauge in the morning, so their rain belongs mostly to the day before.
 // The search asks for stations with a thermometer, or volunteers' snow gauges would crowd out the airports.
 // NOAA's copy of these countries' files stores a day's high under the day before, for example Heathrow's 40.2 °C of 19 July 2022.
-const shifted=/^UK/
+// One South African station has both values a day late.
+const shifted=/^UK|^SF000456110$/
 const morning=new Set(['7','N','a','0','6','K'])
 async function records(s,p,date){
   const dx=0.4/Math.max(0.2,Math.cos(p.lat*Math.PI/180)),o={ttl:6*hour,stale:7*day,timeout:8000,retries:0,limit:2000000,license:'US public domain'}
