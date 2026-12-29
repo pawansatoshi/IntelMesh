@@ -22,7 +22,7 @@ export function indicatorOf(text){
   if(has(/growth|\bgdp\b|gross domestic/))return {kind:'annual',id:2}
   return null
 }
-const groups={'euro area':'EMU',eurozone:'EMU','euro zone':'EMU','european union':'EUU',eu:'EUU',world:'WLD',global:'WLD'}
+const groups={'euro area':'EMU',eur:'EMU',euro:'EMU',ea:'EMU',eurozone:'EMU','euro zone':'EMU','european union':'EUU',eu:'EUU',world:'WLD',global:'WLD'}
 let byCode
 // ISO 3166 letters and name of an economy that the World Bank lists.
 export function economy(text){
@@ -40,10 +40,10 @@ function copy(three,id,year){
   if(year!==undefined)return values[year-first]?{year,value:+values[year-first]}:null
   return {year:+first+values.length-1,value:+values.at(-1)}
 }
-async function yearly(s,e,id,year){
+async function yearly(s,e,id,year,quick=false){
   const {name,definition}=annual[id],kept=copy(e.three,id,year)
   const live=async()=>{
-    const data=await s.get(WB,'https://api.worldbank.org/v2/country/'+e.three+'/indicator/'+codes[id]+'?format=json&'+(year?'date='+year:'mrnev=1'),{ttl:6*hour,stale:7*day,timeout:kept?1500:9000,retries:kept?0:1,license:'CC BY 4.0'})
+    const data=await s.get(WB,'https://api.worldbank.org/v2/country/'+e.three+'/indicator/'+codes[id]+'?format=json&'+(year?'date='+year:'mrnev=1'),{ttl:6*hour,stale:7*day,timeout:kept?1500:quick?4000:9000,retries:kept||quick?0:1,license:'CC BY 4.0'})
     const row=Array.isArray(data)&&Array.isArray(data[1])?data[1].find(r=>Number.isFinite(r.value)):null
     if(!row)return null
     expect(row.indicator.id===codes[id]&&row.countryiso3code===e.three,'The World Bank returned another series')
@@ -70,7 +70,7 @@ async function prices(s,e,core){
   const area=e.three==='EMU'?'EA':e.three==='EUU'?'EU27_2020':e.two==='GR'?'EL':e.two,options=[]
   if(monthly.has(e.two))options.push({source:OECD,read:async()=>{
     const list=rows(await s.get(OECD,'https://sdmx.oecd.org/public/rest/data/OECD.SDD.TPS,DSD_PRICES@DF_PRICES_ALL,1.0/'+e.three+'.M.N.CPI.PA.'+(core?'_TXCP01_NRG':'_T')+'.N.GY?lastNObservations=3&format=csvfile',
-      {parse:t=>t,ttl:6*hour,stale:14*day,timeout:5000,retries:0,accept:'*/*',license:'CC BY 4.0',absent:[404]})??'').filter(r=>/^\d{4}-\d\d$/.test(r.TIME_PERIOD)&&r.OBS_VALUE!==''&&Number.isFinite(+r.OBS_VALUE))
+      {parse:t=>t,ttl:6*hour,stale:14*day,timeout:5000,retries:0,accept:'*/*',headers:{'Accept-Language':'en'},license:'CC BY 4.0',absent:[404]})??'').filter(r=>/^\d{4}-\d\d$/.test(r.TIME_PERIOD)&&r.OBS_VALUE!==''&&Number.isFinite(+r.OBS_VALUE))
     const newest=list.sort((a,b)=>b.TIME_PERIOD.localeCompare(a.TIME_PERIOD))[0]
     return newest?{period:newest.TIME_PERIOD,value:+newest.OBS_VALUE,index:'national consumer price index'}:null
   }})
@@ -87,6 +87,46 @@ async function prices(s,e,core){
   // The national and the harmonised index weigh goods differently, so a gap of half a point is normal.
   const {source,value:v}=fresh[0],checks=fresh.map(a=>({source:a.source,index:a.value.index,value:+a.value.value.toFixed(2),period:a.value.period,agrees:a.value.period!==v.period||Math.abs(a.value.value-v.value)<=0.75})),pair=fresh.length>1&&fresh[1].value.period===v.period
   return {result:{rate_pct:+v.value.toFixed(2),indicator:core?'core inflation':'inflation',definition:'change in consumer prices over 12 months, '+v.index+(core?', without food and energy':''),series:source+' monthly consumer prices',country:e.name,country_code:e.three,year:+v.period.slice(0,4),period:v.period,frequency:'monthly',answer:`${e.name} ${core?'core inflation':'inflation'} (${v.period}, monthly YoY): ${+v.value.toFixed(2)}% (${v.index}). Source: ${source}.`},
+    verification:{status:!pair?'single_source':checks.every(c=>c.agrees)?'corroborated':'conflict',method:'latest monthly release',checks}}
+}
+// A question about a year that has just begun or ended.
+async function dated(s,e,id,year){
+  const today=new Date(s.now()).getUTCFullYear(),recent=year!==undefined&&year<=today&&year>=today-2
+  if(year>today)throw missing('No figure can exist for '+year+' yet. Leave the year out for the latest.')
+  if(!recent)return yearly(s,e,id,year)
+  if(year===today){
+    const month=await (id===0?jobless(s,e):id===1?prices(s,e,false):null)
+    if(month?.result.year===year)return month
+  }
+  try{return await yearly(s,e,id,year,true)}catch(error){
+    // Annual figures trail by a year or two. The newest one is given, and the reply says that it is not the year asked for.
+    const last=await yearly(s,e,id).catch(()=>{throw error})
+    if(last.result.year>=year)throw error
+    return {...last,result:{...last.result,requested_year:year,answer:`The ${year} annual figure ${error.status===404||year===today?'is not published yet':'could not be read just now'}. The latest is: ${last.result.answer}`}}
+  }
+}
+// Unemployment of the newest month, for a year whose annual figure is not out yet.
+async function jobless(s,e){
+  const area=e.three==='EMU'?['EA21','EA20']:e.three==='EUU'?['EU27_2020']:e.two==='GR'?['EL']:union.has(e.two)?[e.two]:null,options=[]
+  if(monthly.has(e.two))options.push({source:OECD,read:async()=>{
+    const list=rows(await s.get(OECD,'https://sdmx.oecd.org/public/rest/data/OECD.SDD.TPS,DSD_LFS@DF_IALFS_UNE_M,1.0/'+e.three+'.UNE_LF_M.PT_LF_SUB._Z.Y._T.Y_GE15._Z.M?lastNObservations=3&dimensionAtObservation=AllDimensions&format=csvfile',
+      {parse:t=>t,ttl:6*hour,stale:14*day,timeout:6000,retries:0,accept:'*/*',headers:{'Accept-Language':'en'},license:'CC BY 4.0',absent:[404]})??'').filter(x=>x.REF_AREA===e.three&&/^\d{4}-\d\d$/.test(x.TIME_PERIOD)&&x.OBS_VALUE!==''&&Number.isFinite(+x.OBS_VALUE))
+    const newest=list.sort((a,b)=>b.TIME_PERIOD.localeCompare(a.TIME_PERIOD))[0]
+    return newest?{period:newest.TIME_PERIOD,value:+newest.OBS_VALUE}:null
+  }})
+  if(area)options.push({source:EU,read:async()=>{
+    const d=await s.get(EU,'https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/une_rt_m?format=JSON&unit=PC_ACT&s_adj=SA&age=TOTAL&sex=T&'+area.map(a=>'geo='+a).join('&')+'&lastTimePeriod=3',{ttl:6*hour,stale:14*day,timeout:6000,retries:0,license:'Eurostat, reuse with attribution',absent:[400,404]})
+    const times=Object.entries(d?.dimension?.time?.category?.index??{}).sort(([a],[b])=>b.localeCompare(a)),n=times.length,places=Object.entries(d?.dimension?.geo?.category?.index??{})
+    // One area at a time, in the order asked: the value of place g and month t is number g*n+t.
+    for(const a of area){const g=places.find(([k])=>k===a)?.[1];if(g===undefined)continue;const t=times.find(([,i])=>Number.isFinite(d.value[g*n+i]));if(t)return {period:t[0],value:d.value[g*n+t[1]]}}
+    return null
+  }})
+  if(!options.length)return null
+  const {answers}=await s.consult(options),list=answers.filter(a=>s.now()-Date.parse(a.value.period+'-01')<200*day).sort((a,b)=>b.value.period.localeCompare(a.value.period))
+  if(!list.length)return null
+  const {source,value:v}=list[0],pair=list.length>1&&list[1].value.period===v.period,checks=list.map(a=>({source:a.source,value:a.value.value,period:a.value.period,agrees:a.value.period!==v.period||Math.abs(a.value.value-v.value)<=0.3}))
+  return {result:{rate_pct:v.value,indicator:'unemployment rate',definition:'share of the labour force, seasonally adjusted',series:source+' monthly unemployment',country:e.name,country_code:e.three,year:+v.period.slice(0,4),period:v.period,frequency:'monthly',
+    answer:`${e.name} unemployment rate (${v.period}, latest month, seasonally adjusted): ${v.value}% of the labour force. The annual figure for ${v.period.slice(0,4)} is not published yet. Source: ${source}.`},
     verification:{status:!pair?'single_source':checks.every(c=>c.agrees)?'corroborated':'conflict',method:'latest monthly release',checks}}
 }
 const banks={
@@ -126,7 +166,7 @@ export const macro={
   missions:['institutional-markets','conflict-intelligence','commodities','mining-power','asset-management','business-commerce'],
   sources:[{name:WB,license:'CC BY 4.0',terms:'https://datacatalog.worldbank.org/public-licenses'},{name:OECD,license:'CC BY 4.0',terms:'https://www.oecd.org/en/about/terms-conditions.html'},{name:EU,terms:'https://ec.europa.eu/eurostat/help/copyright-notice'},
     {name:'Central banks of the United States, euro area, United Kingdom, Canada, Norway and Sweden',terms:'https://www.newyorkfed.org/privacy/termsofuse'}],
-  limitations:['Annual figures. The latest year can trail the current year by one or two.','One official source, so results are marked single_source.','Inflation without a year is the latest monthly release where one is published. Policy rates cover six central banks.'],
+  limitations:['Annual figures. The latest year can trail the current year by one or two.','One official source, so results are marked single_source.','Inflation without a year is the latest monthly release where one is published. Policy rates cover six central banks.','For the current year the newest month is given where one is published, or else the latest annual figure, and the reply says which.'],
   intents:{MACRO_ECONOMIC_INDICATOR_GENERAL:{params:{
     indicator:{type:'string',default:'unemployment rate',maxLength:80,description:'unemployment rate, inflation or gdp growth'},
     country:{type:'string',required:true,maxLength:80,description:'Country name or ISO code'},
@@ -140,7 +180,7 @@ export const macro={
       throw invalid('Country was not recognised. Use a full name or ISO code.')
     }
     if(want.kind==='policy'){
-      if(q.year)throw invalid('Policy rates are available for today only. Leave the year out.')
+      if(q.year&&q.year!==new Date(s.now()).getUTCFullYear())throw invalid('Policy rates are available for today only. Leave the year out.')
       return policy(s,e)
     }
     if(want.kind==='prices'){
@@ -148,8 +188,8 @@ export const macro={
       const latest=q.year?null:await prices(s,e,want.core)
       if(latest)return latest
       if(want.core)throw missing('No recent core inflation release was found for '+e.name)
-      return yearly(s,e,1,q.year)
+      return dated(s,e,1,q.year)
     }
-    return yearly(s,e,want.id,q.year)
+    return dated(s,e,want.id,q.year)
   }
 }

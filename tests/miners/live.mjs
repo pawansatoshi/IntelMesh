@@ -72,6 +72,7 @@ const cases=[
   ...[['San Antonio, Paraguay',36],['Singapore',24],['Mbeya, Tanzania',72],['Los Angeles, USA',24],['Tokyo',24],['Sydney, Australia',240]].map(([location,window_hours])=>
     ['WEATHER_FORECAST_GENERAL',{location,window_hours},r=>Number.isFinite(r.temp_max_c)&&Number.isFinite(r.precipitation_probability_pct)&&(r.precipitation_mm<1||/rain|snow|sleet|shower|drizzle|storm/i.test(r.condition))]),
   ['WEATHER_FORECAST_GENERAL',{location:'Oslo, Norway',window_hours:24},r=>/^official/.test(r.precipitation_probability_basis)&&(r.precipitation_mm>0||r.precipitation_probability_pct<60)],
+  ...[['EUR','EMU'],['United States','USA'],['India','IND']].map(([country,code])=>['MACRO_ECONOMIC_INDICATOR_GENERAL',{country,year:new Date().getUTCFullYear()},r=>r.country_code===code&&Number.isFinite(r.rate_pct)&&(r.frequency==='monthly'||r.requested_year>r.year)]),
   ['ACADEMIC_SEARCH_GENERAL',{query:'Attention is all you need'},r=>r.dois[0]==='10.48550/arxiv.1706.03762'],
   ['WEATHER_FORECAST_GENERAL',{location:'Sheffield, Ohio',window_hours:6},r=>/Ohio/.test(r.location)&&Number.isFinite(r.temp_max_c)],
   ['hashprice',{block_height:840000},r=>r.block_height===840000&&r.hashprice_sats_per_ph_day>r.subsidy_only_sats_per_ph_day],
@@ -97,6 +98,9 @@ const cases=[
   ['observed',{location:'Chicago',date:day(-2)},r=>r.temp_max_c>-35&&r.temp_max_c<25&&r.temp_min_c<=r.temp_max_c],
   // Mumbai flooded on 26 July 2005: official gauges recorded up to 944 mm that day.
   ['observed',{location:'Mumbai',date:'2005-07-26',forecast_precipitation_mm:0},r=>r.precipitation_mm>50&&r.forecast_held===false],
+  ['observed',{location:'Detroit Metro',date:'2022-07-21'},r=>/Detroit, MI/.test(r.location)&&r.temp_max_c>=32&&r.temp_max_c<=34.5&&/station/.test(r.basis)],
+  // The day Britain first passed 40 °C. NOAA's daily file has it under the day before.
+  ['observed',{location:'London',date:'2022-07-19'},r=>r.temp_max_c>=38&&r.temp_max_c<=41],
   ['observed',{location:'London',date:day(3)},{error:400}],
   ['dns',{name:'gmail.com',record_type:'MX',expected:'gmail-smtp-in.l.google.com'},r=>r.has_record&&r.expected_found&&r.record_count===5],
   ['dns',{name:'one.one.one.one',record_type:'A'},r=>r.records.join()==='1.0.0.1,1.1.1.1'&&r.identical_values],
