@@ -4,7 +4,7 @@ Telegraph checks a new adapter by calling a public address that runs it. The gui
 
 **It takes much longer now.** In Telegraph's public registry at 14:03 UTC on 24 December 2026, the 25 decisions of the last 24 hours had a median wait of 43 hours, and 174 entries were waiting. An entry made on 25 December may still be pending at the deadline, 23:59 UTC on 1 January.
 
-**The server need not run all that time.** The guide says that the server is not called until the first epoch after the registration has settled. A call that fails with a server error is retried at the next epoch or within the hour, and three failures reject the entry. So start the server to get its address, register, stop it, and start the same codespace again shortly before decisions reach entries of the same age. We have not tried this sequence yet.
+**Keep the server on from the registration until the verdict.** An earlier version of this page advised starting it only shortly before the expected call. That failed: Telegraph rejected 2156 on 29 December at 19:16 UTC, "gave up after 3 failed evaluation attempts", because the server was off for all three calls (28 December 21:47, 29 December 14:55 and 19:16 UTC). The adapter was never scored. The calls came 17 and 4 hours apart, so their times can't be planned. The record said `awaiting_seed_epoch` between them, which does not mean that no call was made. A codespace stops after 12 hours at most, so start the same one again every morning and evening.
 
 ## Telegraph's engine of 28 December 2026
 
@@ -33,8 +33,8 @@ A codespace stops after 12 hours at most and has to be started again. The free a
 3. Wait for the setup, about 10 minutes. The terminal prints `READY` once the fixed address below reaches this server. Do not register before that.
 4. If it says that port 8080 is not public, open the Ports tab, press and hold 8080, then choose Port Visibility and Public.
 5. Leave the page open. The terminal prints one line a minute, and [GitHub counts terminal output as activity](https://docs.github.com/en/codespaces/setting-your-user-preferences/setting-your-timeout-period-for-github-codespaces). We have not tested this with a phone browser in the background, so do not rely on it without step 1.
-6. After the registration, stop the codespace at [github.com/codespaces](https://github.com/codespaces). Don't delete it, because a new one gets another address.
-7. When the server is needed, open the same codespace there and wait for `READY`. Check that the address is the registered one and that port 8080 is still public. Repeat after 12 hours if the entry is still `pending`.
+6. Keep the codespace on after the registration. It stops after 12 hours at most and then stays in [your codespaces](https://github.com/codespaces). Don't delete it, because a new one gets another address.
+7. After each stop, open the same codespace there again and wait for `READY`. Check that the address is the registered one and that port 8080 is still public. Repeat every 12 hours while the entry is `pending`.
 
 ## Registration values
 
@@ -42,7 +42,7 @@ One server answers for all three adapters. Each request names its adapter by has
 
 | Family | Registration | File at a fixed commit | keccak256 |
 |---|---|---|---|
-| `ACADEMIC_SEARCH` | 2156, pending | [`6e19cb3`](https://raw.githubusercontent.com/pawansatoshi/IntelMesh/6e19cb32ebe782e140ef2ef4e42263c1fed47916/packages/evaluators/adapters/ACADEMIC_SEARCH/ACADEMIC_SEARCH.safetensors) | `0x6a2be4dadba8e0afd271e4eb695bba5e4d3e266cb52eb50db980f29102583b07` |
+| `ACADEMIC_SEARCH` | 2156, rejected on 29 December: server off, never scored | [`6e19cb3`](https://raw.githubusercontent.com/pawansatoshi/IntelMesh/6e19cb32ebe782e140ef2ef4e42263c1fed47916/packages/evaluators/adapters/ACADEMIC_SEARCH/ACADEMIC_SEARCH.safetensors) | `0x6a2be4dadba8e0afd271e4eb695bba5e4d3e266cb52eb50db980f29102583b07` |
 | `VULNERABILITY_TRIAGE` | not registered | [`14d72d0`](https://raw.githubusercontent.com/pawansatoshi/IntelMesh/14d72d099ea71f27494059e30e57e65ae65fea54/packages/evaluators/adapters/VULNERABILITY_TRIAGE/VULNERABILITY_TRIAGE.safetensors) | `0x030757e5f7b8ce0eecb213038fbdd89c5598edea481f84d1f93755d4a6c2d770` |
 | `EVENT_OUTCOME_RESOLUTION` | not registered | [`14d72d0`](https://raw.githubusercontent.com/pawansatoshi/IntelMesh/14d72d099ea71f27494059e30e57e65ae65fea54/packages/evaluators/adapters/EVENT_OUTCOME_RESOLUTION/EVENT_OUTCOME_RESOLUTION.safetensors) | `0x14e23277333cd43ed3ec9b3d557fb553e2344e58b48ac8b0e724cfa04fb71228` |
 
