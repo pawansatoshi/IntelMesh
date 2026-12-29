@@ -1,0 +1,109 @@
+{
+  "v4_source_sha256": "0x12a93fb4abc1a808f30b9cb4546f6d3a89ad8538a7cb374a37aacf81551facc8",
+  "specialists": [
+    {
+      "slug": "intelmesh-det",
+      "path": "docs/registration/specialists/intelmesh-det.yaml",
+      "sha256": "0x447e0260e572fac213a126c364fc2f2a4b8e21edd01c7a6cfbfb9a03f0088c5a",
+      "intents": [
+        "CVE_LOOKUP_CVSS",
+        "WEATHER_CHECK_TEMPERATURE",
+        "FX_NOW_EUR",
+        "FX_NOW_CAD",
+        "FX_NOW_SEK",
+        "CURRENCY_EXCHANGE_CONVERT"
+      ],
+      "has_reason_field": false
+    },
+    {
+      "slug": "intelmesh-power",
+      "path": "docs/registration/specialists/intelmesh-power.yaml",
+      "sha256": "0x7b8fa77314847acfa201d85ed62251cab483e32ca91f6f7ac90f62ceb1e2ac3e",
+      "intents": [
+        "GRID_POWER_PRICE_GENERAL"
+      ],
+      "has_reason_field": true
+    },
+    {
+      "slug": "intelmesh-weather-verify",
+      "path": "docs/registration/specialists/intelmesh-weather-verify.yaml",
+      "sha256": "0x924e83bd848425f87fc30feb70253176f2bd3686f99d5b13fd19a47ddf14c2fc",
+      "intents": [
+        "WEATHER_FORECAST_VERIFY_GENERAL"
+      ],
+      "has_reason_field": true
+    },
+    {
+      "slug": "intelmesh-weather-forecast",
+      "path": "docs/registration/specialists/intelmesh-weather-forecast.yaml",
+      "sha256": "0x6391da9f8fea7bbc6ceea7655705e92f3eeff3e0b0828c0d9701b76b906cd341",
+      "intents": [
+        "WEATHER_FORECAST_GENERAL",
+        "STORM_ALERT_GENERAL"
+      ],
+      "has_reason_field": true
+    },
+    {
+      "slug": "intelmesh-papers",
+      "path": "docs/registration/specialists/intelmesh-papers.yaml",
+      "sha256": "0x0c6e0122467209763df2159ebde15d2f22cf725ad6f90f067b8f459e7e45e812",
+      "intents": [
+        "ACADEMIC_SEARCH_GENERAL"
+      ],
+      "has_reason_field": true
+    },
+    {
+      "slug": "intelmesh-triage",
+      "path": "docs/registration/specialists/intelmesh-triage.yaml",
+      "sha256": "0x2fabe436350d83bfa93e3c08754e702ae203c65c5a6a1c05393be9c13165e560",
+      "intents": [
+        "VULNERABILITY_TRIAGE_GENERAL"
+      ],
+      "has_reason_field": true
+    },
+    {
+      "slug": "intelmesh-hashprice",
+      "path": "docs/registration/specialists/intelmesh-hashprice.yaml",
+      "sha256": "0x6b2a7685c10925fb0b4b4ee97da6333cec8a95b389ef9ad71d1e3d3370166d41",
+      "intents": [
+        "MINING_HASHPRICE_VERIFY_GENERAL"
+      ],
+      "has_reason_field": true
+    },
+    {
+      "slug": "intelmesh-macro",
+      "path": "docs/registration/specialists/intelmesh-macro.yaml",
+      "sha256": "0xcac41100bbf9c0967fbb9f98f2438c85ca001be8371f9c2ec68daebdd63c5e70",
+      "intents": [
+        "MACRO_ECONOMIC_INDICATOR_GENERAL"
+      ],
+      "has_reason_field": true
+    },
+    {
+      "slug": "intelmesh-companies",
+      "path": "docs/registration/specialists/intelmesh-companies.yaml",
+      "sha256": "0xdf9e3cb6b75e40d8fa5c10f38c1f4cb29c330887dfa6e9c47352253440bd75bb",
+      "intents": [
+        "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+        "VENDOR_VERIFY_GENERAL"
+      ],
+      "has_reason_field": true
+    },
+    {
+      "slug": "intelmesh-onchain-dns",
+      "path": "docs/registration/specialists/intelmesh-onchain-dns.yaml",
+      "sha256": "0xf5d8ab52f3cd283c17613c87865bbe0ba1b0a95cd0e72c0502b518a5d55ae0d1",
+      "intents": [
+        "WALLET_BALANCE_CHECK_GENERAL",
+        "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+        "DNS_RECORD_LOOKUP_GENERAL"
+      ],
+      "has_reason_field": true
+    }
+  ],
+  "v5_all_19": {
+    "path": "docs/registration/intelmesh-v5-recovery.yaml",
+    "sha256": "0x11e454f188093dfde1e7822214a1ee2460ea2af10ebe38fa6c3b10f645a28580",
+    "intents": 19
+  }
+}

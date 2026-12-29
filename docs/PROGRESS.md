@@ -1,6 +1,18 @@
 # IntelMesh progress
 
-Last checked 24 December 2026, 14:34 UTC (8:04 PM IST). This is the only current status document. Older handoffs and checkpoints are history. The newest copy is on [`feat/science-workbench`](https://github.com/pawansatoshi/IntelMesh/blob/feat/science-workbench/docs/PROGRESS.md).
+## Current checkpoint — 26 December 2026 (20:23 UTC)
+
+- **[Live completion ledger](COMPLETION-LEDGER-2026-12-26.md)** | **[Research ledger](research/README.md)** | **[WFV adapter plan](evaluators/WEATHER-FORECAST-VERIFY-PLAN-2026-12-26.md)** | **[Specialists](registration/specialists/manifest.json)**.
+- **Miner `#7152` — `rejected` again (`20:06:43Z` / `20:09:18Z`):** `VULNERABILITY_TRIAGE_GENERAL` (`2/3` answered, `0/3` halfway) and `MINING_HASHPRICE_VERIFY_GENERAL` (`5/5` answered, `0/5` halfway); `17` cancelled. **ROOT CAUSE FOUND:** `7/7` top-ranked judgment leaders declare `semantics.signal_mapping.reason_field` + plain-English `answer` prose; `intelmesh-v4-recovery.yaml` declared **`0/19`**. Added verdict-first `result.answer` prose to all 13 judgment miners (+ `hashprice_sats_per_th_day`), fixed `STORM_ALERT_GENERAL` so missing observations return **`UNKNOWN/null`** (never `LOW`), and generated [`intelmesh-v5-recovery.yaml`](registration/intelmesh-v5-recovery.yaml) + **10 fault-isolated specialist YAMLs** (`$0` extra bond on unique intents per Telegraph docs!).
+- **Adapter `#2156` (`ACADEMIC_SEARCH`):** Still `pending` (`awaiting_seed_epoch`; Epoch 283 `next_epoch_at: 23:17:35Z`). Blueprint ready for **`WEATHER_FORECAST_VERIFY`** (`champion: null`, 31 scored miners).
+- **Eval Pool (`20:23 UTC`):** **`1,284` distinct non-ambiguous eligible** (+16!). Readiness gates: **`4/6` passing**.
+- **Connected plugins:** `github`, `HF_TOKEN` (`pawansatoshi`, HTTP `200`), `google-cloud-agy-remote-beta` (connected, nothing deployed), `gdrive` (logged in; backup check logged separately).
+- **PARL tooling & verification:** Added UCB1 bandit, beam search, Beta-Binomial reliability, failure clustering, Brier score, and champion-challenger gate to [`scripts/research_cycle.py`](../scripts/research_cycle.py). `67/67` miner/adapter tests, all JS/Python suites, and `4/4` `UNKNOWN`/prose checks **pass**.
+- Owner approval required before Worker deploy, registration changes, spending, or submissions. Deadline 2 January 2027 05:29 IST.
+
+## Historical checkpoint (24 December; superseded where inconsistent)
+
+Last checked 24 December 2026, 14:34 UTC (8:04 PM IST). This section is historical. The current checkpoint above supersedes it. The newest copy is on [`feat/science-workbench`](https://github.com/pawansatoshi/IntelMesh/blob/feat/science-workbench/docs/PROGRESS.md).
 
 > **Registration is still blocked. Nothing is registered, and Telegraph has not yet read the corrected file.** To retry, empty the address box, paste `https://intelmesh.pawansatoshi.workers.dev/miner-v1.yaml` and check that the box ends in `miner-v1.yaml`. Its SHA-256 is `0xfb29947e80d11e5135925ab71ef9ac7a4206ed58532a27913d2286aed1c492a5`. Telegraph's page refused these attempts on 24 December:
 >

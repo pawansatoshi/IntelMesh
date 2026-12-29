@@ -58,10 +58,11 @@ _WDI = {}
 
 
 def wdi(src, code):
-    if code not in _WDI:
-        _WDI[code] = {(x['Country Name'], int(x['Year'])): float(x['Value'])
-                      for x in csv.DictReader(open(f'{src}/wdi/indicators/{code.lower()}/data.csv')) if x['Value']}
-    return _WDI[code]
+    key = (str(src), code)
+    if key not in _WDI:
+        with open(f'{src}/wdi/indicators/{code.lower()}/data.csv') as f:
+            _WDI[key] = {(x['Country Name'], int(x['Year'])): float(x['Value']) for x in csv.DictReader(f) if x['Value']}
+    return _WDI[key]
 
 
 def countries(table, text):
@@ -128,19 +129,23 @@ _ACL = {}
 
 
 def judge_acl(src, row, text):
-    if not _ACL:
+    key = str(src)
+    if key not in _ACL:
+        data = {}
         for f in Path(f'{src}/acl/data/xml').glob('20[12]?.*.xml'):
             for p in ET.parse(f).getroot().iter('paper'):
                 doi = p.findtext('doi')
                 if doi:
-                    _ACL[doi] = (re.sub(r'\s+', ' ', ''.join(p.find('title').itertext())).strip(),
+                    data[doi] = (re.sub(r'\s+', ' ', ''.join(p.find('title').itertext())).strip(),
                                  [' '.join(filter(None, [a.findtext('first'), a.findtext('last')])) for a in p.findall('author')])
-    topic = max((t for t in _ACL if _ACL[t][0].split(': ')[-1] in row['prompt']), key=lambda t: len(_ACL[t][0].split(': ')[-1]))
-    title, authors = _ACL[topic]
+        _ACL[key] = data
+    acl = _ACL[key]
+    topic = max((t for t in acl if acl[t][0].split(': ')[-1] in row['prompt']), key=lambda t: len(acl[t][0].split(': ')[-1]))
+    title, authors = acl[topic]
     doi = re.search(r'10\.18653/v1/[\w.-]*\w', text)
-    names = {a for _, group in _ACL.values() for a in group[:1] if len(a) > 4 and a in text}
+    names = {a for _, group in acl.values() for a in group[:1] if len(a) > 4 and a in text}
     says_other = any(a not in authors for a in names if not any(a in b for b in authors))
-    says_other |= any(t in text for t, _ in _ACL.values() if len(t) > 30 and t != title and t not in title)
+    says_other |= any(t in text for t, _ in acl.values() if len(t) > 30 and t != title and t not in title)
     label = re.match(r'(.{3,28}?)(?: \(|: 10\.|, see )', text)      # the short citation forms name the paper first
     says_other |= bool(label) and title.split(': ')[0].strip() not in text and label[1] not in ''.join(authors)
     return bool(doi) and doi[0] == topic and (title in text or title.split(': ')[0].strip() in text or authors[0] in text) and not says_other
@@ -154,18 +159,23 @@ DAY = re.compile(r'(\d{1,2}) (' + '|'.join(MONTHS) + r') (\d{4})')
 
 def judge_game(src, row, text):
     """Take the score from a dataset the generator does not quote, matching the two teams by name and day."""
-    if not _GAMES:
+    key = str(src)
+    if key not in _GAMES:
+        data = {}
         for league, folder in FOLDERS.items():
             for f in Path(f'{src}/football-second/datasets/{folder}').glob('season-*.csv'):
-                for x in csv.DictReader(open(f)):
-                    _GAMES.setdefault((league, x.get('Date')), []).append(x)
+                with open(f) as fh:
+                    for x in csv.DictReader(fh):
+                        data.setdefault((league, x.get('Date')), []).append(x)
+        _GAMES[key] = data
+    games = _GAMES[key]
     home, score, away, league = re.match(r'(.+?) (\d+-\d+) (.+?), (Premier League|Bundesliga|La Liga|Serie A|Ligue 1),', row['truth']).groups()
     d, month, y = DAY.search(row['prompt']).groups()
     assert home in row['prompt'] and away in row['prompt']
     # the second dataset shortens names (Ath Madrid, Espanol), so compare word by word
     word = lambda a, b: difflib.SequenceMatcher(None, a, b).ratio()
     same = lambda full, short: sum(max(word(x, y) for x in full.lower().split()) for y in short.lower().split()) / len(short.split())
-    game = max(_GAMES[league, f'{y}-{MONTHS.index(month) + 1:02d}-{int(d):02d}'], key=lambda x: same(home, x['HomeTeam']) + same(away, x['AwayTeam']))
+    game = max(games[league, f'{y}-{MONTHS.index(month) + 1:02d}-{int(d):02d}'], key=lambda x: same(home, x['HomeTeam']) + same(away, x['AwayTeam']))
     a, b = int(float(game['FTHG'])), int(float(game['FTAG']))
     winner = 'draw' if a == b else home if a > b else away
     if any(m != (d, month, y) for m in DAY.findall(text)):
@@ -173,7 +183,7 @@ def judge_game(src, row, text):
     said = re.search(r'(?:Outcome|[Ww]inner)"?: "?([^"]+?)(?:\."?|\. Half.*|"|$|",.*)(?:\}|$|,| Half)', text)
     body = DAY.sub(' ', text).replace(home, 'H').replace(away, 'A')
     goals = re.search(r'home_score": (\d+), "away_score": (\d+)|(\d+)-(\d+)|H (\d+), A (\d+)', body)
-    return bool(said) and said[1] == winner and [int(g) for g in goals.groups() if g] == [a, b]
+    return bool(said) and bool(goals) and said[1] == winner and [int(g) for g in goals.groups() if g] == [a, b]
 
 
 JUDGES = {'VULNERABILITY_TRIAGE_GENERAL': judge_triage, 'CVE_LOOKUP_CVSS': judge_cve, 'MACRO_ECONOMIC_INDICATOR_GENERAL': judge_macro, 'FACT_CHECK_GENERAL': judge_claim, 'ACADEMIC_SEARCH_GENERAL': judge_acl,
@@ -201,7 +211,10 @@ def verify(rows, src, unique=True):
                 bad(f'question too similar to row {i}')
                 break
         prompts.append(r['prompt'])
-        judge = JUDGES[r['intent_id']]
+        judge = JUDGES.get(r['intent_id'])
+        if not judge:
+            bad('unknown intent')
+            continue
         if not judge(src, r, r['chosen']):
             bad('chosen answer is not supported by the record')
         if judge(src, r, r['rejected']):
@@ -221,10 +234,14 @@ if __name__ == '__main__':
     print(json.dumps(dict(rows=len(rows), intents=Counter(r['intent_id'] for r in rows), conditions=Counter(r.get('_kind') for r in rows),
                           problems=Counter(w if 'similar' not in w else 'similar question' for _, w in problems))))
     for n, why in problems[:15]:
-        print(n, why, {k: rows[n][k] for k in ('prompt', 'chosen', 'rejected')}, file=sys.stderr)
+        print(n, rows[n].get('intent_id'), why, file=sys.stderr)
     if problems:
         sys.exit(1)
     if a.upload:
+        import os
         body = ''.join(json.dumps({k: v for k, v in r.items() if not k.startswith('_')}, ensure_ascii=False) + '\n' for r in rows).encode()
-        Path(a.upload).write_bytes(body)
+        fd = os.open(a.upload, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        os.fchmod(fd, 0o600)
+        with os.fdopen(fd, 'wb') as f:
+            f.write(body)
         print('upload sha256', hashlib.sha256(body).hexdigest(), len(body), 'bytes')

@@ -14,13 +14,13 @@ export function readQuery(text,now){
   const subject=text.replace(/(^|[.?!]\s+)(?:please\s+)?(?:give|return|list|provide|include|state|show)\s+(?:me\s+)?(?:the|its|their|only|all)\b[^.?!]*\b(?:dois?|titles?|authors?|links?|citations?)\b[^.?!]*[.?!]?/gi,'$1').trim()||text
   let from=null,rest=subject,held=null
   // "EMNLP 2025" names where a paper appeared. Titles rarely contain it, so it narrows the date instead.
-  const venue=subject.match(/[,(]?\s*\b(?:(?:at|in|proceedings of)\s+)?(?!COVID|SARS|MERS|HIV|WHO|US|UK|EU)([A-Z][A-Za-z]*[A-Z]{2,}[A-Za-z]*)[ '-]*((?:19|20)\d\d)\b\)?/)
+  const venue=subject.match(/[,(]?\s*\b(?:(?:at|in|proceedings of)\s+)?(?!COVID|SARS|MERS|HIV|WHO|US|UK|EU|CRISPR|LLM|RAG|NLP|IPCC|IEEE|MRI|DNA|RNA|GPT|CUDA|BERT|API|SQL|CNN|RNN|GAN|VAE|SVM)([A-Z][A-Za-z]*[A-Z]{2,}[A-Za-z]*)[ '-]*((?:19|20)\d\d)\b\)?/)
   if(venue){held=+venue[2];rest=rest.replace(venue[0],' ')}
-  const title=rest.replace(/[\s.,;:?!]+$/,'').trim()
   const span=text.match(/\b(?:in|within|over|from)?\s*(?:the\s+)?(?:last|past)\s+(\d{1,2}|one|two|three|four|five|ten)?\s*years?\b/i)
   const since=text.match(/\b(?:since|after|from)\s+((?:19|20)\d\d)\b/i)
   if(span){from=year-(numbers[span[1]?.toLowerCase()]??+(span[1]??1));rest=rest.replace(span[0],' ')}
   else if(since){from=+since[1]+(/after/i.test(since[0])?1:0);rest=rest.replace(since[0],' ')}
+  const title=rest.replace(/[\s.,;:?!]+$/,'').trim()
   const terms=[...new Set(words(rest).filter(w=>!stop.has(w)))]
   const reviewed=/peer[- ]?reviewed|journal/i.test(text)
   // Several words with no dates and no instructions read like the title of one paper.
@@ -39,7 +39,7 @@ const indexes={
   [PMC]:async(s,q)=>{
     const ask=async(query,pageSize)=>{
       const d=await s.get(PMC,'https://www.ebi.ac.uk/europepmc/webservices/rest/search?'+new URLSearchParams({query,format:'json',pageSize,resultType:'lite'}),{ttl:hour,stale:24*hour,timeout:8000,gap:60,limit:3000000,license:'EMBL-EBI terms of use'})
-      return {total:d.hitCount,items:(d.resultList?.result??[]).map(x=>({doi:doi(x.doi),title:plain(x.title),year:+x.pubYear||null,venue:x.journalTitle??null,cited:x.citedByCount??null,retracted:/retract/i.test((x.pubType??'')+' '+x.title.slice(0,12))}))}
+      return {total:d.hitCount,items:(d.resultList?.result??[]).map(x=>({doi:doi(x.doi),title:plain(x.title),year:+x.pubYear||null,venue:x.journalTitle??null,cited:x.citedByCount??null,retracted:/retract/i.test((x.pubType??'')+' '+String(x.title??'').slice(0,12))}))}
     }
     const limits=(q.from?' AND FIRST_PDATE:['+q.from+'-01-01 TO 3000-12-31]':'')+(q.reviewed?' NOT SRC:PPR':'')
     // A known title can rank below hundreds of papers that share its words, so it is also asked for as a phrase.
@@ -82,9 +82,10 @@ export const papers={
     if(!answers.length)throw failures[0].error
     const merged=new Map()
     for(const {source,value} of answers)value.items.forEach((item,i)=>{
-      if(!/^10\.\d{4,9}\/\S+$/.test(item.doi)||!item.title||item.part||/^faculty opinions recommendation of/i.test(item.title)||(want.from&&item.year&&item.year<want.from))return
+      if(!/^10\.\d{4,9}\/\S+$/.test(item.doi)||!item.title||item.part||/^faculty opinions recommendation of/i.test(item.title)||(want.from&&(!item.year||item.year<want.from)))return
       const m=merged.get(item.doi)??{...item,indexes:[],titles:[],rank:0}
-      m.indexes.push(source);m.titles.push(item.title);m.rank+=1/(20+i);m.retracted||=item.retracted;m.venue??=item.venue;m.year??=item.year;m.cited=Math.max(m.cited??0,item.cited??0)
+      if(!m.indexes.includes(source)){m.indexes.push(source);m.rank+=1/(20+i)}
+      m.titles.push(item.title);m.retracted||=item.retracted;m.venue??=item.venue;m.year??=item.year;m.cited=Math.max(m.cited??0,item.cited??0)
       merged.set(item.doi,m)
     })
     const asked=words(want.title).join(' ')
@@ -106,17 +107,18 @@ export const papers={
       const ask=list.filter(m=>!m.indexes.includes(source)&&!/[,|]/.test(m.doi))
       if(!ask.length)return
       const rows=source===CR
-        ?(await s.get(CR,'https://api.crossref.org/works?'+new URLSearchParams({rows:'20',select:'DOI,title',filter:ask.map(m=>'doi:'+m.doi).join(',')}),{ttl:24*hour,timeout:1500,retries:0,gap:1000,license:'Bibliographic facts, no restriction claimed'})).message.items.map(x=>[x.DOI,x.title?.[0]])
-        :(await s.get(OA,'https://api.openalex.org/works?'+new URLSearchParams({filter:'doi:'+ask.map(m=>m.doi).join('|'),'per-page':'20',select:'doi,display_name,is_retracted'}),{ttl:24*hour,timeout:4000,retries:0,license:'CC0 1.0'})).results.map(x=>[x.doi,x.display_name,x.is_retracted])
+        ?(await s.get(CR,'https://api.crossref.org/works?'+new URLSearchParams({rows:'20',select:'DOI,title',filter:ask.map(m=>'doi:'+m.doi).join(',')}),{ttl:24*hour,timeout:2500,retries:0,gap:1000,license:'Bibliographic facts, no restriction claimed'})).message.items.map(x=>[x.DOI,x.title?.[0]])
+        :(await s.get(OA,'https://api.openalex.org/works?'+new URLSearchParams({filter:'doi:'+ask.map(m=>'doi:'+m.doi).join('|'),'per-page':'20',select:'doi,display_name,is_retracted'}),{ttl:24*hour,timeout:4000,retries:0,license:'CC0 1.0'})).results.map(x=>[x.doi,x.display_name,x.is_retracted])
       for(const [id,title,retracted] of rows){
         const m=ask.find(m=>m.doi===doi(id))
         if(!m||m.indexes.includes(source))continue
-        m.indexes.push(source);m.retracted||=!!retracted||/^\W*retracted/i.test(title??'');m.titles_agree&&=nameScore(words(plain(title)),m.words)>=0.9
+        m.indexes.push(source);m.retracted||=!!retracted||/^\W*retracted/i.test(title??'');if(title)m.titles_agree&&=nameScore(words(plain(title)),m.words)>=0.9
       }
     }
     const lone=()=>top.filter(m=>m.indexes.length===1)
-    // Crossref is the slower of the two, so it is left out when it has just failed, or when the named paper is already found.
-    await Promise.all([confirm(OA,lone()).catch(()=>{}),(want.titled&&!want.held&&top[0]?.key===asked)||failures.some(f=>f.source===CR&&/slow|timeout|429|paused/.test(f.error.code))?null:confirm(CR,lone()).catch(()=>{})])
+    // Skip either confirmation index when it has just failed, or skip Crossref when the named paper is already found.
+    const failed=src=>failures.some(f=>f.source===src&&/slow|timeout|429|paused/.test(f.error.code))
+    await Promise.all([failed(OA)?null:confirm(OA,lone()).catch(()=>{}),(want.titled&&!want.held&&top[0]?.key===asked)||failed(CR)?null:confirm(CR,lone()).catch(()=>{})])
     for(let i=top.length-1;i>=0;i--)if(top[i].retracted){top.splice(i,1);removed++}
     // Crossref counts papers matching any word. The other two need every word, so their count means more.
     const counted=[OA,PMC,AX,CR].map(n=>answers.find(a=>a.source===n)).find(Boolean),total=counted.value.total,shared=top.filter(m=>m.indexes.length>1).length
@@ -190,12 +192,13 @@ async function met(s,p){
 }
 export async function nearbyStations(s,p,count=2,o={}){
   const dx=0.9/Math.max(0.2,Math.cos(p.lat*Math.PI/180))
-  const box=[p.lat-0.7,p.lon-dx,p.lat+0.7,p.lon+dx].map(v=>v.toFixed(2)).join(',')
+  const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v))
+  const box=[clamp(p.lat-0.7,-90,90),clamp(p.lon-dx,-180,180),clamp(p.lat+0.7,-90,90),clamp(p.lon+dx,-180,180)].map(v=>v.toFixed(2)).join(',')
   const d=await s.get(AWC,'https://aviationweather.gov/api/data/metar?format=json&bbox='+box,{ttl:5*minute,limit:3000000,absent:[204,404],accept:'*/*',parse:t=>t.trim()?JSON.parse(t):[],license:'US public domain',...o})
   const latest=new Map()
   for(const m of d??[]){
     const at=m.obsTime*1000
-    if(!Number.isFinite(m.temp)||m.temp<-90||m.temp>60||s.now()-at>90*minute||at-s.now()>10*minute)continue
+    if(!Number.isFinite(at)||!Number.isFinite(m.lat)||!Number.isFinite(m.lon)||!Number.isFinite(m.temp)||m.temp<-90||m.temp>60||s.now()-at>90*minute||at-s.now()>10*minute)continue
     if(!(latest.get(m.icaoId)?.at>at))latest.set(m.icaoId,{station:m.icaoId,name:m.name,value:m.temp,at,distance_km:+km(p,m).toFixed(1)})
   }
   return [...latest.values()].filter(x=>x.distance_km<=60).sort((a,b)=>a.distance_km-b.distance_km).slice(0,count)
@@ -216,23 +219,23 @@ async function storm(s,p,hours){
   const {answers,failures}=await s.consult([{source:MET,read:async()=>{
     const {series}=await met(s,p),rows=series.filter(x=>x.at>=start&&x.at<end)
     expect(rows.length&&series.at(-1).at>=end-6*hour,'Forecast does not reach that far')
+    const rainOf=(x,gap)=>gap<=hour?(x.next_1_hours?.details?.precipitation_amount??0):(x.next_6_hours?.details?.precipitation_amount??0)*Math.min(1,Math.max(0,gap)/(6*hour))
     let rain=0,worst=0
     rows.forEach((x,i)=>{
-      const gap=(rows[i+1]?.at??end)-x.at,mm=gap<=hour?x.next_1_hours?.details?.precipitation_amount:x.next_6_hours?.details?.precipitation_amount
-      rain+=mm??0
+      rain+=rainOf(x,(rows[i+1]?.at??end)-x.at)
     })
     // Rain risk is judged on the wettest 24 hours, not on the whole window.
-    for(let i=0;i<rows.length;i++){let sum=0;for(let j=i;j<rows.length&&rows[j].at<rows[i].at+24*hour;j++){const gap=(rows[j+1]?.at??end)-rows[j].at;sum+=(gap<=hour?rows[j].next_1_hours:rows[j].next_6_hours)?.details?.precipitation_amount??0}worst=Math.max(worst,sum)}
+    for(let i=0;i<rows.length;i++){let sum=0;for(let j=i;j<rows.length&&rows[j].at<rows[i].at+24*hour;j++){sum+=rainOf(rows[j],Math.min(rows[j+1]?.at??end,rows[i].at+24*hour)-rows[j].at)}worst=Math.max(worst,sum)}
     const gusts=rows.map(x=>x.instant.details.wind_speed_of_gust).filter(Number.isFinite)
     return {wind:3.6*Math.max(...rows.map(x=>x.instant.details.wind_speed)),gust:gusts.length?3.6*Math.max(...gusts):null,rain,worst,thunder:rows.some(x=>/thunder/.test((x.next_1_hours??x.next_6_hours)?.summary?.symbol_code??''))}
   }},...(usa(p)?[{source:NWS,read:async()=>{
-    const info=await grid(s,p,o)
-    if(!info)return null
+    const [info,alerts]=await Promise.all([grid(s,p,o),s.get(NWS,'https://api.weather.gov/alerts/active?point='+p.lat.toFixed(4)+','+p.lon.toFixed(4),{...o,ttl:minute,stale:0}).catch(()=>null)])
+    if(!info||!alerts)return null
     expect(/^https:\/\/api\.weather\.gov\/gridpoints\//.test(info.forecastGridData))
-    const [alerts,raw]=await Promise.all([s.get(NWS,'https://api.weather.gov/alerts/active?point='+p.lat.toFixed(4)+','+p.lon.toFixed(4),{...o,ttl:minute,stale:0}),s.get(NWS,info.forecastGridData,o).catch(()=>null)])
-    const g=raw?.properties?.windGust,gusts=g?.uom==='wmoUnit:km_h-1'?g.values.filter(v=>{const [from,span]=v.validTime.split('/'),t=Date.parse(from),h=+(span.match(/T(\d+)H/)?.[1]??0)+24*+(span.match(/P(\d+)D/)?.[1]??0);return t<end&&t+h*hour>start}).map(v=>v.value).filter(Number.isFinite):[]
+    const raw=await s.get(NWS,info.forecastGridData,o).catch(()=>null)
+    const g=raw?.properties?.windGust,gustScale={'wmoUnit:km_h-1':1,'wmoUnit:m_s-1':3.6,'wmoUnit:kn':1.852}[g?.uom],gusts=gustScale?g.values.filter(v=>{const [from,span]=v.validTime.split('/'),t=Date.parse(from),h=+(span.match(/T(\d+)H/)?.[1]??0)+24*+(span.match(/P(\d+)D/)?.[1]??0);return t<end&&t+h*hour>start&&Number.isFinite(v.value)}).map(v=>v.value*gustScale):[]
     return {gust:gusts.length?Math.max(...gusts):null,alerts:alerts.features.map(f=>f.properties).filter(a=>a.status==='Actual'&&(!a.onset||Date.parse(a.onset)<end)).map(a=>({event:a.event,severity:a.severity,headline:a.headline,starts:a.onset,ends:a.ends??a.expires,storm_related:stormy.test(a.event)}))}
-  }}]:[])],{patience:usa(p)?12000:4000})
+  }}]:[])],{patience:p.country==='US'?12000:4000})
   const model=answers.find(a=>a.source===MET)?.value,us=answers.find(a=>a.source===NWS)?.value
   // Without the official feed, a US answer could miss a warning, so it must not look complete.
   const officialMissing=p.country==='US'&&!us
@@ -241,12 +244,19 @@ async function storm(s,p,hours){
     model&&['sustained wind '+Math.round(model.wind)+' km/h',scale(model.wind,windSteps)],gust>=0&&['gusts '+Math.round(gust)+' km/h',scale(gust,gustSteps)],
     model&&[model.worst.toFixed(1)+' mm of precipitation in the wettest 24 hours',scale(model.worst,rainSteps)],model?.thunder&&['thunderstorms forecast',0.35],
     ...(us?.alerts??[]).filter(a=>a.storm_related).map(a=>['official alert: '+a.event,severity[a.severity]??0.1])].filter(Boolean).sort((a,b)=>b[1]-a[1])
-  const score=+parts[0][1].toFixed(3),forecast=Math.max(0,...parts.filter(x=>!x[0].startsWith('official')).map(x=>x[1])),official=us?Math.max(0,...us.alerts.filter(a=>a.storm_related).map(a=>severity[a.severity]??0.1)):null
+  const score=parts.length?+parts[0][1].toFixed(3):null,forecast=model?Math.max(0,...parts.filter(x=>!x[0].startsWith('official')).map(x=>x[1])):null,official=us?Math.max(0,...us.alerts.filter(a=>a.storm_related).map(a=>severity[a.severity]??0.1)):null
   const checks=[...(model?[{source:MET,check:'forecast risk',value:+forecast.toFixed(3),agrees:true}]:[]),...(us?[{source:NWS,check:'official alerts',value:us.alerts.filter(a=>a.storm_related).length,agrees:!model||Math.abs(official-forecast)<=0.5}]:[]),...(officialMissing?[{source:NWS,check:'official alerts could be read',agrees:false}]:[])]
-  return {result:{location:p.name,risk_score:score,risk_level:score>=0.75?'SEVERE':score>=0.5?'HIGH':score>=0.25?'MODERATE':'LOW',peak_gust_kmh:gust>=0?+gust.toFixed(1):null,peak_wind_kmh:model?+model.wind.toFixed(1):null,precipitation_mm:model?+model.rain.toFixed(1):null,
-    window:new Date(start).toISOString()+' to '+new Date(end).toISOString(),drivers:parts.slice(0,4).map(([reason,value])=>({reason,risk:+value.toFixed(3)})),official_alerts:us?.alerts??null,official_alerts_checked:!!us,
-    rule:'The highest of: official alert severity, wind, gusts, wettest 24 hours, thunderstorms. 0.25 moderate, 0.5 high, 0.75 severe.'},
-    verification:{status:checks.length<2?'single_source':checks.every(c=>c.agrees)?'corroborated':'conflict',method:'forecast compared with official alerts where available',checks}}
+  const dataComplete=Boolean(model)&&!officialMissing
+  const riskLevel=score===null?'UNKNOWN':score>=0.75?'SEVERE':score>=0.5?'HIGH':score>=0.25?'MODERATE':'LOW'
+  const win=new Date(start).toISOString()+' to '+new Date(end).toISOString()
+  const stormAnswer=score===null
+    ?`Storm risk for ${p.name} (${win}) is UNKNOWN: forecast model unavailable and no wind, gust, or storm-alert observations were returned.`
+    :`Storm risk for ${p.name} (${win}) is ${riskLevel} (score ${score}).${gust>=0?' Peak gusts '+gust.toFixed(1)+' km/h.':''}${model?' Peak wind '+model.wind.toFixed(1)+' km/h, precipitation '+model.rain.toFixed(1)+' mm.':''}${officialMissing?' Official US NWS alerts could not be read.':''}`.trim()
+  return {result:{location:p.name,risk_score:score,risk_level:riskLevel,data_complete:dataComplete,answer:stormAnswer,peak_gust_kmh:gust>=0?+gust.toFixed(1):null,peak_wind_kmh:model?+model.wind.toFixed(1):null,precipitation_mm:model?+model.rain.toFixed(1):null,
+    window:win,drivers:parts.slice(0,4).map(([reason,value])=>({reason,risk:+value.toFixed(3)})),official_alerts:us?.alerts??null,official_alerts_checked:!!us,
+    ...(score===null?{reason:'Forecast model unavailable and no wind, gust, or storm-alert observations were returned; risk cannot be rated LOW.'}:{}),
+    rule:'The highest of: official alert severity, wind, gusts, wettest 24 hours, thunderstorms. 0.25 moderate, 0.5 high, 0.75 severe. Missing observations return UNKNOWN, never LOW.'},
+    verification:{status:score===null?'insufficient_data':checks.length<2?'single_source':checks.every(c=>c.agrees)?'corroborated':'conflict',method:'forecast compared with official alerts where available',checks}}
 }
 async function nws(s,p,hours,start){
   const o={ttl:30*minute,stale:2*hour,limit:3000000,accept:'application/geo+json',license:'US public domain'}
@@ -255,7 +265,8 @@ async function nws(s,p,hours,start){
   expect(/^https:\/\/api\.weather\.gov\/gridpoints\//.test(url))
   const rows=(await s.get(NWS,url,o)).properties.periods.filter(x=>Date.parse(x.startTime)>=start&&Date.parse(x.startTime)<start+hours*hour)
   if(rows.length<hours*0.9)return null
-  const c=rows.map(x=>x.temperatureUnit==='F'?(x.temperature-32)*5/9:x.temperature)
+  const c=rows.filter(x=>Number.isFinite(x.temperature)).map(x=>x.temperatureUnit==='F'?(x.temperature-32)*5/9:x.temperature)
+  if(!c.length)return null
   return {max:Math.max(...c),min:Math.min(...c),rain:Math.max(...rows.map(x=>x.probabilityOfPrecipitation?.value??0)),condition:mode(rows.map(x=>x.shortForecast))}
 }
 const mode=list=>{const n=new Map();for(const x of list)n.set(x,(n.get(x)??0)+1);return [...n].sort((a,b)=>b[1]-a[1])[0]?.[0]??null}
@@ -305,9 +316,10 @@ export const weather={
     if((!p.country||p.country==='US')&&q.window_hours<=150)options.push({source:NWS,read:()=>nws(s,p,q.window_hours,start)})
     const {answers,failures}=await s.consult(options)
     if(!answers.length)throw failures[0]?.error??missing('No forecast covers that place and window')
-    const mid=k=>{const v=answers.map(a=>a.value[k]).filter(Number.isFinite);return v.length?round(median(v)):null},max=mid('max'),min=mid('min')
+    const mid=k=>{const v=answers.map(a=>a.value[k]).filter(Number.isFinite);return v.length?round(median(v)):null},max=mid('max'),min=mid('min'),rainPct=mid('rain'),cond=answers.find(a=>a.value.condition)?.value.condition??null,when=new Date(start).toISOString()+' to '+new Date(end).toISOString()
     const checks=answers.map(a=>({source:a.source,high_c:round(a.value.max),low_c:round(a.value.min),precipitation_probability_pct:a.value.rain,agrees:Math.abs(a.value.max-max)<=2&&Math.abs(a.value.min-min)<=2}))
-    return {result:{location:p.name,when:new Date(start).toISOString()+' to '+new Date(end).toISOString(),temp_max_c:max,temp_min_c:min,precipitation_probability_pct:mid('rain'),condition:answers[0].value.condition,window_hours:q.window_hours,latitude:p.lat,longitude:p.lon},
+    const answer=`Forecast for ${p.name} (${when}): high ${max} °C, low ${min} °C${rainPct!==null?', precipitation probability '+rainPct+'%':''}${cond?', '+cond:''}. Sources: ${answers.map(a=>a.source).join(', ')}.`
+    return {result:{location:p.name,when,temp_max_c:max,temp_min_c:min,precipitation_probability_pct:rainPct,condition:cond,answer,window_hours:q.window_hours,latitude:p.lat,longitude:p.lon},
       verification:{status:answers.length<2?'single_source':checks.every(c=>c.agrees)?'corroborated':'conflict',method:'forecasts compared, highs and lows within 2 °C of the middle',checks}}
   }
 }

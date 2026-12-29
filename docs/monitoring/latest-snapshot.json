@@ -1,0 +1,405 @@
+{
+  "adapter_2156": {
+    "activation_status": "pending",
+    "eval_score": 0,
+    "intent_id": "ACADEMIC_SEARCH",
+    "is_champion": false,
+    "registration_id": 2156,
+    "stage": "awaiting_compatible_material",
+    "updated_at": "2026-12-26T15:19:58Z"
+  },
+  "captured_at": "2026-12-26T20:23:33Z",
+  "epoch": 284,
+  "evaluation_pool": {
+    "ambiguous_eligible_withheld": 1,
+    "distinct_non_ambiguous_eligible": 1284,
+    "per_intent": {
+      "ACADEMIC_SEARCH_GENERAL": {
+        "eligible": 24,
+        "quarantine": 775,
+        "rejected": 17
+      },
+      "CURRENCY_EXCHANGE_CONVERT": {
+        "eligible": 1,
+        "rejected": 5
+      },
+      "CVE_LOOKUP_CVSS": {
+        "eligible": 15,
+        "quarantine": 403
+      },
+      "FACT_CHECK_GENERAL": {
+        "eligible": 444,
+        "quarantine": 16
+      },
+      "FX_NOW_CAD": {
+        "eligible": 2,
+        "rejected": 1,
+        "superseded": 1
+      },
+      "FX_NOW_EUR": {
+        "eligible": 1,
+        "rejected": 2,
+        "superseded": 1
+      },
+      "FX_NOW_SEK": {
+        "eligible": 1,
+        "rejected": 2,
+        "superseded": 2
+      },
+      "GAME_RESULT_GENERAL": {
+        "eligible": 776,
+        "quarantine": 54
+      },
+      "MACRO_ECONOMIC_INDICATOR_GENERAL": {
+        "eligible": 14,
+        "quarantine": 17
+      },
+      "VULNERABILITY_TRIAGE_GENERAL": {
+        "eligible": 7,
+        "quarantine": 500,
+        "rejected": 579
+      }
+    },
+    "status_counts": {
+      "eligible": 1285,
+      "quarantine": 1765,
+      "rejected": 606,
+      "superseded": 4
+    },
+    "total_rows": 3660
+  },
+  "intent_intelligence": [
+    {
+      "adapter_id": null,
+      "best_score": 0.0,
+      "class": "judgment",
+      "has_active_adapter": false,
+      "intent_id": "GRID_POWER_PRICE_GENERAL",
+      "lifecycle": "unknown",
+      "miner_count": 49,
+      "priority": true,
+      "ranked_count": 0,
+      "ranked_gte_0_5": 0
+    },
+    {
+      "adapter_id": null,
+      "best_score": 0.0,
+      "class": "judgment",
+      "has_active_adapter": false,
+      "intent_id": "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+      "lifecycle": "unknown",
+      "miner_count": 44,
+      "priority": true,
+      "ranked_count": 0,
+      "ranked_gte_0_5": 0
+    },
+    {
+      "adapter_id": null,
+      "best_score": 0.0,
+      "class": "judgment",
+      "has_active_adapter": false,
+      "intent_id": "WEATHER_FORECAST_GENERAL",
+      "lifecycle": "unknown",
+      "miner_count": 43,
+      "priority": true,
+      "ranked_count": 0,
+      "ranked_gte_0_5": 0
+    },
+    {
+      "adapter_id": null,
+      "best_score": 0.0,
+      "class": "judgment",
+      "has_active_adapter": false,
+      "intent_id": "WEATHER_FORECAST_VERIFY_GENERAL",
+      "lifecycle": "unknown",
+      "miner_count": 39,
+      "priority": true,
+      "ranked_count": 0,
+      "ranked_gte_0_5": 0
+    },
+    {
+      "adapter_id": null,
+      "best_score": 0.0,
+      "class": "judgment",
+      "has_active_adapter": false,
+      "intent_id": "ACADEMIC_SEARCH_GENERAL",
+      "lifecycle": "unknown",
+      "miner_count": 39,
+      "priority": true,
+      "ranked_count": 0,
+      "ranked_gte_0_5": 0
+    },
+    {
+      "adapter_id": null,
+      "best_score": 0.0,
+      "class": "judgment",
+      "has_active_adapter": false,
+      "intent_id": "STORM_ALERT_GENERAL",
+      "lifecycle": "unknown",
+      "miner_count": 30,
+      "priority": false,
+      "ranked_count": 0,
+      "ranked_gte_0_5": 0
+    },
+    {
+      "adapter_id": null,
+      "best_score": 0.0,
+      "class": "judgment",
+      "has_active_adapter": false,
+      "intent_id": "MINING_HASHPRICE_VERIFY_GENERAL",
+      "lifecycle": "unknown",
+      "miner_count": 46,
+      "priority": false,
+      "ranked_count": 0,
+      "ranked_gte_0_5": 0
+    },
+    {
+      "adapter_id": null,
+      "best_score": 0.0,
+      "class": "judgment",
+      "has_active_adapter": false,
+      "intent_id": "VULNERABILITY_TRIAGE_GENERAL",
+      "lifecycle": "unknown",
+      "miner_count": 57,
+      "priority": false,
+      "ranked_count": 0,
+      "ranked_gte_0_5": 0
+    },
+    {
+      "adapter_id": null,
+      "best_score": 0.0,
+      "class": "judgment",
+      "has_active_adapter": false,
+      "intent_id": "MACRO_ECONOMIC_INDICATOR_GENERAL",
+      "lifecycle": "unknown",
+      "miner_count": 44,
+      "priority": false,
+      "ranked_count": 0,
+      "ranked_gte_0_5": 0
+    },
+    {
+      "adapter_id": null,
+      "best_score": 0.0,
+      "class": "judgment",
+      "has_active_adapter": false,
+      "intent_id": "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+      "lifecycle": "unknown",
+      "miner_count": 45,
+      "priority": false,
+      "ranked_count": 0,
+      "ranked_gte_0_5": 0
+    },
+    {
+      "adapter_id": null,
+      "best_score": 0.0,
+      "class": "judgment",
+      "has_active_adapter": false,
+      "intent_id": "VENDOR_VERIFY_GENERAL",
+      "lifecycle": "unknown",
+      "miner_count": 35,
+      "priority": false,
+      "ranked_count": 0,
+      "ranked_gte_0_5": 0
+    },
+    {
+      "adapter_id": null,
+      "best_score": 1.0,
+      "class": "deterministic",
+      "has_active_adapter": false,
+      "intent_id": "CVE_LOOKUP_CVSS",
+      "lifecycle": "unknown",
+      "miner_count": 47,
+      "priority": false,
+      "ranked_count": 40,
+      "ranked_gte_0_5": 31
+    },
+    {
+      "adapter_id": null,
+      "best_score": 1.0,
+      "class": "deterministic",
+      "has_active_adapter": false,
+      "intent_id": "WEATHER_CHECK_TEMPERATURE",
+      "lifecycle": "unknown",
+      "miner_count": 53,
+      "priority": false,
+      "ranked_count": 39,
+      "ranked_gte_0_5": 27
+    },
+    {
+      "adapter_id": null,
+      "best_score": 1.0,
+      "class": "deterministic",
+      "has_active_adapter": false,
+      "intent_id": "CURRENCY_EXCHANGE_CONVERT",
+      "lifecycle": "unknown",
+      "miner_count": 41,
+      "priority": false,
+      "ranked_count": 36,
+      "ranked_gte_0_5": 22
+    },
+    {
+      "adapter_id": null,
+      "best_score": 0.0,
+      "class": "deterministic",
+      "has_active_adapter": false,
+      "intent_id": "FX_NOW_EUR",
+      "lifecycle": "unknown",
+      "miner_count": 52,
+      "priority": false,
+      "ranked_count": 0,
+      "ranked_gte_0_5": 0
+    },
+    {
+      "adapter_id": null,
+      "best_score": 0.0,
+      "class": "deterministic",
+      "has_active_adapter": false,
+      "intent_id": "FX_NOW_CAD",
+      "lifecycle": "unknown",
+      "miner_count": 51,
+      "priority": false,
+      "ranked_count": 0,
+      "ranked_gte_0_5": 0
+    },
+    {
+      "adapter_id": null,
+      "best_score": 1.0,
+      "class": "deterministic",
+      "has_active_adapter": false,
+      "intent_id": "FX_NOW_SEK",
+      "lifecycle": "unknown",
+      "miner_count": 51,
+      "priority": false,
+      "ranked_count": 48,
+      "ranked_gte_0_5": 36
+    },
+    {
+      "adapter_id": null,
+      "best_score": 0.0,
+      "class": "judgment",
+      "has_active_adapter": false,
+      "intent_id": "WALLET_BALANCE_CHECK_GENERAL",
+      "lifecycle": "unknown",
+      "miner_count": 40,
+      "priority": false,
+      "ranked_count": 0,
+      "ranked_gte_0_5": 0
+    },
+    {
+      "adapter_id": null,
+      "best_score": 0.0,
+      "class": "judgment",
+      "has_active_adapter": false,
+      "intent_id": "DNS_RECORD_LOOKUP_GENERAL",
+      "lifecycle": "unknown",
+      "miner_count": 52,
+      "priority": false,
+      "ranked_count": 0,
+      "ranked_gte_0_5": 0
+    },
+    {
+      "adapter_id": null,
+      "best_score": 0.0,
+      "class": "judgment",
+      "has_active_adapter": false,
+      "intent_id": "TRAVEL_DISRUPTION_GENERAL",
+      "lifecycle": "unknown",
+      "miner_count": 23,
+      "priority": false,
+      "ranked_count": 0,
+      "ranked_gte_0_5": 0
+    }
+  ],
+  "latency_ms": {
+    "node_epoch": 610.5,
+    "worker_health": 95.5
+  },
+  "mainnet_readiness": {
+    "cost_envelope": {
+      "adapter_cloud_run_est_per_batch_usd": 0.0158,
+      "cloudflare_free_limit_req_per_day": 100000,
+      "real_usd_spent": 0.0,
+      "sepolia_adapter_bond_test_usdc": 0.1,
+      "sepolia_miner_19_intent_update_delta_usdc": 0.0
+    },
+    "gates": {
+      "adapter_registered": true,
+      "eval_pool_has_eligible": true,
+      "miner_active": false,
+      "no_rejected_intents": false,
+      "worker_healthy": true,
+      "zero_real_spend": true
+    },
+    "passed": 4,
+    "total": 6
+  },
+  "miner_7152": {
+    "activation_status": "rejected",
+    "intent_counts": {
+      "cancelled": 17,
+      "rejected": 2
+    },
+    "mode": "enforce",
+    "registration_id": 7152,
+    "rejected_intents": [
+      {
+        "intent_id": "VULNERABILITY_TRIAGE_GENERAL",
+        "reason": "answered 2 of 3; 0 of 3 graded answers scored at least halfway from the known-bad to the known-good answer; needs 2"
+      },
+      {
+        "intent_id": "MINING_HASHPRICE_VERIFY_GENERAL",
+        "reason": "answered 5 of 5; 0 of 5 graded answers scored at least halfway from the known-bad to the known-good answer; needs 3"
+      }
+    ],
+    "slug": "intelmesh"
+  },
+  "worker_health": {
+    "commit": "41584ed7999021700b86b52081f6eccb5d0307d5",
+    "miners": 15,
+    "note": "Counts cover this process since it started.",
+    "sources": {
+      "Blockstream Explorer": {
+        "last_error": null,
+        "latency_ms": 236,
+        "paused": false,
+        "requests": 1,
+        "succeeded": 1,
+        "success_rate": 1
+      },
+      "CVE Program": {
+        "last_error": null,
+        "latency_ms": 131,
+        "paused": false,
+        "requests": 2,
+        "succeeded": 2,
+        "success_rate": 1
+      },
+      "FIRST EPSS": {
+        "last_error": null,
+        "latency_ms": 31,
+        "paused": false,
+        "requests": 1,
+        "succeeded": 1,
+        "success_rate": 1
+      },
+      "NIST National Vulnerability Database": {
+        "last_error": null,
+        "latency_ms": 115,
+        "paused": false,
+        "requests": 2,
+        "succeeded": 2,
+        "success_rate": 1
+      },
+      "mempool.space": {
+        "last_error": null,
+        "latency_ms": 92,
+        "paused": false,
+        "requests": 1,
+        "succeeded": 1,
+        "success_rate": 1
+      }
+    },
+    "status": "ok",
+    "version": "1.0.0"
+  }
+}
