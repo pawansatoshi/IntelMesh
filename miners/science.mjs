@@ -354,7 +354,7 @@ export function outlook(steps){
   return often>=0.6||!sky?kind:sky.replace(/^(clear sky|fair)$/,'mostly clear')+' with '+kind+(often<0.3?' at times':'')
 }
 // Rough chance of rain where no official one is published, in steps of 10. Fitted to US National Weather Service chances
-// by scripts/rain_chance_fit.py: 8.8 points off at 143 other US places, 20.5 at 25 Nordic ones, where it is mostly too low.
+// by scripts/rain_chance_fit.py. In steps of 10 it was 13.1 points off at 42 other US places and 15.0 at 25 Nordic ones.
 export const rainChance=(mm,humidity)=>Math.min(95,Math.max(5,10*Math.round(10/(1+Math.exp(4.08-2.5*Math.log10(1+10*mm)-0.84*Math.max(0,humidity-70)/30)))))
 const roughly=pct=>pct<10?'under 10':pct>90?'over 90':'roughly '+pct
 const label=code=>code?.replace(/_(day|night|polartwilight)$/,'').replace('lightssnow','lightsnow').replace('lightssleet','lightsleet').replace('andthunder',' and thunder').replace('showers',' showers').replace('clearsky','clear sky').replace('partlycloudy','partly cloudy').replace(/^(light|heavy)/,'$1 ')
@@ -363,7 +363,7 @@ export const weather={
   slug:'weather',name:'Weather and storm risk',summary:'Current temperature from nearby stations checked against a model, forecasts for up to 10 days, and storm risk with official US alerts.',
   missions:[],
   sources:[{name:MET,license:'CC BY 4.0',terms:'https://api.met.no/doc/License'},{name:AWC,license:'US public domain',terms:'https://aviationweather.gov/data/api/'},{name:NWS,license:'US public domain',terms:'https://www.weather.gov/disclaimer'},{name:'GeoNames',license:'CC BY 4.0',terms:'https://www.geonames.org/about.html'}],
-  limitations:['Not for safety-critical decisions. Follow official warnings.','Official storm alerts are read for US places only.','Station readings are taken at airports, which can differ from a city centre.','Outside the United States and the Nordic region the chance of rain is our rough estimate from the forecast model\'s rain and humidity. It was 8.8 points off on average at 143 US places. At 25 Nordic places it was 20.5 off and usually too low.'],
+  limitations:['Not for safety-critical decisions. Follow official warnings.','Official storm alerts are read for US places only.','Station readings are taken at airports, which can differ from a city centre.','Outside the United States and the Nordic region the chance of rain is our rough estimate from the forecast model\'s rain and humidity. It was 13 points off on average at 42 US places and 15 at 25 Nordic places, and on average 6 to 8 too low.'],
   intents:{
     WEATHER_CHECK_TEMPERATURE:{params:{location:place},answer:['temperature_c'],example:{location:'London'}},
     WEATHER_FORECAST_GENERAL:{params:{location:place,window_hours:{type:'integer',min:1,max:240,default:24,description:'Hours ahead, up to 240'}},
@@ -397,7 +397,8 @@ export const weather={
       expect(rows.length&&reach>=Math.min(end,start+204*hour),'Forecast does not reach that far')
       // Beyond about 60 hours the feed is six-hourly, so include its six-hour extremes.
       const sparse=rows.filter((x,i)=>rows[i+1]?rows[i+1].at-x.at>hour:x.next_1_hours===undefined).map(x=>x.next_6_hours?.details??{})
-      const steps=rows.map((x,i)=>{const hours=x.next_1_hours&&!(rows[i+1]?.at-x.at>hour)?1:6,d=hours===1?x.next_1_hours:x.next_6_hours;return d&&{hours,chance:d.details?.probability_of_precipitation,mm:d.details?.precipitation_amount??0,code:d.summary?.symbol_code}}).filter(Boolean),mm=steps.reduce((n,x)=>n+x.mm,0)
+      // A six-hour block can run past the end of the window. Its rain counts by the share inside, its chance only when all of it is.
+      const steps=rows.map((x,i)=>{const hours=x.next_1_hours&&!(rows[i+1]?.at-x.at>hour)?1:6,d=hours===1?x.next_1_hours:x.next_6_hours,inside=Math.min(1,(end-x.at)/hour/hours);return d&&{hours:hours*inside,chance:inside===1?d.details?.probability_of_precipitation:null,mm:(d.details?.precipitation_amount??0)*inside,code:d.summary?.symbol_code}}).filter(Boolean),mm=steps.reduce((n,x)=>n+x.mm,0)
       const t=rows.map(x=>x.instant.details.air_temperature),rain=steps.map(x=>x.chance).filter(Number.isFinite)
       return {max:Math.max(...t,...sparse.map(d=>d.air_temperature_max).filter(Number.isFinite)),min:Math.min(...t,...sparse.map(d=>d.air_temperature_min).filter(Number.isFinite)),rain:rain.length?Math.max(...rain):null,mm,condition:outlook(steps),until:Math.min(end,reach),
         estimate:rainChance(mm,Math.max(...rows.map(x=>x.instant.details.relative_humidity).filter(Number.isFinite),0))}
