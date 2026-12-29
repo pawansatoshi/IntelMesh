@@ -23,7 +23,7 @@ AXIOM shares 90 minutes a day with other projects, so IntelMesh adds no schedule
 
 ## Restore
 
-1. Download the newest `.bundle`, `.refs` and `.sha256` with the same name from the Drive folder `Backups`, or the `intelmesh-backup` artifact from a [background run](https://github.com/pawansatoshi/IntelMesh/actions/workflows/background.yml), into one folder.
+1. Download the newest `.bundle`, `.refs` and `.sha256` with the same name from the Drive folder `Backups`, or the `intelmesh-backup` artifact from a [background run](https://github.com/pawansatoshi/IntelMesh/actions/workflows/background.yml), into one folder. From 29 December the Drive copy comes in parts, because one upload is limited to about 7 MB. Join them first: `cat IntelMesh-<time>.bundle.part? > IntelMesh-<time>.bundle`.
 2. With this repository's script:
 
    ```sh
@@ -48,7 +48,7 @@ To undo one bad change on a branch, revert the commit on GitHub instead of resto
 
 ```sh
 git fetch origin '+refs/heads/*:refs/remotes/origin/*' --prune --tags
-scripts/backup.sh create ~/backup
+scripts/backup.sh create ~/backup   # for Drive, then: split -n 4 -d -a 1 <bundle> <bundle>.part
 ```
 
 ## Resume the work

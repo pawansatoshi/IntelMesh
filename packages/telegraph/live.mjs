@@ -251,7 +251,8 @@ async function ours(client){
   for(const m of active)for(const intent of m.supported_intents){
     const {example,answer}=miners.find(x=>Object.hasOwn(x.intents,intent)).intents[intent]
     const {params=example,check,words,...reason}=MISSION[intent]??{}
-    if(done.has(m.slug)||evidence.ours.some(r=>r.miner===m.slug&&r.ask)){evidence.not_asked=[...(evidence.not_asked??[]),m.slug+' '+intent];continue}
+    // A failed ask may still be billed, so it also ends this Miner's turn.
+    if(done.has(m.slug)||evidence.ours.some(r=>r.miner===m.slug&&(r.ask||r.error?.stage==='ask'))){evidence.not_asked=[...(evidence.not_asked??[]),m.slug+' '+intent];continue}
     const row={miner:m.slug,registration:m.id,intent,...reason,params}
     evidence.ours.push(row)
     try{
@@ -261,7 +262,15 @@ async function ours(client){
     }catch(error){row.error={stage:'discovery',message:error.message};continue}
     if(!row.listed||row.param_problems.length)continue
     try{
-      row.ask=await client.askMiner({miner:m.slug,intent,...(row.schema_params.length?{params}:{question:words})})
+      // Telegraph refused intent questions to our Miner with several addresses (503, could not route), so such a Miner is called at the address itself.
+      const direct_call=m.supported_intents.length>1?{endpoint:`/v1/${intent}`,payload:params}:null
+      row.form=direct_call?'endpoint':'intent'
+      row.ask=await client.askMiner({miner:m.slug,intent,...(direct_call??(row.schema_params.length?{params}:{question:words}))})
+      // A call to an address returns our whole reply, with the answer inside it.
+      let inner=row.ask.answer
+      if(typeof inner==='string')try{inner=JSON.parse(inner)}catch{}
+      inner=inner?.result
+      if(direct_call&&inner&&typeof inner==='object')row.ask={...row.ask,answer:inner,reply:row.ask.answer}
       // The same question straight to our address shows whether Telegraph passed the answer on unchanged. It is not a check of the facts.
       const direct=(await get(`${WORKER}/v1/${intent}?${new URLSearchParams(params)}`)).result
       const pick=o=>Object.fromEntries(answer.map(k=>[k,o?.[k]??null]))

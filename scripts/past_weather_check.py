@@ -6,7 +6,7 @@ import csv, datetime, gzip, io, json, math, statistics, urllib.error, urllib.par
 
 STORE = 'https://noaa-ghcn-pds.s3.amazonaws.com/'
 DAYS = [('Detroit', '2022-07-21'), ('Boston', '2026-09-03'), ('Wellington', '2026-11-02'), ('Chicago', '2024-01-16'), ('Phoenix', '2023-07-19'), ('Paris', '2019-07-25'), ('London', '2022-07-19'), ('Berlin', '2025-07-02'),
-        ('Tokyo', '2024-07-29'), ('New Delhi', '2024-05-29'), ('Sydney', '2020-01-04'), ('Nairobi', '2025-03-10'), ('Sao Paulo', '2023-11-13'), ('Seattle', '2021-06-28'), ('Oslo', '2018-07-27'), ('Miami', '2026-10-15'), ('London', '2022-07-18'), ('London', '2022-07-20'), ('Manchester', '2022-07-19'), ('Edinburgh', '2026-08-12'), ('Cape Town', '2024-02-10')]
+        ('Tokyo', '2024-07-29'), ('New Delhi', '2024-05-29'), ('Sydney', '2020-01-04'), ('Nairobi', '2025-03-10'), ('Sao Paulo', '2023-11-13'), ('Seattle', '2021-06-28'), ('Oslo', '2018-07-27'), ('Miami', '2026-10-15'), ('London', '2022-07-17'), ('London', '2022-07-18'), ('London', '2022-07-20'), ('Manchester', '2022-07-19'), ('Edinburgh', '2026-08-12'), ('Cape Town', '2024-02-10')]
 PLACES = {'Manchester': (53.48, -2.24), 'Edinburgh': (55.95, -3.19), 'Cape Town': (-33.93, 18.42), 'Detroit': (42.33, -83.05), 'Boston': (42.36, -71.06), 'Wellington': (-41.29, 174.78), 'Chicago': (41.88, -87.63), 'Phoenix': (33.45, -112.07), 'Paris': (48.86, 2.35), 'London': (51.51, -0.13), 'Berlin': (52.52, 13.40),
           'Tokyo': (35.68, 139.69), 'New Delhi': (28.61, 77.21), 'Sydney': (-33.87, 151.21), 'Nairobi': (-1.29, 36.82), 'Sao Paulo': (-23.55, -46.63), 'Seattle': (47.61, -122.33), 'Oslo': (59.91, 10.75), 'Miami': (25.77, -80.19)}
 NAMES = ['Detroit Metro', 'Greater Boston', 'Greater Noida, India', 'Central Falls, Rhode Island', 'Bay Area', 'Greater London', 'Downtown Los Angeles', 'Central, Louisiana']
@@ -44,7 +44,7 @@ def station(name, date):
     if name not in files:
         code, body = get(STORE + 'csv.gz/by_station/' + name + '.csv.gz')
         files[name] = list(csv.reader(io.StringIO(gzip.decompress(body).decode()))) if code == 200 else []
-    return {row[2]: (int(row[3]) / 10, row[7] if len(row) > 7 else '') for row in files[name] if row[1] == date.replace('-', '') and row[2] in ('TMAX', 'TMIN', 'PRCP') and not row[5].strip()}
+    return {row[2]: (int(row[3]) / 10, row[7] if len(row) > 7 else '', row[6]) for row in files[name] if row[1] == date.replace('-', '') and row[2] in ('TMAX', 'TMIN', 'PRCP') and not row[5].strip()}
 
 
 def main():
@@ -60,8 +60,9 @@ def main():
             if 'NCEI' in (c.get('source') or ''):
                 raw = station(c['station'], date)
                 if c['station'].startswith('UK'):
-                    # British files date the high one day early (scripts/station_day_uk.py).
-                    raw = {**raw, 'TMAX': station(c['station'], str(datetime.date.fromisoformat(date) - datetime.timedelta(1))).get('TMAX')}
+                    # British highs with source E are dated one day early, those with source S are not (scripts/station_day_uk.py).
+                    before = station(c['station'], str(datetime.date.fromisoformat(date) - datetime.timedelta(1))).get('TMAX')
+                    raw = {**raw, 'TMAX': before if before and before[2] == 'E' else raw.get('TMAX') if (raw.get('TMAX') or ' ' * 3)[2] != 'E' else None}
                 pairs = [(c.get('high_c'), raw.get('TMAX')), (c.get('low_c'), raw.get('TMIN')), (c.get('precipitation_mm'), raw.get('PRCP'))]
                 bad = [(a, b) for a, b in pairs if a is not None and (b is None or abs(a - b[0]) > .06)]
                 print('  STATION', 'DIFFERENT' if bad else 'SAME', c['station'], c.get('name'), c.get('distance_km'), 'km', pairs)
@@ -82,7 +83,7 @@ def main():
         else:
             print('  AREA no station file within 45 km')
     for day in range(16, 22):
-        print('HEATHROW FILE', day, station('UKE00107650', f'2022-07-{day}'), 'miner', ask('London', f'2022-07-{day}')[1].get('answer'))
+        print('HEATHROW', day, 'E', station('UKE00107650', f'2022-07-{day}').get('TMAX'), 'S', station('UKM00003772', f'2022-07-{day}').get('TMAX'), 'miner', ask('London', f'2022-07-{day}')[1].get('answer'))
     for name in NAMES:
         code, ours, _ = ask(name, '2026-12-20')
         print('NAME', name, '|', code, ours.get('location'), '|', ours.get('answer') or ours)
