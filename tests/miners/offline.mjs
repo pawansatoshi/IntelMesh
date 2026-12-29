@@ -537,3 +537,9 @@ test('the spare weather archive starts early, wins only when the first one fails
   r=await service(network([['aviationweather',json({},500)],['api.weather.gov',json({},500)],['nasa.gov',nasa]]).options).run('observed',{location:'Chicago',date:'2026-12-20'})
   assert.equal(r.result.temp_max_c,3);assert.match(r.result.answer,/estimate for the surrounding area/)
 })
+test('a foreign branch never stands in for the company that owns it',async()=>{
+  const rec=(name,number,country,category)=>{const r=lei(name,number,country);r.attributes.entity.category=category;r.attributes.entity.legalAddress.country=country;return r}
+  const app=service(network([['gleif.org',{data:[rec('Tata Consultancy Services','990365474','NO','BRANCH'),rec('TATA CONSULTANCY SERVICES LIMITED','L22210','IN','GENERAL')]}]]).options)
+  assert.equal((await app.run('registry',{company:'Tata Consultancy Services'})).result.registration_id,'L22210')
+  const v=await app.run('vendor',{vendor:'Tata Consultancy Services'});assert.match(v.result.answer,/TATA CONSULTANCY SERVICES LIMITED is active.*Others share the name: Tata Consultancy Services \(Norway, branch\)/)
+})

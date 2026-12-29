@@ -9,7 +9,7 @@ async function gleif(s,company,country){
   const o={ttl:hour,stale:24*hour,license:'CC0 1.0',accept:'application/vnd.api+json',absent:[404]},base='https://api.gleif.org/api/v1/lei-records'
   const shape=r=>{
     const e=r.attributes.entity,a=e.legalAddress
-    return {source:GLEIF,lei:r.attributes.lei,legal_name:e.legalName.name,other_names:(e.otherNames??[]).map(n=>n.name),number:e.registeredAs,active:e.status==='ACTIVE',jurisdiction:e.jurisdiction??a.country,
+    return {source:GLEIF,lei:r.attributes.lei,legal_name:e.legalName.name,other_names:(e.otherNames??[]).map(n=>n.name),number:e.registeredAs,active:e.status==='ACTIVE',branch:e.category==='BRANCH',jurisdiction:e.jurisdiction??a.country,
       country:a.country,address:line(a.addressLines,a.city,a.postalCode,a.country),incorporated:e.creationDate?.slice(0,10)??null,record_updated:r.attributes.registration?.lastUpdateDate}
   }
   const lei=company.trim().toUpperCase()
@@ -34,7 +34,7 @@ async function gleif(s,company,country){
 }
 async function norway(s,company){
   const o={ttl:hour,stale:24*hour,license:'NLOD 2.0',absent:[404,410]},base='https://data.brreg.no/enhetsregisteret/api/enheter',id=digits(company)
-  const shape=e=>({source:NO,legal_name:e.navn,number:e.organisasjonsnummer,active:!e.slettedato&&!e.konkurs&&!e.underAvvikling&&!e.underTvangsavviklingEllerTvangsopplosning,
+  const shape=e=>({source:NO,legal_name:e.navn,number:e.organisasjonsnummer,branch:e.organisasjonsform?.kode==='NUF',active:!e.slettedato&&!e.konkurs&&!e.underAvvikling&&!e.underTvangsavviklingEllerTvangsopplosning,
     country:'NO',jurisdiction:'NO',address:line(e.forretningsadresse?.adresse,e.forretningsadresse?.postnummer,e.forretningsadresse?.poststed,'NO'),incorporated:e.stiftelsesdato??e.registreringsdatoEnhetsregisteret??null})
   if(id.length===9&&!/[a-z]{2}/i.test(company)){const e=await s.get(NO,base+'/'+id,o);return e?[shape(e)]:[]}
   return ((await s.get(NO,base+'?size=10&navn='+encodeURIComponent(company),o))?._embedded?.enheter??[]).map(shape)
@@ -60,7 +60,9 @@ export async function findCompany(s,company,country){
     return !isId&&r.score<0.97&&!names.some(n=>n.length<=wanted.length||(wanted.length===words(company).length&&wanted.every((w,i)=>similar(w,n[i])>=0.85)))
   }
   for(let i=all.length-1;i>=0;i--)if(extra(all[i]))all[i].score=Math.min(all[i].score,0.8)
-  all.sort((a,b)=>b.score-a.score)
+  // A foreign branch carries its parent's name. The parent is the company that was asked about, unless nothing else fits.
+  const main=r=>r.score>=0.82&&!r.branch
+  all.sort((a,b)=>main(b)-main(a)||b.score-a.score)
   if(!all.length||all[0].score<0.82){
     if(!answers.length)throw failures[0].error
     return {best:null,candidates:all.slice(0,5),failures}
@@ -124,7 +126,8 @@ async function outside(s,q,number){
   }
   const land=number.match(/^(AE|GB|CH|AU|IN|SA|US)(.+)$/),kind=land&&formats[land[1]],fits=kind?kind.ok(land[2])||(land[1]==='IN'&&kind.ok(number)):null
   const found=await findCompany(s,q.vendor,land?.[1]).catch(()=>null),r=found?.best,checks=[...(kind?[{check:kind.name+' format',value:number,agrees:fits}]:[]),...(r?[{check:'active company in the register',source:r.source,value:r.legal_name,lei:r.lei??null,agrees:r.active}]:[])]
-  const company=r?` A company called ${r.legal_name} is ${r.active?'active':'inactive'} in the ${r.source} register (${r.number??r.lei}${r.address?', '+r.address:''}).`:found?' No matching company was found in the global LEI register, which does not prove that it is unregistered.':''
+  const same=r?(found.candidates??[]).filter(c=>c.score>=0.97&&c.number!==r.number).slice(0,3):[]
+  const company=r?` A company called ${r.legal_name} is ${r.active?'active':'inactive'} in the ${r.source} register (${r.number??r.lei}${r.address?', '+r.address:''}).${same.length?' Others share the name: '+same.map(c=>c.legal_name+' ('+(countryName(c.country)??c.country)+(c.branch?', branch':'')+')').join('; ')+'.':''}`:found?' No matching company was found in the global LEI register, which does not prove that it is unregistered.':''
   if(kind&&!fits)return result(false,null,r?.address??null,'reject','The number breaks the official format.',`${q.vendor} does not check out as given: ${number} is not a well-formed ${kind.name}, which has ${kind.rule}.${company} Ask the supplier for the tax certificate before onboarding or paying.`,checks)
   return result(null,null,r?.address??null,'review',number?'No free public register confirms this number.':'No tax number was given.',`${q.vendor} is not verified and needs a manual check: ${!number?'no tax number was given':kind?`${number} has the right format for a ${kind.name}, but no free public register confirms who holds it`:`${number} is not an EU VAT number, and its country could not be told from the number`}.${company} Ask the supplier for the tax certificate before onboarding or paying.`,checks)
 }
