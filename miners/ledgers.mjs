@@ -1,8 +1,8 @@
 // Wallet balances on chains that are not Ethereum-like: Solana and Bitcoin.
 import {expect,invalid,missing} from './kernel.mjs'
 const hour=3600000,facts={license:'Public blockchain facts',timeout:6000}
-const SOL='Solana public node',SPN='PublicNode Solana',MP='mempool.space',BS='Blockstream Explorer'
-const solana={[SOL]:'https://api.mainnet-beta.solana.com',[SPN]:'https://solana-rpc.publicnode.com'}
+const SOL='Solana public node',SPN='PublicNode Solana',SDR='dRPC Solana',SPK='Pocket Network Solana',MP='mempool.space',BS='Blockstream Explorer'
+const solana={[SOL]:'https://api.mainnet-beta.solana.com',[SPN]:'https://solana-rpc.publicnode.com',[SDR]:'https://solana.drpc.org',[SPK]:'https://solana.api.pocket.network'}
 // Mint addresses of the most used tokens. Any other token is asked for by its mint address.
 const mints={USDC:'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v',USDT:'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB',WSOL:'So11111111111111111111111111111111111111112',JUP:'JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN',BONK:'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263',WIF:'EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm',PYUSD:'2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo'}
 const base58=/^[1-9A-HJ-NP-Za-km-z]{32,44}$/
@@ -18,7 +18,7 @@ async function onSolana(s,q){
   if(!base58.test(owner))throw invalid('A Solana address is 32 to 44 letters and digits')
   if(!coin&&!mint)throw missing('Unknown token on solana. Send its mint address.')
   const read=source=>async()=>{
-    const ask=async(method,params)=>{const r=await s.get(source,solana[source],{...facts,body:{jsonrpc:'2.0',id:1,method,params},ttl:20000,gap:100,limit:2000000,keep:d=>!d.error});expect(r&&!r.error&&r.result!==undefined,'Node returned an error');return r.result}
+    const ask=async(method,params)=>{const r=await s.get(source,solana[source],{...facts,body:{jsonrpc:'2.0',id:1,method,params},ttl:20000,gap:150,retries:3,limit:2000000,keep:d=>!d.error});expect(r&&!r.error&&r.result!==undefined,'Node returned an error');return r.result}
     if(coin){const r=await ask('getBalance',[owner,{commitment:'finalized'}]);return {raw:BigInt(r.value).toString(),places:9,slot:r.context.slot}}
     const r=await ask('getTokenAccountsByOwner',[owner,{mint},{encoding:'jsonParsed',commitment:'finalized'}]),held=expect(Array.isArray(r.value)&&r.value).map(a=>a.account.data.parsed.info.tokenAmount)
     // A wallet without an account for the token holds none of it. The mint still has to exist, or the zero would be about nothing.
