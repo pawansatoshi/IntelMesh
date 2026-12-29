@@ -163,6 +163,19 @@
      "query"
     ]
    }
+  },
+  {
+   "file": "intelmesh-certificate.yaml",
+   "slug": "intelmesh-certificate",
+   "sha256": "0xe250dc947d71d787781883fa82ade7d2588c7286c9022889cac38df0839385e5",
+   "intents": [
+    "SSL_VERIFICATION_CERT"
+   ],
+   "inputs": {
+    "SSL_VERIFICATION_CERT": [
+     "host"
+    ]
+   }
   }
  ]
 }

@@ -1,4 +1,4 @@
-import {createHash} from 'node:crypto'
+import {createHash,X509Certificate} from 'node:crypto'
 // Deterministic tests with fixed upstream replies. No network.
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
@@ -10,6 +10,7 @@ import {readQuery,findPlace} from '../../miners/science.mjs'
 import {indicatorOf} from '../../miners/macro.mjs'
 import {countryCode,companyWords,nameScore} from '../../miners/text.mjs'
 import {unzip,readStatus} from '../../miners/infrastructure.mjs'
+import {greeting,judge,presented} from '../../miners/certificate.mjs'
 import {keccak256,namehash} from '../../miners/keccak.mjs'
 const T=Date.parse('2026-12-23T12:00:00Z')
 const json=(v,status=200,headers={})=>new Response(typeof v==='string'?v:JSON.stringify(v),{status,headers})
@@ -253,10 +254,10 @@ test('every example passes its own checks, and the catalogue is complete',()=>{
   for(const m of miners){
     const d=describe(m);assert.ok(d.sources.every(s=>s.terms.startsWith('https://')&&s.name));assert.ok(m.limitations.length)
     // The official mission map links no mission to these, so they must not claim one.
-    assert.equal(m.missions.length===0,['cve','weather','wallet','dns'].includes(m.slug),m.slug)
+    assert.equal(m.missions.length===0,['cve','weather','wallet','dns','certificate'].includes(m.slug),m.slug)
     for(const i of d.intents){assert.ok(!seen.has(i.intent));seen.add(i.intent);assert.ok(i.params.filter(p=>p.required).every(p=>p.name in i.example));assert.ok(Object.keys(i.example).every(k=>i.params.some(p=>p.name===k)))}
   }
-  assert.equal(seen.size,21)
+  assert.equal(seen.size,22)
 })
 test('bad inputs are refused as the caller\'s mistake, never a server error',async()=>{
   const net=network([]),app=service(net.options)
@@ -341,7 +342,7 @@ test('routes plain questions and abstains when unsure',()=>{
   for(const q of ['Tell me a joke','Who will win the election?','What is the meaning of life?'])assert.equal(route(q).routed,false,q)
 })
 test('miner files use only keys the Telegraph schema allows',async()=>{
-  const {manifest,bundles,held,yaml}=await import('../../miners/manifest.mjs'),all=[]
+  const {manifest,bundles,held,later,yaml}=await import('../../miners/manifest.mjs'),all=[]
   for(const slug of Object.keys(bundles)){
     const m=manifest(slug,'https://miners.example.com');all.push(m.semantics.supported_intents);assert.equal(m.slug,'intelmesh')
     for(const e of m.endpoints){assert.deepEqual(Object.keys(e),['path','external_path','method','description','intents','params']);for(const p of Object.values(e.params.query).flat())assert.ok(['string','integer','number','boolean'].includes(p.type)&&p.description)}
@@ -351,7 +352,7 @@ test('miner files use only keys the Telegraph schema allows',async()=>{
   // The files the owner signs must be exactly what the code generates, because their bytes are hashed on-chain.
   for(const slug of Object.keys(bundles))assert.equal(readFileSync(new URL('../../docs/registration/'+slug+'.yaml',import.meta.url),'utf8'),yaml(manifest(slug,'https://intelmesh.pawansatoshi.workers.dev'))+'\n',slug)
   const [first,every]=all;assert.equal(new Set(every).size,every.length)
-  assert.deepEqual([...every].sort(),miners.filter(m=>!(m.slug in held)).flatMap(m=>Object.keys(m.intents)).sort())
+  assert.deepEqual([...every].sort(),miners.filter(m=>!(m.slug in held)&&!later.includes(m.slug)).flatMap(m=>Object.keys(m.intents)).sort())
   // An update replaces the whole list, so it has to keep everything the first file registered.
   assert.equal(first.length,8);assert.ok(first.every(i=>every.includes(i)));assert.throws(()=>manifest('intelmesh-first','http://x'))
 })
@@ -412,6 +413,8 @@ test('DNS answers ignore notation, keep a definite answer over a fault, and refu
   assert.deepEqual([...new Set(seen)],['4.4.8.8.in-addr.arpa'])
   assert.deepEqual(route('Does example.com have a DMARC record?').input,{name:'_dmarc.example.com',record_type:'TXT'})
   assert.equal(route('What are the MX records of gmail.com?').miner,'dns')
+  for(const [q,host] of [['is the certificate of github.com valid','github.com'],['Has the SSL cert on https://expired.badssl.com/ run out?','expired.badssl.com'],['Does Example.co.uk have working HTTPS?','example.co.uk']]){const r=route(q);assert.equal(r.miner,'certificate',q);assert.deepEqual(r.input,{host})}
+  assert.equal(route('Which CAA records does example.com publish for certificates?').miner,'dns');assert.equal(route('Is my certificate valid?').routed,false);assert.notEqual(route('What does https://example.com/page say?').miner,'certificate')
 })
 
 test('a miner the host cannot serve is left out everywhere, not offered and then failed',async()=>{
@@ -550,4 +553,15 @@ test('a busy tax register is asked again, and companies that share a name are li
   const rec=(name,number,country,born)=>{const r=lei(name,number,country);r.attributes.entity.legalAddress.country=country;r.attributes.entity.creationDate=born+'T00:00:00Z';return r}
   const two=service(network([['gleif.org',{data:[rec('INFOSYS S.R.L.','IT1','IT','2014-01-01'),rec('INFOSYS LIMITED','L85110','IN','1981-07-02')]}]]).options)
   const r=await two.run('registry',{company:'Infosys'});assert.equal(r.result.registration_id,'L85110');assert.match(r.result.answer,/Other companies share this name: INFOSYS S\.R\.L\. \(Italy\)/)
+})
+test('a website certificate is judged on its dates, its name and its chain to a trusted root',()=>{
+  const read=f=>new X509Certificate(readFileSync(new URL('../fixtures/'+f,import.meta.url))),site=read('site-certificate.txt'),root=read('root-certificate.txt'),trust=new Map([[root.subject,[root]]]),now=Date.parse('2027-01-01T00:00:00Z')
+  const ok=judge('good.example.com',[site.raw,root.raw],now,trust);assert.equal(ok.valid,true);assert.equal(ok.issuer,'Test Trust');assert.equal(judge('a.good.example.com',[site.raw],now,trust).valid,true)
+  assert.match(judge('bad.com',[site.raw],now,trust).faults.join(),/issued for good\.example\.com/);assert.match(judge('good.example.com',[site.raw],Date.parse('2045-01-01'),trust).faults.join(),/expired on 2035/)
+  assert.match(judge('good.example.com',[site.raw,root.raw],now).faults.join(),/does not lead to a certificate authority/);assert.match(judge('x.com',[root.raw],now).faults.join(),/self-signed/)
+  // A server's reply may stop in the middle of a record or decline with an alert.
+  const certs=[site.raw,root.raw].map(c=>Buffer.concat([Buffer.from([c.length>>16,c.length>>8&255,c.length&255]),c])),list=Buffer.concat(certs),body=Buffer.concat([Buffer.from([list.length>>16,list.length>>8&255,list.length&255]),list]),message=Buffer.concat([Buffer.from([11,body.length>>16,body.length>>8&255,body.length&255]),body])
+  const cut=700,record=b=>Buffer.concat([Buffer.from([22,3,3,b.length>>8,b.length&255]),b]),flow=Buffer.concat([record(message.subarray(0,cut)),record(message.subarray(cut))])
+  assert.equal(presented(flow.subarray(0,400)),null);assert.equal(presented(flow.subarray(0,900)),null);assert.deepEqual(presented(flow).map(c=>c.length),[site.raw.length,root.raw.length])
+  assert.throws(()=>presented(Buffer.from([21,3,3,0,2,2,70])),e=>e.alert===70);assert.equal(greeting('a.com')[0],22)
 })

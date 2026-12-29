@@ -7,9 +7,10 @@ import {registry,vendor,filings} from './companies.mjs'
 import {findPlace,papers,weather} from './science.mjs'
 import {observed} from './observed.mjs'
 import {dns} from './names.mjs'
+import {certificate} from './certificate.mjs'
 import {hashprice,power,airport,supply,wallet} from './infrastructure.mjs'
 export const version='1.0.0'
-export const miners=[papers,weather,cve,triage,registry,fx,macro,vendor,power,hashprice,supply,wallet,observed,filings,airport,dns]
+export const miners=[papers,weather,cve,triage,registry,fx,macro,vendor,power,hashprice,supply,wallet,observed,filings,airport,dns,certificate]
 // Built and tested, but not offered at the public address or entered, with the reason.
 export const held={filings:'The SEC refuses requests whose contact has no email address, and the owner shares only the project name and link'}
 const bySlug=new Map(miners.map(m=>[m.slug,m])),byIntent=new Map(miners.flatMap(m=>Object.keys(m.intents).map(i=>[i,m])))
@@ -112,6 +113,9 @@ const rules=[
   ['DNS record',t=>{
     const d=t.match(/\b(?:[a-z0-9_](?:[a-z0-9_-]*[a-z0-9])?\.)+[a-z]{2,24}\b/i)?.[0],k=t.match(/\b(AAAA|CNAME|MX|TXT|NS|CAA)\b/)?.[1]??(/\b(SPF|DMARC)\b/i.test(t)?'TXT':/\bA records?\b/.test(t)?'A':null)
     return d&&k&&/\b(records?|DNS|SPF|DMARC|resolves?)\b/i.test(t)&&['DNS_RECORD_LOOKUP_GENERAL',{name:(/\bDMARC\b/i.test(t)&&!/^_dmarc\./i.test(d)?'_dmarc.':'')+d.toLowerCase(),record_type:k}]}],
+  ['website certificate',t=>{
+    const h=t.match(/(?<![@\w.-])(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9]\b/i)?.[0]
+    return h&&/\b(certificates?|certs?|SSL|TLS|HTTPS(?!:))\b/i.test(t)&&['SSL_VERIFICATION_CERT',{host:h.toLowerCase()}]}],
   ['papers',t=>/\b(papers?|studies|literature|journal articles|peer[- ]reviewed)\b/i.test(t)&&['ACADEMIC_SEARCH_GENERAL',{query:t.slice(0,300)}]],
   ['past forecast',t=>{
     if(!/\b(forecast|predicted|called for)\b/i.test(t)||!/\b(verif\w*|held|hold up|accurate|actually|observed|recorded?|come true|came true)\b/i.test(t))return

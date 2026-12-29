@@ -19,3 +19,4 @@ Register a file from an address that names a commit, so that its content can nev
 | `intelmesh-patch-order.yaml` | Which vulnerability to patch first |
 | `intelmesh-wallet.yaml` | Coin or token balance of an address |
 | `intelmesh-literature.yaml` | Papers by subject, title, author or DOI |
+| `intelmesh-certificate.yaml` | Whether a website's TLS certificate is valid |
