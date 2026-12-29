@@ -113,6 +113,9 @@ const rules=[
   ['DNS record',t=>{
     const d=t.match(/\b(?:[a-z0-9_](?:[a-z0-9_-]*[a-z0-9])?\.)+[a-z]{2,24}\b/i)?.[0],k=t.match(/\b(AAAA|CNAME|MX|TXT|NS|CAA)\b/)?.[1]??(/\b(SPF|DMARC)\b/i.test(t)?'TXT':/\bA records?\b/.test(t)?'A':null)
     return d&&k&&/\b(records?|DNS|SPF|DMARC|resolves?)\b/i.test(t)&&['DNS_RECORD_LOOKUP_GENERAL',{name:(/\bDMARC\b/i.test(t)&&!/^_dmarc\./i.test(d)?'_dmarc.':'')+d.toLowerCase(),record_type:k}]}],
+  ['website certificate',t=>{
+    const h=t.match(/(?<![@\w.-])(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9]\b/i)?.[0]
+    return h&&/\b(certificates?|certs?|SSL|TLS|HTTPS(?!:))\b/i.test(t)&&['SSL_VERIFICATION_CERT',{host:h.toLowerCase()}]}],
   ['papers',t=>/\b(papers?|studies|literature|journal articles|peer[- ]reviewed)\b/i.test(t)&&['ACADEMIC_SEARCH_GENERAL',{query:t.slice(0,300)}]],
   ['past forecast',t=>{
     if(!/\b(forecast|predicted|called for)\b/i.test(t)||!/\b(verif\w*|held|hold up|accurate|actually|observed|recorded?|come true|came true)\b/i.test(t))return
