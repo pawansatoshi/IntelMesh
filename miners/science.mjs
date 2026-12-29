@@ -266,15 +266,16 @@ async function met(s,p){
   expect(d.properties?.meta?.units?.air_temperature==='celsius')
   return {updated:d.properties.meta.updated_at,series:expect(d.properties.timeseries?.length&&d.properties.timeseries).map(x=>({at:Date.parse(x.time),...x.data}))}
 }
-export async function nearbyStations(s,p,count=2,o={}){
+// `hours` widens the look back, for callers that need to know which stations exist rather than what they read now.
+export async function nearbyStations(s,p,count=2,{hours,...o}={}){
   const dx=0.9/Math.max(0.2,Math.cos(p.lat*Math.PI/180))
   const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v))
   const box=[clamp(p.lat-0.7,-90,90),clamp(p.lon-dx,-180,180),clamp(p.lat+0.7,-90,90),clamp(p.lon+dx,-180,180)].map(v=>v.toFixed(2)).join(',')
-  const d=await s.get(AWC,'https://aviationweather.gov/api/data/metar?format=json&bbox='+box,{ttl:5*minute,limit:3000000,absent:[204,404],accept:'*/*',parse:t=>t.trim()?JSON.parse(t):[],license:'US public domain',...o})
+  const d=await s.get(AWC,'https://aviationweather.gov/api/data/metar?format=json&bbox='+box+(hours?'&hours='+hours:''),{ttl:5*minute,limit:3000000,absent:[204,404],accept:'*/*',parse:t=>t.trim()?JSON.parse(t):[],license:'US public domain',...o})
   const latest=new Map()
   for(const m of d??[]){
     const at=m.obsTime*1000
-    if(!Number.isFinite(at)||!Number.isFinite(m.lat)||!Number.isFinite(m.lon)||!Number.isFinite(m.temp)||m.temp<-90||m.temp>60||s.now()-at>90*minute||at-s.now()>10*minute)continue
+    if(!Number.isFinite(at)||!Number.isFinite(m.lat)||!Number.isFinite(m.lon)||!Number.isFinite(m.temp)||m.temp<-90||m.temp>60||s.now()-at>(hours?hours*60:90)*minute||at-s.now()>10*minute)continue
     if(!(latest.get(m.icaoId)?.at>at))latest.set(m.icaoId,{station:m.icaoId,name:m.name,value:m.temp,at,distance_km:+km(p,m).toFixed(1)})
   }
   return [...latest.values()].filter(x=>x.distance_km<=60).sort((a,b)=>a.distance_km-b.distance_km).slice(0,count)

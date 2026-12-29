@@ -42,6 +42,11 @@ test('does not retry a client error',async()=>{
   const net=network([['a.test',json('',400)]])
   await assert.rejects(kernel(net.options).session().get('A','https://a.test/x'),e=>e instanceof MinerError&&e.code==='source_http_400');assert.equal(net.calls.length,1)
 })
+test('an empty 204 reply means nothing is held, not that the source failed',async()=>{
+  const k=kernel(network([['a.test',()=>new Response(null,{status:204})]]).options),s=k.session()
+  assert.equal(await s.get('A','https://a.test/x',{absent:[204]}),null);assert.equal(k.report().A.succeeded,1)
+  await assert.rejects(s.get('A','https://a.test/y'))
+})
 test('never follows a redirect',async()=>{
   const net=network([['a.test',()=>new Response(null,{status:302,headers:{location:'http://169.254.169.254/'}})]])
   await assert.rejects(kernel(net.options).session().get('A','https://a.test/x'),e=>e.code==='source_http_302');assert.equal(net.calls.length,1)

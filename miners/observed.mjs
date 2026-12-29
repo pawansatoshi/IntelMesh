@@ -7,7 +7,7 @@ const wet=/\b(?:[-+]|VC)?(?:SH|TS|FZ)?(?:RA|DZ|SN|SG|PL|GR|GS|UP)[A-Z]*\b/
 // Reports from the airports nearest the place, over one local day.
 async function reports(s,p,from){
   // Two reads in a row have to fit a 30 second reply, so each gets one patient try instead of two short ones.
-  const once={timeout:11000,retries:0},near=await nearbyStations(s,p,3,once)
+  const once={timeout:11000,retries:0},near=await nearbyStations(s,p,3,{...once,hours:3})
   if(!near.length)return null
   const end=from+day,ids=near.map(x=>x.station)
   const stamp=new Date(end).toISOString().slice(0,16).replace(/[-:]/g,'').replace('T','_')
@@ -41,18 +41,19 @@ async function reports(s,p,from){
 }
 // Official daily summaries of thermometers and rain gauges, back to the start of each station.
 // Volunteers and Australian stations read their gauge in the morning, so their rain belongs mostly to the day before.
+// The search asks for stations with a thermometer, or volunteers' snow gauges would crowd out the airports.
 const morning=new Set(['7','N','a','0','6','K'])
 async function records(s,p,date){
   const dx=0.4/Math.max(0.2,Math.cos(p.lat*Math.PI/180)),o={ttl:6*hour,stale:7*day,timeout:8000,retries:0,limit:2000000,license:'US public domain'}
   const box=[Math.min(90,p.lat+0.4),Math.max(-180,p.lon-dx),Math.max(-90,p.lat-0.4),Math.min(180,p.lon+dx)].map(v=>v.toFixed(2)).join(',')
-  const listed=await s.get(NCEI,'https://www.ncei.noaa.gov/access/services/search/v1/data?dataset=daily-summaries&bbox='+box+'&startDate='+date+'T00:00:00&endDate='+date+'T23:59:59&limit=60',o)
+  const listed=await s.get(NCEI,'https://www.ncei.noaa.gov/access/services/search/v1/data?dataset=daily-summaries&bbox='+box+'&startDate='+date+'T00:00:00&endDate='+date+'T23:59:59&dataTypes=TMAX&limit=60',o)
   const near=expect(Array.isArray(listed.results)&&listed.results).map(x=>({id:x.stations?.[0]?.id,lat:x.location?.coordinates?.[1],lon:x.location?.coordinates?.[0]}))
     .filter(x=>/^[A-Z0-9]{11}$/.test(x.id??'')&&Number.isFinite(x.lat)&&Number.isFinite(x.lon)).map(x=>({...x,km:distance(p,x)})).filter(x=>x.km<=45).sort((a,b)=>a.km-b.km).slice(0,20)
   if(!near.length)return null
   const rows=await s.get(NCEI,'https://www.ncei.noaa.gov/access/services/data/v1?dataset=daily-summaries&stations='+near.map(x=>x.id).join(',')+'&startDate='+date+'&endDate='+date+'&dataTypes=TMAX,TMIN,PRCP&units=metric&format=json&includeStationName=true&includeAttributes=true',o)
   const found=expect(Array.isArray(rows)&&rows).filter(x=>x.DATE===date).map(x=>{
     // Attributes are: measurement, quality, source and reading time. Any quality mark means that NOAA doubts the value.
-    const read=k=>{const [,quality,source,time]=(x[k+'_ATTRIBUTES']??'').split(','),v=x[k]===undefined||x[k]===''?NaN:+x[k];return Number.isFinite(v)&&!quality?{v,late:morning.has(source)||(!!time&&time!=='2400')}:null}
+    const read=k=>{const [,quality,source,time]=(x[k+'_ATTRIBUTES']??'').split(','),v=x[k]===undefined||x[k]===''?NaN:+x[k];return Number.isFinite(v)&&!quality?{v,late:(k==='PRCP'?morning.has(source):source==='7')||(!!time&&time!=='2400')}:null}
     const at=near.find(n=>n.id===x.STATION),max=read('TMAX'),min=read('TMIN'),rain=read('PRCP')
     return at&&{source:NCEI,station:x.STATION,name:x.NAME,distance_km:+at.km.toFixed(1),max:max&&!max.late&&max.v<60?max.v:null,min:min&&!min.late&&min.v>-90?min.v:null,rain:rain&&!rain.late&&rain.v>=0?rain.v:null}
   }).filter(Boolean).sort((a,b)=>a.distance_km-b.distance_km)
@@ -61,11 +62,11 @@ async function records(s,p,date){
 }
 // Airport reports older than the two weeks that NOAA's own service keeps.
 async function archived(s,p,from){
-  const near=await nearbyStations(s,p,3,{timeout:7000,retries:0})
+  const near=await nearbyStations(s,p,3,{timeout:7000,retries:0,hours:3})
   if(!near.length)return null
   const short=id=>/^K[A-Z0-9]{3}$/.test(id)?id.slice(1):id,at=t=>new Date(t).toISOString().slice(0,19)+'Z'
   const text=await s.get(IEM,'https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?'+near.map(x=>'station='+short(x.station)).join('&')+'&data=tmpc&data=wxcodes&sts='+at(from)+'&ets='+at(from+day)+'&format=onlycomma&missing=empty&report_type=3&report_type=4',
-    {ttl:day,stale:30*day,timeout:13000,retries:0,gap:1100,limit:1000000,accept:'*/*',parse:t=>t,license:'public domain'})
+    {ttl:day,stale:30*day,timeout:11000,retries:1,gap:1100,limit:1000000,accept:'*/*',parse:t=>t,license:'public domain'})
   const lines=text.trim().split(/\r?\n/)
   expect(lines[0]==='station,valid,tmpc,wxcodes')
   const rows=lines.slice(1).map(l=>l.split(',')).map(([id,valid,t,codes])=>({id,at:Date.parse(valid.replace(' ','T')+':00Z'),t:t===''?NaN:+t,codes:codes??''}))
