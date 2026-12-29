@@ -1,0 +1,424 @@
+{
+ "level": "network",
+ "mode": "ours",
+ "network": "Telegraph testnet, Ethereum Sepolia",
+ "started_at": "2026-12-29T01:12:23.195Z",
+ "commit": "bcafe17542e72ca1d76fe1bcc8928eb2592be5f2",
+ "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/52423145771",
+ "server": {
+  "version": "2.4.4",
+  "protocol": "2025-06-18",
+  "tools": [
+   "telegraph_ask",
+   "telegraph_ask_miner",
+   "telegraph_find_intents",
+   "telegraph_intent",
+   "telegraph_find_miners",
+   "telegraph_ranking",
+   "telegraph_account",
+   "telegraph_docs"
+  ],
+  "node": "https://devnode.telegraphprotocol.com"
+ },
+ "ours": [
+  {
+   "miner": "intelmesh-macro",
+   "registration": "7337",
+   "intent": "MACRO_ECONOMIC_INDICATOR_GENERAL",
+   "mission": "Institutional Markets",
+   "why": "Labour market input for a country risk review",
+   "params": {
+    "indicator": "unemployment rate",
+    "country": "Germany",
+    "year": 2024
+   },
+   "schema_params": [
+    {
+     "name": "indicator",
+     "type": "enum",
+     "required": true,
+     "description": "The indicator: unemployment rate, % of the total labour force (World Bank SL.UEM.TOTL.ZS)",
+     "allowed": [
+      "unemployment rate"
+     ]
+    },
+    {
+     "name": "country",
+     "type": "string",
+     "required": true,
+     "description": "Country"
+    },
+    {
+     "name": "year",
+     "type": "integer",
+     "description": "Year; absent for the latest"
+    }
+   ],
+   "param_problems": [],
+   "listed": true,
+   "rank": 6,
+   "score": 0.5,
+   "price_usd": 0.01,
+   "ask": {
+    "answer": {
+     "rate_pct": 3.4
+    },
+    "complete": null,
+    "miner": "IntelMesh (macro) (id 7337)",
+    "intent": "MACRO_ECONOMIC_INDICATOR_GENERAL",
+    "costUsd": 0.01,
+    "signalHash": "0x385140ed0a0bf1d1b13743b36b24c4e878cfbe1645465a47326ae42d44570b74",
+    "receipt": {
+     "receipt_hash": "0x223e937baa5cf698bced0420e525069b605371bcad4c1832761eaca0a7316cf8",
+     "rail": "escrow",
+     "payer": "0x9544ca3319bff138bb9e75329d2297a1ee70eb32",
+     "miner": "7337",
+     "intent": "MACRO_ECONOMIC_INDICATOR_GENERAL",
+     "amount_uusdc": "10000",
+     "epoch_id": 299,
+     "settlement": "epoch",
+     "chain": "telegraph",
+     "timestamp": 1798506757
+    },
+    "payments": [
+     {
+      "miner": "intelmesh-macro",
+      "intent": "MACRO_ECONOMIC_INDICATOR_GENERAL",
+      "amount_uusdc": 10000,
+      "receipt_hash": "0x223e937baa5cf698bced0420e525069b605371bcad4c1832761eaca0a7316cf8",
+      "signal_hash": "0x385140ed0a0bf1d1b13743b36b24c4e878cfbe1645465a47326ae42d44570b74",
+      "raw_result": {
+       "intent": "MACRO_ECONOMIC_INDICATOR_GENERAL",
+       "limitations": [
+        "Annual figures. The latest year can trail the current year by one or two.",
+        "One official source, so results are marked single_source.",
+        "Inflation without a year is the latest monthly release where one is published. Policy rates cover six central banks."
+       ],
+       "miner": "macro",
+       "ms": 255,
+       "provenance": [
+        {
+         "cache": "miss",
+         "license": "CC BY 4.0",
+         "ms": 255,
+         "ok": true,
+         "retrieved_at": "2026-12-29T01:12:37.486Z",
+         "sha256": "4e8b0f32dff6a336e5dd5543ec427afc0c70721129fbd52a0526094994f3c8eb",
+         "source": "World Bank",
+         "url": "https://api.worldbank.org/v2/country/DEU/indicator/SL.UEM.TOTL.ZS?format=json&date=2024"
+        }
+       ],
+       "result": {
+        "answer": "Germany unemployment rate (2024): 3.4% (share of the total labour force, ILO modelled estimate). Source: World Bank.",
+        "country": "Germany",
+        "country_code": "DEU",
+        "definition": "share of the total labour force, ILO modelled estimate",
+        "frequency": "annual",
+        "indicator": "unemployment rate",
+        "rate_pct": 3.4,
+        "read_from": "live service",
+        "series": "SL.UEM.TOTL.ZS",
+        "source_updated": "2026-12-16",
+        "year": 2024
+       },
+       "served_at": "2026-12-29T01:12:37.486Z",
+       "verification": {
+        "checks": [
+         {
+          "agrees": true,
+          "check": "live service answered",
+          "source": "World Bank",
+          "value": 3.4,
+          "year": 2024
+         },
+         {
+          "agrees": true,
+          "check": "official bulk file of 2026-12-18",
+          "source": "World Bank bulk file",
+          "value": 3.4,
+          "year": 2024
+         }
+        ],
+        "method": "official series lookup",
+        "status": "single_source"
+       },
+       "version": "1.0.0"
+      }
+     }
+    ],
+    "fulfillment": null,
+    "fieldStatus": {
+     "rate_pct": "ok"
+    },
+    "warnings": null,
+    "repeated": false,
+    "meta": {
+     "tool": "telegraph_ask_miner",
+     "request": {
+      "miner": "intelmesh-macro",
+      "intent": "MACRO_ECONOMIC_INDICATOR_GENERAL",
+      "params": {
+       "indicator": "unemployment rate",
+       "country": "Germany",
+       "year": 2024
+      }
+     },
+     "at": "2026-12-29T01:12:31.362Z",
+     "latencyMs": 6791,
+     "server": "2.4.4",
+     "node": "https://devnode.telegraphprotocol.com"
+    }
+   },
+   "direct": {
+    "rate_pct": 3.4
+   },
+   "passed_on_unchanged": true,
+   "comparison": {
+    "source": "World Bank, read directly",
+    "note": "The same publisher that our service reads, so this checks delivery, not the figure itself",
+    "value": 3.4,
+    "reference": 3.4,
+    "tolerance": 0.05,
+    "difference": 0,
+    "within": true
+   }
+  },
+  {
+   "miner": "intelmesh-weather-verify",
+   "registration": "7329",
+   "intent": "WEATHER_FORECAST_VERIFY_GENERAL",
+   "mission": "Commodities",
+   "why": "Recorded weather at a grain trading hub, to check an earlier forecast",
+   "params": {
+    "location": "Chicago",
+    "date": "2026-12-25"
+   },
+   "schema_params": [
+    {
+     "name": "location",
+     "type": "string",
+     "required": true,
+     "description": "City or place name"
+    },
+    {
+     "name": "date",
+     "type": "date",
+     "required": true,
+     "description": "Past date to verify"
+    }
+   ],
+   "param_problems": [],
+   "listed": true,
+   "rank": 20,
+   "score": 0.4867,
+   "price_usd": 0.01,
+   "ask": {
+    "answer": {
+     "location": "Chicago, IL, US",
+     "date": "2026-12-25",
+     "temp_max_c": 2.8,
+     "temp_min_c": -6.7,
+     "precipitation_mm": 0.1,
+     "condition": "dry"
+    },
+    "complete": null,
+    "miner": "IntelMesh (weather-verify) (id 7329)",
+    "intent": "WEATHER_FORECAST_VERIFY_GENERAL",
+    "costUsd": 0.01,
+    "signalHash": "0x8ec21bcd6f9b279cb5bf3c2d2a866eb98f4fdc0cf1208cf7c850a532ad8c9457",
+    "receipt": {
+     "receipt_hash": "0x3b0577fc1b912a7c61de8d45f860cf7641a20583dbd0ad6e5a8608e4f30b2867",
+     "rail": "escrow",
+     "payer": "0x9544ca3319bff138bb9e75329d2297a1ee70eb32",
+     "miner": "7329",
+     "intent": "WEATHER_FORECAST_VERIFY_GENERAL",
+     "amount_uusdc": "10000",
+     "epoch_id": 299,
+     "settlement": "epoch",
+     "chain": "telegraph",
+     "timestamp": 1798506765
+    },
+    "payments": [
+     {
+      "miner": "intelmesh-weather-verify",
+      "intent": "WEATHER_FORECAST_VERIFY_GENERAL",
+      "amount_uusdc": 10000,
+      "receipt_hash": "0x3b0577fc1b912a7c61de8d45f860cf7641a20583dbd0ad6e5a8608e4f30b2867",
+      "signal_hash": "0x8ec21bcd6f9b279cb5bf3c2d2a866eb98f4fdc0cf1208cf7c850a532ad8c9457",
+      "raw_result": {
+       "intent": "WEATHER_FORECAST_VERIFY_GENERAL",
+       "limitations": [
+        "Station readings go back about two weeks. Older days use NASA’s satellite and model analysis only.",
+        "Rainfall amounts are an area estimate from NASA and appear a few days late. Until then the amount is 0 if no station reported any precipitation that day, and null if one did.",
+        "A day runs midnight to midnight in local solar time, which can differ from the legal clock by an hour or two."
+       ],
+       "miner": "observed",
+       "ms": 1122,
+       "provenance": [
+        {
+         "cache": "miss",
+         "license": "US public domain",
+         "ms": 474,
+         "ok": true,
+         "retrieved_at": "2026-12-29T01:12:44.909Z",
+         "sha256": "3b6caa54d58e6aa9f46f22945e207a0e85f47eefd46a60d03851edab939af90f",
+         "source": "NOAA Aviation Weather Center",
+         "url": "https://aviationweather.gov/api/data/metar?format=json&bbox=41.15,-88.86,42.55,-86.44"
+        },
+        {
+         "cache": "miss",
+         "license": "CC BY 4.0",
+         "ms": 627,
+         "ok": true,
+         "retrieved_at": "2026-12-29T01:12:45.062Z",
+         "sha256": "ee332bb418bcfac1123a83caacea8acaa17ab07ad171afd10c2c84690b31d29b",
+         "source": "NASA POWER",
+         "url": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M_MAX%2CT2M_MIN%2CPRECTOTCORR&community=AG&longitude=-87.650&latitude=41.850&start=20261225&end=20261225&format=JSON&time-standard=LST"
+        },
+        {
+         "cache": "miss",
+         "license": "US public domain",
+         "ms": 648,
+         "ok": true,
+         "retrieved_at": "2026-12-29T01:12:45.557Z",
+         "sha256": "6db02a8f64470da9bb6d79decf2aa641b2d5bfbcdb47efd3d239f3ceae2f5282",
+         "source": "NOAA Aviation Weather Center",
+         "url": "https://aviationweather.gov/api/data/metar?format=json&ids=KMDW,KORD,KGYY&hours=24&date=20261226_0600"
+        }
+       ],
+       "result": {
+        "answer": "On 2026-12-25 at Chicago, IL, US: high 2.8 °C, low -6.7 °C, precipitation 0.1 mm (dry), from station reports and NASA analysis.",
+        "basis": "station reports and NASA analysis",
+        "condition": "dry",
+        "date": "2026-12-25",
+        "forecast_held": null,
+        "location": "Chicago, IL, US",
+        "precipitation_mm": 0.1,
+        "rain_reported_by_stations": false,
+        "temp_max_c": 2.8,
+        "temp_min_c": -6.7,
+        "verdicts": [],
+        "window": "2026-12-25T06:00:00.000Z to 2026-12-26T06:00:00.000Z"
+       },
+       "served_at": "2026-12-29T01:12:45.557Z",
+       "verification": {
+        "checks": [
+         {
+          "agrees": true,
+          "distance_km": 11.4,
+          "high_c": 2.2,
+          "low_c": -6.7,
+          "reports": 24,
+          "reports_with_precipitation": 0,
+          "source": "NOAA Aviation Weather Center",
+          "station": "KMDW"
+         },
+         {
+          "agrees": true,
+          "distance_km": 26.3,
+          "high_c": 2.8,
+          "low_c": -6.7,
+          "reports": 24,
+          "reports_with_precipitation": 0,
+          "source": "NOAA Aviation Weather Center",
+          "station": "KORD"
+         },
+         {
+          "agrees": true,
+          "distance_km": 33.2,
+          "high_c": 3,
+          "low_c": -6,
+          "reports": 36,
+          "reports_with_precipitation": 0,
+          "source": "NOAA Aviation Weather Center",
+          "station": "KGYY"
+         },
+         {
+          "agrees": true,
+          "high_c": 2,
+          "low_c": -3.9,
+          "precipitation_mm": 0.1,
+          "source": "NASA POWER"
+         }
+        ],
+        "method": "station highs and lows compared with each other and with NASA’s analysis",
+        "status": "corroborated"
+       },
+       "version": "1.0.0"
+      }
+     }
+    ],
+    "fulfillment": null,
+    "fieldStatus": {
+     "location": "ok",
+     "date": "ok",
+     "temp_max_c": "ok",
+     "temp_min_c": "ok",
+     "precipitation_mm": "ok",
+     "condition": "ok"
+    },
+    "warnings": null,
+    "repeated": false,
+    "meta": {
+     "tool": "telegraph_ask_miner",
+     "request": {
+      "miner": "intelmesh-weather-verify",
+      "intent": "WEATHER_FORECAST_VERIFY_GENERAL",
+      "params": {
+       "location": "Chicago",
+       "date": "2026-12-25"
+      }
+     },
+     "at": "2026-12-29T01:12:41.211Z",
+     "latencyMs": 4643,
+     "server": "2.4.4",
+     "node": "https://devnode.telegraphprotocol.com"
+    }
+   },
+   "direct": {
+    "location": "Chicago, IL, US",
+    "date": "2026-12-25",
+    "temp_max_c": 2.8,
+    "temp_min_c": -6.7,
+    "precipitation_mm": 0.1,
+    "condition": "dry"
+   },
+   "passed_on_unchanged": true,
+   "comparison": {
+    "unavailable": "fetch failed"
+   },
+   "comparison_after_the_run": {
+    "source": "Iowa Environmental Mesonet, O'Hare airport",
+    "url": "https://mesonet.agron.iastate.edu/api/1/daily.json?station=ORD&network=IL_ASOS&date=2026-12-25",
+    "read_at": "2026-12-29",
+    "max_f": 37.0,
+    "min_f": 19.0,
+    "precip_in": 0.0,
+    "high": {
+     "value": 2.8,
+     "reference": 2.78,
+     "difference": 0.02
+    },
+    "low": {
+     "value": -6.7,
+     "reference": -7.22,
+     "difference": 0.52
+    },
+    "note": "Read by hand after the run, because the run could not reach this source"
+   }
+  }
+ ],
+ "spend": {
+  "before_usd": "5.84",
+  "after_usd": "5.82"
+ },
+ "summary": {
+  "intents": 2,
+  "listed": 2,
+  "params_fit": 2,
+  "answered": 2,
+  "passed_on_unchanged": 2,
+  "paid_usd": 0.02
+ },
+ "finished_at": "2026-12-29T01:12:47.635Z"
+}
