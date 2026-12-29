@@ -12,7 +12,10 @@ export function readQuery(text,now){
   const year=new Date(now).getUTCFullYear()
   // Drop instructions about the reply, such as "Give the title and DOI." They are not part of the subject.
   const subject=text.replace(/(^|[.?!]\s+)(?:please\s+)?(?:give|return|list|provide|include|state|show)\s+(?:me\s+)?(?:the|its|their|only|all)\b[^.?!]*\b(?:dois?|titles?|authors?|links?|citations?)\b[^.?!]*[.?!]?/gi,'$1').trim()||text
-  let from=null,rest=subject,held=null
+  let from=null,rest=subject.replace(/\bworks? on\b/gi,' '),held=null
+  // "Short name (Krizhevsky, Sutskever, & Hinton, NeurIPS 2012)" is a reference: names first, then the venue and year.
+  const cited=rest.match(/\(([\p{Lu}][\p{L}'’-]+)(?:,|\s*&|\s+and\b|\s+et al)[^()]*?((?:19|20)\d\d)[a-z]?\)/u)
+  if(cited)rest=rest.replace(cited[0],' ')
   // "EMNLP 2025" names where a paper appeared. Titles rarely contain it, so it narrows the date instead.
   const venue=subject.match(/[,(]?\s*\b(?:(?:at|in|proceedings of)\s+)?(?!COVID|SARS|MERS|HIV|WHO|US|UK|EU|CRISPR|LLM|RAG|NLP|IPCC|IEEE|MRI|DNA|RNA|GPT|CUDA|BERT|API|SQL|CNN|RNN|GAN|VAE|SVM)([A-Z][A-Za-z]*[A-Z]{2,}[A-Za-z]*)[ '-]*((?:19|20)\d\d)\b\)?/)
   if(venue){held=+venue[2];rest=rest.replace(venue[0],' ')}
@@ -20,30 +23,40 @@ export function readQuery(text,now){
   const since=text.match(/\b(?:since|after|from)\s+((?:19|20)\d\d)\b/i)
   if(span){from=year-(numbers[span[1]?.toLowerCase()]??+(span[1]??1));rest=rest.replace(span[0],' ')}
   else if(since){from=+since[1]+(/after/i.test(since[0])?1:0);rest=rest.replace(since[0],' ')}
+  // "with Mihi as first author", "by Hinton", "Nový et al. (2013)": the name narrows the search and is not part of the subject.
+  let author=cited?cited[1]:null,journal=null
+  if(cited)held??=+cited[2]
+  const by=cited?null:rest.match(/(?:\bwith\s+)?([\p{Lu}][\p{L}'’-]+)\s+as\s+(?:the\s+)?(?:first|lead|senior|corresponding)?\s*author/u)??rest.match(/\b(?:authored by|written by|papers? by|work by|study by|articles? by)\s+(?:[\p{Lu}][\p{L}.]*\s+)*([\p{Lu}][\p{L}'’-]+)(?:\s+et al\.?)?/u)??rest.match(/([\p{Lu}][\p{L}'’-]+)\s+et al\b\.?/u)
+  if(by){
+    author=by[1];rest=rest.replace(by[0],' ')
+    const seen=rest.match(/,?\s*published in\s+(.+?)(?:\s*\([^)]*\))?(?=\s+in\s+(?:19|20)\d\d|[.?;]|$)/i),when=rest.match(/\(?\b(?:in\s+)?((?:19|20)\d\d)\b\)?/)
+    if(seen){journal=seen[1].trim();rest=rest.replace(seen[0],' ')}
+    if(when&&!held){held=+when[1];rest=rest.replace(when[0],' ')}
+  }
   const title=rest.replace(/[\s.,;:?!]+$/,'').trim()
   const terms=[...new Set(words(rest).filter(w=>!stop.has(w)))]
   const reviewed=/peer[- ]?reviewed|journal/i.test(text)
   // Several words with no dates and no instructions read like the title of one paper.
-  return {terms,from,reviewed,title,held,titled:!from&&!reviewed&&terms.length>=4&&!/\?|\b(papers?|studies|articles|literature|research on|review of)\b/i.test(text)}
+  return {terms,from,reviewed,title,held,author,journal,titled:!author&&!from&&!reviewed&&terms.length>=4&&!/\?|\b(papers?|studies|articles|literature|research on|review of)\b/i.test(text)}
 }
 const doi=v=>typeof v==='string'?v.replace(/^https?:\/\/(dx\.)?doi\.org\//i,'').trim().toLowerCase():''
 const plain=v=>String(v??'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/<\/?(?:sub|sup|i|b|em|strong|scp|mml:[\w-]+|jats:[\w-]+|span|p)\b[^>]*>/gi,'').replace(/\s+/g,' ').trim().replace(/\.$/,'')
 const indexes={
   [CR]:async(s,q)=>{
-    const filter=[q.from&&'from-pub-date:'+q.from,q.reviewed&&'type:journal-article'].filter(Boolean).join(',')
-    const {message:m}=await s.get(CR,'https://api.crossref.org/works?'+new URLSearchParams({rows:'20',select:'DOI,title,issued,container-title,type,is-referenced-by-count',[q.titled?'query.title':'query.bibliographic']:q.titled?q.title:q.terms.join(' '),...(filter?{filter}:{})}),
+    const filter=[q.from&&'from-pub-date:'+q.from,q.author&&q.held&&'from-pub-date:'+(q.held-1)+',until-pub-date:'+(q.held+1),q.reviewed&&'type:journal-article'].filter(Boolean).join(',')
+    const {message:m}=await s.get(CR,'https://api.crossref.org/works?'+new URLSearchParams({rows:'20',select:'DOI,title,issued,container-title,type,is-referenced-by-count,author',...(q.author?{'query.author':q.author}:{}),...(q.journal?{'query.container-title':q.journal}:{}),[q.titled?'query.title':'query.bibliographic']:q.titled?q.title:q.terms.join(' '),...(filter?{filter}:{})}),
       {ttl:hour,stale:24*hour,timeout:10000,gap:1000,limit:3000000,license:'Bibliographic facts, no restriction claimed'})
-    return {total:m['total-results'],items:expect(Array.isArray(m.items)&&m.items).map(x=>({doi:doi(x.DOI),title:plain(x.title?.[0]),year:x.issued?.['date-parts']?.[0]?.[0]??null,venue:plain(x['container-title']?.[0])||null,cited:x['is-referenced-by-count']??null,
+    return {total:m['total-results'],items:expect(Array.isArray(m.items)&&m.items).map(x=>({doi:doi(x.DOI),title:plain(x.title?.[0]),year:x.issued?.['date-parts']?.[0]?.[0]??null,venue:plain(x['container-title']?.[0])||null,cited:x['is-referenced-by-count']??null,authors:(x.author??[]).map(a=>a.family??a.name).filter(Boolean),
       retracted:/^\W*retracted/i.test(x.title?.[0]??''),part:['component','peer-review','journal-issue'].includes(x.type)}))}
   },
   [PMC]:async(s,q)=>{
     const ask=async(query,pageSize)=>{
       const d=await s.get(PMC,'https://www.ebi.ac.uk/europepmc/webservices/rest/search?'+new URLSearchParams({query,format:'json',pageSize,resultType:'lite'}),{ttl:hour,stale:24*hour,timeout:8000,gap:60,limit:3000000,license:'EMBL-EBI terms of use'})
-      return {total:d.hitCount,items:(d.resultList?.result??[]).map(x=>({doi:doi(x.doi),title:plain(x.title),year:+x.pubYear||null,venue:x.journalTitle??null,cited:x.citedByCount??null,retracted:/retract/i.test((x.pubType??'')+' '+String(x.title??'').slice(0,12))}))}
+      return {total:d.hitCount,items:(d.resultList?.result??[]).map(x=>({doi:doi(x.doi),title:plain(x.title),year:+x.pubYear||null,venue:x.journalTitle??null,cited:x.citedByCount??null,authors:(x.authorString??'').split(/,\s*/).map(a=>a.replace(/\s+[A-Z]{1,3}\.?$/,'').replace(/\.$/,'')).filter(Boolean),retracted:/retract/i.test((x.pubType??'')+' '+String(x.title??'').slice(0,12))}))}
     }
     const limits=(q.from?' AND FIRST_PDATE:['+q.from+'-01-01 TO 3000-12-31]':'')+(q.reviewed?' NOT SRC:PPR':'')
     // A known title can rank below hundreds of papers that share its words, so it is also asked for as a phrase.
-    const [named,broad]=await Promise.all([q.titled?ask('TITLE:"'+q.title.replace(/["\\]/g,' ').trim()+'"','5').catch(()=>null):null,ask(q.terms.join(' AND ')+limits,'20')])
+    const [named,broad]=await Promise.all([q.titled?ask('TITLE:"'+q.title.replace(/["\\]/g,' ').trim()+'"','5').catch(()=>null):null,ask(q.author?'AUTH:"'+q.author+'"'+(q.held?' AND PUB_YEAR:['+(q.held-1)+' TO '+(q.held+1)+']':'')+(q.terms.length?' AND ('+q.terms.join(' OR ')+')':''):q.loose?'('+q.terms.join(' OR ')+')'+limits:q.terms.join(' AND ')+limits,'20')])
     return {total:broad.total,items:[...(named?.items??[]),...broad.items.filter(x=>!named?.items.some(n=>n.doi===x.doi))]}
   },
   [OA]:async(s,q)=>{
@@ -53,7 +66,7 @@ const indexes={
   },
   // Preprints only, so it is skipped when the question asks for peer-reviewed work.
   [AX]:async(s,q)=>{
-    if(q.reviewed)return null
+    if(q.reviewed||q.author)return null
     const phrase=q.title.replace(/[^\p{L}\p{N} -]+/gu,' ').trim()
     const terms='(ti:"'+phrase+'" OR ('+q.terms.map(t=>'all:'+t).join(' AND ')+'))'+(q.from?' AND submittedDate:['+q.from+'01010000 TO 300012312359]':'')
     const xml=await s.get(AX,'https://export.arxiv.org/api/query?'+new URLSearchParams({search_query:terms,max_results:'100',sortBy:'relevance'}),{ttl:24*hour,stale:72*hour,timeout:8000,limit:3000000,gap:3000,parse:t=>t,accept:'application/atom+xml',license:'CC0 1.0 metadata'})
@@ -64,6 +77,25 @@ const indexes={
     })}
   }
 }
+const DC='DataCite'
+const people=list=>list.length>6?list.slice(0,3).join(', ')+' and '+(list.length-3)+' others':list.length>1?list.slice(0,-1).join(', ')+' and '+list.at(-1):list[0]??''
+// Everything the registers say about one DOI, in one sentence each.
+async function named(s,id){
+  const o={ttl:24*hour,stale:240*hour,absent:[404],limit:2000000},full=(a,b)=>[a,b].filter(Boolean).join(' ')
+  const {answers,failures}=await s.consult([
+    {source:CR,read:async()=>{const m=(await s.get(CR,'https://api.crossref.org/works/'+encodeURIComponent(id),{...o,timeout:10000,gap:1000,license:'Bibliographic facts, no restriction claimed'}))?.message;return m?{title:plain(m.title?.[0]),authors:(m.author??[]).map(a=>full(a.given,a.family)||a.name).filter(Boolean),venue:plain(m['container-title']?.[0])||null,year:m.issued?.['date-parts']?.[0]?.[0]??null,volume:m.volume??null,issue:m.issue??null,pages:m.page??null,publisher:m.publisher??null,type:m.type??null,cited:m['is-referenced-by-count']??null,retracted:/^\W*retracted/i.test(m.title?.[0]??'')||(m['updated-by']??[]).some(u=>u.type==='retraction')}:null}},
+    {source:PMC,read:async()=>{const x=(await s.get(PMC,'https://www.ebi.ac.uk/europepmc/webservices/rest/search?'+new URLSearchParams({query:'DOI:"'+id.replace(/"/g,'')+'"',format:'json',pageSize:'3',resultType:'lite'}),{...o,timeout:8000,gap:60,license:'EMBL-EBI terms of use'}))?.resultList?.result?.find(r=>doi(r.doi)===id);return x?{title:plain(x.title),authors:(x.authorString??'').replace(/\.$/,'').split(/,\s*/).filter(Boolean),venue:x.journalTitle??null,year:+x.pubYear||null,volume:x.journalVolume??null,issue:x.issue??null,pages:x.pageInfo??null,cited:x.citedByCount??null,pmid:x.pmid??null,pmcid:x.pmcid??null,open:x.isOpenAccess==='Y',retracted:/retract/i.test(x.pubType??'')}:null}},
+    {source:DC,read:async()=>{const a=(await s.get(DC,'https://api.datacite.org/dois/'+encodeURIComponent(id),{...o,timeout:6000,retries:0,license:'CC0 1.0'}))?.data?.attributes;return a?{title:plain(a.titles?.[0]?.title),authors:(a.creators??[]).map(c=>c.name.includes(',')?c.name.split(/,\s*/).reverse().join(' '):c.name),venue:a.publisher?.name??a.publisher??null,year:a.publicationYear??null,type:a.types?.resourceTypeGeneral??null,cited:a.citationCount??null}:null}}],{patience:5000,quorum:2})
+  if(!answers.length){
+    if(failures.some(f=>f.source!==DC))throw failures.find(f=>f.source!==DC).error
+    return {result:{answer:`No record exists for DOI ${id} in Crossref, Europe PMC or DataCite. The identifier is probably wrong.`,paper_titles:[],dois:[],total_matches:0,brief:'That DOI is not registered.',papers:[]},verification:{status:'single_source',method:'DOI looked up in three registers',checks:[]}}
+  }
+  const v=answers.map(a=>a.value),pick=k=>v.map(x=>x[k]).find(x=>Array.isArray(x)?x.length:x!==null&&x!==undefined&&x!==''),main=pick('title'),same=v.every(x=>nameScore(words(x.title),words(main))>=0.85),year=pick('year'),gone=v.some(x=>x.retracted),pm=answers.find(a=>a.source===PMC)?.value,cited=pick('cited')
+  const where=[pick('venue'),pick('volume')&&'volume '+pick('volume')+(pick('issue')?', issue '+pick('issue'):''),pick('pages')&&'pages '+pick('pages')].filter(Boolean).join(', ')
+  const answer=`${gone?'This paper has been RETRACTED. ':''}"${main}"${pick('authors')?' by '+people(pick('authors')):''}${where?', published in '+where:''}${year?' ('+year+')':''}. DOI: https://doi.org/${id}.${pm?.pmid?' PMID: '+pm.pmid+'.':''}${pm?' Open access in Europe PMC: '+(pm.open?'yes':'no')+'.':''}${cited!==undefined?' Cited by '+cited+' works ('+answers.find(a=>a.value.cited===cited).source+').':''}`
+  return {result:{answer,paper_titles:[main],dois:[id],total_matches:1,brief:('Found: '+main).slice(0,80),retracted:gone,papers:[{doi:id,title:main,authors:pick('authors')??[],year:year??null,venue:pick('venue')??null,cited_by:cited??null,pmid:pm?.pmid??null,open_access:pm?.open??null,indexes:answers.map(a=>a.source)}]},
+    verification:{status:v.length<2?'single_source':same?'corroborated':'conflict',method:'one DOI read from separate registers',checks:answers.map(a=>({source:a.source,value:a.value.title,agrees:nameScore(words(a.value.title),words(main))>=0.85}))}}
+}
 export const papers={
   slug:'papers',name:'Academic search',summary:'Finds papers across four scholarly indexes, removes retractions and shows which indexes agree on each one.',
   missions:['healthcare-life-sciences','science-engineering'],
@@ -72,27 +104,42 @@ export const papers={
   intents:{ACADEMIC_SEARCH_GENERAL:{params:{query:{type:'string',required:true,minLength:3,maxLength:300,description:'What to search for. Phrases such as "since 2023" or "last two years" limit the dates.'}},
     answer:['answer','paper_titles','dois','total_matches','brief'],example:{query:'peer-reviewed papers on perovskite solar cell stability since 2023'}}},
   async run(s,q){
+    // A DOI names one record, whatever words stand around it.
+    const id=q.query.match(/\b10\.\d{4,9}\/[^\s"<>]+/)?.[0].replace(/[.,;:)\]]+$/,'')
+    if(id)return named(s,id.toLowerCase())
     const want=readQuery(q.query,s.now())
-    if(!want.terms.length)throw invalid('Add a subject to search for')
+    if(!want.terms.length&&!want.author)throw invalid('Add a subject to search for')
     if(want.terms.length>16)want.terms=want.terms.slice(0,16)
-    const {answers,failures}=await s.consult(Object.entries(indexes).map(([source,read])=>({source,read:()=>read(s,want)})),// Only Crossref holds the DOI of most published versions. When a venue is named, a preprint is not the answer, so wait for it.
+    const search=()=>s.consult(Object.entries(indexes).map(([source,read])=>({source,read:()=>read(s,want)})),// Only Crossref holds the DOI of most published versions. When a venue is named, a preprint is not the answer, so wait for it.
       {patience:want.held?9000:4000,quorum:2,
         // The named paper is found in a published version, so another index would add nothing.
         settled:list=>want.titled&&!want.held&&list.some(a=>a.source!==AX&&a.value.items.some(x=>x.doi&&words(x.title).join(' ')===words(want.title).join(' ')))})
+    let {answers,failures}=await search()
     if(!answers.length)throw failures[0].error
+    const wantedName=want.author&&words(want.author).join(' '),hasAuthor=m=>(m.authors??[]).some(a=>words(a).join(' ').includes(wantedName))
+    // An index that needs every word finds nothing when one word is off, so an empty reply is asked again with any of the words.
+    const useful=list=>list.some(a=>a.value.items.some(x=>x.doi&&(want.author?hasAuthor(x):want.terms.filter(t=>words(x.title).includes(t)).length/want.terms.length>=0.34)))
+    if(!useful(answers)){
+      const wide=await indexes[PMC](s,{...want,loose:true,author:null}).catch(()=>null)
+      if(wide?.items.length)answers=[...answers.filter(a=>a.source!==PMC),{source:PMC,value:wide}]
+      // Papers are often known by a nickname that their title does not contain, so the author's own work is read too.
+      const own=want.author?await indexes[CR](s,{...want,held:null}).catch(()=>null):null
+      if(own?.items.length)answers=[...answers.filter(a=>a.source!==CR),{source:CR,value:own}]
+    }
     const merged=new Map()
     for(const {source,value} of answers)value.items.forEach((item,i)=>{
       if(!/^10\.\d{4,9}\/\S+$/.test(item.doi)||!item.title||item.part||/^faculty opinions recommendation of/i.test(item.title)||(want.from&&(!item.year||item.year<want.from)))return
       const m=merged.get(item.doi)??{...item,indexes:[],titles:[],rank:0}
       if(!m.indexes.includes(source)){m.indexes.push(source);m.rank+=1/(20+i)}
-      m.titles.push(item.title);m.retracted||=item.retracted;m.venue??=item.venue;m.year??=item.year;m.cited=Math.max(m.cited??0,item.cited??0)
+      m.titles.push(item.title);m.retracted||=item.retracted;m.venue??=item.venue;if(!m.authors?.length)m.authors=item.authors;m.year??=item.year;m.cited=Math.max(m.cited??0,item.cited??0)
       merged.set(item.doi,m)
     })
     const asked=words(want.title).join(' ')
     for(const m of merged.values()){
       m.words=words(m.title);m.key=m.words.join(' ')
       const title=new Set(m.words),hits=want.terms.filter(t=>title.has(t)||[...title].some(w=>w.length>4&&t.length>4&&w.slice(0,5)===t.slice(0,5))).length
-      m.match=hits/want.terms.length
+      m.match=want.terms.length?hits/want.terms.length:0
+      if(want.author){const ok=hasAuthor(m);m.rank+=ok?0.5+(words(m.authors[0]??'').join(' ').includes(wantedName)?0.2:0):0;m.match=ok?Math.max(m.match,0.34):Math.min(m.match,0.3)}
       m.titles_agree=m.titles.every(t=>t===m.title||nameScore(words(t),m.words)>=0.9)
       m.rank+=0.12*m.match+(m.key===asked?1+Math.min(0.1,Math.log10(1+(m.cited??0))/50):0)+(want.held&&m.match>0.8&&Math.abs(m.year-want.held)<=1?0.1:0)
     }
@@ -122,11 +169,12 @@ export const papers={
     for(let i=top.length-1;i>=0;i--)if(top[i].retracted){top.splice(i,1);removed++}
     // Crossref counts papers matching any word. The other two need every word, so their count means more.
     const counted=[OA,PMC,AX,CR].map(n=>answers.find(a=>a.source===n)).find(Boolean),total=counted.value.total,shared=top.filter(m=>m.indexes.length>1).length
-    return {result:{answer:top.map((m,i)=>(i+1)+'. '+m.title+(m.year?' ('+m.year+')':'')+'. https://doi.org/'+m.doi).join('\n')||'No matching papers found.',
+    const none='No matching papers found in '+answers.map(a=>a.source).join(', ')+'.'+(failures.length?' '+failures.map(f=>f.source).join(' and ')+' did not answer, so this is not proof that none exists.':'')
+    return {result:{answer:top.slice(0,8).map((m,i)=>(i+1)+'. '+m.title+'.'+(m.authors?.length?' '+m.authors[0]+(m.authors.length>2?' et al.':m.authors.length>1?' and '+m.authors[1]:'')+'.':'')+(m.venue?' '+m.venue+(m.year?',':'.'):'')+(m.year?' '+m.year+'.':'')+' https://doi.org/'+m.doi).join('\n')||none,
       paper_titles:top.map(m=>m.title),dois:top.map(m=>m.doi),total_matches:total,
       brief:top.length?top.length+' papers found, '+shared+' confirmed in more than one index.':'No matching papers found.',
       coverage:'Searched '+answers.map(a=>a.source).join(', ')+(want.from?', published since '+want.from:'')+'.'+(removed?' '+removed+' retracted removed.':''),
-      papers:top.map(m=>({doi:m.doi,title:m.title,year:m.year,venue:m.venue,cited_by:m.cited,indexes:m.indexes,title_match:+m.match.toFixed(2)})),total_matches_source:counted.source,search_terms:want.terms,from_year:want.from,retracted_removed:removed},
+      papers:top.map(m=>({doi:m.doi,title:m.title,year:m.year,authors:m.authors??[],venue:m.venue,cited_by:m.cited,indexes:m.indexes,title_match:+m.match.toFixed(2)})),total_matches_source:counted.source,search_terms:want.terms,from_year:want.from,retracted_removed:removed},
       verification:{status:shared&&shared>=top.length/2?(top.every(m=>m.titles_agree)?'corroborated':'conflict'):'single_source',method:'same DOI and title found in separate indexes',
         checks:[{check:'papers in more than one index',value:shared,of:top.length,agrees:shared>=top.length/2},{check:'titles agree between indexes',agrees:top.every(m=>m.titles_agree)},
           ...failures.map(f=>({check:'index answered',source:f.source,agrees:false}))]}}
@@ -182,6 +230,21 @@ export function findPlace(text,{wide=true}={}){
   if(!options.length)throw missing('Place not found. Try "City, Country" or latitude,longitude.')
   const p=options[0]
   return {name:[p.name,p.state,p.country].filter(Boolean).join(', '),lat:p.lat,lon:p.lon,country:p.country,others:options.length-1}
+}
+const OSM='OpenStreetMap Nominatim',PHOTON='Photon, OpenStreetMap data'
+// Our own list first, and an open geocoder for the villages, capes and lakes that it leaves out.
+export async function locate(s,text){
+  try{return findPlace(text)}catch(error){
+    if(error.status!==404)throw error
+    const tries=[text,...(/\s+to\s+/i.test(text)?[text.split(/\s+to\s+/i)[0]]:[])],o={ttl:24*hour,stale:240*hour,timeout:5000,retries:0,gap:1100,limit:300000,license:'ODbL 1.0, © OpenStreetMap contributors'}
+    for(const q of tries){
+      const {answers}=await s.consult([{source:OSM,read:async()=>{const [r]=await s.get(OSM,'https://nominatim.openstreetmap.org/search?'+new URLSearchParams({q,format:'jsonv2',limit:'1',addressdetails:'1','accept-language':'en'}),o);return r?{name:[r.name||r.display_name.split(', ')[0],r.address?.state,r.address?.country].filter(Boolean).join(', '),lat:+r.lat,lon:+r.lon,country:r.address?.country_code?.toUpperCase()}:null}},
+        {source:PHOTON,read:async()=>{const f=(await s.get(PHOTON,'https://photon.komoot.io/api/?'+new URLSearchParams({q,limit:'1',lang:'en'}),o)).features?.[0],p=f?.properties;return f?{name:[p.name,p.state,p.country].filter(Boolean).join(', '),lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0],country:p.countrycode}:null}}],{patience:1500})
+      const hit=answers.map(a=>a.value).find(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lon))
+      if(hit){const short=hit.name.split(', ');return {...hit,name:q===text?[...new Set([short[0],...short.slice(-2)])].join(', '):text+' (read at '+short[0]+')',others:0}}
+    }
+    throw error
+  }
 }
 const km=(a,b)=>{const r=Math.PI/180,x=Math.sin((b.lat-a.lat)*r/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin((b.lon-a.lon)*r/2)**2;return 12742*Math.asin(Math.sqrt(x))}
 const MET='MET Norway',AWC='NOAA Aviation Weather Center',NWS='US National Weather Service'
@@ -251,7 +314,7 @@ async function storm(s,p,hours){
   const win=new Date(start).toISOString()+' to '+new Date(end).toISOString()
   const stormAnswer=score===null
     ?`Storm risk for ${p.name} (${win}) is UNKNOWN: forecast model unavailable and no wind, gust, or storm-alert observations were returned.`
-    :`Storm risk for ${p.name} (${win}) is ${riskLevel} (score ${score}).${gust>=0?' Peak gusts '+gust.toFixed(1)+' km/h.':''}${model?' Peak wind '+model.wind.toFixed(1)+' km/h, precipitation '+model.rain.toFixed(1)+' mm.':''}${officialMissing?' Official US NWS alerts could not be read.':''}`.trim()
+    :`Storm risk for ${p.name} (${win}) is ${riskLevel} (score ${score}).${us?us.alerts.length?' Active official alerts: '+us.alerts.slice(0,4).map(a=>a.headline??a.event).join('; ')+'.':' No official US National Weather Service alert is active there.':''}${gust>=0?' Peak gusts '+gust.toFixed(1)+' km/h.':''}${model?' Peak wind '+model.wind.toFixed(1)+' km/h, precipitation '+model.rain.toFixed(1)+' mm.':''}${officialMissing?' Official US NWS alerts could not be read.':''}`.trim()
   return {result:{location:p.name,risk_score:score,risk_level:riskLevel,data_complete:dataComplete,answer:stormAnswer,peak_gust_kmh:gust>=0?+gust.toFixed(1):null,peak_wind_kmh:model?+model.wind.toFixed(1):null,precipitation_mm:model?+model.rain.toFixed(1):null,
     window:win,drivers:parts.slice(0,4).map(([reason,value])=>({reason,risk:+value.toFixed(3)})),official_alerts:us?.alerts??null,official_alerts_checked:!!us,
     ...(score===null?{reason:'Forecast model unavailable and no wind, gust, or storm-alert observations were returned; risk cannot be rated LOW.'}:{}),
@@ -285,8 +348,8 @@ export const weather={
       answer:['location','risk_score','risk_level','peak_gust_kmh','precipitation_mm','window'],example:{location:'Miami, Florida'}}
   },
   async run(s,q,intent){
-    if(intent==='STORM_ALERT_GENERAL')return storm(s,findPlace(q.location),q.window_hours)
-    const p=findPlace(q.location),now=s.now(),round=v=>+v.toFixed(1)
+    if(intent==='STORM_ALERT_GENERAL')return storm(s,await locate(s,q.location),q.window_hours)
+    const p=await locate(s,q.location),now=s.now(),round=v=>+v.toFixed(1)
     if(intent==='WEATHER_CHECK_TEMPERATURE'){
       const {answers,failures}=await s.consult([{source:AWC,read:async()=>{const r=await nearbyStations(s,p);return r.length?r:null}},
         {source:MET,read:async()=>{

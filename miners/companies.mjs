@@ -84,31 +84,63 @@ export const registry={
     const {best,peer,candidates}=await findCompany(s,q.company,country)
     if(!best){
       const near=candidates.map(c=>c.legal_name).slice(0,3)
-      throw missing('No confident match'+(country?' in '+countryName(country):'')+(near.length?'. Closest: '+near.join('; '):'')+'. This does not prove that the company is unregistered.')
+      // A search that ran and found nothing is an answer, as long as it says where it looked.
+      const where=[GLEIF+' (global LEI register)',...(national[country]?[national[country][0]]:[])].join(' and '),answer=`No register record found for "${q.company}"${country?' in '+countryName(country):''}. Searched ${where}.${near.length?' Closest names, which are different companies: '+near.join('; ')+'.':''} This does not prove that the company is unregistered, because many small companies have no Legal Entity Identifier. Check the ${country?countryName(country)+' national':'national or state'} register before relying on it.`
+      return {result:{legal_name:null,registration_id:null,lei:null,active:null,jurisdiction:country,registered_address:null,incorporated:null,found:false,answer,other_candidates:candidates.map(brief)},verification:{status:'single_source',method:'register search with no confident match',checks:[]}}
     }
     const checks=peer?[...(digits(best.number)&&digits(peer.number)?[{check:'registration number',source:peer.source,value:peer.number,agrees:digits(peer.number)===digits(best.number)}]:[]),
       {check:'active status',source:peer.source,value:peer.active,agrees:peer.active===best.active},
       {check:'legal name',source:peer.source,value:peer.legal_name,agrees:nameScore(companyWords(peer.legal_name),companyWords(best.legal_name))>=0.9}]:[]
     // A national register is the authority for its own companies. The LEI record follows it.
     const lead=peer&&best.source===GLEIF?peer:best,lei=best.lei??peer?.lei??null,regId=lead.number??best.lei
-    const answer=`${lead.legal_name} is ${lead.active?'ACTIVE':'INACTIVE'} in ${lead.jurisdiction} (registration ID ${regId}${lei&&lei!==regId?', LEI '+lei:''}${lead.incorporated?', incorporated '+lead.incorporated:''}${lead.address?', address: '+lead.address:''}). Source: ${lead.source}.`
+    const since=lead.incorporated??best.incorporated
+    // The register also keeps former and trading names. The reply says so when one of those matched, because the legal name then looks like another company.
+    const alias=nameScore(companyWords(q.company),companyWords(lead.legal_name))<0.82?[...(lead.other_names??[]),...(best.other_names??[])].map(n=>({n,score:nameScore(companyWords(q.company),companyWords(n))})).filter(x=>x.score>=0.82).sort((a,b)=>b.score-a.score)[0]?.n:null
+    const answer=`${alias?`"${alias}" is another or former name of ${lead.legal_name.replace(/\.$/,"")}. `:''}${lead.legal_name} is ${lead.active?'an active':'an inactive'} company registered in ${countryName(lead.country)??lead.jurisdiction}${lead.jurisdiction&&lead.jurisdiction!==lead.country?' ('+lead.jurisdiction+')':''}. Registration number: ${regId}.${lei&&lei!==regId?' LEI: '+lei+'.':''}${since?' Incorporated: '+since+'.':''}${lead.address?' Registered address: '+lead.address+'.':''} Source: ${lead.source}${peer?', confirmed by '+(lead===peer?best:peer).source:''}. Directors and owners are not in this record.`
     return {result:{legal_name:lead.legal_name,registration_id:regId,lei,active:lead.active,jurisdiction:lead.jurisdiction,registered_address:lead.address,
       incorporated:lead.incorporated??best.incorporated,answer,match_score:best.score,other_candidates:candidates.map(brief)},
       verification:{status:!checks.length?'single_source':checks.every(c=>c.agrees)?'corroborated':'conflict',method:'register records compared',checks}}
   }
 }
 
+// Number formats of countries whose tax registers offer no free public lookup. A number that breaks the format is wrong; one that fits is still unconfirmed.
+const digitSum=(d,weights)=>weights.reduce((t,w,i)=>t+w*+d[i],0)
+const formats={AE:{name:'United Arab Emirates TRN',rule:'15 digits',ok:d=>/^\d{15}$/.test(d)},GB:{name:'UK VAT number',rule:'9 or 12 digits with a check number',ok:d=>/^\d{9}(\d{3})?$/.test(d)&&[0,55].some(x=>(digitSum(d,[8,7,6,5,4,3,2])+ +d.slice(7,9)+x)%97===0)},
+  CH:{name:'Swiss UID',rule:'CHE and 9 digits with a check digit',ok:d=>{const n=d.replace(/^E/,'').replace(/(MWST|TVA|IVA)$/,'');return /^\d{9}$/.test(n)&&(11-digitSum(n,[5,4,3,2,7,6,5,4])%11)%11===+n[8]}},
+  AU:{name:'Australian Business Number',rule:'11 digits with check digits',ok:d=>/^\d{11}$/.test(d)&&(digitSum(d,[10,1,3,5,7,9,11,13,15,17,19])-10)%89===0},IN:{name:'Indian GSTIN',rule:'15 characters: state code, PAN, entity, Z and a check character',ok:d=>/^\d{2}[A-Z]{5}\d{4}[A-Z][0-9A-Z]Z[0-9A-Z]$/.test(d)},
+  SA:{name:'Saudi VAT number',rule:'15 digits that start and end with 3',ok:d=>/^3\d{13}3$/.test(d)},US:{name:'US EIN',rule:'9 digits',ok:d=>/^\d{9}$/.test(d)}}
+async function outside(s,q,number){
+  const result=(valid,name,address,decision,reason,answer,checks,extra={})=>({result:{vendor:q.vendor,vat_number:number||null,valid,registered_name:name,registered_address:address,name_matches:name?nameScore(companyWords(q.vendor),companyWords(name))>=0.82:null,decision,reason,answer:answer+' Bank details, certifications and sanctions were not checked.',...extra},
+    verification:{status:checks.some(c=>!c.agrees)?'conflict':'single_source',method:'national register or number format, and company register',checks}})
+  const nor=number.match(/^(?:NO)?(\d{9})(MVA)?$/)
+  if(nor&&(number.startsWith('NO')||nor[2])){
+    const e=await s.get(NO,'https://data.brreg.no/enhetsregisteret/api/enheter/'+nor[1],{ttl:hour,stale:24*hour,license:'NLOD 2.0',absent:[404,410]})
+    if(!e)return result(false,null,null,'reject','No company has this number in Norway.',`${q.vendor} does not check out: organisation number ${nor[1]} does not exist in Norway's Brønnøysund register.`,[{check:'organisation number exists',source:NO,agrees:false}])
+    const score=nameScore(companyWords(q.vendor),companyWords(e.navn)),inVat=e.registrertIMvaregisteret===true,active=!e.slettedato&&!e.konkurs&&!e.underAvvikling,address=line(e.forretningsadresse?.adresse,e.forretningsadresse?.postnummer,e.forretningsadresse?.poststed,'Norway')
+    const good=score>=0.82&&inVat&&active,checks=[{check:'supplier name against the register',source:NO,value:e.navn,agrees:score>=0.82},{check:'in the Norwegian VAT register',source:NO,value:inVat,agrees:inVat},{check:'active company',source:NO,value:active,agrees:active}]
+    return result(inVat,e.navn,address,good?'pass':'review',good?'The number, name and VAT registration match.':'Not every check passed.',
+      good?`${q.vendor} checks out on tax identity: organisation number ${nor[1]} belongs to ${e.navn}, ${address}. The company is active and registered for VAT (MVA) in Norway. Source: ${NO}.`
+        :`${q.vendor} needs review: organisation number ${nor[1]} belongs to ${e.navn}, which is ${active?'active':'not active'} and ${inVat?'registered':'not registered'} for VAT (MVA) in Norway${score<0.82?', and the name differs from the one given':''}. Source: ${NO}.`,checks,{organisation_number:nor[1]})
+  }
+  const land=number.match(/^(AE|GB|CH|AU|IN|SA|US)(.+)$/),kind=land&&formats[land[1]],fits=kind?kind.ok(land[2])||(land[1]==='IN'&&kind.ok(number)):null
+  const found=await findCompany(s,q.vendor,land?.[1]).catch(()=>null),r=found?.best,checks=[...(kind?[{check:kind.name+' format',value:number,agrees:fits}]:[]),...(r?[{check:'active company in the register',source:r.source,value:r.legal_name,lei:r.lei??null,agrees:r.active}]:[])]
+  const company=r?` A company called ${r.legal_name} is ${r.active?'active':'inactive'} in the ${r.source} register (${r.number??r.lei}${r.address?', '+r.address:''}).`:found?' No matching company was found in the global LEI register, which does not prove that it is unregistered.':''
+  if(kind&&!fits)return result(false,null,r?.address??null,'reject','The number breaks the official format.',`${q.vendor} does not check out as given: ${number} is not a well-formed ${kind.name}, which has ${kind.rule}.${company} Ask the supplier for the tax certificate before onboarding or paying.`,checks)
+  return result(null,null,r?.address??null,'review',number?'No free public register confirms this number.':'No tax number was given.',`${q.vendor} is not verified and needs a manual check: ${!number?'no tax number was given':kind?`${number} has the right format for a ${kind.name}, but no free public register confirms who holds it`:`${number} is not an EU VAT number, and its country could not be told from the number`}.${company} Ask the supplier for the tax certificate before onboarding or paying.`,checks)
+}
 const vat=/^(AT|BE|BG|CY|CZ|DE|DK|EE|EL|ES|FI|FR|HR|HU|IE|IT|LT|LU|LV|MT|NL|PL|PT|RO|SE|SI|SK|XI)([A-Z0-9+*]{2,12})$/
 export const vendor={
   slug:'vendor',name:'EU supplier check',summary:'Confirms an EU VAT number and compares the registered name with the supplier’s name.',
   missions:['business-commerce'],sources:[{name:VIES,terms:'https://ec.europa.eu/taxation_customs/vies/#/disclaimer'},{name:GLEIF,license:'CC0 1.0',terms:'https://www.gleif.org/en/meta/lei-data-terms-of-use'}],
   limitations:['EU and Northern Ireland VAT numbers only.','Some countries do not disclose the trader’s name, so the name cannot be compared.','Does not check bank accounts, certifications or sanctions.'],
   intents:{VENDOR_VERIFY_GENERAL:{params:{vendor:{type:'string',required:true,minLength:2,maxLength:200,description:'Supplier name'},
-    vat_number:{type:'string',required:true,maxLength:24,description:'VAT number with its country prefix, for example IE6388047V'}},
+    vat_number:{type:'string',required:true,lenient:true,maxLength:40,description:'VAT number with its country prefix, for example IE6388047V'}},
     answer:['vendor','vat_number','valid','registered_name','registered_address'],example:{vendor:'Google Ireland Limited',vat_number:'IE6388047V'}}},
   async run(s,q){
-    const number=q.vat_number.toUpperCase().replace(/[\s.-]/g,'').replace(/^GR/,'EL'),m=number.match(vat)
-    if(!m)throw invalid('Give an EU VAT number that starts with its country code')
+    const plain=(q.vat_number??'').toUpperCase().replace(/[\s.-]/g,'').replace(/^(?:VAT|TRN|CIF|NIF)(?:NO)?:?/,'').replace(/^GR/,'EL')
+    // Spanish and Italian companies often quote the number without its country code. The legal form after the name settles which country it is.
+    const number=/^[ABCDEFGHJNPQRSUVW]\d{7}[0-9A-J]$/.test(plain)&&/\bS\.? ?(?:L|A)\.?(?: ?U\.?)?[\s.]*$/i.test(q.vendor)?'ES'+plain:/^\d{11}$/.test(plain)&&/\bS\.? ?(?:R\.? ?L|P\.? ?A)\.?[\s.]*$/i.test(q.vendor)?'IT'+plain:plain,m=number.match(vat)
+    if(!m)return outside(s,q,number)
     const d=await s.get(VIES,'https://ec.europa.eu/taxation_customs/vies/rest-api/check-vat-number',{body:{countryCode:m[1],vatNumber:m[2]},ttl:hour,timeout:12000,gap:500,license:'European Commission, source attribution'})
     if(typeof d.valid!=='boolean'||(d.userError&&!['VALID','INVALID'].includes(d.userError)))throw unavailable('The national VAT register did not answer. This says nothing about the number.')
     const known=v=>v&&!/^-+$/.test(v.trim())?v.trim().replace(/\s*\n\s*/g,', '):null,name=known(d.name)
@@ -122,7 +154,20 @@ export const vendor={
     const nameOk=score===null?null:score>=0.82
     const decision=!d.valid?'reject':nameOk===false?'review':nameOk===null?'review':'pass'
     const reason=!d.valid?'The VAT number is not valid.':nameOk===false?'The VAT number belongs to a different name.':nameOk===null?'The number is valid, but the register does not disclose the name.':'The VAT number is valid and the name matches.'
-    const answer=`VAT ${number} for ${q.vendor}: ${decision.toUpperCase()}. ${reason}${name?' Registered name: '+name+'.':''}`
+    // Spain lists only firms that trade across the EU, so an unlisted number with a correct check digit is not a false one.
+    const cif=!d.valid&&number.match(/^ES[A-Z](\d{7})([0-9A-J])$/),control=cif&&(10-[...cif[1]].reduce((t,c,i)=>t+(i%2?+c:Math.floor(c*2/10)+c*2%10),0)%10)%10
+    if(cif&&[String(control),'JABCDEFGHI'[control]].includes(cif[2])){
+      const lei=await findCompany(s,q.vendor,'ES').catch(()=>null),r=lei?.best
+      return {result:{vendor:q.vendor,vat_number:number,valid:false,registered_name:null,registered_address:r?.address??null,name_matches:null,decision:'review',reason:'A well-formed Spanish tax number that is not in the EU VAT register.',
+        answer:`${q.vendor} needs a manual check: ${number.slice(2)} is a well-formed Spanish company tax number, but it is not in the EU VAT register (VIES), which lists only Spanish firms registered for trade within the EU. The holder's name could not be confirmed.${r?` A company called ${r.legal_name} is ${r.active?'active':'inactive'} in the ${r.source} register.`:''} Ask the supplier for a tax agency certificate. Bank details, certifications and sanctions were not checked.`},
+        verification:{status:'single_source',method:'VAT register and tax number check digit',checks:[{check:'in the EU VAT register',source:VIES,value:number,agrees:false},{check:'tax number check digit',value:cif[2],agrees:true}]}}
+    }
+    const held=checks.find(c=>c.check==='active company in the register'),place=known(d.address)
+    const answer=(!d.valid?`${q.vendor} does not check out: VAT number ${number} is not valid in the EU VAT register (VIES). Do not onboard or pay on this number until the supplier corrects it.`
+      :nameOk===false?`${q.vendor} needs review: VAT number ${number} is valid, but it belongs to ${name}${place?', '+place:''}, not to the name given.`
+      :nameOk===null?`${q.vendor} needs a manual check: VAT number ${number} is valid in the EU VAT register (VIES), but that country does not disclose the holder's name, so the name could not be matched.`
+      :`${q.vendor} checks out on tax identity: VAT number ${number} is valid in the EU VAT register (VIES) and belongs to ${name}${place?', '+place:''}.`)
+      +(held?` Company register: ${held.value} is ${held.agrees?'active':'inactive'}.`:'')+' Bank details, certifications and sanctions were not checked.'
     return {result:{vendor:q.vendor,vat_number:number,valid:d.valid,registered_name:name,registered_address:known(d.address),name_matches:nameOk,
       decision,reason,answer},
       verification:{status:checks.some(c=>!c.agrees)?'conflict':nameOk!==null&&new Set(checks.map(c=>c.source)).size>1?'corroborated':'single_source',method:'VAT register, name comparison and company register',checks}}

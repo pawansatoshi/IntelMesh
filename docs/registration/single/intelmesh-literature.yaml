@@ -1,0 +1,126 @@
+version: '1'
+kind: miner
+slug: intelmesh-literature
+protocol: generic
+name: IntelMesh paper search
+description: Finds papers by subject, title, author or DOI across four scholarly indexes and removes retractions.
+base_url: https://intelmesh.pawansatoshi.workers.dev
+docs:
+  repository: https://github.com/pawansatoshi/IntelMesh
+auth:
+  type: none
+rate_limit_per_sec: 5
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+errors:
+  message_path: error.message
+  code_path: error.code
+endpoints:
+- path: /v1/ACADEMIC_SEARCH_GENERAL
+  external_path: /v1/ACADEMIC_SEARCH_GENERAL
+  method: GET
+  description: Finds papers across four scholarly indexes, removes retractions and gives title, authors,
+    venue, year and DOI. A DOI returns that one record with its PMID and citation count. No abstracts.
+  intents:
+  - ACADEMIC_SEARCH_GENERAL
+  params:
+    query:
+      required:
+      - name: query
+        type: string
+        intents:
+        - '*'
+        description: The subject, title, DOI or author to search for, with any year or journal given.
+input_schema:
+  type: object
+  properties:
+    query:
+      type: string
+      description: The subject, title, DOI or author to search for, with any year or journal given.
+output_schema:
+  type: object
+  properties:
+    miner:
+      type: string
+      description: The service that answered.
+    intent:
+      type: string
+      description: The question type answered.
+    version:
+      type: string
+      description: Version of the service.
+    result:
+      type: object
+      description: The answer. Each question type fills its own fields.
+      properties:
+        answer:
+          type:
+          - string
+          - 'null'
+          description: The answer in plain sentences.
+        paper_titles:
+          type:
+          - array
+          - 'null'
+          description: Returned by ACADEMIC_SEARCH_GENERAL.
+          items:
+            type: string
+        dois:
+          type:
+          - array
+          - 'null'
+          description: Returned by ACADEMIC_SEARCH_GENERAL.
+          items:
+            type: string
+        total_matches:
+          type:
+          - number
+          - 'null'
+          description: Returned by ACADEMIC_SEARCH_GENERAL.
+        brief:
+          type:
+          - string
+          - 'null'
+          description: Returned by ACADEMIC_SEARCH_GENERAL.
+    verification:
+      type: object
+      description: Whether a second source agreed, and how that was checked.
+    provenance:
+      type: array
+      description: Every source read, with its address, license, time and SHA-256.
+      items:
+        type: object
+    limitations:
+      type: array
+      description: What the answer does not cover.
+      items:
+        type: string
+    served_at:
+      type: string
+      description: Time of the answer, ISO 8601.
+    ms:
+      type: integer
+      description: Milliseconds taken.
+semantics:
+  supported_intents:
+  - ACADEMIC_SEARCH_GENERAL
+  signal_mapping:
+    reason_field: result.answer
+intent_mapping:
+  ACADEMIC_SEARCH_GENERAL:
+    endpoint: /v1/ACADEMIC_SEARCH_GENERAL
+    input:
+      query:
+        from: query
+        how: The subject, title, DOI or author to search for, with any year or journal given.
+    output:
+      answer:
+        path: result.answer
+      paper_titles:
+        path: result.paper_titles
+      dois:
+        path: result.dois
+      total_matches:
+        path: result.total_matches
+      brief:
+        path: result.brief

@@ -3,6 +3,7 @@ import {expect,invalid,missing,unavailable} from './kernel.mjs'
 import {namehash} from './keccak.mjs'
 import {dollarRate} from './money.mjs'
 import {words} from './text.mjs'
+import {otherWallet} from './ledgers.mjs'
 import listed from './data/tokens.mjs'
 const minute=60000,hour=3600000
 
@@ -76,6 +77,10 @@ export function unzip(bytes){
 }
 const CAISO='California ISO',EC='Energy-Charts',SM='SMARD, Bundesnetzagentur'
 const hubs={NP15:'TH_NP15_GEN-APND',SP15:'TH_SP15_GEN-APND',ZP26:'TH_ZP26_GEN-APND'}
+// The default load areas of the three large Californian utilities, under the names people use.
+const utilities=[[/SDG ?& ?E|SDGE|SAN DIEGO GAS/,'DLAP_SDGE-APND'],[/PG ?& ?E|PGAE|PACIFIC GAS/,'DLAP_PGAE-APND'],[/\bSCE\b|SOUTHERN CALIFORNIA EDISON/,'DLAP_SCE-APND']]
+// "Statnett Norway" or "EPEX France day-ahead" names one country once the operator and market words are gone.
+const countryOf=name=>{const rest=name.replace(/\b(?:STATNETT|ENERGINET|TENNET|AMPRION|50HERTZ|TRANSNET ?BW|RTE|APG|ELIA|SWISSGRID|TERNA|PSE|CEPS|MAVIR|ELES|EPEX|SPOT|NORD ?POOL|DAY[- ]AHEAD|BIDDING|ZONE|MARKET|GRID|PRICE|POWER|ELECTRICITY|THE)\b/g,' ').replace(/[^A-Z0-9-]+/g,' ').trim();return zones[rest]??(zoneNames.includes(rest)?rest:null)}
 const zones={DE:'DE-LU',GERMANY:'DE-LU',LUXEMBOURG:'DE-LU',FRANCE:'FR',NETHERLANDS:'NL',BELGIUM:'BE',AUSTRIA:'AT',SWITZERLAND:'CH',POLAND:'PL',CZECHIA:'CZ',HUNGARY:'HU',SLOVENIA:'SI',DENMARK:'DK1',NORWAY:'NO2',ITALY:'IT-North'}
 // SMARD publishes the day-ahead auction for these zones under CC BY 4.0. The numbers are its series ids.
 const smard={'DE-LU':4169,AT:4170,BE:4996,NO2:4997,DK1:252,DK2:253,FR:254,'IT-North':255,NL:256,PL:257,CH:259,SI:260,CZ:261,HU:262}
@@ -141,11 +146,11 @@ export const power={
   async run(s,q){
     const at=q.interval_start?Date.parse(/(Z|[+-]\d\d:?\d\d)$/.test(q.interval_start)||/^\d{4}-\d\d-\d\d$/.test(q.interval_start)?q.interval_start:q.interval_start+'Z'):s.now()
     if(!Number.isFinite(at)||at<Date.UTC(2015)||at>s.now()+48*hour)throw invalid('interval_start must be an ISO 8601 time no more than two days ahead')
-    const start=Math.floor(at/hour)*hour,name=q.node_or_zone.trim().toUpperCase().replace(/^CAISO[\s:_-]*/,''),zone=zones[name]??(zoneNames.includes(name)?name==='IT-NORTH'?'IT-North':name:null)
+    const start=Math.floor(at/hour)*hour,name=q.node_or_zone.trim().toUpperCase().replace(/^CAISO[\s:_-]*/,''),found=zones[name]??countryOf(name),zone=found==='IT-NORTH'?'IT-North':found
     const done=(value,extra,verification)=>{
       const price=+value.toFixed(5),nz=extra.node_or_zone,iso=extra.interval_start??new Date(start).toISOString(),mkt=extra.market??'day-ahead'
       const nat=extra.native_price!==undefined&&extra.native_currency&&extra.native_currency!=='USD'?` (${extra.native_price} ${extra.native_currency}/MWh)`:''
-      const answer=`${nz} ${mkt} electricity price for ${iso}: $${price}/MWh USD${nat}.`
+      const answer=`The ${mkt} electricity price for ${nz==='NO2'&&name!=='NO2'?'NO2, southern Norway (one of five Norwegian price zones)':nz===name?nz:q.node_or_zone.trim()+' ('+nz+')'} in the hour starting ${iso} was $${price} per MWh${nat}.`
       return {result:{lmp_usd_per_mwh:price,market:mkt,interval_start:iso,currency:'USD',answer,...extra},verification}
     }
     if(zone){
@@ -169,11 +174,12 @@ export const power={
       const {rate,reference_date}=fx
       return done(price/rate,{node_or_zone:'GB',market:'intraday market index',interval_start:new Date(from).toISOString(),native_price:+price.toFixed(3),native_currency:'GBP',usd_per_gbp:+(1/rate).toFixed(5),fx_date:reference_date},{status:'single_source',method:'market index price, average of two half hours',checks:[]})
     }
-    const node=hubs[name]??name
+    const plain=name.replace(/\b(?:CAISO|CALIFORNIA ISO|TRADING|HUB|GENERATION|ZONE|DAY[- ]AHEAD|LMP|PRICE)\b/g,' ').replace(/\s+/g,' ').trim()
+    const node=hubs[name]??hubs[plain]??utilities.find(([w])=>w.test(name)&&!/_/.test(name))?.[1]??name
     if(!/^[A-Z0-9_.#-]{4,60}$/.test(node)||!/[_-]/.test(node))throw missing('Unknown node or zone. Use a CAISO node, NP15, SP15, ZP26, an ERCOT hub such as HB_HOUSTON, GB or a European zone such as DE-LU.')
     const stamp=t=>new Date(t).toISOString().replace(/[-]/g,'').slice(0,14)+'-0000'
     const csv=await s.get(CAISO,'https://oasis.caiso.com/oasisapi/SingleZip?'+new URLSearchParams({queryname:'PRC_LMP',market_run_id:'DAM',version:'12',resultformat:'6',node,startdatetime:stamp(start),enddatetime:stamp(start+hour)}),
-      {binary:true,parse:unzip,ttl:6*hour,stale:72*hour,gap:5000,timeout:15000,license:'CAISO terms of use',accept:'*/*'})
+      {binary:true,parse:unzip,ttl:6*hour,stale:72*hour,gap:5000,queue:30000,timeout:15000,license:'CAISO terms of use',accept:'*/*'})
     const [head,...rows]=csv.trim().split(/\r?\n/).map(l=>l.split(',')),col=n=>head.indexOf(n)
     if(col('LMP_TYPE')<0||col('MW')<0)throw missing('CAISO has no day-ahead price for that node and hour')
     const pick=type=>rows.find(r=>r[col('LMP_TYPE')]===type&&r[col('NODE')]===node&&Date.parse(r[col('INTERVALSTARTTIME_GMT')])===start)?.[col('MW')]
@@ -229,10 +235,12 @@ const chains={
   base:{id:8453,nodes:{[PN]:'base-rpc.publicnode.com',[DR]:'base.drpc.org','Base':'mainnet.base.org',[TD]:'base.gateway.tenderly.co'}},
   arbitrum:{id:42161,nodes:{[PN]:'arbitrum-one-rpc.publicnode.com',[DR]:'arbitrum.drpc.org','Arbitrum':'arb1.arbitrum.io/rpc',[TD]:'arbitrum.gateway.tenderly.co'}},
   optimism:{id:10,nodes:{[PN]:'optimism-rpc.publicnode.com',[DR]:'optimism.drpc.org','Optimism':'mainnet.optimism.io',[TD]:'optimism.gateway.tenderly.co'}},
-  polygon:{id:137,nodes:{[PN]:'polygon-bor-rpc.publicnode.com',[DR]:'polygon.drpc.org',[TD]:'polygon.gateway.tenderly.co'}}}
+  polygon:{id:137,nodes:{[PN]:'polygon-bor-rpc.publicnode.com',[DR]:'polygon.drpc.org',[TD]:'polygon.gateway.tenderly.co'}},
+  bsc:{id:56,nodes:{[PN]:'bsc-rpc.publicnode.com',[DR]:'bsc.drpc.org'}}}
 const tokens={ethereum:{USDC:'0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48',USDT:'0xdAC17F958D2ee523a2206206994597C13D831ec7',DAI:'0x6B175474E89094C44Da98b954EedeAC495271d0F',WETH:'0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2',WBTC:'0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599',
   LINK:'0x514910771AF9Ca656af840dff83E8264EcF986CA',UNI:'0x1f9840a85d5aF5bf1D1762F925BDADdC4201F984',AAVE:'0x7Fc66500c84A76Ad7e9c93437bFc5Ac33E2DDaE9',SHIB:'0x95aD61b0a150d79219dCF64E1E6Cc01f0B64C4cE',PEPE:'0x6982508145454Ce325dDbE47a25d4ec3d2311933'},
-  base:{USDC:'0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913'},arbitrum:{USDC:'0xaf88d065e77c8cC2239327C5EDb3A432268e5831'},optimism:{USDC:'0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85'},polygon:{USDC:'0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359'}}
+  base:{USDC:'0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913'},arbitrum:{USDC:'0xaf88d065e77c8cC2239327C5EDb3A432268e5831'},optimism:{USDC:'0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85'},polygon:{USDC:'0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359'},
+  bsc:{USDC:'0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d',USDT:'0x55d398326f99059fF775485246999027B3197955'}}
 const nodeSources=[{name:PN,terms:'https://www.publicnode.com/terms-of-service'},{name:DR,terms:'https://drpc.org/terms'},{name:FB,terms:'https://docs.flashbots.net/flashbots-protect/overview'},{name:MB,terms:'https://mevblocker.io'},{name:TD,terms:'https://tenderly.co/terms'},{name:'Base, Arbitrum and Optimism public nodes',terms:'https://docs.base.org/'}]
 // One node saying the contract does not exist tells the caller more than another being busy.
 const firmest=failures=>(failures.find(f=>f.error.status===404)??failures[0]).error
@@ -249,7 +257,7 @@ function decodeText(hex){
 }
 // The chain a text names, or Ethereum when it names none.
 function chainIn(text){
-  const chain=[...Object.keys(chains),'solana','bsc','bnb','avalanche','tron','bitcoin'].find(c=>new RegExp('\\b'+c+'\\b','i').test(text))??'ethereum'
+  const chain=[...Object.keys(chains),'solana','bnb','avalanche','tron','bitcoin'].find(c=>new RegExp('\\b'+c+'\\b','i').test(text))??'ethereum'
   if(!chains[chain])throw invalid('Supported chains: '+Object.keys(chains).join(', '))
   return chain
 }
@@ -333,7 +341,7 @@ export const supply={
   }
 }
 
-const native={ethereum:'ETH',base:'ETH',arbitrum:'ETH',optimism:'ETH',polygon:'POL'}
+const native={ethereum:'ETH',base:'ETH',arbitrum:'ETH',optimism:'ETH',polygon:'POL',bsc:'BNB'}
 const registryAddress='0x00000000000C2E074eC69A0dFb2997BA6C7d2e1e',nobody='0x'+'0'.repeat(40)
 // Both providers must resolve a name to the same address, because a wrong one would answer about someone else's wallet.
 async function resolveName(s,name){
@@ -357,12 +365,15 @@ export const wallet={
   limitations:['The balance is as of the newest finalized block, which can be several minutes old.','One chain and one asset at a time. It does not list every token a wallet holds.','ENS names that depend on an off-chain lookup are not supported.'],
   intents:{WALLET_BALANCE_CHECK_GENERAL:{params:{
     address:{type:'string',required:true,minLength:4,maxLength:120,description:'Wallet address (0x and 40 hex digits) or ENS name such as vitalik.eth.'},
-    chain:{type:'string',required:true,minLength:2,maxLength:40,description:'One of: '+Object.keys(chains).join(', ')+'.'},
+    // The registered files quote this text, so it stays as published.
+    chain:{type:'string',required:true,minLength:2,maxLength:40,description:'One of: ethereum, base, arbitrum, optimism, polygon.'},
     token:{type:'string',maxLength:120,description:'Token symbol or contract address. Leave empty for the chain’s own coin.'}},
     answer:['address','chain','balance','token_symbol','as_of'],example:{address:'vitalik.eth',chain:'ethereum'}}},
   async run(s,q){
-    const chain=q.chain.trim().toLowerCase().replace(/^(eth|mainnet|ethereum mainnet)$/,'ethereum').replace(/ (mainnet|one)$/,'')
-    if(!Object.hasOwn(chains,chain))throw invalid('Supported chains: '+Object.keys(chains).join(', '))
+    const chain=q.chain.trim().toLowerCase().replace(/^(eth|mainnet|ethereum mainnet)$/,'ethereum').replace(/ (mainnet|one)$/,'').replace(/^(?:bnb|binance)(?: smart)?(?: chain)?$|^bnb smart chain \(bsc\)$/,'bsc')
+    const other=await otherWallet(s,chain,q)
+    if(other)return other
+    if(!Object.hasOwn(chains,chain))throw invalid('Supported chains: '+Object.keys(chains).join(', ')+', solana, bitcoin')
     const given=q.address.trim(),named=!/^0x/i.test(given)
     if(!named&&!/^0x[0-9a-f]{40}$/i.test(given))throw invalid('An address is 0x followed by 40 hex digits')
     if(named&&!/^(?:[a-z0-9_-]{1,63}\.)+[a-z]{2,20}$/i.test(given))throw invalid('Send a 0x address or an ENS name such as vitalik.eth')
@@ -383,7 +394,7 @@ export const wallet={
     const checks=reads.answers.map(r=>({check:'balance at block '+block,source:r.source,value:r.value.raw,agrees:r.value.raw===first.raw&&r.value.decimals===first.decimals})),unanswered=[...missed,...reads.failures].map(f=>({source:f.source,reason:f.error.message}))
     if(name)checks.push({check:given+' resolves to one address',value:address,agrees:name.providers>1})
     const exact=decimal(first.raw,first.decimals),asOf=new Date(time*1000).toISOString()
-    const answer=`${name?given.toLowerCase()+' ('+address+')':address} on ${chain}: ${exact} ${first.symbol} at block ${block} (${asOf}).`
+    const answer=`${name?given.toLowerCase()+' ('+address+')':address} holds ${exact.replace(/\.?0+$/,m=>m.includes('.')?'':m)} ${first.symbol} on ${chain}, read at block ${block} (${asOf}) from ${checks.filter(c=>c.source).length} independent node${checks.filter(c=>c.source).length===1?'':'s'}.`
     return {result:{address,chain,balance:Number(exact),token_symbol:first.symbol,balance_exact:exact,answer,...(name?{name:given.toLowerCase()}:{}),...(token?{token_address:token}:{}),block,as_of:asOf},
       verification:{status:reads.answers.length<2||(name&&name.providers<2)?'single_source':checks.every(c=>c.agrees)?'corroborated':'conflict',method:'same read '+where+' on two providers',checks,unanswered}}
   }
