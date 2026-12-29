@@ -251,7 +251,8 @@ async function ours(client){
   for(const m of active)for(const intent of m.supported_intents){
     const {example,answer}=miners.find(x=>Object.hasOwn(x.intents,intent)).intents[intent]
     const {params=example,check,words,...reason}=MISSION[intent]??{}
-    if(done.has(m.slug)||evidence.ours.some(r=>r.miner===m.slug&&r.ask)){evidence.not_asked=[...(evidence.not_asked??[]),m.slug+' '+intent];continue}
+    // A failed ask may still be billed, so it also ends this Miner's turn.
+    if(done.has(m.slug)||evidence.ours.some(r=>r.miner===m.slug&&(r.ask||r.error?.stage==='ask'))){evidence.not_asked=[...(evidence.not_asked??[]),m.slug+' '+intent];continue}
     const row={miner:m.slug,registration:m.id,intent,...reason,params}
     evidence.ours.push(row)
     try{
