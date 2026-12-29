@@ -39,7 +39,7 @@ Intent: WEATHER_FORECAST_VERIFY_GENERAL.
 Quality: Telegraph's validation asked 4 questions. All 4 were answered and 3 passed; 3 were needed. Approved 27 December 2026, 04:51 UTC. Network ranking score: 0 in the readings from 27 and 28 December, then 0.487 (place 20) on 29 December.
 Availability: 19 of 19 of our own recorded calls were answered from 24 to 29 December, 18 of them started by the schedule, median 0.5 seconds, 95 of 100 within 8.8 seconds. These are our tests, not use by others.
 Serving: public address, no key, price floor 0.01 test USDC.
-Version: commit 213454f39ef901ff3a09173a1d46f9b245ae832a, live since 29 December 2026. The health link always shows the commit that is live now.
+Version: commit 213454f39ef901ff3a09173a1d46f9b245ae832a (release of 29 December 2026). Later releases change other services at the same address. The health link shows the current commit, and every release run is listed at https://github.com/pawansatoshi/IntelMesh/actions/workflows/deploy.yml.
 ```
 
 ## Consumption claims (optional)
@@ -79,7 +79,7 @@ Cost: it runs on Cloudflare's free plan, which allows 100,000 requests a day acr
 ## Reproduction and test evidence
 
 ```text
-Release run: https://github.com/pawansatoshi/IntelMesh/actions/runs/52425461645 (29 December 2026). All 94 live cases passed, including 4 for this service. We chose the cases ourselves.
+Release run: https://github.com/pawansatoshi/IntelMesh/actions/runs/52425461645 (29 December 2026). All 94 live cases passed, including 4 for this service. We chose the cases ourselves. The next release, d2ac49f, passed 92 of 94, so its run is marked failed: https://github.com/pawansatoshi/IntelMesh/actions/runs/52461592070. The two misses were in other services (wallet balance and paper search). All 4 cases for this service passed.
 Working cases: Lisbon, 21 December 2026, with a forecast high of 45 °C (a wrong forecast). Chicago, 25 December 2026. Mumbai, 26 July 2005, with a forecast of no rain (the day of the great flood).
 Failure case: London on a day that is not over yet returns a 400 that says so.
 Every call we schedule is kept, good or bad: https://github.com/pawansatoshi/IntelMesh/blob/main/docs/live-record/README.md
