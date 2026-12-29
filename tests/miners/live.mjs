@@ -98,6 +98,7 @@ const cases=[
   ['observed',{location:'Chicago',date:day(-2)},r=>r.temp_max_c>-35&&r.temp_max_c<25&&r.temp_min_c<=r.temp_max_c],
   // Mumbai flooded on 26 July 2005: official gauges recorded up to 944 mm that day.
   ['observed',{location:'Mumbai',date:'2005-07-26',forecast_precipitation_mm:0},r=>r.precipitation_mm>50&&r.forecast_held===false],
+  ['observed',{location:'Detroit Metro',date:'2022-07-21'},r=>/Detroit, MI/.test(r.location)&&r.temp_max_c>=32&&r.temp_max_c<=34.5&&/station/.test(r.basis)],
   ['observed',{location:'London',date:day(3)},{error:400}],
   ['dns',{name:'gmail.com',record_type:'MX',expected:'gmail-smtp-in.l.google.com'},r=>r.has_record&&r.expected_found&&r.record_count===5],
   ['dns',{name:'one.one.one.one',record_type:'A'},r=>r.records.join()==='1.0.0.1,1.1.1.1'&&r.identical_values],

@@ -62,7 +62,7 @@ async function records(s,p,date){
 }
 // Airport reports older than the two weeks that NOAA's own service keeps.
 async function archived(s,p,from){
-  const near=await nearbyStations(s,p,3,{timeout:7000,retries:0,hours:3})
+  const near=await nearbyStations(s,p,3,{timeout:5000,retries:1,hours:3})
   if(!near.length)return null
   const short=id=>/^K[A-Z0-9]{3}$/.test(id)?id.slice(1):id,at=t=>new Date(t).toISOString().slice(0,19)+'Z'
   const text=await s.get(IEM,'https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?'+near.map(x=>'station='+short(x.station)).join('&')+'&data=tmpc&data=wxcodes&sts='+at(from)+'&ets='+at(from+day)+'&format=onlycomma&missing=empty&report_type=3&report_type=4',
@@ -104,7 +104,7 @@ export const observed={
     if(noon<Date.parse('1981-01-01'))throw invalid('Records start on 1981-01-01')
     const recent=age<=13,options=[...(recent?[{source:AWC,read:()=>reports(s,p,from)}]:[]),...(age>=1.5?[{source:NCEI,read:()=>records(s,p,q.date)}]:[]),...(recent?[]:[{source:IEM,read:()=>archived(s,p,from)}]),...(age>=1?[{source:POWER,read:()=>satellite(s,p,q.date)}]:[])]
     // Station readings decide the temperature, so NASA's area estimate never goes out alone while they can still arrive.
-    const {answers,failures}=await s.consult(options,{quorum:Math.min(2,options.length),needs:recent?AWC:NCEI,...(recent?{}:{patience:6000,settled:list=>list.some(a=>a.source===NCEI&&a.value.both.length)&&list.some(a=>a.source===POWER)})})
+    const {answers,failures}=await s.consult(options,{quorum:Math.min(2,options.length),needs:recent?AWC:NCEI,...(recent?{}:{patience:6000,grace:12000,settled:list=>list.some(a=>a.source===NCEI&&a.value.both.length)&&list.some(a=>a.source===POWER)})})
     const read=name=>answers.find(a=>a.source===name)?.value,daily=read(NCEI),hourly=read(AWC)??read(IEM),area=read(POWER)
     // A station at the place itself, such as a named airport, speaks for it alone.
     const own=list=>list?.length?list[0].distance_km<=3?list.slice(0,1):list:null
