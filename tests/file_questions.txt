@@ -25,3 +25,17 @@ WEATHER_FORECAST_GENERAL?location=Nairobi&window_hours=24
 WEATHER_FORECAST_GENERAL?location=Tokyo&window_hours=72
 CVE_LOOKUP_CVSS?cve_id=CVE-2014-0160
 CVE_LOOKUP_CVSS?cve_id=CVE-2024-3094
+health
+VENDOR_VERIFY_GENERAL?vendor=Tata%20Consultancy%20Services&vat_number=
+VENDOR_VERIFY_GENERAL?vendor=Tata%20Consultancy%20Services%20Limited
+VENDOR_VERIFY_GENERAL?vendor=Infosys
+VENDOR_VERIFY_GENERAL?vendor=Samsung%20Electronics
+VENDOR_VERIFY_GENERAL?vendor=Deutsche%20Bank%20AG
+VENDOR_VERIFY_GENERAL?vendor=HSBC%20Bank%20plc
+VENDOR_VERIFY_GENERAL?vendor=SAP%20SE&vat_number=DE143454214
+VENDOR_VERIFY_GENERAL?vendor=Equinor%20ASA&vat_number=NO923609016MVA
+VENDOR_VERIFY_GENERAL?vendor=Tesco%20PLC&vat_number=GB220430231
+CORPORATE_REGISTRY_LOOKUP_GENERAL?company=Tata%20Consultancy%20Services&jurisdiction=India
+CORPORATE_REGISTRY_LOOKUP_GENERAL?company=Tata%20Consultancy%20Services
+FX_NOW_EUR?currency=EUR
+CURRENCY_EXCHANGE_CONVERT?from_currency=USD&to_currency=JPY&amount=100
