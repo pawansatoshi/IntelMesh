@@ -352,16 +352,17 @@ export function outlook(steps){
   const often=hours(wet)/hours(steps)
   return often>=0.6||!sky?kind:sky.replace(/^(clear sky|fair)$/,'mostly clear')+' with '+kind+(often<0.3?' at times':'')
 }
-// Chance of rain where no official one is published. Fitted on 29 December 2026 to the US National Weather Service's
-// probabilities at 142 places and tested on 143 others: 8.8 points off on average, half within 3.7.
-export const rainChance=(mm,humidity)=>Math.round(100/(1+Math.exp(4.08-2.5*Math.log10(1+10*mm)-0.84*Math.max(0,humidity-70)/30)))
+// Rough chance of rain where no official one is published, in steps of 10. Fitted to US National Weather Service chances
+// by scripts/rain_chance_fit.py: 8.8 points off at 143 other US places, 20.5 at 25 Nordic ones, where it is mostly too low.
+export const rainChance=(mm,humidity)=>Math.min(95,Math.max(5,10*Math.round(10/(1+Math.exp(4.08-2.5*Math.log10(1+10*mm)-0.84*Math.max(0,humidity-70)/30)))))
+const roughly=pct=>pct<10?'under 10':pct>90?'over 90':'roughly '+pct
 const label=code=>code?.replace(/_(day|night|polartwilight)$/,'').replace('lightssnow','lightsnow').replace('lightssleet','lightsleet').replace('andthunder',' and thunder').replace('showers',' showers').replace('clearsky','clear sky').replace('partlycloudy','partly cloudy').replace(/^(light|heavy)/,'$1 ')
 const place={type:'string',required:true,minLength:2,maxLength:120,description:'City, "City, Country", or latitude,longitude'}
 export const weather={
   slug:'weather',name:'Weather and storm risk',summary:'Current temperature from nearby stations checked against a model, forecasts for up to 10 days, and storm risk with official US alerts.',
   missions:[],
   sources:[{name:MET,license:'CC BY 4.0',terms:'https://api.met.no/doc/License'},{name:AWC,license:'US public domain',terms:'https://aviationweather.gov/data/api/'},{name:NWS,license:'US public domain',terms:'https://www.weather.gov/disclaimer'},{name:'GeoNames',license:'CC BY 4.0',terms:'https://www.geonames.org/about.html'}],
-  limitations:['Not for safety-critical decisions. Follow official warnings.','Official storm alerts are read for US places only.','Station readings are taken at airports, which can differ from a city centre.','Outside the United States and the Nordic region the chance of rain is our estimate from the forecast model\'s rain and humidity. It was fitted to official US probabilities and was 8.8 points off on average in the test.'],
+  limitations:['Not for safety-critical decisions. Follow official warnings.','Official storm alerts are read for US places only.','Station readings are taken at airports, which can differ from a city centre.','Outside the United States and the Nordic region the chance of rain is our rough estimate from the forecast model\'s rain and humidity. It was 8.8 points off on average at 143 US places. At 25 Nordic places it was 20.5 off and usually too low.'],
   intents:{
     WEATHER_CHECK_TEMPERATURE:{params:{location:place},answer:['temperature_c'],example:{location:'London'}},
     WEATHER_FORECAST_GENERAL:{params:{location:place,window_hours:{type:'integer',min:1,max:240,default:24,description:'Hours ahead, up to 240'}},
@@ -405,8 +406,8 @@ export const weather={
     if(!answers.length)throw failures[0]?.error??missing('No forecast covers that place and window')
     const mid=k=>{const v=answers.map(a=>a.value[k]).filter(Number.isFinite);return v.length?round(median(v)):null},max=mid('max'),min=mid('min'),official=mid('rain'),model=answers.find(a=>a.source===MET)?.value,rainPct=official??model?.estimate??null,mm=model?round(model.mm):null,cond=answers.find(a=>a.value.condition)?.value.condition??null,until=Math.max(...answers.map(a=>a.value.until??end)),when=new Date(start).toISOString()+' to '+new Date(until).toISOString()
     const checks=answers.map(a=>({source:a.source,high_c:round(a.value.max),low_c:round(a.value.min),precipitation_probability_pct:a.value.rain,agrees:Math.abs(a.value.max-max)<=2&&Math.abs(a.value.min-min)<=2}))
-    const answer=`Forecast for ${p.name} (${when}): high ${max} °C, low ${min} °C${rainPct!==null?', chance of precipitation '+rainPct+'%'+(official===null?' (our estimate from the model\'s rain)':''):''}${mm!==null?', '+mm+' mm expected':''}${cond?', '+cond:''}. Sources: ${answers.map(a=>a.source).join(', ')}.`
-    return {result:{location:p.name,when,temp_max_c:max,temp_min_c:min,precipitation_probability_pct:rainPct,condition:cond,precipitation_mm:mm,precipitation_probability_basis:rainPct===null?null:official===null?'estimate from model rain and humidity':'official forecast probability',answer,window_hours:Math.round((until-start)/hour),latitude:p.lat,longitude:p.lon},
+    const answer=`Forecast for ${p.name} (${when}): high ${max} °C, low ${min} °C${rainPct!==null?', chance of precipitation '+(official===null?roughly(rainPct):rainPct)+'%'+(official===null?' (our estimate from the model\'s rain)':''):''}${mm!==null?', '+mm+' mm expected':''}${cond?', '+cond:''}. Sources: ${answers.map(a=>a.source).join(', ')}.`
+    return {result:{location:p.name,when,temp_max_c:max,temp_min_c:min,precipitation_probability_pct:rainPct,condition:cond,precipitation_mm:mm,precipitation_probability_basis:rainPct===null?null:official===null?'rough estimate from model rain and humidity':'official forecast probability',answer,window_hours:Math.round((until-start)/hour),latitude:p.lat,longitude:p.lon},
       verification:{status:answers.length<2?'single_source':checks.every(c=>c.agrees)?'corroborated':'conflict',method:'forecasts compared, highs and lows within 2 °C of the middle',checks}}
   }
 }
