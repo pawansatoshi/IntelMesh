@@ -4,7 +4,8 @@
 
 For each file in the folder's manifest.json: the SHA-256 of the public bytes, the question types and inputs against
 Telegraph's published catalogue, names already in use, and one reply for each question type with every mapped output.
-Then it prints what Telegraph's validation said about our earlier registrations, so the same questions can be asked again.
+Then it prints what Telegraph's validation said about our earlier registrations, and the replies to the extra questions
+given on standard input, one "<question type>?<query>" a line, to be read by a person.
 """
 import hashlib, json, sys, urllib.error, urllib.parse, urllib.request
 import yaml
@@ -13,7 +14,7 @@ NODE = 'https://devnode.telegraphprotocol.com'
 EARLIER = [7152, 7327, 7328, 7329, 7330, 7331, 7332, 7333, 7337, 7338, 7339]
 TRY = {'currency': None, 'from_currency': 'USD', 'to_currency': 'INR', 'amount': '250', 'cve_id': 'CVE-2024-3400', 'location': 'Miami, Florida',
        'window_hours': '48', 'node_or_zone': 'SP15', 'interval_start': '2026-12-27T18:00:00Z', 'company': 'Equinor ASA', 'jurisdiction': 'Norway',
-       'vendor': 'Google Ireland Limited', 'vat_number': 'IE6388047V', 'domain': 'example.com', 'record_type': 'MX', 'cve_ids': 'CVE-2024-3400,CVE-2021-44228'}
+       'vendor': 'Google Ireland Limited', 'vat_number': 'IE6388047V', 'name': 'example.com', 'record_type': 'MX', 'address': 'vitalik.eth', 'chain': 'ethereum', 'query': 'CRISPR base editing sickle cell disease'}
 
 
 def get(url):
@@ -45,8 +46,10 @@ def main(commit, folder):
         print('PASS' if same else 'FAIL', row['file'], row['sha256'], len(intents), 'question types')
         for intent in intents:
             code, text = get(f'{NODE}/engine/v1/intents/{intent}')
-            print('CATALOGUE', intent, code, text.decode(errors='replace')[:2500])
+            entry = {key: value for key, value in json.loads(text).items() if key not in ('miners', 'adapter_registration', 'evaluation', 'lifecycle')}
             mapping = spec['intent_mapping'][intent]
+            print('CATALOGUE', intent, json.dumps(entry)[:4000])
+            print('MAPPED', intent, sorted(mapping['input']), sorted(mapping['output']))
             query = {}
             for name, source in mapping['input'].items():
                 value = intent[-3:] if source['from'] == 'currency' else TRY.get(source['from'])
@@ -66,6 +69,13 @@ def main(commit, folder):
             print('PASS' if good else 'FAIL', intent, code, json.dumps(query), json.dumps(values)[:900])
     for number in EARLIER:
         print('EARLIER', number, get(f'{NODE}/api/miners/{number}/validation')[1].decode(errors='replace')[:9000])
+    for line in sys.stdin.read().splitlines():
+        code, text = get('https://intelmesh.pawansatoshi.workers.dev/v1/' + line)
+        try:
+            reply = json.loads(text)
+            print('EXTRA', line, code, json.dumps(reply.get('result') or reply.get('error'))[:1500])
+        except ValueError:
+            print('EXTRA', line, code)
     print(failed, 'failed')
     return failed
 

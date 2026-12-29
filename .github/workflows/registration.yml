@@ -50,7 +50,7 @@ jobs:
       - run: python3 -c 'import yaml' || python3 -m pip install --user pyyaml
       - run: |
           read -r commit folder < <(grep -oE '\[file-check [0-9a-f]{40} [a-z/]+\]' <<< "$MESSAGE" | tr -d '[]' | cut -d' ' -f2-)
-          python3 scripts/file_check.py "$commit" "$folder"
+          python3 scripts/file_check.py "$commit" "$folder" < tests/file_questions.txt
         env:
           MESSAGE: ${{ github.event.head_commit.message }}
   portal:
