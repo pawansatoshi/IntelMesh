@@ -191,7 +191,7 @@ export const papers={
 }
 
 const table=places.split('\n').map(l=>{const [name,country,state,lat,lon]=l.split('|');return {name,country,state,lat:+lat,lon:+lon,key:words(name).join(' ')}})
-const known={'new york':'new york city',nyc:'new york city',bangalore:'bengaluru',bombay:'mumbai',calcutta:'kolkata',madras:'chennai',la:'los angeles',sf:'san francisco',saigon:'ho chi minh city',kiev:'kyiv','washington dc':'washington'}
+const known={'bay area':'san francisco','san francisco bay area':'san francisco','new york':'new york city',nyc:'new york city',bangalore:'bengaluru',bombay:'mumbai',calcutta:'kolkata',madras:'chennai',la:'los angeles',sf:'san francisco',saigon:'ho chi minh city',kiev:'kyiv','washington dc':'washington'}
 const states=Object.fromEntries('AL Alabama,AK Alaska,AZ Arizona,AR Arkansas,CA California,CO Colorado,CT Connecticut,DE Delaware,FL Florida,GA Georgia,HI Hawaii,ID Idaho,IL Illinois,IN Indiana,IA Iowa,KS Kansas,KY Kentucky,LA Louisiana,ME Maine,MD Maryland,MA Massachusetts,MI Michigan,MN Minnesota,MS Mississippi,MO Missouri,MT Montana,NE Nebraska,NV Nevada,NH New Hampshire,NJ New Jersey,NM New Mexico,NY New York,NC North Carolina,ND North Dakota,OH Ohio,OK Oklahoma,OR Oregon,PA Pennsylvania,RI Rhode Island,SC South Carolina,SD South Dakota,TN Tennessee,TX Texas,UT Utah,VT Vermont,VA Virginia,WA Washington,WV West Virginia,WI Wisconsin,WY Wyoming,DC District of Columbia'
   .split(',').flatMap(x=>[[x.slice(3).toLowerCase(),x.slice(0,2)],[x.slice(0,2).toLowerCase(),x.slice(0,2)]]))
 // Towns outside the main list. The table is searched as text, so it costs nothing until it is needed.

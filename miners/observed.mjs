@@ -42,6 +42,8 @@ async function reports(s,p,from){
 // Official daily summaries of thermometers and rain gauges, back to the start of each station.
 // Volunteers and Australian stations read their gauge in the morning, so their rain belongs mostly to the day before.
 // The search asks for stations with a thermometer, or volunteers' snow gauges would crowd out the airports.
+// NOAA's copy of these countries' files stores a day's high under the day before, for example Heathrow's 40.2 °C of 19 July 2022.
+const shifted=/^UK/
 const morning=new Set(['7','N','a','0','6','K'])
 async function records(s,p,date){
   const dx=0.4/Math.max(0.2,Math.cos(p.lat*Math.PI/180)),o={ttl:6*hour,stale:7*day,timeout:8000,retries:0,limit:2000000,license:'US public domain'}
@@ -55,7 +57,7 @@ async function records(s,p,date){
     // Attributes are: measurement, quality, source and reading time. Any quality mark means that NOAA doubts the value.
     const read=k=>{const [,quality,source,time]=(x[k+'_ATTRIBUTES']??'').split(','),v=x[k]===undefined||x[k]===''?NaN:+x[k];return Number.isFinite(v)&&!quality?{v,late:(k==='PRCP'?morning.has(source):source==='7')||(!!time&&time!=='2400')}:null}
     const at=near.find(n=>n.id===x.STATION),max=read('TMAX'),min=read('TMIN'),rain=read('PRCP')
-    return at&&{source:NCEI,station:x.STATION,name:x.NAME,distance_km:+at.km.toFixed(1),max:max&&!max.late&&max.v<60?max.v:null,min:min&&!min.late&&min.v>-90?min.v:null,rain:rain&&!rain.late&&rain.v>=0?rain.v:null}
+    return at&&{source:NCEI,station:x.STATION,name:x.NAME,distance_km:+at.km.toFixed(1),max:max&&!max.late&&!shifted.test(x.STATION)&&max.v<60?max.v:null,min:min&&!min.late&&min.v>-90?min.v:null,rain:rain&&!rain.late&&rain.v>=0?rain.v:null}
   }).filter(Boolean).sort((a,b)=>a.distance_km-b.distance_km)
   const both=found.filter(x=>x.max!==null&&x.min!==null&&x.min<=x.max).slice(0,3),gauges=found.filter(x=>x.rain!==null).slice(0,3)
   return both.length||gauges.length?{both,gauges}:null
@@ -108,11 +110,17 @@ export const observed={
       try{return await reports(s,p,from)??await spare()}catch(error){const found=await spare();if(found)return found;throw error}
     }}]:[]),...(age>=1.5?[{source:NCEI,read:()=>records(s,p,q.date)}]:[]),...(recent?[]:[{source:IEM,read:()=>archived(s,p,from)}]),...(age>=1?[{source:POWER,read:()=>satellite(s,p,q.date)}]:[])]
     // Station readings decide the temperature, so NASA's area estimate never goes out alone while they can still arrive.
-    const {answers,failures}=await s.consult(options,{quorum:Math.min(2,options.length),needs:recent?AWC:NCEI,...(recent?{}:{patience:6000,grace:12000,settled:list=>list.some(a=>a.source===NCEI&&a.value.both.length)&&list.some(a=>a.source===POWER)})})
+    const {answers,failures}=await s.consult(options,{quorum:Math.min(2,options.length),needs:recent?AWC:NCEI,...(recent?{}:{patience:6000,grace:12000,settled:list=>list.some(a=>a.source===NCEI&&a.value.both.length&&a.value.both.every(x=>x.station.startsWith('USW')))&&list.some(a=>a.source===POWER)})})
     const read=name=>answers.find(a=>a.source===name)?.value,daily=read(NCEI),hourly=read(AWC)??read(IEM),area=read(POWER)
     // A station at the place itself, such as a named airport, speaks for it alone.
     const own=list=>list?.length?list[0].distance_km<=3?list.slice(0,1):list:null
-    const near=own(daily?.both)??own(hourly),seen=[...(daily?.both??[]),...(hourly??[])],gauges=own(daily?.gauges)
+    const apart=(a,b)=>Math.max(Math.abs(median(a.map(x=>x.max))-median(b.map(x=>x.max))),Math.abs(median(a.map(x=>x.min))-median(b.map(x=>x.min))))
+    // Daily records are finer than hourly reports, so they come first. Outside the first-order US stations their day can be
+    // defined differently, so airports nearby overrule them when the two disagree, or when they are much nearer.
+    let near=own(daily?.both)
+    const airports=own(hourly)
+    if(airports&&(!near||(!near.every(x=>x.station.startsWith('USW'))&&(apart(near,airports)>3||near[0].distance_km>airports[0].distance_km+15))))near=airports
+    const seen=[...(daily?.both??[]),...(hourly??[])],gauges=own(daily?.gauges)
     if(!near&&!area)throw failures[0]?.error??missing('No observations are published for that place and day yet')
     // Stations measure the air directly, so they decide the temperature. The satellite analysis covers a cell about 50 km wide.
     const max=near?median(near.map(x=>x.max)):area.max,min=near?median(near.map(x=>x.min)):area.min,rainy=hourly?(hourly.some(x=>x.wet>0)?true:hourly.every(x=>x.wx_known!==false)?false:null):null,rain=gauges?median(gauges.map(x=>x.rain)):area?.rain??(rainy===false?0:null)
