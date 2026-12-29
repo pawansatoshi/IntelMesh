@@ -73,6 +73,16 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 scripts/macro_check.py
+  past-weather:
+    # Live answers about past days against NOAA's raw station files: "[past-weather-check]"
+    if: contains(github.event.head_commit.message, '[past-weather-check]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 scripts/past_weather_check.py
   portal:
     if: contains(github.event.head_commit.message, '[portal-schema]')
     runs-on: ubuntu-latest
