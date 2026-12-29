@@ -95,7 +95,7 @@ export function judge(host,list,now,store=anchors()){
 }
 export const certificate={
   slug:'certificate',name:'Website certificate check',summary:'Whether a website’s TLS certificate is currently valid and trusted, read from the server itself.',
-  missions:[],sources:[{name:SERVER,terms:null},{name:STORE,license:'MPL 2.0',terms:'https://www.mozilla.org/MPL/2.0/'}],
+  missions:[],sources:[{name:SERVER,terms:'https://www.rfc-editor.org/rfc/rfc5246'},{name:STORE,license:'MPL 2.0',terms:'https://www.mozilla.org/MPL/2.0/'}],
   limitations:['Revocation is not checked.','Port 443 only. A valid certificate does not show that a site is honest.'],
   intents:{SSL_VERIFICATION_CERT:{params:{host:{type:'string',required:true,minLength:3,maxLength:300,description:'Host name of the website, for example example.com'}},
     answer:['certificate_valid'],example:{host:'github.com'}}},

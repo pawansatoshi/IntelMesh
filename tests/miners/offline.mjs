@@ -254,10 +254,10 @@ test('every example passes its own checks, and the catalogue is complete',()=>{
   for(const m of miners){
     const d=describe(m);assert.ok(d.sources.every(s=>s.terms.startsWith('https://')&&s.name));assert.ok(m.limitations.length)
     // The official mission map links no mission to these, so they must not claim one.
-    assert.equal(m.missions.length===0,['cve','weather','wallet','dns'].includes(m.slug),m.slug)
+    assert.equal(m.missions.length===0,['cve','weather','wallet','dns','certificate'].includes(m.slug),m.slug)
     for(const i of d.intents){assert.ok(!seen.has(i.intent));seen.add(i.intent);assert.ok(i.params.filter(p=>p.required).every(p=>p.name in i.example));assert.ok(Object.keys(i.example).every(k=>i.params.some(p=>p.name===k)))}
   }
-  assert.equal(seen.size,21)
+  assert.equal(seen.size,22)
 })
 test('bad inputs are refused as the caller\'s mistake, never a server error',async()=>{
   const net=network([]),app=service(net.options)
