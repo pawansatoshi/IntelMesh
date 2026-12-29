@@ -243,18 +243,19 @@ def live(p, shot):
     assert p.is_visible('#how')
 
     # A late font or reference file must not move a control the reader is about to tap
-    held = []
+    held, free = [], []
     late = re.compile(r'(woff2|jsonl)$')
-    p.route(late, lambda route: held.append(route))
+    p.route(late, lambda route: route.continue_() if free else held.append(route))
     p.reload(wait_until='commit')
     expect(p.locator('#heard')).to_contain_text('start with')
     place = 'document.querySelector("#howagain button").getBoundingClientRect().top + scrollY'
     before = p.evaluate(place)
     assert '300 of' not in p.inner_text('#proof-title') and held
+    free.append(True)  # A file asked for only now must pass too, or it would wait for ever
     for route in held:
         route.continue_()
+    expect(p.locator('#proof-title')).to_contain_text('300 of 300', timeout=15000)
     p.unroute(late)
-    expect(p.locator('#proof-title')).to_contain_text('300 of 300')
     p.evaluate('document.fonts.ready.then(() => 0)')
     assert abs(p.evaluate(place) - before) < 1, (before, p.evaluate(place))
 
