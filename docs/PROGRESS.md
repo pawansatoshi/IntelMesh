@@ -1,17 +1,17 @@
 # IntelMesh progress
 
-## 29 December 2026, 10:27 UTC (3:57 PM IST): results of the four registrations
+## 29 December 2026, 15:48 UTC (9:18 PM IST): results of the four registrations
 
-Read from [Telegraph's public record](https://github.com/pawansatoshi/IntelMesh/actions/runs/52500161163):
+Read from [Telegraph's public record](https://github.com/pawansatoshi/IntelMesh/actions/runs/52555270055):
 
 | Miner | Question types | Telegraph's result |
 |---|---|---|
 | `7665` CVE | CVE_LOOKUP_CVSS | **Active**, 2 of 2 passed |
 | `7667` Certificate | SSL_VERIFICATION_CERT | **Active**, 1 of 1 passed |
-| `7666` FX | FX_NOW_EUR, FX_NOW_SEK, CURRENCY_EXCHANGE_CONVERT | All three approved, 1 of 1 each. The registration itself still read `pending` |
+| `7666` FX | FX_NOW_EUR, FX_NOW_SEK, CURRENCY_EXCHANGE_CONVERT | **Active**, 1 of 1 passed for each type |
 | `7664` Forecast | WEATHER_FORECAST_GENERAL | **Rejected**, 5 of 5 answered but 2 passed, 3 needed |
 
-With `7337` and `7329`, four Miners are active. The forecast left out expected rain. It is repaired and live, and a new file, `intelmesh-outlook.yaml`, is ready but not registered when this was written. Ten live forecasts [agreed](https://github.com/pawansatoshi/IntelMesh/actions/runs/52499570845) with a separate reading of the source. Outside the United States and the Nordic region the chance of rain is our own rough estimate: 13 points off on average at 42 US places and 15 at 25 Nordic ones. An earlier figure of 20.5 for the Nordic places was a mistake in our measurement, which counted hours after the window.
+With `7337` and `7329`, five Miners are active. The forecast left out expected rain. It is repaired and live, and a new file, `intelmesh-outlook.yaml`, is ready but not registered when this was written. Ten live forecasts [agreed](https://github.com/pawansatoshi/IntelMesh/actions/runs/52499570845) with a separate reading of the source. Outside the United States and the Nordic region the chance of rain is our own rough estimate: 13 points off on average at 42 US places and 15 at 25 Nordic ones. An earlier figure of 20.5 for the Nordic places was a mistake in our measurement, which counted hours after the window.
 
 ## 29 December 2026 — four additional specialist registrations
 
@@ -28,7 +28,7 @@ These are **registration confirmations, not activation or hackathon entry confir
 
 ## Current checkpoint: 29 December 2026 (submission reconciliation)
 
-- **Live service: verified.** The address runs `9e90028`, and `main` contains it. Its [release run](https://github.com/pawansatoshi/IntelMesh/actions/runs/52498740326) passed all 111 live cases. We chose the cases ourselves, so this does not measure accuracy on other questions.
+- **Live service: verified.** The address runs `e34da19`, and `main` contains it. Its [release run](https://github.com/pawansatoshi/IntelMesh/actions/runs/52553588843) passed all 114 live cases. We chose the cases ourselves, so this does not measure accuracy on other questions. This release repairs an error in the active Miner `7337`: it refused questions about 2026 and the country name "EUR". Twelve live monthly unemployment figures were [compared](https://github.com/pawansatoshi/IntelMesh/actions/runs/52554710772) with separately read sources. Ten match, and two are a month newer than the other source, so they could not be compared.
 - **Registration files: checked.** A [separate check](https://github.com/pawansatoshi/IntelMesh/actions/runs/52500161163) found every hash and input of the 13 single files correct. The certificate check [agreed](https://github.com/pawansatoshi/IntelMesh/actions/runs/52466347509) with Python's own TLS library on all 15 websites that both could judge. It does not check revocation. Known weakness of the supplier check: "Siemens" alone still picks a small Belgian company first, and lists others.
 - **Miners: reported from Telegraph's public status on 29 December.** `7337` (economic indicators) and `7329` (forecast verification) are active. Eight of the ten specialists of 27 December and the older `7152` were rejected, with the reasons in the [readiness note](LIVE-READINESS-E289-2026-12-27.md). Both active Miners have now been submitted in the signed-in Anjoman Part 2 portal on 29 December 2026. My submissions shows `intelmesh-macro` and `intelmesh-weather-verify`, and the portal displayed “Your Part 2 submission has been received.” Entries use the separate service folders, recorded validation, and actual named-miner MCP receipts from run [52423145771](https://github.com/pawansatoshi/IntelMesh/actions/runs/52423145771), with own-use and known limitations disclosed. No additional spend or registration change was made. The files they were registered with stay unchanged.
 - **Adapter `2156`:** registered and entered, still pending. Two more adapters are ready but not registered. By our recount of the stored scores, vulnerability ranking gets 230 of 240 pairs right against 140 for the unmodified model. Event outcomes gets 299 of 300 against 280, but on answers judged by people only 179 of 211 against 170. The full path with Telegraph's engine of 28 December has not been tried ([details](evaluators/README.md)).
