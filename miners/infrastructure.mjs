@@ -236,12 +236,12 @@ const chains={
   arbitrum:{id:42161,nodes:{[PN]:'arbitrum-one-rpc.publicnode.com',[DR]:'arbitrum.drpc.org','Arbitrum':'arb1.arbitrum.io/rpc',[TD]:'arbitrum.gateway.tenderly.co'}},
   optimism:{id:10,nodes:{[PN]:'optimism-rpc.publicnode.com',[DR]:'optimism.drpc.org','Optimism':'mainnet.optimism.io',[TD]:'optimism.gateway.tenderly.co'}},
   polygon:{id:137,nodes:{[PN]:'polygon-bor-rpc.publicnode.com',[DR]:'polygon.drpc.org',[TD]:'polygon.gateway.tenderly.co'}},
-  bsc:{id:56,nodes:{[PN]:'bsc-rpc.publicnode.com',[DR]:'bsc.drpc.org'}}}
+  bsc:{id:56,nodes:{[PN]:'bsc-rpc.publicnode.com',[DR]:'bsc.drpc.org','BNB Chain':'bsc-dataseed.bnbchain.org','BNB Chain, public node':'bsc-dataseed-public.bnbchain.org'}}}
 const tokens={ethereum:{USDC:'0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48',USDT:'0xdAC17F958D2ee523a2206206994597C13D831ec7',DAI:'0x6B175474E89094C44Da98b954EedeAC495271d0F',WETH:'0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2',WBTC:'0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599',
   LINK:'0x514910771AF9Ca656af840dff83E8264EcF986CA',UNI:'0x1f9840a85d5aF5bf1D1762F925BDADdC4201F984',AAVE:'0x7Fc66500c84A76Ad7e9c93437bFc5Ac33E2DDaE9',SHIB:'0x95aD61b0a150d79219dCF64E1E6Cc01f0B64C4cE',PEPE:'0x6982508145454Ce325dDbE47a25d4ec3d2311933'},
   base:{USDC:'0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913'},arbitrum:{USDC:'0xaf88d065e77c8cC2239327C5EDb3A432268e5831'},optimism:{USDC:'0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85'},polygon:{USDC:'0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359'},
   bsc:{USDC:'0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d',USDT:'0x55d398326f99059fF775485246999027B3197955'}}
-const nodeSources=[{name:PN,terms:'https://www.publicnode.com/terms-of-service'},{name:DR,terms:'https://drpc.org/terms'},{name:FB,terms:'https://docs.flashbots.net/flashbots-protect/overview'},{name:MB,terms:'https://mevblocker.io'},{name:TD,terms:'https://tenderly.co/terms'},{name:'Base, Arbitrum and Optimism public nodes',terms:'https://docs.base.org/'}]
+const nodeSources=[{name:PN,terms:'https://www.publicnode.com/terms-of-service'},{name:DR,terms:'https://drpc.org/terms'},{name:FB,terms:'https://docs.flashbots.net/flashbots-protect/overview'},{name:MB,terms:'https://mevblocker.io'},{name:TD,terms:'https://tenderly.co/terms'},{name:'BNB Chain public nodes',terms:'https://docs.bnbchain.org/bnb-smart-chain/developers/json_rpc/json-rpc-endpoint/'},{name:'Base, Arbitrum and Optimism public nodes',terms:'https://docs.base.org/'}]
 // One node saying the contract does not exist tells the caller more than another being busy.
 const firmest=failures=>(failures.find(f=>f.error.status===404)??failures[0]).error
 const pairUp={quorum:2,grace:250}
