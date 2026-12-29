@@ -2,6 +2,9 @@ name: Verify IntelMesh
 on:
   push:
   pull_request:
+    # The automatic cycle runs these checks on its record before it opens the pull request, and merges seconds later.
+    # A second run then starts after the merge and fails with no job. Any other changed file still brings the checks.
+    paths-ignore: ['docs/live-record/**']
   # The automatic cycle runs these same checks on its own proposal before anything is merged.
   workflow_call:
     inputs:
@@ -12,7 +15,6 @@ permissions:
   contents: read
 jobs:
   checks:
-    # Also run on auto/ pull requests: skipping the only job leaves no usable PR verification result.
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

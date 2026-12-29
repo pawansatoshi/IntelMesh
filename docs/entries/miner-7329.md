@@ -37,7 +37,7 @@ One Miner, one Miner-Intent pair.
 Miner: registration 7329, slug intelmesh-weather-verify, Ethereum Sepolia.
 Intent: WEATHER_FORECAST_VERIFY_GENERAL.
 Quality: Telegraph's validation asked 4 questions. All 4 were answered and 3 passed; 3 were needed. Approved 27 December 2026, 04:51 UTC. Network ranking score: 0 in the readings from 27 and 28 December, then 0.487 (place 20) on 29 December.
-Availability: 18 of 18 of our own scheduled calls were answered from 24 to 28 December, median 0.5 seconds, 95 of 100 within 8.8 seconds. These are our tests, not use by others.
+Availability: 18 of 18 of our own recorded calls were answered from 24 to 28 December, 17 of them started by the schedule, median 0.5 seconds, 95 of 100 within 8.8 seconds. These are our tests, not use by others.
 Serving: public address, no key, price floor 0.01 test USDC.
 Version: commit f660d3f99d76424e9d260062a7d46d09fe5aa636.
 ```
