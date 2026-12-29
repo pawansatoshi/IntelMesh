@@ -626,6 +626,8 @@ test('a named paper is the arXiv original, not a later copy that is cited more',
   const app=service(network([['api.crossref.org',{message:{'total-results':1,items:[{DOI:'10.65215/copy',title:[title],issued:{'date-parts':[[2025]]},'is-referenced-by-count':900}]}}],['europepmc',{hitCount:0,resultList:{result:[]}}],['openalex',json('',429)],
     ['datacite',{data:[{attributes:{doi:'10.48550/arxiv.1706.03762',titles:[{title}],publicationYear:2017,creators:[{familyName:'Vaswani',name:'Vaswani, Ashish'}],citationCount:3}}],meta:{total:1}}],['export.arxiv',json('',429)]]).options)
   const r=await app.run('papers',{query:title});assert.equal(r.result.dois[0],'10.48550/arxiv.1706.03762');assert.ok(!r.result.dois.includes('10.65215/copy'))
+  const alone=service(network([['crossref',{message:{'total-results':1,items:[{DOI:'10.65215/copy',title:[title],issued:{'date-parts':[[2025]]},type:'posted-content'}]}}]]).options)
+  const later=await alone.run('papers',{query:title});assert.match(later.result.brief,/arXiv did not answer/)
 })
 test('the chance of rain covers the hours asked, not the six hours after them',async()=>{
   const row=i=>({time:new Date(T+i*3600000).toISOString(),data:{instant:{details:{air_temperature:3,relative_humidity:70}},next_1_hours:{summary:{symbol_code:'clearsky_day'},details:{precipitation_amount:0,probability_of_precipitation:2}},

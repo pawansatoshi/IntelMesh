@@ -69,7 +69,7 @@ const indexes={
     if(q.reviewed||q.author)return null
     const phrase=q.title.replace(/[^\p{L}\p{N} -]+/gu,' ').trim()
     // arXiv limits shared addresses, so its register of identifiers is asked at the same moment.
-    const spare=s.get(DC,'https://api.datacite.org/dois?'+new URLSearchParams({'client-id':'arxiv.content','page[size]':'20',query:(q.titled||q.terms.length<3?'titles.title:"'+phrase+'"':q.terms.map(t=>'titles.title:'+t).join(' AND '))+(q.from?' AND publicationYear:['+q.from+' TO *]':'')}),{ttl:24*hour,stale:72*hour,timeout:12000,limit:3000000,license:'CC0 1.0'})
+    const spare=s.get(DC,'https://api.datacite.org/dois?'+new URLSearchParams({'client-id':'arxiv.content','page[size]':'20',query:(q.titled||q.terms.length<3?'titles.title:"'+phrase+'"':q.terms.map(t=>'titles.title:'+t).join(' AND '))+(q.from?' AND publicationYear:['+q.from+' TO *]':'')}),{ttl:24*hour,stale:72*hour,timeout:q.titled?22000:12000,retries:q.titled?0:1,limit:3000000,license:'CC0 1.0'})
       .then(r=>r.data.length?{total:r.meta?.total??r.data.length,items:r.data.map(({attributes:x})=>({doi:doi(x.doi),title:plain(x.titles?.[0]?.title),year:x.publicationYear??null,venue:'arXiv',cited:x.citationCount??null,authors:(x.creators??[]).map(c=>c.familyName??c.name.split(',')[0]).filter(Boolean),retracted:false}))}:Promise.reject(missing('No arXiv title fits')))
     spare.catch(()=>{})
     const own=arxiv(s,q,phrase)
@@ -119,7 +119,9 @@ export const papers={
     if(!want.terms.length&&!want.author)throw invalid('Add a subject to search for')
     if(want.terms.length>16)want.terms=want.terms.slice(0,16)
     const search=()=>s.consult(Object.entries(indexes).map(([source,read])=>({source,read:()=>read(s,want)})),// Only Crossref holds the DOI of most published versions. When a venue is named, a preprint is not the answer, so wait for it.
-      {patience:want.held||want.titled?9000:4000,within:24000,quorum:2,needs:CR,
+      {patience:want.held?9000:want.titled?11000:4000,
+        // Without arXiv a later copy can pass for the original, so a paper asked for by its title is given most of the time a browser waits.
+        ...(want.titled&&!want.held?{grace:22000}:{}),within:23000,quorum:2,needs:CR,
         // The named paper is found in a published version. From 1992 on it may be a copy of an arXiv paper, so arXiv is heard first.
         settled:list=>want.titled&&!want.held&&list.some(a=>a.source!==AX&&a.value.items.some(x=>x.doi&&words(x.title).join(' ')===words(want.title).join(' ')&&(x.year<1992||list.some(b=>b.source===AX))))})
     let {answers,failures}=await search()
@@ -181,7 +183,7 @@ export const papers={
     const none='No matching papers found in '+answers.map(a=>a.source).join(', ')+'.'+(failures.length?' '+failures.map(f=>f.source).join(' and ')+' did not answer, so this is not proof that none exists.':'')
     return {result:{answer:top.slice(0,8).map((m,i)=>(i+1)+'. '+m.title+'.'+(m.authors?.length?' '+m.authors[0]+(m.authors.length>2?' et al.':m.authors.length>1?' and '+m.authors[1]:'')+'.':'')+(m.venue?' '+m.venue+(m.year?',':'.'):'')+(m.year?' '+m.year+'.':'')+' https://doi.org/'+m.doi).join('\n')||none,
       paper_titles:top.map(m=>m.title),dois:top.map(m=>m.doi),total_matches:total,
-      brief:top.length?top.length+' papers found, '+shared+' confirmed in more than one index.':'No matching papers found.',
+      brief:top.length?top.length+' papers found, '+shared+' confirmed in more than one index.'+(want.titled&&top[0].key===asked&&!(top[0].year<1992)&&failures.some(f=>f.source===AX)?' arXiv did not answer, so an earlier original may be missing.':''):'No matching papers found.',
       coverage:'Searched '+answers.map(a=>a.source).join(', ')+(want.from?', published since '+want.from:'')+'.'+(removed?' '+removed+' retracted removed.':''),
       papers:top.map(m=>({doi:m.doi,title:m.title,year:m.year,authors:m.authors??[],venue:m.venue,cited_by:m.cited,indexes:m.indexes,title_match:+m.match.toFixed(2)})),total_matches_source:counted.source,search_terms:want.terms,from_year:want.from,retracted_removed:removed},
       verification:{status:shared&&shared>=top.length/2?(top.every(m=>m.titles_agree)?'corroborated':'conflict'):'single_source',method:'same DOI and title found in separate indexes',
