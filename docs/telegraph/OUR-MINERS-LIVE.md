@@ -1,6 +1,6 @@
 # Real requests to our own Miners
 
-We ask each of our active Miners one question through the Telegraph MCP server, by name. All four asked so far answered. This is our own use, not outside demand.
+We ask each of our active Miners one question through the Telegraph MCP server, by name. All five asked so far answered. This is our own use, not outside demand.
 
 ## 29 December 2026, 19:37 UTC
 
