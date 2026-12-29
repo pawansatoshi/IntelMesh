@@ -95,6 +95,14 @@ test('a named miner within price is called',()=>using(paid(),async c=>{
   assert.equal((await c.askMiner({miner:'alpha',intent:'TEMP_CHECK',params:{location:'Oslo'}})).costUsd,.01)
   assert.equal(asks[0].path,'/engine/ask/alpha')
 }))
+test('a named miner can be called at one of its endpoints, within price',()=>using(paid(),async c=>{
+  assert.deepEqual((await c.askMiner({miner:'alpha',intent:'TEMP_CHECK',endpoint:'/temp',payload:{location:'Oslo'}})).answer,{temperature_c:4})
+  assert.equal(asks[0].path,'/engine/ask/7')
+  assert.equal(asks[0].body.endpoint,'/temp')
+  assert.deepEqual(asks[0].body.payload,{location:'Oslo'})
+  await assert.rejects(c.askMiner({miner:'costly',intent:'TEMP_CHECK',endpoint:'/temp'}),code('over_limit'))
+  assert.equal(asks.length,1)
+}))
 test('failures say whether money may have moved, and hide the key',()=>using(paid(),async c=>{
   reply=()=>[402,{message:`empty balance for ${KEY}`}]
   await assert.rejects(c.ask({question:'a'}),e=>code('tool_error',false)(e)&&e.status===402&&!e.message.includes(KEY))

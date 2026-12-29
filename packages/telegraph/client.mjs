@@ -157,12 +157,13 @@ export async function telegraph({paid=false,apiKey,home,maxAskUsd=0.05,dailyLimi
       return result(await call('telegraph_ask',{...await body(input),max_budget_usd:maxBudgetUsd},{billable:true}))
     },
     /** Paid. One named miner. That call has no network-side cap, so its listed price is checked first. */
-    async askMiner({miner,...input}){
+    async askMiner({miner,endpoint,payload={},...input}){
       needPaid()
       if(typeof miner!=='string'||!miner)throw bad('miner must be a slug')
       if(!input.intent)throw bad('intent is required to look up the miner price')
-      const request=await body(input)
-      const {data}=await call('telegraph_find_miners',{intent:request.intent,limit:100})
+      // An endpoint is called as it is: the intent is then only used to look up the price.
+      const request=endpoint?{endpoint,method:'GET',payload}:await body(input)
+      const {data}=await call('telegraph_find_miners',{intent:upper(input.intent),limit:100})
       const price=data.miners.find(m=>m.slug===miner)?.price_usd
       if(!(price<=maxAskUsd))throw new TelegraphError('over_limit',price===undefined?'Miner or price not listed for this intent':`Miner price ${price} is above ${maxAskUsd}`)
       return result(await call('telegraph_ask_miner',{miner,...request},{billable:true}))
