@@ -37,7 +37,7 @@ One Miner, one Miner-Intent pair.
 Miner: registration 7337, slug intelmesh-macro, Ethereum Sepolia.
 Intent: MACRO_ECONOMIC_INDICATOR_GENERAL.
 Quality: Telegraph's validation asked 5 questions. All 5 were answered and 4 passed; 3 were needed. Approved 28 December 2026, 10:04 UTC. Network ranking score: 0.958 on 28 December, then 0.50 (place 6) one reading later on 29 December. Scores change from epoch to epoch.
-Availability: 18 of 18 of our own scheduled calls were answered from 24 to 28 December, median 0.2 seconds, 95 of 100 within 1.6 seconds. These are our tests, not use by others.
+Availability: 18 of 18 of our own recorded calls were answered from 24 to 28 December, 17 of them started by the schedule, median 0.2 seconds, 95 of 100 within 1.6 seconds. These are our tests, not use by others.
 Serving: public address, no key, price floor 0.01 test USDC.
 Version: commit f660d3f99d76424e9d260062a7d46d09fe5aa636.
 ```
