@@ -63,10 +63,11 @@ const heads={
   WALLET_BALANCE_CHECK_GENERAL:r=>[number(r.balance)+' '+r.token_symbol,'held by '+(r.name||r.address)+' on '+cap(r.chain)],
   WEATHER_FORECAST_VERIFY_GENERAL:r=>[r.forecast_held===true?'The forecast held':r.forecast_held===false?'The forecast did not hold':r.temp_max_c===null?cap(r.condition||'No reading'):number(r.temp_min_c)+' to '+number(r.temp_max_c)+' °C',r.location+' on '+r.date+(r.condition?', '+r.condition:'')],
   DNS_RECORD_LOOKUP_GENERAL:r=>[r.has_record?r.record_count+' '+r.record_type+(r.record_count===1?' record':' records'):'No '+r.record_type+' record',r.name],
+  SSL_VERIFICATION_CERT:r=>[r.certificate_valid?'Certificate is valid':'Certificate is not valid',r.host+(r.reasons.length?': '+r.reasons.join('; '):'')],
   TRAVEL_DISRUPTION_GENERAL:r=>[r.disrupted?'Disrupted':'No disruption reported',cap(r.status)],
   ACADEMIC_SEARCH_GENERAL:r=>[r.papers.length+(r.papers.length===1?' paper':' papers'),'closest of '+number(r.total_matches)+' records']
 }
-const spent=new Set('answer brief paper_titles dois urls references latitude longitude decision reason active legal_name temperature_c temp_min_c temp_max_c condition precipitation_probability_pct location risk_level peak_gust_kmh precipitation_mm cvss_score cvss_base_score cve_id severity converted_amount amount from_currency to_currency rate_pct indicator country year lmp_usd_per_mwh hashprice_sats_per_ph_day total_supply block_height filing_count entity period disrupted status total_matches search_terms route_or_flight native_currency currency match_score valid name_matches'.split(' '))
+const spent=new Set('answer brief certificate_valid host reasons paper_titles dois urls references latitude longitude decision reason active legal_name temperature_c temp_min_c temp_max_c condition precipitation_probability_pct location risk_level peak_gust_kmh precipitation_mm cvss_score cvss_base_score cve_id severity converted_amount amount from_currency to_currency rate_pct indicator country year lmp_usd_per_mwh hashprice_sats_per_ph_day total_supply block_height filing_count entity period disrupted status total_matches search_terms route_or_flight native_currency currency match_score valid name_matches'.split(' '))
 const rows={
   ranking:x=>[x.rank+'. '+x.cve_id,x.reasons.join('. '),x.action],
   papers:x=>[out(x.title,'https://doi.org/'+x.doi.split('/').map(encodeURIComponent).join('/')),[x.venue,x.year,'found in '+x.indexes.join(' and ')].filter(Boolean).join(', ')],
