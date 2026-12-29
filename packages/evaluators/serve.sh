@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Serve one adapter with Telegraph's own runtime, pinned.   serve.sh setup | run   [FAMILY=ACADEMIC_SEARCH]
+# Serve our registered adapters with Telegraph's own runtime, pinned.   serve.sh setup | run   [FAMILIES="A B"], the first is loaded at the start
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
-FAMILY=${FAMILY:-ACADEMIC_SEARCH} HOME_DIR=${ADAPTER_HOME:-$HOME/adapter-server} PORT=8080
+FAMILIES=${FAMILIES:-ACADEMIC_SEARCH VULNERABILITY_TRIAGE EVENT_OUTCOME_RESOLUTION} HOME_DIR=${ADAPTER_HOME:-$HOME/adapter-server} PORT=8080
 KIT=702b82c89e62d7811e9764179a8ab7d2333a083a
 FIXED=https://intelmesh.pawansatoshi.workers.dev/adapter/runnable
-PACKAGE=$ROOT/packages/evaluators/adapters/$FAMILY/$FAMILY.safetensors
+PACKAGES=(); for f in $FAMILIES; do PACKAGES+=("$ROOT/packages/evaluators/adapters/$f/$f.safetensors"); done
 
 setup() {
   mkdir -p "$HOME_DIR" && cd "$HOME_DIR"
@@ -36,30 +36,22 @@ publish() {
 
 run() {
   if curl -fs "localhost:$PORT/health" > /dev/null; then
-    echo "Already running${FAMILY:+ (expected $FAMILY; verify loaded package before registering)}."
+    echo "Already running."
   else
     [ -x "$HOME_DIR/adapterexec" ] || setup
-    local meta="$ROOT/packages/evaluators/adapters/$FAMILY/package.json"
-    if [ -f "$meta" ]; then
-      local expected actual
-      expected=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["sha256"])' "$meta")
-      actual=$(sha256sum "$PACKAGE" | cut -d' ' -f1)
-      [ "$actual" = "$expected" ] || { echo "Adapter package SHA-256 mismatch: $actual != $expected" >&2; exit 1; }
-    fi
     (cd "$HOME_DIR/foundation" && sha256sum --quiet -c SHA256SUMS)
     export FOUNDATION_MODEL_PATH=$HOME_DIR/foundation/foundation.json FOUNDATION_ENGINE_WASM_PATH=$HOME_DIR/foundation/foundation_engine.wasm
     export FOUNDATION_MODEL_HASH=$(sha256sum "$FOUNDATION_MODEL_PATH" | cut -d' ' -f1)
     export FOUNDATION_ENGINE_WASM_HASH=7927d9c857e575ac21b3f2a7b6d5b2fa0d1af8f2c8dd68ef75078ff56ef9a5e8
     cd "$HOME_DIR"
-    # restarted if it stops, so one failure does not end a registration
-    nohup bash -c "while true; do ./adapterexec --package '$PACKAGE' --listen 127.0.0.1:8081; sleep 5; done" >> adapter.log 2>&1 &
-    if [ ! -f "$HOME_DIR/relay.pid" ] || ! kill -0 "$(cat "$HOME_DIR/relay.pid")" 2>/dev/null; then
-      nohup python3 "$ROOT/packages/evaluators/relay.py" --listen $PORT --to 8081 >> relay.log 2>&1 &
-      echo $! > "$HOME_DIR/relay.pid"
+    # the relay checks each package against package.json, starts adapterexec and restarts it if it stops
+    if [ ! -f relay.pid ] || ! kill -0 "$(cat relay.pid)" 2>/dev/null; then
+      nohup python3 "$ROOT/packages/evaluators/relay.py" --listen $PORT --exec ./adapterexec "${PACKAGES[@]}" >> relay.log 2>&1 &
+      echo $! > relay.pid
     fi
     echo "Loading the model. This takes a minute or two."
     for _ in $(seq 120); do sleep 3; curl -fs "localhost:$PORT/health" > /dev/null && break; done
-    curl -fs "localhost:$PORT/health" > /dev/null || { tail -5 "$HOME_DIR/adapter.log"; echo "The adapter did not start."; exit 1; }
+    curl -fs "localhost:$PORT/health" > /dev/null || { tail -5 "$HOME_DIR/relay.log"; echo "The adapter did not start."; exit 1; }
   fi
   [ -n "${CODESPACE_NAME:-}" ] || return 0
   URL="https://$CODESPACE_NAME-$PORT.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-app.github.dev}"

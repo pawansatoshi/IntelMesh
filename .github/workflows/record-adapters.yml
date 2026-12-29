@@ -20,6 +20,12 @@ jobs:
           grep -E '^[0-9]+$' packages/evaluators/adapters/runs.txt | while read -r run; do
             gh run download "$run" --pattern 'adapter-*' --dir "$RUNNER_TEMP/packages"
           done
+          # "run artifact FAMILY": a later run that trained one family
+          grep -E '^[0-9]+ [a-z-]+ [A-Z_]+$' packages/evaluators/adapters/runs.txt | while read -r run name family; do
+            d="$RUNNER_TEMP/packages/adapter-$family"; rm -rf "$d"
+            gh run download "$run" --name "$name" --dir "$d"
+            mv "$d/new.safetensors" "$d/$family.safetensors"; mv "$d/report.json" "$d/adapter.json"
+          done
           for d in "$RUNNER_TEMP"/packages/adapter-*; do
             family=$(basename "$d"); family=${family#adapter-}
             [ -s "$d/package.json" ] || continue
