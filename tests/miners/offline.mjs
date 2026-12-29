@@ -584,6 +584,11 @@ test('airport reports overrule daily records that disagree with them or lie far 
   const row=(DATE,TMAX,TMIN)=>({DATE,STATION:'UKE00107650',NAME:'HEATHROW',TMAX,TMAX_ATTRIBUTES:',,E',TMIN,TMIN_ATTRIBUTES:',,E',PRCP:'5',PRCP_ATTRIBUTES:',,E'}),asked=[]
   r=await service(network([['search/v1',{results:[{stations:[{id:'UKE00107650'}],location:{coordinates:[-0.45,51.48]}}]}],['data/v1',(_,url)=>{asked.push(url);return [row('2022-07-18','40.2','17'),row(day,'27.2','20.1')]}]]).options).run('observed',{location:'London',date:day})
   assert.equal(r.result.temp_max_c,40.2);assert.equal(r.result.temp_min_c,20.1);assert.equal(r.result.precipitation_mm,null);assert.match(asked[0],/startDate=2022-07-18&endDate=2022-07-19/)
+  // Heathrow's other file has another source, and its days are right.
+  const other=(DATE,TMAX,mark)=>({DATE,STATION:'UKM00003772',NAME:'HEATHROW',TMAX,TMAX_ATTRIBUTES:',,'+mark,TMIN:'18',TMIN_ATTRIBUTES:',,S'}),british=(...list)=>service(network([['search/v1',{results:[{stations:[{id:'UKM00003772'}],location:{coordinates:[-0.45,51.48]}}]}],['data/v1',list]]).options).run('observed',{location:'London',date:day})
+  assert.equal((await british(other('2022-07-18','37','S'),other(day,'39.8','S'))).result.temp_max_c,39.8)
+  assert.equal((await british(other('2022-07-18','39.9','E'),other(day,'27','S'))).result.temp_max_c,39.9)
+  await assert.rejects(british(other('2022-07-18','37','S'),other(day,'27','E')))
   assert.match(findPlace('Bay Area').name,/San Francisco/)
 })
 test('a foreign branch never stands in for the company that owns it',async()=>{
