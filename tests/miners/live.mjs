@@ -85,6 +85,8 @@ const cases=[
   ['wallet',{address:'vitalik.eth',chain:'solana'},{error:400}],
   ['wallet',{address:'9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM',chain:'solana'},r=>r.balance>1000&&r.token_symbol==='SOL'],
   ['wallet',{address:'0x8894E0a0c962CB723c1976a4421c95949bE2D4E3',chain:'BNB Smart Chain'},r=>r.balance>0&&r.token_symbol==='BNB'&&r.chain==='bsc'],
+  ['wallet',{address:'5tzFkiKscXHK5ZXCGbXZxdw7gTjjD1mBwuoFbhUvuAi9',chain:'solana'},r=>r.balance>0&&r.token_symbol==='SOL'],
+  ['wallet',{address:'5tzFkiKscXHK5ZXCGbXZxdw7gTjjD1mBwuoFbhUvuAi9',chain:'solana',token:'USDC'},r=>r.balance>0&&r.token_symbol==='USDC'],
   ['wallet',{address:'34xp4vRoCGJym3xR7yCVPFHoCNxv4Twseo',chain:'bitcoin'},r=>r.balance>=0&&/2 independent sources/.test(r.answer)&&r.token_symbol==='BTC'],
   ['observed',{location:'Lisbon',date:day(-6),forecast_temp_max_c:45},r=>r.temp_max_c>5&&r.temp_max_c<30&&r.temp_min_c<=r.temp_max_c&&r.precipitation_mm>=0&&r.forecast_held===false],
   ['observed',{location:'Chicago',date:day(-2)},r=>r.temp_max_c>-35&&r.temp_max_c<25&&r.temp_min_c<=r.temp_max_c],
