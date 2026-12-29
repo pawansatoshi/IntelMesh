@@ -28,6 +28,8 @@ FILES = [
     ('intelmesh-patch-order', 'IntelMesh patch priority', 'Which vulnerability to patch first, from confirmed exploitation, likelihood of exploitation and severity.', ['VULNERABILITY_TRIAGE_GENERAL']),
     ('intelmesh-literature', 'IntelMesh paper search', 'Finds papers by subject, title, author or DOI across four scholarly indexes and removes retractions.', ['ACADEMIC_SEARCH_GENERAL']),
     ('intelmesh-certificate', 'IntelMesh website certificate', 'Whether a website’s TLS certificate is currently valid and trusted, read from the server itself.', ['SSL_VERIFICATION_CERT']),
+    # Second version of the forecast, after the answers were repaired on 29 December 2026.
+    ('intelmesh-outlook', 'IntelMesh weather outlook', 'High, low, chance and amount of rain and conditions for any place, from MET Norway and the US National Weather Service.', ['WEATHER_FORECAST_GENERAL']),
 ]
 
 # What each endpoint and input says where the published text no longer fits the service.

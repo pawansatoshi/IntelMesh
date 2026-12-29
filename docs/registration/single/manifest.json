@@ -176,6 +176,20 @@
      "host"
     ]
    }
+  },
+  {
+   "file": "intelmesh-outlook.yaml",
+   "slug": "intelmesh-outlook",
+   "sha256": "0x5931a533629580a3d9e4cc77fe0d5ef75b24e3a3f023479583b61f64525e488a",
+   "intents": [
+    "WEATHER_FORECAST_GENERAL"
+   ],
+   "inputs": {
+    "WEATHER_FORECAST_GENERAL": [
+     "location",
+     "window_hours"
+    ]
+   }
   }
  ]
 }

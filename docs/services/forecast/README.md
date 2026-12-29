@@ -28,7 +28,7 @@ You get the high, low, chance of precipitation, rain amount and conditions, the 
 ## In this repository
 
 - Code: [`miners/science.mjs`](../../../miners/science.mjs)
-- Registration file for Telegraph: [`intelmesh-forecast.yaml`](../../registration/single/intelmesh-forecast.yaml)
+- Registration file for Telegraph: [`intelmesh-outlook.yaml`](../../registration/single/intelmesh-outlook.yaml)
 - Live cases, run in every release: [`deploy.yml` runs](https://github.com/pawansatoshi/IntelMesh/actions/workflows/deploy.yml)
 - Record of every scheduled call since 24 December 2026: [live-record](../../live-record/README.md)
 
@@ -36,4 +36,4 @@ You get the high, low, chance of precipitation, rain amount and conditions, the 
 
 Sources: MET Norway (CC BY 4.0), US National Weather Service (US public domain), GeoNames (CC BY 4.0), OpenStreetMap search for places not in GeoNames (ODbL 1.0).
 
-Limits: outside the United States one source answers, and outside the Nordic region the chance of rain is our own estimate from that forecast's rain and humidity. The reply marks it as an estimate. It was fitted on 29 December 2026 to the US National Weather Service's probabilities at 142 places. At 143 other places it was 8.8 points off on average, and half of the estimates were within 3.7. Not for safety decisions. Nobody outside the project has tested the service.
+Limits: outside the United States one source answers, and outside the Nordic region the chance of rain is our own estimate from that forecast's rain and humidity. The reply marks it as an estimate. It was fitted on 29 December 2026 to the US National Weather Service's probabilities at 142 places. At 143 other places it was 8.8 points off on average, and half of the estimates were within 3.7. That test covered one to five days ahead; longer estimates are untested. Telegraph rejected the first version on 29 December 2026 with 2 of 5 answers passed. It often left out expected rain, which this version repairs. Not for safety decisions. Nobody outside the project has tested the service.
