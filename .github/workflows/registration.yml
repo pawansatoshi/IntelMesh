@@ -38,6 +38,21 @@ jobs:
           name: validation-survey
           path: survey.json
           retention-days: 30
+  files:
+    # Files at a fixed commit, checked with code that shares nothing with the miners: "[file-check COMMIT FOLDER]"
+    if: contains(github.event.head_commit.message, '[file-check ')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -c 'import yaml' || python3 -m pip install --user pyyaml
+      - run: |
+          read -r commit folder < <(grep -oE '\[file-check [0-9a-f]{40} [a-z/]+\]' <<< "$MESSAGE" | tr -d '[]' | cut -d' ' -f2-)
+          python3 scripts/file_check.py "$commit" "$folder"
+        env:
+          MESSAGE: ${{ github.event.head_commit.message }}
   portal:
     if: contains(github.event.head_commit.message, '[portal-schema]')
     runs-on: ubuntu-latest
