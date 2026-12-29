@@ -183,6 +183,21 @@ export function findPlace(text,{wide=true}={}){
   const p=options[0]
   return {name:[p.name,p.state,p.country].filter(Boolean).join(', '),lat:p.lat,lon:p.lon,country:p.country,others:options.length-1}
 }
+const OSM='OpenStreetMap Nominatim',PHOTON='Photon, OpenStreetMap data'
+// Our own list first, and an open geocoder for the villages, capes and lakes that it leaves out.
+export async function locate(s,text){
+  try{return findPlace(text)}catch(error){
+    if(error.status!==404)throw error
+    const tries=[text,...(/\s+to\s+/i.test(text)?[text.split(/\s+to\s+/i)[0]]:[])],o={ttl:24*hour,stale:240*hour,timeout:5000,retries:0,gap:1100,limit:300000,license:'ODbL 1.0, © OpenStreetMap contributors'}
+    for(const q of tries){
+      const {answers}=await s.consult([{source:OSM,read:async()=>{const [r]=await s.get(OSM,'https://nominatim.openstreetmap.org/search?'+new URLSearchParams({q,format:'jsonv2',limit:'1',addressdetails:'1','accept-language':'en'}),o);return r?{name:r.display_name,lat:+r.lat,lon:+r.lon,country:r.address?.country_code?.toUpperCase()}:null}},
+        {source:PHOTON,read:async()=>{const f=(await s.get(PHOTON,'https://photon.komoot.io/api/?'+new URLSearchParams({q,limit:'1',lang:'en'}),o)).features?.[0],p=f?.properties;return f?{name:[p.name,p.state,p.country].filter(Boolean).join(', '),lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0],country:p.countrycode}:null}}],{patience:1500})
+      const hit=answers.map(a=>a.value).find(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lon))
+      if(hit){const short=hit.name.split(', ');return {...hit,name:q===text?[...new Set([short[0],...short.slice(-2)])].join(', '):text+' (read at '+short[0]+')',others:0}}
+    }
+    throw error
+  }
+}
 const km=(a,b)=>{const r=Math.PI/180,x=Math.sin((b.lat-a.lat)*r/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin((b.lon-a.lon)*r/2)**2;return 12742*Math.asin(Math.sqrt(x))}
 const MET='MET Norway',AWC='NOAA Aviation Weather Center',NWS='US National Weather Service'
 async function met(s,p){
@@ -285,8 +300,8 @@ export const weather={
       answer:['location','risk_score','risk_level','peak_gust_kmh','precipitation_mm','window'],example:{location:'Miami, Florida'}}
   },
   async run(s,q,intent){
-    if(intent==='STORM_ALERT_GENERAL')return storm(s,findPlace(q.location),q.window_hours)
-    const p=findPlace(q.location),now=s.now(),round=v=>+v.toFixed(1)
+    if(intent==='STORM_ALERT_GENERAL')return storm(s,await locate(s,q.location),q.window_hours)
+    const p=await locate(s,q.location),now=s.now(),round=v=>+v.toFixed(1)
     if(intent==='WEATHER_CHECK_TEMPERATURE'){
       const {answers,failures}=await s.consult([{source:AWC,read:async()=>{const r=await nearbyStations(s,p);return r.length?r:null}},
         {source:MET,read:async()=>{

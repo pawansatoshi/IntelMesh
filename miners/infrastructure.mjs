@@ -3,6 +3,7 @@ import {expect,invalid,missing,unavailable} from './kernel.mjs'
 import {namehash} from './keccak.mjs'
 import {dollarRate} from './money.mjs'
 import {words} from './text.mjs'
+import {otherWallet} from './ledgers.mjs'
 import listed from './data/tokens.mjs'
 const minute=60000,hour=3600000
 
@@ -76,6 +77,10 @@ export function unzip(bytes){
 }
 const CAISO='California ISO',EC='Energy-Charts',SM='SMARD, Bundesnetzagentur'
 const hubs={NP15:'TH_NP15_GEN-APND',SP15:'TH_SP15_GEN-APND',ZP26:'TH_ZP26_GEN-APND'}
+// The default load areas of the three large Californian utilities, under the names people use.
+const utilities=[[/SDG ?& ?E|SDGE|SAN DIEGO GAS/,'DLAP_SDGE-APND'],[/PG ?& ?E|PGAE|PACIFIC GAS/,'DLAP_PGAE-APND'],[/\bSCE\b|SOUTHERN CALIFORNIA EDISON/,'DLAP_SCE-APND']]
+// "Statnett Norway" or "EPEX France day-ahead" names one country once the operator and market words are gone.
+const countryOf=name=>{const rest=name.replace(/\b(?:STATNETT|ENERGINET|TENNET|AMPRION|50HERTZ|TRANSNET ?BW|RTE|APG|ELIA|SWISSGRID|TERNA|PSE|CEPS|MAVIR|ELES|EPEX|SPOT|NORD ?POOL|DAY[- ]AHEAD|BIDDING|ZONE|MARKET|GRID|PRICE|POWER|ELECTRICITY|THE)\b/g,' ').replace(/[^A-Z0-9-]+/g,' ').trim();return zones[rest]??(zoneNames.includes(rest)?rest:null)}
 const zones={DE:'DE-LU',GERMANY:'DE-LU',LUXEMBOURG:'DE-LU',FRANCE:'FR',NETHERLANDS:'NL',BELGIUM:'BE',AUSTRIA:'AT',SWITZERLAND:'CH',POLAND:'PL',CZECHIA:'CZ',HUNGARY:'HU',SLOVENIA:'SI',DENMARK:'DK1',NORWAY:'NO2',ITALY:'IT-North'}
 // SMARD publishes the day-ahead auction for these zones under CC BY 4.0. The numbers are its series ids.
 const smard={'DE-LU':4169,AT:4170,BE:4996,NO2:4997,DK1:252,DK2:253,FR:254,'IT-North':255,NL:256,PL:257,CH:259,SI:260,CZ:261,HU:262}
@@ -141,11 +146,11 @@ export const power={
   async run(s,q){
     const at=q.interval_start?Date.parse(/(Z|[+-]\d\d:?\d\d)$/.test(q.interval_start)||/^\d{4}-\d\d-\d\d$/.test(q.interval_start)?q.interval_start:q.interval_start+'Z'):s.now()
     if(!Number.isFinite(at)||at<Date.UTC(2015)||at>s.now()+48*hour)throw invalid('interval_start must be an ISO 8601 time no more than two days ahead')
-    const start=Math.floor(at/hour)*hour,name=q.node_or_zone.trim().toUpperCase().replace(/^CAISO[\s:_-]*/,''),zone=zones[name]??(zoneNames.includes(name)?name==='IT-NORTH'?'IT-North':name:null)
+    const start=Math.floor(at/hour)*hour,name=q.node_or_zone.trim().toUpperCase().replace(/^CAISO[\s:_-]*/,''),found=zones[name]??countryOf(name),zone=found==='IT-NORTH'?'IT-North':found
     const done=(value,extra,verification)=>{
       const price=+value.toFixed(5),nz=extra.node_or_zone,iso=extra.interval_start??new Date(start).toISOString(),mkt=extra.market??'day-ahead'
       const nat=extra.native_price!==undefined&&extra.native_currency&&extra.native_currency!=='USD'?` (${extra.native_price} ${extra.native_currency}/MWh)`:''
-      const answer=`${nz} ${mkt} electricity price for ${iso}: $${price}/MWh USD${nat}.`
+      const answer=`The ${mkt} electricity price for ${nz==='NO2'&&name!=='NO2'?'NO2, southern Norway (one of five Norwegian price zones)':nz} in the hour starting ${iso} was $${price} per MWh${nat}.`
       return {result:{lmp_usd_per_mwh:price,market:mkt,interval_start:iso,currency:'USD',answer,...extra},verification}
     }
     if(zone){
@@ -169,7 +174,7 @@ export const power={
       const {rate,reference_date}=fx
       return done(price/rate,{node_or_zone:'GB',market:'intraday market index',interval_start:new Date(from).toISOString(),native_price:+price.toFixed(3),native_currency:'GBP',usd_per_gbp:+(1/rate).toFixed(5),fx_date:reference_date},{status:'single_source',method:'market index price, average of two half hours',checks:[]})
     }
-    const node=hubs[name]??name
+    const node=hubs[name]??utilities.find(([w])=>w.test(name)&&!/_/.test(name))?.[1]??name
     if(!/^[A-Z0-9_.#-]{4,60}$/.test(node)||!/[_-]/.test(node))throw missing('Unknown node or zone. Use a CAISO node, NP15, SP15, ZP26, an ERCOT hub such as HB_HOUSTON, GB or a European zone such as DE-LU.')
     const stamp=t=>new Date(t).toISOString().replace(/[-]/g,'').slice(0,14)+'-0000'
     const csv=await s.get(CAISO,'https://oasis.caiso.com/oasisapi/SingleZip?'+new URLSearchParams({queryname:'PRC_LMP',market_run_id:'DAM',version:'12',resultformat:'6',node,startdatetime:stamp(start),enddatetime:stamp(start+hour)}),
@@ -362,7 +367,9 @@ export const wallet={
     answer:['address','chain','balance','token_symbol','as_of'],example:{address:'vitalik.eth',chain:'ethereum'}}},
   async run(s,q){
     const chain=q.chain.trim().toLowerCase().replace(/^(eth|mainnet|ethereum mainnet)$/,'ethereum').replace(/ (mainnet|one)$/,'')
-    if(!Object.hasOwn(chains,chain))throw invalid('Supported chains: '+Object.keys(chains).join(', '))
+    const other=await otherWallet(s,chain,q)
+    if(other)return other
+    if(!Object.hasOwn(chains,chain))throw invalid('Supported chains: '+Object.keys(chains).join(', ')+', solana, bitcoin')
     const given=q.address.trim(),named=!/^0x/i.test(given)
     if(!named&&!/^0x[0-9a-f]{40}$/i.test(given))throw invalid('An address is 0x followed by 40 hex digits')
     if(named&&!/^(?:[a-z0-9_-]{1,63}\.)+[a-z]{2,20}$/i.test(given))throw invalid('Send a 0x address or an ENS name such as vitalik.eth')
@@ -383,7 +390,7 @@ export const wallet={
     const checks=reads.answers.map(r=>({check:'balance at block '+block,source:r.source,value:r.value.raw,agrees:r.value.raw===first.raw&&r.value.decimals===first.decimals})),unanswered=[...missed,...reads.failures].map(f=>({source:f.source,reason:f.error.message}))
     if(name)checks.push({check:given+' resolves to one address',value:address,agrees:name.providers>1})
     const exact=decimal(first.raw,first.decimals),asOf=new Date(time*1000).toISOString()
-    const answer=`${name?given.toLowerCase()+' ('+address+')':address} on ${chain}: ${exact} ${first.symbol} at block ${block} (${asOf}).`
+    const answer=`${name?given.toLowerCase()+' ('+address+')':address} holds ${exact.replace(/\.?0+$/,m=>m.includes('.')?'':m)} ${first.symbol} on ${chain}, read at block ${block} (${asOf}) from ${checks.filter(c=>c.source).length} independent nodes.`
     return {result:{address,chain,balance:Number(exact),token_symbol:first.symbol,balance_exact:exact,answer,...(name?{name:given.toLowerCase()}:{}),...(token?{token_address:token}:{}),block,as_of:asOf},
       verification:{status:reads.answers.length<2||(name&&name.providers<2)?'single_source':checks.every(c=>c.agrees)?'corroborated':'conflict',method:'same read '+where+' on two providers',checks,unanswered}}
   }

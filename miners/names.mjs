@@ -41,7 +41,9 @@ export const dns={
     const checks=answers.map(({source,value:v})=>({source,has_record:v.records.length>0,status:v.status,records:v.records.slice(0,30),agrees:(v.records.length>0)===has&&v.status===held.value.status}))
     const same=answers.length>1&&answers.every(a=>a.value.records.join('\n')===answers[0].value.records.join('\n'))
     const want=q.expected&&tidy(type,q.expected.trim()).toLowerCase(),expOk=want?records.some(r=>r.toLowerCase().includes(want)):null
-    const answer=`${name} ${type} (${held.value.status}): ${has?records.slice(0,5).join(', ')+(records.length>5?' (+'+(records.length-5)+' more)':''):'no record found'}${expOk!==null?'; expected value '+(expOk?'FOUND':'NOT FOUND'):''}.`
+    const kind={TXT:'TXT',MX:'MX (mail server)',NS:'NS (name server)',A:'A (IPv4)',AAAA:'AAAA (IPv6)'}[type]??type,listed=records.slice(0,12).join(type==='TXT'?' | ':', ')+(records.length>12?' and '+(records.length-12)+' more':''),who=answers.map(a=>a.source).join(' and ')
+    const answer=has?`${expOk===null?'Yes':expOk?'Yes, the expected value is there':'No, the expected value is not there'}. ${name} has ${records.length} ${kind} record${records.length>1?'s':''}: ${listed}. TTL ${held.value.ttl} seconds. Checked with ${who}.`
+      :`No. ${name} has no ${kind} record. ${held.value.status==='NXDOMAIN'?'The domain name does not exist (NXDOMAIN)':held.value.status==='NOERROR'?'The domain exists, but nothing is published for this record type (NOERROR, empty answer)':'The resolvers answered '+held.value.status}. Checked with ${who}.`
     return {result:{has_record:has,name,record_type:type,answer,records:records.slice(0,60),record_count:records.length,ttl_seconds:held.value.ttl,response_code:held.value.status,dnssec_validated:answers.every(a=>a.value.signed),
       identical_values:answers.length>1?same:null,...(want?{expected_found:expOk}:{})},
       verification:{status:answers.length<2?'single_source':checks.every(c=>c.agrees)?'corroborated':'conflict',method:'same question to two independent resolvers',checks}}

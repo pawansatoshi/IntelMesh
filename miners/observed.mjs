@@ -1,6 +1,6 @@
 // What the weather actually did on a past day, to check a forecast that was issued before it.
 import {expect,invalid,median,missing} from './kernel.mjs'
-import {findPlace,nearbyStations} from './science.mjs'
+import {locate,nearbyStations} from './science.mjs'
 const hour=3600000,day=24*hour,AWC='NOAA Aviation Weather Center',POWER='NASA POWER',NWS='US National Weather Service'
 const round=v=>v===null?null:+v.toFixed(1)
 const wet=/\b(?:[-+]|VC)?(?:SH|TS|FZ)?(?:RA|DZ|SN|SG|PL|GR|GS|UP)[A-Z]*\b/
@@ -55,7 +55,7 @@ export const observed={
     // Station readings last about two weeks, so a fixed date would lose its second source.
     get example(){return {location:'Chicago',date:new Date(Date.now()-6*day).toISOString().slice(0,10)}}}},
   async run(s,q){
-    const p=findPlace(q.location),noon=Date.parse(q.date+'T00:00:00Z')
+    const p=await locate(s,q.location),noon=Date.parse(q.date+'T00:00:00Z')
     if(!Number.isFinite(noon)||new Date(noon).toISOString().slice(0,10)!==q.date)throw invalid('That is not a calendar date')
     const from=noon-Math.round(p.lon/15)*hour,age=(s.now()-from-day)/day
     if(age<0)throw invalid('That day is not over yet at '+p.name+'. Use a past date.')
