@@ -48,7 +48,7 @@ const label=k=>labels[k]||words(k)
 // How each answer reads at a glance. Anything not listed falls back to the first declared answer field.
 const heads={
   WEATHER_CHECK_TEMPERATURE:r=>[number(r.temperature_c)+' °C',r.location],
-  WEATHER_FORECAST_GENERAL:r=>[number(r.temp_min_c)+' to '+number(r.temp_max_c)+' °C',r.location+'. '+cap(r.condition)+(r.precipitation_probability_pct===null?'':', '+r.precipitation_probability_pct+'% chance of rain or snow')],
+  WEATHER_FORECAST_GENERAL:r=>[number(r.temp_min_c)+' to '+number(r.temp_max_c)+' °C',r.location+'. '+cap(r.condition)+(r.precipitation_probability_pct===null?'':', '+r.precipitation_probability_pct+'% chance of rain or snow'+(/^estimate/.test(r.precipitation_probability_basis)?' (our estimate)':''))],
   STORM_ALERT_GENERAL:r=>[words(r.risk_level)+' risk',r.location+'. Gusts to '+number(r.peak_gust_kmh)+' km/h, '+number(r.precipitation_mm)+' mm of rain or snow'],
   CVE_LOOKUP_CVSS:r=>[r.cvss_score===null?'Not scored yet':r.cvss_score+' out of 10',r.cve_id+(r.severity?', '+r.severity.toLowerCase()+' severity':'')],
   VULNERABILITY_TRIAGE_GENERAL:r=>[r.ranking[0].action+': '+r.ranking[0].cve_id,r.ranking.length>1?r.ranking.length+' vulnerabilities, most urgent first':''],
@@ -67,7 +67,7 @@ const heads={
   TRAVEL_DISRUPTION_GENERAL:r=>[r.disrupted?'Disrupted':'No disruption reported',cap(r.status)],
   ACADEMIC_SEARCH_GENERAL:r=>[r.papers.length+(r.papers.length===1?' paper':' papers'),'closest of '+number(r.total_matches)+' records']
 }
-const spent=new Set('answer brief certificate_valid host reasons paper_titles dois urls references latitude longitude decision reason active legal_name temperature_c temp_min_c temp_max_c condition precipitation_probability_pct location risk_level peak_gust_kmh precipitation_mm cvss_score cvss_base_score cve_id severity converted_amount amount from_currency to_currency rate_pct indicator country year lmp_usd_per_mwh hashprice_sats_per_ph_day total_supply block_height filing_count entity period disrupted status total_matches search_terms route_or_flight native_currency currency match_score valid name_matches'.split(' '))
+const spent=new Set('answer brief certificate_valid host reasons paper_titles dois urls references latitude longitude decision reason active legal_name temperature_c temp_min_c temp_max_c condition precipitation_probability_pct precipitation_probability_basis location risk_level peak_gust_kmh precipitation_mm cvss_score cvss_base_score cve_id severity converted_amount amount from_currency to_currency rate_pct indicator country year lmp_usd_per_mwh hashprice_sats_per_ph_day total_supply block_height filing_count entity period disrupted status total_matches search_terms route_or_flight native_currency currency match_score valid name_matches'.split(' '))
 const rows={
   ranking:x=>[x.rank+'. '+x.cve_id,x.reasons.join('. '),x.action],
   papers:x=>[out(x.title,'https://doi.org/'+x.doi.split('/').map(encodeURIComponent).join('/')),[x.venue,x.year,'found in '+x.indexes.join(' and ')].filter(Boolean).join(', ')],
