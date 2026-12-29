@@ -1,6 +1,6 @@
 # Evaluators
 
-Work for the Telegraph adapter and evaluation material tracks. **State.** On 29 December 2026 Telegraph had judged all 3,660 uploaded rows and accepted 1,351. Adapter 2156 (academic search) is registered and pending. The vulnerability and event adapters are ready but not registered. Nobody outside the project has reviewed this work.
+Work for the Telegraph adapter and evaluation material tracks. **State.** On 29 December 2026 Telegraph had judged all 3,660 uploaded rows and accepted 1,351. Telegraph rejected adapter 2156 (academic search) that day without scoring it, because our server was off for its three calls. The vulnerability and event adapters are ready but not registered. Nobody outside the project has reviewed this work.
 
 ## Question pairs
 
