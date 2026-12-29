@@ -573,6 +573,19 @@ test('an older day is read from official station records, and from archived airp
   assert.equal(now.result.temp_max_c,3);assert.equal(now.verification.checks[0].source,'Iowa Environmental Mesonet')
   r=await go('Detroit');assert.equal(r.result.temp_max_c,31.5);assert.match(r.result.answer,/estimate for the surrounding area/)
 })
+test('airport reports overrule daily records that disagree with them or lie far away',async()=>{
+  const day='2022-07-19',from=Date.parse(day+'T00:00:00Z')
+  const go=(id,max,lat,lon,extra)=>service(network([['search/v1',{results:[{stations:[{id}],location:{coordinates:[lon,lat]}}]}],['data/v1',[{DATE:day,STATION:id,NAME:id,TMAX:String(max),TMAX_ATTRIBUTES:',,E',TMIN:'20',TMIN_ATTRIBUTES:',,E'}]],...extra]).options).run('observed',{location:'London',date:day})
+  const airport=[['bbox',[{icaoId:'EGLC',name:'London City',lat:51.51,lon:0.05,temp:9,obsTime:T/1000-600}]],['agron.iastate.edu',()=>new Response('station,valid,tmpc,wxcodes\n'+Array.from({length:24},(_,i)=>'EGLC,'+new Date(from+i*3600000+60000).toISOString().slice(0,16).replace('T',' ')+','+(i===14?39:21)+',').join('\n'))]]
+  let r=await go('FRE00100000',27.2,51.5,-0.2,airport);assert.equal(r.result.temp_max_c,39);assert.equal(r.verification.status,'conflict')
+  r=await go('FRE00100000',39.6,51.5,-0.2,airport);assert.equal(r.result.temp_max_c,39.6)
+  r=await go('FRE00100000',39.6,51.5,-0.65,airport);assert.equal(r.result.temp_max_c,39)
+  // A British file holds the high of the 19th under the 18th.
+  const row=(DATE,TMAX,TMIN)=>({DATE,STATION:'UKE00107650',NAME:'HEATHROW',TMAX,TMAX_ATTRIBUTES:',,E',TMIN,TMIN_ATTRIBUTES:',,E',PRCP:'5',PRCP_ATTRIBUTES:',,E'}),asked=[]
+  r=await service(network([['search/v1',{results:[{stations:[{id:'UKE00107650'}],location:{coordinates:[-0.45,51.48]}}]}],['data/v1',(_,url)=>{asked.push(url);return [row('2022-07-18','40.2','17'),row(day,'27.2','20.1')]}]]).options).run('observed',{location:'London',date:day})
+  assert.equal(r.result.temp_max_c,40.2);assert.equal(r.result.temp_min_c,20.1);assert.equal(r.result.precipitation_mm,null);assert.match(asked[0],/startDate=2022-07-18&endDate=2022-07-19/)
+  assert.match(findPlace('Bay Area').name,/San Francisco/)
+})
 test('a foreign branch never stands in for the company that owns it',async()=>{
   const rec=(name,number,country,category)=>{const r=lei(name,number,country);r.attributes.entity.category=category;r.attributes.entity.legalAddress.country=country;return r}
   const app=service(network([['gleif.org',{data:[rec('Tata Consultancy Services','990365474','NO','BRANCH'),rec('TATA CONSULTANCY SERVICES LIMITED','L22210','IN','GENERAL')]}]]).options)
