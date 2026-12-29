@@ -1,98 +1,48 @@
-# Register and submit from an Android phone
+# Remaining steps on the phone
 
-Every step the owner takes, in order. Chrome on the phone is enough. A computer or browser extension is not needed. All money here is free test USDC on Ethereum Sepolia.
+Updated 29 December 2026, 01:20 UTC (6:50 AM India time). Entries close on **2 January 2027, 5:29 AM India time**. Chrome on the phone is enough. The entry form needs a sign-in and no wallet signature. It costs nothing.
 
-Updated December 26, 2026 (13:27 UTC): official read-only API verifies all **20 intents** are now registered on `#7152` (`activation_status: pending`, `routable: false`: 4 approved, 1 running, 15 queued). No final entry has been verified. The deadline is 2 January 2027, 5:29 AM India time.
+| What | State on 29 December | Your step | Latest safe day |
+|---|---|---|---|
+| Miner #7337, macro | Active, not entered when last seen on 27 December | Step 1 | 31 December |
+| Miner #7329, weather check | Active, not entered when last seen on 27 December | Step 1 | 31 December |
+| Adapter #2156 | Entered. Telegraph still lists it as pending | Step 2 | 31 December |
+| Evaluation rows | 1,350 of 1,351 accepted rows entered. One is left out on purpose | None | |
+| Miner #7152 | Entered, but Telegraph rejected the registration | Step 4 | 31 December |
+| More Miners | Being repaired | Step 3, only after our message | Register by 30 December |
+| Contract security | No finding, so no entry | None | |
 
-| Step | What you do | Test USDC | What you confirm |
-|---|---|---:|---|
-| 1 | Claim test USDC | 0 | Nothing |
-| 2 | Register the Miner, 8 question types | about 1.70 | One registration |
-| 3 | Add the other 12 question types | about 0.87 | One update |
-| 4 | Register the academic search adapter | 0.10 | One registration |
-| 5 | Submit the evaluation material entry | 0 | One entry |
-| 6 | Submit the Miner entry | 0 | One entry |
-| 7 | Submit the adapter entry | 0 | One entry |
+## Step 1: enter the two active Miners
 
-The total is about 2.67 test USDC. The amounts are refundable bonds, worked out from Telegraph's published prices, so go by what the page shows. Have 3 test USDC ready.
+About 10 minutes for each.
 
-**Before you start:** use the same Anjoman account for everything. An entry can only be sent by the account that registered the Miner or uploaded the pairs. Never type a private key, recovery phrase or API key into a page or a chat.
+1. Open the [entry form](https://anjoman.ai/dashboard/submit) and sign in with the account that registered the Miners.
+2. Under **Miners / Providers**, tick registration 7337. Leave every other box unticked.
+3. Copy the text box by box from [Entry for Miner #7337](entries/miner-7337.md). The order is the same as in the form.
+4. Press **Submit contributions**.
+5. Do the same for 7329 with [Entry for Miner #7329](entries/miner-7329.md).
+6. Open **My submissions** and check that both are there. Send us a screenshot.
 
-## Step 1: test USDC
+Don't press Withdraw on anything.
 
-Open the [faucet](https://anjoman.ai/dashboard/faucet), sign in and claim. It allows one claim per account every 24 hours. The page shows the amount only after sign-in. The coins should go to the "Account wallet" that the page fills in, because the bonds are paid from it.
+## Step 2: update the adapter entry
 
-## Step 2: register the Miner (historical; already complete for #7152)
+In **My submissions**, press **Edit** on the adapter entry. Compare it with [Entry for adapter #2156](entries/adapter-2156.md), replace what differs, and press **Save changes**. Telegraph needs our scoring server only when its check starts. We will tell you if you have to start the codespace.
 
-1. Open the [Earn page](https://anjoman.ai/dashboard/earn).
-2. Empty the **YAML URL** box completely, then paste `https://intelmesh.pawansatoshi.workers.dev/miner-v1.yaml`. Check that the box ends in `miner-v1.yaml`.
-3. Run the page's check. A 400 reply is normal. If it shows a schema error, a timeout or a 5xx reply, stop and send a screenshot.
-4. Check that the name is `intelmesh` and that 8 question types are listed. Set the price to 0.01 USDC and leave any API key box empty.
-5. Confirm, and send us the registration ID.
+## Step 3: register and enter more Miners
 
-If the account shows "gas sponsored", you need no test ETH. Details are in [REGISTRATION.md](REGISTRATION.md).
+Wait for our message with the exact file and hash. A Miner registered on 27 December took until 28 December to be approved, so registering after 30 December may be too late. Each new Miner that becomes active gets its own entry, like step 1.
 
-## Step 3: add the other question types (live-verified complete for #7152)
+## Step 4: correct the old Miner entry
 
-Verified on `https://devnode.telegraphprotocol.com/api/miners/7152/validation` on 26 December 2026 at 13:27 UTC: all **20 intents** from `miner-v3.yaml` are registered on `#7152` (`activation_status: pending`, `routable: false`), with 4 approved (`CVE_LOOKUP_CVSS`, `WEATHER_CHECK_TEMPERATURE`, `FX_NOW_SEK`, `CURRENCY_EXCHANGE_CONVERT`), 1 running (`ACADEMIC_SEARCH_GENERAL`), and 15 queued (positions #9–#30, plus `FX_NOW_CAD` #67 and `FX_NOW_EUR` #68). Do not deregister or create a duplicate miner. Monitor validation until active, then capture one Telegraph MCP request routed to `#7152`. The 23-intent target remains a stretch and should not delay final entry.
+Do this last, on 31 December. We will send the text. It has to say which question types are covered by the new Miners, so that nothing is claimed twice.
 
-## Step 4: register the adapter
+## Good to know
 
-**Start this independently now; it does not wait for the Miner.** First wait for our message that the server works and that every value below has been checked. The step doesn't need the Miner to be active. The server is a free GitHub codespace, and nobody has started it yet, so stop and send a screenshot if something looks different. The details are in [SERVER.md](evaluators/SERVER.md).
+- **One entry per Miner.** Different Miners from one entrant are allowed when each gives different intelligence. The same capability registered twice counts once.
+- **Miner and adapter entries can be edited** in My submissions until the deadline.
+- **Evaluation rows cannot be edited.** Each row is its own entry, and the form can send many at once. Changing the text means withdrawing and sending again, so leave them alone.
+- **A pending adapter can be entered.** The rules say that adapter work "can qualify before canonical activation if reviewers can independently establish compatibility and value". Keep it registered until judging ends.
+- **No video is needed.** The form marks the demo as optional and accepts an "accessible equivalent" of a 2 to 5 minute recording. Our guided demo pages are meant as that. A judge could still prefer a video.
 
-Telegraph's queue is long. Its guide says up to about 3.5 hours, but recent decisions took about two days, and an adapter registered on 25 December may be decided around 30 December or still be pending at the deadline. So once it is cleared, register early in the day.
-
-1. In [GitHub's codespaces settings](https://github.com/settings/codespaces), set the default idle timeout to 240 minutes. Do this before you create the codespace.
-2. Open [a new codespace](https://codespaces.new/pawansatoshi/IntelMesh/tree/feat/science-workbench?devcontainer_path=.devcontainer%2Fadapter%2Fdevcontainer.json), signed in to GitHub, and choose the 2-core machine. The setup takes about 10 minutes.
-3. Wait until the terminal prints `READY. Register with this server address`. Then tell us, and **wait for our go**: we send one full test batch through the address first, which should take a few minutes. **If it prints `NOT READY`, don't register. Send a screenshot.** If it says that port 8080 is not public, open the Ports tab, press and hold 8080, and choose Port Visibility, then Public.
-4. Open Anjoman's [evaluation page](https://anjoman.ai/dashboard/eval) and register an adapter with these values:
-   - Question type: `ACADEMIC_SEARCH`
-   - Adapter file: `https://raw.githubusercontent.com/pawansatoshi/IntelMesh/6e19cb32ebe782e140ef2ef4e42263c1fed47916/packages/evaluators/adapters/ACADEMIC_SEARCH/ACADEMIC_SEARCH.safetensors`
-   - Server address: `https://intelmesh.pawansatoshi.workers.dev/adapter/runnable`
-   - File hash, only if the page asks or shows one: `0x6a2be4dadba8e0afd271e4eb695bba5e4d3e266cb52eb50db980f29102583b07`
-5. Confirm, and send us the registration ID.
-6. Keep the same codespace publicly reachable during the validation window as the official guide requires. Check free quota and restart if the platform stops it. Do not rely on an untested stop/restart strategy or exceed a zero-dollar budget. Confirm the portal's actual queue and retry behavior with support if keeping it up is not feasible.
-
-GitHub gives free accounts 120 core-hours of codespaces a month. Without a payment method on the account, it stops at the limit and cannot charge. If a payment method is on file, first set the codespaces budget to $0 at [github.com/settings/billing/budgets](https://github.com/settings/billing/budgets), with usage stopped at the limit.
-
-**Stop without confirming, and send a screenshot, if:**
-
-- the form has no field for the server address. Telegraph's [guide](https://anjoman.ai/docs/scoring/build-a-scoring-module) says the form doesn't ask for it, while the site's current code has the field. Without that address the adapter would be refused.
-- the network shown isn't Ethereum Sepolia, the amount isn't 0.10 test USDC, or anything asks for real money or a card.
-
-**What it costs.** Nothing real. Telegraph's [parameters page](https://anjoman.ai/docs/protocol/addresses-and-params) sets the bond at $0.10 in test USDC on Ethereum Sepolia. It comes back in full if you deregister, and is never taken as a penalty. It is paid from the "Account wallet" shown on the page. Gas is sponsored for email accounts, as far as the site's code shows.
-
-Telegraph can still refuse the adapter after its own test. Then this track is not entered. Don't deregister the adapter to get the bond back before the judging ends, because the entry depends on the registration.
-
-## Steps 5 to 7: submit the entries
-
-We finish each text first and tell you when it is complete. Never submit a text that still contains `[[ ]]`.
-
-1. Open the [submission page](https://anjoman.ai/dashboard/submit) and sign in.
-2. Choose the track and the registered item.
-3. Paste the answers from [FORM-TEXT.md](FORM-TEXT.md). Type your name, email and Discord username yourself.
-4. Read it once, then submit.
-5. Open My submissions and send us a screenshot of the entry.
-
-No wallet signature is needed here. We can't send the entry for you: Telegraph's [submission API](https://anjoman.ai/docs/using/hackathon-submission-api) needs a signed message, and an email account's wallet works only inside Anjoman's website.
-
-| Entry | Can be submitted when |
-|---|---|
-| Evaluation material | Telegraph has checked enough pairs, and the counts are filled in |
-| Miners | The Miner is active, and one Telegraph request has been answered by it |
-| Evaluator adapters | Step 4 is done. If Telegraph has not decided by 30 December, submit it as pending |
-
-**A pending adapter.** The live [official rules](https://anjoman.ai/dashboard/hackathon/season-2/part-2/rules), read on 24 December, say: "Material and adapter work can qualify before canonical activation if reviewers can independently establish compatibility and value." The [submission guide](https://anjoman.ai/docs/using/hackathon-submission-api) asks for a registered adapter and names no required status. So registering while undecided breaks no rule we found, but nothing promises that a pending adapter will qualify. Submit it before the deadline either way.
-
-## Contract security
-
-There is no entry and nothing to do. Two reviews found no new vulnerability. If that changes, the report goes privately to Telegraph through GitHub.
-
-## Dates to aim for (India time; December 26 revision)
-
-| By | Done |
-|---|---|
-| 26 December | Verify existing #7152, clear the 20-intent update and start adapter server independently |
-| 27 December | Step 3 |
-| 30 December | All entries submitted and seen in My submissions |
-| 2 January, 5:29 AM | Official deadline. Leave it as a reserve |
+Sources: the [rules](https://anjoman.ai/dashboard/hackathon/season-2/part-2/rules) and the [submission guide](https://anjoman.ai/docs/using/hackathon-submission-api), read live on 29 December at 01:10 UTC, and the public code of the entry form.
