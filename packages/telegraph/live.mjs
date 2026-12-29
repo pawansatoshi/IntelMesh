@@ -10,6 +10,7 @@
 import assert from 'node:assert/strict'
 import {mkdtempSync,readdirSync,readFileSync,writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
+import {connect} from 'node:tls'
 import {join} from 'node:path'
 import {telegraph,paramProblems} from './client.mjs'
 import {markets} from '../../markets.mjs'
@@ -172,6 +173,9 @@ const MISSION={
   DNS_RECORD_LOOKUP_GENERAL:{why:'Whether a payment provider accepts mail at its domain, before invoices are sent there',params:{name:'stripe.com',record_type:'MX'},check:async a=>{
     const found=((await get('https://dns.google/resolve?name=stripe.com&type=MX')).Answer??[]).some(r=>r.type===15)
     return {source:'Google Public DNS',value:a.has_record,reference:found,within:a.has_record===found}}},
+  SSL_VERIFICATION_CERT:{why:'Whether a payment service can be trusted before connecting a shop to it',params:{host:'api.stripe.com'},check:async a=>{
+    const trusted=await new Promise(done=>{const c=connect({host:'api.stripe.com',port:443,servername:'api.stripe.com',timeout:15_000},()=>{done(c.authorized);c.end()});c.on('error',()=>done(false));c.on('timeout',()=>{done(null);c.destroy()})})
+    return {source:'Direct TLS connection from the test runner',value:a.certificate_valid,reference:trusted,within:a.certificate_valid===trusted}}},
   CORPORATE_REGISTRY_LOOKUP_GENERAL:{mission:'Asset Management',why:'Identity of an issuer before it enters a portfolio',params:{company:'Novo Nordisk A/S',jurisdiction:'Denmark'},check:async a=>{
     const [r]=(await get('https://api.gleif.org/api/v1/lei-records?filter[entity.legalName]=NOVO%20NORDISK%20A%2FS&filter[entity.legalAddress.country]=DK')).data
     return {source:'GLEIF legal entity register',value:[a.legal_name,a.registration_id,a.active],reference:[r.attributes.entity.legalName.name,r.attributes.entity.registeredAs,r.attributes.lei,r.attributes.entity.status]}}},
