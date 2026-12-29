@@ -8,7 +8,7 @@ Updated 29 December 2026, 19:45 UTC (30 December, 1:15 AM India time). Entries c
 | Miner #7665, CVE severity | Active, not entered | Step 1 | 31 December |
 | Miner #7667, website certificate | Active, not entered | Step 1 | 31 December |
 | Miner #7666, exchange rates | Active, not entered | Step 1 | 31 December |
-| Adapter #2156 | Entered. Telegraph still lists it as pending | Step 2 | 31 December |
+| Adapter #2156 | Entered. Telegraph rejected it on 29 December because our scoring server was off | Step 2 | 31 December |
 | Evaluation rows | 1,350 of 1,351 accepted rows entered. One is left out on purpose | None | |
 | Miner #7152 | Entered, but Telegraph rejected the registration | Step 4 | 31 December |
 | More Miners | Files ready | Step 3, as our message says | Register by 30 December |
@@ -29,7 +29,9 @@ Don't press Withdraw on anything.
 
 ## Step 2: update the adapter entry
 
-In **My submissions**, press **Edit** on the adapter entry. Compare it with [Entry for adapter #2156](entries/adapter-2156.md), replace what differs, and press **Save changes**. Telegraph needs our scoring server only when its check starts. We will tell you if you have to start the codespace.
+In **My submissions**, press **Edit** on the adapter entry. Compare it with [Entry for adapter #2156](entries/adapter-2156.md), replace what differs, and press **Save changes**. The boxes "Adapter version", "How to run it" and "Reproduction and test evidence" changed on 29 December. Don't withdraw the entry. An entry can't be moved to another registration, so a new adapter gets its own entry.
+
+If you register a new adapter, start the codespace first and keep it on until Telegraph gives its verdict. It stops after 12 hours at most, so open the same one again every morning and evening. Three failed calls reject the adapter. The steps and limits are in the [server guide](evaluators/SERVER.md).
 
 ## Step 3: register and enter more Miners
 

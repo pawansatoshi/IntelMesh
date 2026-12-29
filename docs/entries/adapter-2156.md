@@ -1,6 +1,6 @@
 # Entry for adapter #2156
 
-This entry is already saved. Open [My submissions](https://anjoman.ai/dashboard/submit), press **Edit** on the adapter entry, compare each box and replace what differs. Then press **Save changes**.
+This entry is already saved, and it stays. Telegraph rejected the registration on 29 December 2026 because our scoring server was off, so the saved text has to say so. Open [My submissions](https://anjoman.ai/dashboard/submit), press **Edit** on the adapter entry, compare each box and replace what differs. Then press **Save changes**.
 
 ## Project name
 
@@ -39,7 +39,7 @@ ACADEMIC_SEARCH (family). It judges answers to ACADEMIC_SEARCH_GENERAL.
 ## Adapter version
 
 ```text
-Registration 2156 on Ethereum Sepolia, registered 26 December 2026, 15:04 UTC. File at commit 6e19cb32ebe782e140ef2ef4e42263c1fed47916.
+Registration 2156 on Ethereum Sepolia, registered 26 December 2026, 15:04 UTC, rejected 29 December 2026, 19:16 UTC (see Status in the test evidence). File at commit 6e19cb32ebe782e140ef2ef4e42263c1fed47916.
 keccak256 0x6a2be4dadba8e0afd271e4eb695bba5e4d3e266cb52eb50db980f29102583b07
 SHA-256 e4d752dfbbdc73518d33f491dc9ebb45f60e41432036b825e8d45e743041bd64
 Format lora-v2, about 3 MB, for minicheck-deberta-v3-large.
@@ -66,7 +66,7 @@ On 23 December 2026 we asked Telegraph an ACADEMIC_SEARCH_GENERAL question throu
 ```text
 Follow https://github.com/pawansatoshi/IntelMesh/blob/main/docs/evaluators/README.md. Every source and tool version is pinned in https://github.com/pawansatoshi/IntelMesh/blob/main/.github/workflows/adapters.yml
 The official builder packaged the file and the official engine scored it twice with identical results. The builder's built-in catalogue does not know ACADEMIC_SEARCH, so we load Telegraph's published Intent classes through the kit's own hook. An unmodified builder rejects this family.
-Cost: the file is free to use, and we did not pay for training. The scoring server is a free GitHub codespace. It is not always on, and answers 503 while it is off.
+Cost: the file is free to use, and we did not pay for training. The scoring server is a free GitHub codespace. It is not always on, and answers 503 while it is off. That is why the registration was rejected.
 ```
 
 ## Reproduction and test evidence
@@ -74,7 +74,7 @@ Cost: the file is free to use, and we did not pay for training. The scoring serv
 ```text
 Input and result: each pair has a question about a real paper, a reference, one right and one wrong answer. The judge must score the right one higher. Test papers, conference editions and question wording do not appear in training. The ACL conference series appears in both.
 Integrity: the test includes wrong answers that copy the reference, long wrong answers against short right ones, and changed DOIs, authors and titles. A separate checker reads the source records again. File hashes are published.
-Status: Telegraph lists the adapter as pending, "awaiting_compatible_material" (read 29 December 2026, 01:07 UTC). It is not live and has no network score.
+Status: rejected by Telegraph on 29 December 2026, 19:16 UTC, before any scoring. Its record says "gave up after 3 failed evaluation attempts: remote executor unreachable" (status 503). Our scoring server was off at all three calls. That was our mistake. The adapter is not live, has no network score, and we claim no result on the network. The file, the tests and the steps to repeat them are unchanged.
 Engine: the full tests ran in PyTorch. On Telegraph's scoring engine of 28 December 2026 we ran one 30-text batch for this adapter, with 14 of 15 pairs in the right order: https://github.com/pawansatoshi/IntelMesh/actions/runs/52461204122
 Failures and limits: it misses 16 of 76 invented DOIs in HALLMARK. Papers cover computational linguistics only. None of this shows accuracy on real Miner answers. Nobody outside the project has reviewed it.
 Licences: Telegraph's adapter kit (MIT) and its MiniCheck foundation model. Paper records from ACL Anthology (CC BY 4.0).
