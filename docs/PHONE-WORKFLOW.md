@@ -1,20 +1,20 @@
 # Remaining steps on the phone
 
-Updated 29 December 2026, 12:20 UTC (5:50 PM India time). Entries close on **2 January 2027, 5:29 AM India time**. Chrome on the phone is enough. The entry form needs a sign-in and no wallet signature. It costs nothing.
+Updated 29 December 2026, 19:45 UTC (30 December, 1:15 AM India time). Entries close on **2 January 2027, 5:29 AM India time**. Chrome on the phone is enough. The entry form needs a sign-in and no wallet signature. It costs nothing.
 
 | What | State on 29 December | Your step | Latest safe day |
 |---|---|---|---|
 | Miners #7337 and #7329 | Active and entered | None | |
 | Miner #7665, CVE severity | Active, not entered | Step 1 | 31 December |
 | Miner #7667, website certificate | Active, not entered | Step 1 | 31 December |
-| Miner #7666, exchange rates | All three question types passed, not active yet | Wait for our message | |
+| Miner #7666, exchange rates | Active, not entered | Step 1 | 31 December |
 | Adapter #2156 | Entered. Telegraph still lists it as pending | Step 2 | 31 December |
 | Evaluation rows | 1,350 of 1,351 accepted rows entered. One is left out on purpose | None | |
 | Miner #7152 | Entered, but Telegraph rejected the registration | Step 4 | 31 December |
 | More Miners | Files ready | Step 3, as our message says | Register by 30 December |
 | Contract security | No finding, so no entry | None | |
 
-## Step 1: enter the two active Miners
+## Step 1: enter the active Miners
 
 About 10 minutes for each.
 
@@ -22,8 +22,8 @@ About 10 minutes for each.
 2. Under **Miners / Providers**, tick registration 7665. Leave every other box unticked.
 3. Copy the text box by box from [Entry for Miner #7665](entries/miner-7665.md). The order is the same as in the form.
 4. Press **Submit contributions**.
-5. Do the same for 7667 with [Entry for Miner #7667](entries/miner-7667.md).
-6. Open **My submissions** and check that both are there. Send us a screenshot.
+5. Do the same for 7667 with [Entry for Miner #7667](entries/miner-7667.md), and for 7666 with [Entry for Miner #7666](entries/miner-7666.md).
+6. Open **My submissions** and check that all of them are there. Send us a screenshot.
 
 Don't press Withdraw on anything.
 
