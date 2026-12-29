@@ -45,7 +45,7 @@ def main():
                         x, y = zip(*pairs)
                         out[shift] = statistics.correlation(ranks(x), ranks(y))
                     else:
-                        # The season hides a shift, so changes from one day to the next are compared as well as the level.
+                        # The average gap to NASA, after taking out the constant difference between a station and its area.
                         out[shift] = -statistics.mean(abs((a - b) - statistics.mean(p[0] - p[1] for p in pairs)) for a, b in pairs)
                 if out:
                     best = max(out, key=out.get)
