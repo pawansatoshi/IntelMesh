@@ -245,6 +245,9 @@ const OSM='OpenStreetMap Nominatim',PHOTON='Photon, OpenStreetMap data'
 export async function locate(s,text){
   try{return findPlace(text)}catch(error){
     if(error.status!==404)throw error
+    // "Detroit Metro" and "Greater Boston" mean the city. A geocoder would find a street of that name instead.
+    const [first,...rest]=text.split(','),city=first.trim().replace(/^(?:greater|downtown|central|metropolitan)\s+/i,'').replace(/\s+(?:metro(?:politan)?(?:\s+area)?|area|region|downtown|city cent(?:er|re))$/i,'')
+    if(city&&city!==first.trim())try{return findPlace([city,...rest].join(','))}catch{}
     const tries=[text,...(/\s+to\s+/i.test(text)?[text.split(/\s+to\s+/i)[0]]:[])],o={ttl:24*hour,stale:240*hour,timeout:5000,retries:0,gap:1100,limit:300000,license:'ODbL 1.0, © OpenStreetMap contributors'}
     for(const q of tries){
       const {answers}=await s.consult([{source:OSM,read:async()=>{const [r]=await s.get(OSM,'https://nominatim.openstreetmap.org/search?'+new URLSearchParams({q,format:'jsonv2',limit:'1',addressdetails:'1','accept-language':'en'}),o);return r?{name:[r.name||r.display_name.split(', ')[0],r.address?.state,r.address?.country].filter(Boolean).join(', '),lat:+r.lat,lon:+r.lon,country:r.address?.country_code?.toUpperCase()}:null}},
@@ -255,6 +258,7 @@ export async function locate(s,text){
     throw error
   }
 }
+export const distance=(a,b)=>km(a,b)
 const km=(a,b)=>{const r=Math.PI/180,x=Math.sin((b.lat-a.lat)*r/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin((b.lon-a.lon)*r/2)**2;return 12742*Math.asin(Math.sqrt(x))}
 const MET='MET Norway',AWC='NOAA Aviation Weather Center',NWS='US National Weather Service'
 async function met(s,p){

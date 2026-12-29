@@ -52,7 +52,7 @@ export function manifest(file,base){
     endpoints:pairs.map(({m,intent,i})=>{
       const params=Object.entries(i.params).map(([key,p])=>[p.required,{name:key,type:p.type,intents:['*'],description:p.description??key}]),group=r=>params.filter(([q])=>!!q===r).map(([,p])=>p)
       const query={...(group(true).length?{required:group(true)}:{}),...(group(false).length?{optional:group(false)}:{})}
-      return {path:'/v1/'+intent,external_path:'/v1/'+intent,method:'GET',description:m.summary+' '+m.limitations[0],intents:[intent],params:{query}}
+      return {path:'/v1/'+intent,external_path:'/v1/'+intent,method:'GET',description:m.summary+' '+(m.registered??m.limitations[0]),intents:[intent],params:{query}}
     }),
     ...schemas(pairs),
     semantics:{supported_intents:pairs.map(p=>p.intent)},

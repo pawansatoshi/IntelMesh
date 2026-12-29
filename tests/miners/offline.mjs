@@ -547,6 +547,23 @@ test('the spare weather archive starts early, wins only when the first one fails
   r=await service(network([['aviationweather',json({},500)],['api.weather.gov',json({},500)],['nasa.gov',nasa]]).options).run('observed',{location:'Chicago',date:'2026-12-20'})
   assert.equal(r.result.temp_max_c,3);assert.match(r.result.answer,/estimate for the surrounding area/)
 })
+test('an older day is read from official station records, and from archived airport reports where there are none',async()=>{
+  const day='2022-07-21',at=(id,lat,lon)=>({stations:[{id}],location:{coordinates:[lon,lat]}}),row=(id,x)=>({DATE:day,STATION:id,NAME:id,...x})
+  const list={results:[at('USW00094847',42.23,-83.33),at('USW00014822',42.41,-83.01),at('USC00202015',42.3,-83.1),at('USW00000001',42.33,-83.05)]}
+  const rows=[row('USW00094847',{TMAX:'32.2',TMAX_ATTRIBUTES:',,W',TMIN:'21.1',TMIN_ATTRIBUTES:',,W',PRCP:'7.4',PRCP_ATTRIBUTES:',,W,2400'}),row('USW00014822',{TMAX:'33.9',TMAX_ATTRIBUTES:',,W',TMIN:'23.3',TMIN_ATTRIBUTES:',,W',PRCP:'1.4',PRCP_ATTRIBUTES:',,W,'}),
+    // Read at 7 in the morning, and a value that NOAA itself doubts.
+    row('USC00202015',{TMAX:'20',TMAX_ATTRIBUTES:',,7,0700',TMIN:'10',TMIN_ATTRIBUTES:',,7,0700',PRCP:'50',PRCP_ATTRIBUTES:',,7,0700'}),row('USW00000001',{TMAX:'55',TMAX_ATTRIBUTES:',X,W',TMIN:'1',TMIN_ATTRIBUTES:',,W'})]
+  const power={properties:{parameter:{T2M_MAX:{20220721:31.5},T2M_MIN:{20220721:21.5},PRECTOTCORR:{20220721:1.4}}}},go=(location,...more)=>service(network([...more,['nasa.gov',power]]).options).run('observed',{location,date:day})
+  const archive=[['search/v1',list],['data/v1',rows]]
+  let r=await go('Detroit Metro',...archive)
+  assert.equal(r.result.location,'Detroit, MI, US');assert.equal(r.result.temp_max_c,33);assert.equal(r.result.temp_min_c,22.2);assert.equal(r.result.precipitation_mm,4.4);assert.equal(r.verification.status,'corroborated')
+  r=await go('42.23, -83.33',...archive);assert.equal(r.result.temp_max_c,32.2);assert.equal(r.result.precipitation_mm,7.4)
+  const metar=[{icaoId:'KDTW',name:'Detroit',lat:42.23,lon:-83.33,temp:1,obsTime:T/1000-600}],from=Date.parse(day+'T06:00:00Z')
+  const csv='station,valid,tmpc,wxcodes\n'+Array.from({length:24},(_,i)=>'DTW,'+new Date(from+i*3600000+60000).toISOString().slice(0,16).replace('T',' ')+','+(i===14?31:20)+','+(i===3?'-RA':'')).join('\n')
+  r=await go('Detroit',['search/v1',{results:[]}],['aviationweather',metar],['agron.iastate.edu',()=>new Response(csv)])
+  assert.equal(r.result.temp_max_c,31);assert.equal(r.result.rain_reported_by_stations,true);assert.equal(r.result.precipitation_mm,1.4);assert.match(r.result.basis,/station reports/)
+  r=await go('Detroit');assert.equal(r.result.temp_max_c,31.5);assert.match(r.result.answer,/estimate for the surrounding area/)
+})
 test('a foreign branch never stands in for the company that owns it',async()=>{
   const rec=(name,number,country,category)=>{const r=lei(name,number,country);r.attributes.entity.category=category;r.attributes.entity.legalAddress.country=country;return r}
   const app=service(network([['gleif.org',{data:[rec('Tata Consultancy Services','990365474','NO','BRANCH'),rec('TATA CONSULTANCY SERVICES LIMITED','L22210','IN','GENERAL')]}]]).options)
