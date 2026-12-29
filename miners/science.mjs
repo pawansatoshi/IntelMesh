@@ -345,12 +345,12 @@ const mode=list=>{const n=new Map();for(const x of list)n.set(x,(n.get(x)??0)+1)
 // The usual sky, plus the rain or snow of the wet hours: a mostly dry day with a downpour is not just "partly cloudy".
 export function outlook(steps){
   const codes=steps.map(x=>x.code?.replace(/_(day|night|polartwilight)$/,'')).filter(Boolean),falls=/rain|sleet|snow/,wet=steps.filter(x=>x.mm>0&&falls.test(x.code??''))
-  const total=steps.reduce((n,x)=>n+x.mm,0),sky=label(mode(codes.filter(c=>!falls.test(c))))
+  const total=steps.reduce((n,x)=>n+x.mm,0),sky=label(mode(codes.filter(c=>!falls.test(c))))??null
   if(!wet.length||total<0.2)return sky
   const hours=list=>list.reduce((n,x)=>n+x.hours,0),peak=Math.max(...wet.map(x=>x.mm/x.hours)),daily=total*24/Math.max(24,hours(steps)),main=wet.reduce((a,b)=>b.mm>a.mm?b:a).code
   const kind=(peak>=7.6||daily>=30?'heavy ':peak<2.5&&daily<10?'light ':'')+main.match(falls)[0]+(/showers/.test(main)?' showers':'')+(wet.some(x=>/thunder/.test(x.code))?' and thunder':'')
   const often=hours(wet)/hours(steps)
-  return often>=0.6||!sky?kind:sky+' with '+kind+(often<0.3?' at times':'')
+  return often>=0.6||!sky?kind:sky.replace(/^(clear sky|fair)$/,'mostly clear')+' with '+kind+(often<0.3?' at times':'')
 }
 // Chance of rain where no official one is published. Fitted on 29 December 2026 to the US National Weather Service's
 // probabilities at 142 places and tested on 143 others: 8.8 points off on average, half within 3.7.
@@ -390,22 +390,23 @@ export const weather={
     }
     const start=Math.floor(now/hour)*hour,end=start+q.window_hours*hour
     const options=[{source:MET,read:async()=>{
-      const {series}=await met(s,p),rows=series.filter(x=>x.at>=start&&x.at<end)
-      expect(rows.length&&series.at(-1).at>=end-6*hour,'Forecast does not reach that far')
+      const {series}=await met(s,p),rows=series.filter(x=>x.at>=start&&x.at<end),reach=series.at(-1).at+6*hour
+      // The feed ends nine to ten days ahead, so a ten-day question gets the days there are, and the reply says which.
+      expect(rows.length&&reach>=Math.min(end,start+204*hour),'Forecast does not reach that far')
       // Beyond about 60 hours the feed is six-hourly, so include its six-hour extremes.
       const sparse=rows.filter((x,i)=>rows[i+1]?rows[i+1].at-x.at>hour:x.next_1_hours===undefined).map(x=>x.next_6_hours?.details??{})
       const steps=rows.map((x,i)=>{const hours=x.next_1_hours&&!(rows[i+1]?.at-x.at>hour)?1:6,d=hours===1?x.next_1_hours:x.next_6_hours;return d&&{hours,mm:d.details?.precipitation_amount??0,code:d.summary?.symbol_code}}).filter(Boolean),mm=steps.reduce((n,x)=>n+x.mm,0)
       const t=rows.map(x=>x.instant.details.air_temperature),rain=rows.flatMap(x=>[x.next_1_hours,x.next_6_hours].map(n=>n?.details?.probability_of_precipitation)).filter(Number.isFinite)
-      return {max:Math.max(...t,...sparse.map(d=>d.air_temperature_max).filter(Number.isFinite)),min:Math.min(...t,...sparse.map(d=>d.air_temperature_min).filter(Number.isFinite)),rain:rain.length?Math.max(...rain):null,mm,condition:outlook(steps),
+      return {max:Math.max(...t,...sparse.map(d=>d.air_temperature_max).filter(Number.isFinite)),min:Math.min(...t,...sparse.map(d=>d.air_temperature_min).filter(Number.isFinite)),rain:rain.length?Math.max(...rain):null,mm,condition:outlook(steps),until:Math.min(end,reach),
         estimate:rainChance(mm,Math.max(...rows.map(x=>x.instant.details.relative_humidity).filter(Number.isFinite),0))}
     }}]
     if((!p.country||p.country==='US')&&q.window_hours<=150)options.push({source:NWS,read:()=>nws(s,p,q.window_hours,start)})
     const {answers,failures}=await s.consult(options)
     if(!answers.length)throw failures[0]?.error??missing('No forecast covers that place and window')
-    const mid=k=>{const v=answers.map(a=>a.value[k]).filter(Number.isFinite);return v.length?round(median(v)):null},max=mid('max'),min=mid('min'),official=mid('rain'),model=answers.find(a=>a.source===MET)?.value,rainPct=official??model?.estimate??null,mm=model?round(model.mm):null,cond=answers.find(a=>a.value.condition)?.value.condition??null,when=new Date(start).toISOString()+' to '+new Date(end).toISOString()
+    const mid=k=>{const v=answers.map(a=>a.value[k]).filter(Number.isFinite);return v.length?round(median(v)):null},max=mid('max'),min=mid('min'),official=mid('rain'),model=answers.find(a=>a.source===MET)?.value,rainPct=official??model?.estimate??null,mm=model?round(model.mm):null,cond=answers.find(a=>a.value.condition)?.value.condition??null,until=Math.max(...answers.map(a=>a.value.until??end)),when=new Date(start).toISOString()+' to '+new Date(until).toISOString()
     const checks=answers.map(a=>({source:a.source,high_c:round(a.value.max),low_c:round(a.value.min),precipitation_probability_pct:a.value.rain,agrees:Math.abs(a.value.max-max)<=2&&Math.abs(a.value.min-min)<=2}))
     const answer=`Forecast for ${p.name} (${when}): high ${max} °C, low ${min} °C${rainPct!==null?', chance of precipitation '+rainPct+'%'+(official===null?' (our estimate from the model\'s rain)':''):''}${mm!==null?', '+mm+' mm expected':''}${cond?', '+cond:''}. Sources: ${answers.map(a=>a.source).join(', ')}.`
-    return {result:{location:p.name,when,temp_max_c:max,temp_min_c:min,precipitation_probability_pct:rainPct,condition:cond,precipitation_mm:mm,precipitation_probability_basis:rainPct===null?null:official===null?'estimate from model rain and humidity':'official forecast probability',answer,window_hours:q.window_hours,latitude:p.lat,longitude:p.lon},
+    return {result:{location:p.name,when,temp_max_c:max,temp_min_c:min,precipitation_probability_pct:rainPct,condition:cond,precipitation_mm:mm,precipitation_probability_basis:rainPct===null?null:official===null?'estimate from model rain and humidity':'official forecast probability',answer,window_hours:Math.round((until-start)/hour),latitude:p.lat,longitude:p.lon},
       verification:{status:answers.length<2?'single_source':checks.every(c=>c.agrees)?'corroborated':'conflict',method:'forecasts compared, highs and lows within 2 °C of the middle',checks}}
   }
 }
