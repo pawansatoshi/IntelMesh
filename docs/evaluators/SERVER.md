@@ -33,7 +33,7 @@ A codespace stops after 12 hours at most and has to be started again. The free a
 3. Wait for the setup, about 10 minutes. The terminal prints `READY` once the fixed address below reaches this server. Do not register before that.
 4. If it says that port 8080 is not public, open the Ports tab, press and hold 8080, then choose Port Visibility and Public.
 5. Leave the page open. The terminal prints one line a minute, and [GitHub counts terminal output as activity](https://docs.github.com/en/codespaces/setting-your-user-preferences/setting-your-timeout-period-for-github-codespaces). We have not tested this with a phone browser in the background, so do not rely on it without step 1.
-6. After the registration, stop the codespace at [github.com/codespaces](https://github.com/codespaces). Don't delete it, because a new one gets another address.
+6. Keep the codespace on after the registration. It stops after 12 hours at most and then stays in [your codespaces](https://github.com/codespaces). Don't delete it, because a new one gets another address.
 7. After each stop, open the same codespace there again and wait for `READY`. Check that the address is the registered one and that port 8080 is still public. Repeat every 12 hours while the entry is `pending`.
 
 ## Registration values
