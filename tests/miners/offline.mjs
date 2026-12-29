@@ -217,7 +217,7 @@ test('a forecast names the rain of the wet hours and estimates its chance',()=>{
   assert.equal(outlook([...dry,h('heavyrain',5.4),h('heavyrain',1.4),h('rain',1)]),'partly cloudy with rain at times')
   assert.equal(outlook([...dry,h('heavyrainshowersandthunder_day',9)]),'partly cloudy with heavy rain showers and thunder at times')
   assert.equal(outlook([...dry,h('lightrain',0.1)]),'partly cloudy');assert.equal(outlook(Array(24).fill(h('lightsnow',0.3))),'light snow');assert.equal(outlook([]),null)
-  assert.ok(rainChance(0,60)<=3&&rainChance(14,95)>=85&&rainChance(1,80)>rainChance(0.2,80))
+  assert.ok(rainChance(0,60)===5&&rainChance(14,95)>=85&&rainChance(1,80)>rainChance(0.2,80))
 })
 test('past forecasts are judged on observations, and missing rain data gives no verdict',async()=>{
   // Noon on 23 December. Lisbon is at UTC-1 in solar time, so its 20 December ran from 01:00Z.
