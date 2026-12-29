@@ -120,8 +120,8 @@ export const papers={
     if(want.terms.length>16)want.terms=want.terms.slice(0,16)
     const search=()=>s.consult(Object.entries(indexes).map(([source,read])=>({source,read:()=>read(s,want)})),// Only Crossref holds the DOI of most published versions. When a venue is named, a preprint is not the answer, so wait for it.
       {patience:want.held?9000:4000,quorum:2,needs:CR,
-        // The named paper is found in a published version, so another index would add nothing.
-        settled:list=>want.titled&&!want.held&&list.some(a=>a.source!==AX&&a.value.items.some(x=>x.doi&&words(x.title).join(' ')===words(want.title).join(' ')))})
+        // The named paper is found in a published version. From 1992 on it may be a copy of an arXiv paper, so arXiv is heard first.
+        settled:list=>want.titled&&!want.held&&list.some(a=>a.source!==AX&&a.value.items.some(x=>x.doi&&words(x.title).join(' ')===words(want.title).join(' ')&&(x.year<1992||list.some(b=>b.source===AX))))})
     let {answers,failures}=await search()
     if(!answers.length)throw failures[0].error
     const wantedName=want.author&&words(want.author).join(' '),hasAuthor=m=>(m.authors??[]).some(a=>words(a).join(' ').includes(wantedName))
@@ -154,9 +154,10 @@ export const papers={
     const found=[...merged.values()]
     let removed=found.filter(m=>m.retracted).length
     // One title can have several DOIs, such as a talk and the later article. The most cited one stands for all, or the earliest when neither is cited more.
-    const cited=m=>m.cited??0
+    // An arXiv paper at least four years older is the original, however often a later copy of it is cited.
+    const cited=m=>m.cited??0,original=m=>found.filter(o=>o.key===m.key&&!o.retracted&&(o.indexes.includes(AX)||o.doi.startsWith('10.48550/arxiv'))&&o.year&&o.year<=m.year-4).sort((a,b)=>a.year-b.year)[0]??m
     const top=found.filter(m=>!m.retracted&&m.match>=0.34).sort((a,b)=>b.rank-a.rank).filter((m,i,all)=>all.findIndex(o=>o.key===m.key)===i)
-      .map(m=>found.filter(o=>o.key===m.key&&!o.retracted).reduce((x,y)=>cited(y)>2*cited(x)||(cited(x)<=2*cited(y)&&y.year&&y.year<x.year)?y:x,m)).slice(0,10)
+      .map(m=>found.filter(o=>o.key===m.key&&!o.retracted).reduce((x,y)=>cited(y)>2*cited(x)||(cited(x)<=2*cited(y)&&y.year&&y.year<x.year)?y:x,m)).map(original).slice(0,10)
     // Look up papers found in only one index by DOI in another, so each identifier is checked twice where possible.
     const confirm=async(source,list)=>{
       const ask=list.filter(m=>!m.indexes.includes(source)&&!/[,|]/.test(m.doi))
@@ -338,16 +339,31 @@ async function nws(s,p,hours,start){
   if(rows.length<hours*0.9)return null
   const c=rows.filter(x=>Number.isFinite(x.temperature)).map(x=>x.temperatureUnit==='F'?(x.temperature-32)*5/9:x.temperature)
   if(!c.length)return null
-  return {max:Math.max(...c),min:Math.min(...c),rain:Math.max(...rows.map(x=>x.probabilityOfPrecipitation?.value??0)),condition:mode(rows.map(x=>x.shortForecast))}
+  const wettest=rows.reduce((a,b)=>(b.probabilityOfPrecipitation?.value??0)>(a.probabilityOfPrecipitation?.value??0)?b:a)
+  return {max:Math.max(...c),min:Math.min(...c),rain:Math.max(...rows.map(x=>x.probabilityOfPrecipitation?.value??0)),condition:(wettest.probabilityOfPrecipitation?.value??0)>=50?wettest.shortForecast:mode(rows.map(x=>x.shortForecast))}
 }
 const mode=list=>{const n=new Map();for(const x of list)n.set(x,(n.get(x)??0)+1);return [...n].sort((a,b)=>b[1]-a[1])[0]?.[0]??null}
+// The usual sky, plus the rain or snow of the wet hours: a mostly dry day with a downpour is not just "partly cloudy".
+export function outlook(steps){
+  const codes=steps.map(x=>x.code?.replace(/_(day|night|polartwilight)$/,'')).filter(Boolean),falls=/rain|sleet|snow/,wet=steps.filter(x=>x.mm>0&&falls.test(x.code??''))
+  const total=steps.reduce((n,x)=>n+x.mm,0),sky=label(mode(codes.filter(c=>!falls.test(c))))??null
+  if(!wet.length||total<0.2)return sky
+  const hours=list=>list.reduce((n,x)=>n+x.hours,0),peak=Math.max(...wet.map(x=>x.mm/x.hours)),daily=total*24/Math.max(24,hours(steps)),main=wet.reduce((a,b)=>b.mm>a.mm?b:a).code
+  const kind=(peak>=7.6||daily>=30?'heavy ':peak<2.5&&daily<10?'light ':'')+main.match(falls)[0]+(/showers/.test(main)?' showers':'')+(wet.some(x=>/thunder/.test(x.code))?' and thunder':'')
+  const often=hours(wet)/hours(steps)
+  return often>=0.6||!sky?kind:sky.replace(/^(clear sky|fair)$/,'mostly clear')+' with '+kind+(often<0.3?' at times':'')
+}
+// Rough chance of rain where no official one is published, in steps of 10. Fitted to US National Weather Service chances
+// by scripts/rain_chance_fit.py. In steps of 10 it was 13.1 points off at 42 other US places and 15.0 at 25 Nordic ones.
+export const rainChance=(mm,humidity)=>Math.min(95,Math.max(5,10*Math.round(10/(1+Math.exp(4.08-2.5*Math.log10(1+10*mm)-0.84*Math.max(0,humidity-70)/30)))))
+const roughly=pct=>pct<10?'under 10':pct>90?'over 90':'roughly '+pct
 const label=code=>code?.replace(/_(day|night|polartwilight)$/,'').replace('lightssnow','lightsnow').replace('lightssleet','lightsleet').replace('andthunder',' and thunder').replace('showers',' showers').replace('clearsky','clear sky').replace('partlycloudy','partly cloudy').replace(/^(light|heavy)/,'$1 ')
 const place={type:'string',required:true,minLength:2,maxLength:120,description:'City, "City, Country", or latitude,longitude'}
 export const weather={
   slug:'weather',name:'Weather and storm risk',summary:'Current temperature from nearby stations checked against a model, forecasts for up to 10 days, and storm risk with official US alerts.',
   missions:[],
   sources:[{name:MET,license:'CC BY 4.0',terms:'https://api.met.no/doc/License'},{name:AWC,license:'US public domain',terms:'https://aviationweather.gov/data/api/'},{name:NWS,license:'US public domain',terms:'https://www.weather.gov/disclaimer'},{name:'GeoNames',license:'CC BY 4.0',terms:'https://www.geonames.org/about.html'}],
-  limitations:['Not for safety-critical decisions. Follow official warnings.','Official storm alerts are read for US places only.','Station readings are taken at airports, which can differ from a city centre.'],
+  limitations:['Not for safety-critical decisions. Follow official warnings.','Official storm alerts are read for US places only.','Station readings are taken at airports, which can differ from a city centre.','Outside the United States and the Nordic region the chance of rain is our rough estimate from the forecast model\'s rain and humidity. It was 13 points off on average at 42 US places and 15 at 25 Nordic places, and on average 6 to 8 too low.'],
   intents:{
     WEATHER_CHECK_TEMPERATURE:{params:{location:place},answer:['temperature_c'],example:{location:'London'}},
     WEATHER_FORECAST_GENERAL:{params:{location:place,window_hours:{type:'integer',min:1,max:240,default:24,description:'Hours ahead, up to 240'}},
@@ -376,21 +392,24 @@ export const weather={
     }
     const start=Math.floor(now/hour)*hour,end=start+q.window_hours*hour
     const options=[{source:MET,read:async()=>{
-      const {series}=await met(s,p),rows=series.filter(x=>x.at>=start&&x.at<end)
-      expect(rows.length&&series.at(-1).at>=end-6*hour,'Forecast does not reach that far')
+      const {series}=await met(s,p),rows=series.filter(x=>x.at>=start&&x.at<end),reach=series.at(-1).at+6*hour
+      // The feed ends nine to ten days ahead, so a ten-day question gets the days there are, and the reply says which.
+      expect(rows.length&&reach>=Math.min(end,start+204*hour),'Forecast does not reach that far')
       // Beyond about 60 hours the feed is six-hourly, so include its six-hour extremes.
       const sparse=rows.filter((x,i)=>rows[i+1]?rows[i+1].at-x.at>hour:x.next_1_hours===undefined).map(x=>x.next_6_hours?.details??{})
-      const t=rows.map(x=>x.instant.details.air_temperature),rain=rows.flatMap(x=>[x.next_1_hours,x.next_6_hours].map(n=>n?.details?.probability_of_precipitation)).filter(Number.isFinite)
-      return {max:Math.max(...t,...sparse.map(d=>d.air_temperature_max).filter(Number.isFinite)),min:Math.min(...t,...sparse.map(d=>d.air_temperature_min).filter(Number.isFinite)),rain:rain.length?Math.max(...rain):null,
-        condition:label(mode(rows.map(x=>(x.next_1_hours??x.next_6_hours)?.summary?.symbol_code?.replace(/_(day|night|polartwilight)$/,'')).filter(Boolean)))}
+      // A six-hour block can run past the end of the window. Its rain counts by the share inside, its chance only when all of it is.
+      const steps=rows.map((x,i)=>{const hours=x.next_1_hours&&!(rows[i+1]?.at-x.at>hour)?1:6,d=hours===1?x.next_1_hours:x.next_6_hours,inside=Math.min(1,(end-x.at)/hour/hours);return d&&{hours:hours*inside,chance:inside===1?d.details?.probability_of_precipitation:null,mm:(d.details?.precipitation_amount??0)*inside,code:d.summary?.symbol_code}}).filter(Boolean),mm=steps.reduce((n,x)=>n+x.mm,0)
+      const t=rows.map(x=>x.instant.details.air_temperature),rain=steps.map(x=>x.chance).filter(Number.isFinite)
+      return {max:Math.max(...t,...sparse.map(d=>d.air_temperature_max).filter(Number.isFinite)),min:Math.min(...t,...sparse.map(d=>d.air_temperature_min).filter(Number.isFinite)),rain:rain.length?Math.max(...rain):null,mm,condition:outlook(steps),until:Math.min(end,reach),
+        estimate:rainChance(mm,Math.max(...rows.map(x=>x.instant.details.relative_humidity).filter(Number.isFinite),0))}
     }}]
     if((!p.country||p.country==='US')&&q.window_hours<=150)options.push({source:NWS,read:()=>nws(s,p,q.window_hours,start)})
     const {answers,failures}=await s.consult(options)
     if(!answers.length)throw failures[0]?.error??missing('No forecast covers that place and window')
-    const mid=k=>{const v=answers.map(a=>a.value[k]).filter(Number.isFinite);return v.length?round(median(v)):null},max=mid('max'),min=mid('min'),rainPct=mid('rain'),cond=answers.find(a=>a.value.condition)?.value.condition??null,when=new Date(start).toISOString()+' to '+new Date(end).toISOString()
+    const mid=k=>{const v=answers.map(a=>a.value[k]).filter(Number.isFinite);return v.length?round(median(v)):null},max=mid('max'),min=mid('min'),official=mid('rain'),model=answers.find(a=>a.source===MET)?.value,rainPct=official??model?.estimate??null,mm=model?round(model.mm):null,cond=answers.find(a=>a.value.condition)?.value.condition??null,until=Math.max(...answers.map(a=>a.value.until??end)),when=new Date(start).toISOString()+' to '+new Date(until).toISOString()
     const checks=answers.map(a=>({source:a.source,high_c:round(a.value.max),low_c:round(a.value.min),precipitation_probability_pct:a.value.rain,agrees:Math.abs(a.value.max-max)<=2&&Math.abs(a.value.min-min)<=2}))
-    const answer=`Forecast for ${p.name} (${when}): high ${max} °C, low ${min} °C${rainPct!==null?', precipitation probability '+rainPct+'%':''}${cond?', '+cond:''}. Sources: ${answers.map(a=>a.source).join(', ')}.`
-    return {result:{location:p.name,when,temp_max_c:max,temp_min_c:min,precipitation_probability_pct:rainPct,condition:cond,answer,window_hours:q.window_hours,latitude:p.lat,longitude:p.lon},
+    const answer=`Forecast for ${p.name} (${when}): high ${max} °C, low ${min} °C${rainPct!==null?', chance of precipitation '+(official===null?roughly(rainPct):rainPct)+'%'+(official===null?' (our estimate from the model\'s rain)':''):''}${mm!==null?', '+mm+' mm expected':''}${cond?', '+cond:''}. Sources: ${answers.map(a=>a.source).join(', ')}.`
+    return {result:{location:p.name,when,temp_max_c:max,temp_min_c:min,precipitation_probability_pct:rainPct,condition:cond,precipitation_mm:mm,precipitation_probability_basis:rainPct===null?null:official===null?'rough estimate from model rain and humidity':'official forecast probability',answer,window_hours:Math.round((until-start)/hour),latitude:p.lat,longitude:p.lon},
       verification:{status:answers.length<2?'single_source':checks.every(c=>c.agrees)?'corroborated':'conflict',method:'forecasts compared, highs and lows within 2 °C of the middle',checks}}
   }
 }

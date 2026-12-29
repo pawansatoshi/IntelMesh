@@ -11,7 +11,7 @@ import hashlib, json, socket, ssl, sys, urllib.error, urllib.parse, urllib.reque
 import yaml
 
 NODE = 'https://devnode.telegraphprotocol.com'
-EARLIER = [7152, 7327, 7328, 7329, 7330, 7331, 7332, 7333, 7337, 7338, 7339]
+EARLIER = [7329, 7337, 7664, 7665, 7666, 7667]
 TRY = {'currency': None, 'from_currency': 'USD', 'to_currency': 'INR', 'amount': '250', 'cve_id': 'CVE-2024-3400', 'location': 'Miami, Florida',
        'window_hours': '48', 'node_or_zone': 'SP15', 'interval_start': '2026-12-27T18:00:00Z', 'company': 'Equinor ASA', 'jurisdiction': 'Norway',
        'vendor': 'Google Ireland Limited', 'vat_number': 'IE6388047V', 'name': 'example.com', 'record_type': 'MX', 'address': 'vitalik.eth', 'host': 'example.com', 'chain': 'ethereum', 'query': 'CRISPR base editing sickle cell disease'}

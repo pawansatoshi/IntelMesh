@@ -67,3 +67,12 @@ SSL_VERIFICATION_CERT?host=revoked.badssl.com
 SSL_VERIFICATION_CERT?host=tls-v1-2.badssl.com
 SSL_VERIFICATION_CERT?host=no-such-site-4821.example
 SSL_VERIFICATION_CERT?host=127.0.0.1
+WEATHER_FORECAST_GENERAL?location=Singapore&window_hours=24
+WEATHER_FORECAST_GENERAL?location=Mumbai&window_hours=72
+WEATHER_FORECAST_GENERAL?location=Oslo&window_hours=48
+WEATHER_FORECAST_GENERAL?location=Miami,%20Florida&window_hours=48
+WEATHER_FORECAST_GENERAL?location=Sydney&window_hours=240
+WEATHER_FORECAST_GENERAL?location=Cairo
+WEATHER_FORECAST_GENERAL?location=Reykjavik&window_hours=24
+WEATHER_FORECAST_GENERAL?location=Jakarta&window_hours=48
+ACADEMIC_SEARCH_GENERAL?query=Attention%20is%20all%20you%20need

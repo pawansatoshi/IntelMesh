@@ -6,7 +6,7 @@ import {test} from 'node:test'
 import {deflateRawSync} from 'node:zlib'
 import {agree,kernel,MinerError} from '../../miners/kernel.mjs'
 import {service,miners,route,describe} from '../../miners/index.mjs'
-import {readQuery,findPlace} from '../../miners/science.mjs'
+import {readQuery,findPlace,outlook,rainChance} from '../../miners/science.mjs'
 import {indicatorOf} from '../../miners/macro.mjs'
 import {countryCode,companyWords,nameScore} from '../../miners/text.mjs'
 import {unzip,readStatus} from '../../miners/infrastructure.mjs'
@@ -212,6 +212,13 @@ test('wallet balance needs both nodes, resolves names and never answers about a 
   assert.deepEqual(route('How much USDC does vitalik.eth hold on base?').input,{address:'vitalik.eth',chain:'base',token:'USDC'})
   assert.equal(route('How many holders does USDC have on ethereum?').routed,false)
 })
+test('a forecast names the rain of the wet hours and estimates its chance',()=>{
+  const h=(code,mm,hours=1)=>({code,mm,hours}),dry=Array(18).fill(h('partlycloudy_day',0))
+  assert.equal(outlook([...dry,h('heavyrain',5.4),h('heavyrain',1.4),h('rain',1)]),'partly cloudy with rain at times')
+  assert.equal(outlook([...dry,h('heavyrainshowersandthunder_day',9)]),'partly cloudy with heavy rain showers and thunder at times')
+  assert.equal(outlook([...dry,h('lightrain',0.1)]),'partly cloudy');assert.equal(outlook(Array(24).fill(h('lightsnow',0.3))),'light snow');assert.equal(outlook([]),null)
+  assert.ok(rainChance(0,60)===5&&rainChance(14,95)>=85&&rainChance(1,80)>rainChance(0.2,80))
+})
 test('past forecasts are judged on observations, and missing rain data gives no verdict',async()=>{
   // Noon on 23 December. Lisbon is at UTC-1 in solar time, so its 20 December ran from 01:00Z.
   const from=Date.parse('2026-12-20T01:00:00Z')/1000,metar=(gap=1)=>(_,url)=>url.includes('bbox')?[{icaoId:'LPPT',name:'Lisbon',lat:38.77,lon:-9.13,temp:14,obsTime:T/1000-600}]
@@ -374,7 +381,7 @@ test('each single-capability file passes the portal rule and asks only for input
   const seen=new Set()
   for(const f of list){
     const raw=readFileSync(new URL(f.file,dir));assert.equal('0x'+createHash('sha256').update(raw).digest('hex'),f.sha256,f.file);assert.deepEqual(portalErrors(raw.toString()),[],f.file)
-    for(const i of f.intents){assert.ok(!seen.has(i),i);seen.add(i);const own=Object.values(miners).find(m=>m.intents[i]);assert.ok(own,i);for(const p of f.inputs[i])assert.ok(p==='question'||own.intents[i].params[p],i+' '+p)}
+    for(const i of f.intents){assert.ok(f.replaces?list.some(x=>x.file===f.replaces&&x.intents.includes(i)):!seen.has(i),i);seen.add(i);const own=Object.values(miners).find(m=>m.intents[i]);assert.ok(own,i);for(const p of f.inputs[i])assert.ok(p==='question'||own.intents[i].params[p],i+' '+p)}
   }
 })
 test('the public copies are the exact registration files, and a published version never changes',()=>{
@@ -564,4 +571,20 @@ test('a website certificate is judged on its dates, its name and its chain to a 
   const cut=700,record=b=>Buffer.concat([Buffer.from([22,3,3,b.length>>8,b.length&255]),b]),flow=Buffer.concat([record(message.subarray(0,cut)),record(message.subarray(cut))])
   assert.equal(presented(flow.subarray(0,400)),null);assert.equal(presented(flow.subarray(0,900)),null);assert.deepEqual(presented(flow).map(c=>c.length),[site.raw.length,root.raw.length])
   assert.throws(()=>presented(Buffer.from([21,3,3,0,2,2,70])),e=>e.alert===70);assert.equal(greeting('a.com')[0],22)
+})
+test('a named paper is the arXiv original, not a later copy that is cited more',async()=>{
+  const title='Attention Is All You Need'
+  const app=service(network([['api.crossref.org',{message:{'total-results':1,items:[{DOI:'10.65215/copy',title:[title],issued:{'date-parts':[[2025]]},'is-referenced-by-count':900}]}}],['europepmc',{hitCount:0,resultList:{result:[]}}],['openalex',json('',429)],
+    ['datacite',{data:[{attributes:{doi:'10.48550/arxiv.1706.03762',titles:[{title}],publicationYear:2017,creators:[{familyName:'Vaswani',name:'Vaswani, Ashish'}],citationCount:3}}],meta:{total:1}}],['export.arxiv',json('',429)]]).options)
+  const r=await app.run('papers',{query:title});assert.equal(r.result.dois[0],'10.48550/arxiv.1706.03762');assert.ok(!r.result.dois.includes('10.65215/copy'))
+})
+test('the chance of rain covers the hours asked, not the six hours after them',async()=>{
+  const row=i=>({time:new Date(T+i*3600000).toISOString(),data:{instant:{details:{air_temperature:3,relative_humidity:70}},next_1_hours:{summary:{symbol_code:'clearsky_day'},details:{precipitation_amount:0,probability_of_precipitation:2}},
+    next_6_hours:{summary:{symbol_code:i>18?'rain':'clearsky_day'},details:{precipitation_amount:i>18?4:0,probability_of_precipitation:i>18?94:3,air_temperature_max:4,air_temperature_min:2}}}})
+  const r=await service(network([['api.met.no',{properties:{meta:{units:{air_temperature:'celsius'}},timeseries:Array.from({length:60},(_,i)=>row(i))}}]]).options).run('weather',{location:'Oslo',window_hours:24},'WEATHER_FORECAST_GENERAL')
+  assert.equal(r.result.precipitation_probability_pct,2);assert.equal(r.result.condition,'clear sky');assert.match(r.result.precipitation_probability_basis,/^official/)
+  // Six-hourly rows: 27 hours from noon end three hours into the fifth block, so half of its 6 mm counts.
+  const block=i=>({time:new Date(T+i*6*3600000).toISOString(),data:{instant:{details:{air_temperature:3,relative_humidity:70}},next_6_hours:{summary:{symbol_code:'rain'},details:{precipitation_amount:i===4?6:0,probability_of_precipitation:i===4?90:4,air_temperature_max:4,air_temperature_min:2}}}})
+  const l=await service(network([['api.met.no',{properties:{meta:{units:{air_temperature:'celsius'}},timeseries:Array.from({length:20},(_,i)=>block(i))}}]]).options).run('weather',{location:'Oslo',window_hours:27},'WEATHER_FORECAST_GENERAL')
+  assert.equal(l.result.precipitation_mm,3);assert.equal(l.result.precipitation_probability_pct,4)
 })
