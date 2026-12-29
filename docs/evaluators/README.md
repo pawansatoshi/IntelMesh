@@ -104,7 +104,8 @@ The adapter fixed 115 pairs and broke none (96 of 115 are invented DOIs and none
 
 ## Limits
 
-- The VULNERABILITY_TRIAGE adapter was trained and tested on single score lookups, not on rankings. It does not fit what Telegraph's catalogue asks of that intent, so it should not be entered.
+- The first VULNERABILITY_TRIAGE adapter was trained on single score lookups, which Telegraph calls off intent for this type, and must not be entered. The stored second version was trained mainly on rankings of several CVEs. Its rankings test comes from the same generator as its training pairs.
+- The full tests ran in PyTorch, not in Telegraph's engine, so its new engine of 28 December does not change them. On that engine we ran one 30-text batch per adapter. For the vulnerability and event adapters its score gaps differed from PyTorch by at most 0.00003.
 - Our own pairs come from templates, so results may not carry over to freely written answers.
 - One program author wrote both the generator and the verifier. That is not independent review.
 - Public records can be wrong or revised. Values match the pinned revisions only.
