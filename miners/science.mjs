@@ -13,6 +13,9 @@ export function readQuery(text,now){
   // Drop instructions about the reply, such as "Give the title and DOI." They are not part of the subject.
   const subject=text.replace(/(^|[.?!]\s+)(?:please\s+)?(?:give|return|list|provide|include|state|show)\s+(?:me\s+)?(?:the|its|their|only|all)\b[^.?!]*\b(?:dois?|titles?|authors?|links?|citations?)\b[^.?!]*[.?!]?/gi,'$1').trim()||text
   let from=null,rest=subject.replace(/\bworks? on\b/gi,' '),held=null
+  // "Short name (Krizhevsky, Sutskever, & Hinton, NeurIPS 2012)" is a reference: names first, then the venue and year.
+  const cited=rest.match(/\(([\p{Lu}][\p{L}'’-]+)(?:,|\s*&|\s+and\b|\s+et al)[^()]*?((?:19|20)\d\d)[a-z]?\)/u)
+  if(cited)rest=rest.replace(cited[0],' ')
   // "EMNLP 2025" names where a paper appeared. Titles rarely contain it, so it narrows the date instead.
   const venue=subject.match(/[,(]?\s*\b(?:(?:at|in|proceedings of)\s+)?(?!COVID|SARS|MERS|HIV|WHO|US|UK|EU|CRISPR|LLM|RAG|NLP|IPCC|IEEE|MRI|DNA|RNA|GPT|CUDA|BERT|API|SQL|CNN|RNN|GAN|VAE|SVM)([A-Z][A-Za-z]*[A-Z]{2,}[A-Za-z]*)[ '-]*((?:19|20)\d\d)\b\)?/)
   if(venue){held=+venue[2];rest=rest.replace(venue[0],' ')}
@@ -21,8 +24,9 @@ export function readQuery(text,now){
   if(span){from=year-(numbers[span[1]?.toLowerCase()]??+(span[1]??1));rest=rest.replace(span[0],' ')}
   else if(since){from=+since[1]+(/after/i.test(since[0])?1:0);rest=rest.replace(since[0],' ')}
   // "with Mihi as first author", "by Hinton", "Nový et al. (2013)": the name narrows the search and is not part of the subject.
-  let author=null,journal=null
-  const by=rest.match(/(?:\bwith\s+)?([\p{Lu}][\p{L}'’-]+)\s+as\s+(?:the\s+)?(?:first|lead|senior|corresponding)?\s*author/u)??rest.match(/\b(?:authored by|written by|papers? by|work by|study by|articles? by)\s+(?:[\p{Lu}][\p{L}.]*\s+)*([\p{Lu}][\p{L}'’-]+)(?:\s+et al\.?)?/u)??rest.match(/([\p{Lu}][\p{L}'’-]+)\s+et al\b\.?/u)
+  let author=cited?cited[1]:null,journal=null
+  if(cited)held??=+cited[2]
+  const by=cited?null:rest.match(/(?:\bwith\s+)?([\p{Lu}][\p{L}'’-]+)\s+as\s+(?:the\s+)?(?:first|lead|senior|corresponding)?\s*author/u)??rest.match(/\b(?:authored by|written by|papers? by|work by|study by|articles? by)\s+(?:[\p{Lu}][\p{L}.]*\s+)*([\p{Lu}][\p{L}'’-]+)(?:\s+et al\.?)?/u)??rest.match(/([\p{Lu}][\p{L}'’-]+)\s+et al\b\.?/u)
   if(by){
     author=by[1];rest=rest.replace(by[0],' ')
     const seen=rest.match(/,?\s*published in\s+(.+?)(?:\s*\([^)]*\))?(?=\s+in\s+(?:19|20)\d\d|[.?;]|$)/i),when=rest.match(/\(?\b(?:in\s+)?((?:19|20)\d\d)\b\)?/)
@@ -118,6 +122,9 @@ export const papers={
     if(!useful(answers)){
       const wide=await indexes[PMC](s,{...want,loose:true,author:null}).catch(()=>null)
       if(wide?.items.length)answers=[...answers.filter(a=>a.source!==PMC),{source:PMC,value:wide}]
+      // Papers are often known by a nickname that their title does not contain, so the author's own work is read too.
+      const own=want.author?await indexes[CR](s,{...want,held:null}).catch(()=>null):null
+      if(own?.items.length)answers=[...answers.filter(a=>a.source!==CR),{source:CR,value:own}]
     }
     const merged=new Map()
     for(const {source,value} of answers)value.items.forEach((item,i)=>{

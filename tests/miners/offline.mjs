@@ -368,6 +368,14 @@ test('the portal rule refuses the file Telegraph refused, and passes both correc
     for(const k of ['input_schema','output_schema'])assert.equal(text.match(new RegExp(k+':','g')).length,1)
   }
 })
+test('each single-capability file passes the portal rule and asks only for inputs the service takes',async()=>{
+  const {portalErrors}=await import('../../miners/portal.mjs'),dir=new URL('../../docs/registration/single/',import.meta.url),list=JSON.parse(readFileSync(new URL('manifest.json',dir),'utf8')).files
+  const seen=new Set()
+  for(const f of list){
+    const raw=readFileSync(new URL(f.file,dir));assert.equal('0x'+createHash('sha256').update(raw).digest('hex'),f.sha256,f.file);assert.deepEqual(portalErrors(raw.toString()),[],f.file)
+    for(const i of f.intents){assert.ok(!seen.has(i),i);seen.add(i);const own=Object.values(miners).find(m=>m.intents[i]);assert.ok(own,i);for(const p of f.inputs[i])assert.ok(p==='question'||own.intents[i].params[p],i+' '+p)}
+  }
+})
 test('the public copies are the exact registration files, and a published version never changes',()=>{
   const read=p=>readFileSync(new URL(p,import.meta.url)),hash=b=>createHash('sha256').update(b).digest('hex')
   for(const [copy,file,sha] of [['miner-v1','intelmesh-first','fb29947e80d11e5135925ab71ef9ac7a4206ed58532a27913d2286aed1c492a5'],['miner-v2',null,'bee859e410ddba4689ad2a7c8c317a10d8f8e7d73ce117aaf1506a776b91dc71'],['miner-v3','intelmesh-all','dd90cc1b8f8aac0612adc358be74beaeb813f98388fe65087fd92ed013d19f61']]){
@@ -516,5 +524,6 @@ test('one DOI is looked up as one record, and an author narrows a search',async(
   let r=await app.run('papers',{query:'Details of 10.1063/1.3456626: title and PMID.'});assert.deepEqual(r.result.dois,['10.1063/1.3456626']);assert.match(r.result.answer,/"Thin films" by Ana Mihi and B Two.*2014.*PMID: 123/);assert.equal(r.verification.status,'corroborated')
   r=await app.run('papers',{query:'10.9999/none'});assert.equal(r.result.total_matches,0);assert.match(r.result.answer,/No record exists/)
   const q=readQuery('peer-reviewed work on solar cells / light trapping with Mihi as first author, published in Advanced materials (Deerfield Beach, Fla.) in 2014',T)
+  const c=readQuery('AlexNet (Krizhevsky, Sutskever, & Hinton, NeurIPS 2012)',T);assert.equal(c.author,'Krizhevsky');assert.equal(c.held,2012);assert.deepEqual(c.terms,['alexnet'])
   assert.equal(q.author,'Mihi');assert.equal(q.journal,'Advanced materials');assert.equal(q.held,2014);assert.deepEqual(q.terms,['solar','cells','light','trapping'])
 })

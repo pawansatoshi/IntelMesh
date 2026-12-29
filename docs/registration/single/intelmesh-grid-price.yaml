@@ -1,0 +1,146 @@
+version: '1'
+kind: miner
+slug: intelmesh-grid-price
+protocol: generic
+name: IntelMesh electricity prices
+description: Hourly wholesale electricity prices from grid operators in California, Texas, Great Britain
+  and Europe.
+base_url: https://intelmesh.pawansatoshi.workers.dev
+docs:
+  repository: https://github.com/pawansatoshi/IntelMesh
+auth:
+  type: none
+rate_limit_per_sec: 5
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+errors:
+  message_path: error.message
+  code_path: error.code
+endpoints:
+- path: /v1/GRID_POWER_PRICE_GENERAL
+  external_path: /v1/GRID_POWER_PRICE_GENERAL
+  method: GET
+  description: Hourly electricity prices for Californian and Texan grid nodes and utilities, Great Britain
+    and European countries, in US dollars. Day-ahead prices, except the intraday market index for Great
+    Britain.
+  intents:
+  - GRID_POWER_PRICE_GENERAL
+  params:
+    query:
+      required:
+      - name: node_or_zone
+        type: string
+        intents:
+        - '*'
+        description: Grid node, hub, utility, zone or country, for example SP15, SDG&E, HB_HOUSTON, GB,
+          DE-LU or Austria.
+      optional:
+      - name: interval_start
+        type: string
+        intents:
+        - '*'
+        description: Start of the hour in ISO 8601. Defaults to the current hour, UTC.
+input_schema:
+  type: object
+  properties:
+    node_or_zone:
+      type: string
+      description: Grid node, hub, utility, zone or country, for example SP15, SDG&E, HB_HOUSTON, GB,
+        DE-LU or Austria.
+    interval_start:
+      type: string
+      description: Start of the hour in ISO 8601. Defaults to the current hour, UTC.
+output_schema:
+  type: object
+  properties:
+    miner:
+      type: string
+      description: The service that answered.
+    intent:
+      type: string
+      description: The question type answered.
+    version:
+      type: string
+      description: Version of the service.
+    result:
+      type: object
+      description: The answer. Each question type fills its own fields.
+      properties:
+        answer:
+          type:
+          - string
+          - 'null'
+          description: The answer in plain sentences.
+        lmp_usd_per_mwh:
+          type:
+          - number
+          - 'null'
+          description: Returned by GRID_POWER_PRICE_GENERAL.
+        node_or_zone:
+          type:
+          - string
+          - 'null'
+          description: Returned by GRID_POWER_PRICE_GENERAL.
+        market:
+          type:
+          - string
+          - 'null'
+          description: Returned by GRID_POWER_PRICE_GENERAL.
+        interval_start:
+          type:
+          - string
+          - 'null'
+          description: Returned by GRID_POWER_PRICE_GENERAL.
+        currency:
+          type:
+          - string
+          - 'null'
+          description: Returned by GRID_POWER_PRICE_GENERAL.
+    verification:
+      type: object
+      description: Whether a second source agreed, and how that was checked.
+    provenance:
+      type: array
+      description: Every source read, with its address, license, time and SHA-256.
+      items:
+        type: object
+    limitations:
+      type: array
+      description: What the answer does not cover.
+      items:
+        type: string
+    served_at:
+      type: string
+      description: Time of the answer, ISO 8601.
+    ms:
+      type: integer
+      description: Milliseconds taken.
+semantics:
+  supported_intents:
+  - GRID_POWER_PRICE_GENERAL
+  signal_mapping:
+    reason_field: result.answer
+intent_mapping:
+  GRID_POWER_PRICE_GENERAL:
+    endpoint: /v1/GRID_POWER_PRICE_GENERAL
+    input:
+      node_or_zone:
+        from: node_or_zone
+        how: Grid node, hub, utility, zone or country, for example SP15, SDG&E, HB_HOUSTON, GB, DE-LU
+          or Austria.
+      interval_start:
+        from: interval_start
+        how: Start of the hour in ISO 8601. Defaults to the current hour, UTC.
+    output:
+      lmp_usd_per_mwh:
+        path: result.lmp_usd_per_mwh
+      node_or_zone:
+        path: result.node_or_zone
+      market:
+        path: result.market
+      interval_start:
+        path: result.interval_start
+      currency:
+        path: result.currency
+      answer:
+        path: result.answer
