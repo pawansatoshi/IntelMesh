@@ -189,7 +189,8 @@
      "location",
      "window_hours"
     ]
-   }
+   },
+   "replaces": "intelmesh-forecast.yaml"
   }
  ]
 }

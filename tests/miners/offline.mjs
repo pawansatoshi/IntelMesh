@@ -381,7 +381,7 @@ test('each single-capability file passes the portal rule and asks only for input
   const seen=new Set()
   for(const f of list){
     const raw=readFileSync(new URL(f.file,dir));assert.equal('0x'+createHash('sha256').update(raw).digest('hex'),f.sha256,f.file);assert.deepEqual(portalErrors(raw.toString()),[],f.file)
-    for(const i of f.intents){assert.ok(!seen.has(i),i);seen.add(i);const own=Object.values(miners).find(m=>m.intents[i]);assert.ok(own,i);for(const p of f.inputs[i])assert.ok(p==='question'||own.intents[i].params[p],i+' '+p)}
+    for(const i of f.intents){assert.ok(f.replaces?list.some(x=>x.file===f.replaces&&x.intents.includes(i)):!seen.has(i),i);seen.add(i);const own=Object.values(miners).find(m=>m.intents[i]);assert.ok(own,i);for(const p of f.inputs[i])assert.ok(p==='question'||own.intents[i].params[p],i+' '+p)}
   }
 })
 test('the public copies are the exact registration files, and a published version never changes',()=>{

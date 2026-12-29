@@ -32,6 +32,9 @@ FILES = [
     ('intelmesh-outlook', 'IntelMesh weather outlook', 'High, low, chance and amount of rain and conditions for any place, from MET Norway and the US National Weather Service.', ['WEATHER_FORECAST_GENERAL']),
 ]
 
+# A rejected first version stays as published. Its replacement names it.
+REPLACES = {'intelmesh-outlook': 'intelmesh-forecast'}
+
 # What each endpoint and input says where the published text no longer fits the service.
 ENDPOINT = {
     'WEATHER_FORECAST_GENERAL': 'High, low, chance of rain and conditions for a place, for up to 10 days ahead. Not for safety-critical decisions.',
@@ -112,7 +115,7 @@ def main():
         doc, inputs = build(slug, name, description, intents)
         raw = yaml.safe_dump(doc, sort_keys=False, allow_unicode=True, width=100).encode()
         (OUT / f'{slug}.yaml').write_bytes(raw)
-        files.append({'file': f'{slug}.yaml', 'slug': slug, 'sha256': '0x' + hashlib.sha256(raw).hexdigest(), 'intents': intents, 'inputs': inputs})
+        files.append({'file': f'{slug}.yaml', 'slug': slug, 'sha256': '0x' + hashlib.sha256(raw).hexdigest(), 'intents': intents, 'inputs': inputs, **({'replaces': f'{REPLACES[slug]}.yaml'} if slug in REPLACES else {})})
     (OUT / 'manifest.json').write_text(json.dumps({'files': files}, indent=1) + '\n')
     for f in files:
         print(f['sha256'], f['file'], len(f['intents']))
