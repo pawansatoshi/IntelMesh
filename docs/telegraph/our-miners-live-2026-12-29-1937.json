@@ -1,0 +1,291 @@
+{
+ "level": "network",
+ "mode": "ours",
+ "network": "Telegraph testnet, Ethereum Sepolia",
+ "started_at": "2026-12-29T19:37:27.294Z",
+ "commit": "35069c549df4b474b12daf3b3a8301276c5b606b",
+ "run": "https://github.com/pawansatoshi/IntelMesh/actions/runs/52598180394",
+ "server": {
+  "version": "2.4.4",
+  "protocol": "2025-06-18",
+  "tools": [
+   "telegraph_ask",
+   "telegraph_ask_miner",
+   "telegraph_find_intents",
+   "telegraph_intent",
+   "telegraph_find_miners",
+   "telegraph_ranking",
+   "telegraph_account",
+   "telegraph_docs"
+  ],
+  "node": "https://devnode.telegraphprotocol.com"
+ },
+ "ours": [
+  {
+   "miner": "intelmesh-fx",
+   "registration": "7666",
+   "intent": "FX_NOW_EUR",
+   "mission": "Institutional Markets",
+   "why": "Euro rate to value a dollar position",
+   "params": {
+    "currency": "EUR"
+   },
+   "schema_params": [
+    {
+     "name": "currency",
+     "type": "string",
+     "required": true,
+     "description": "Currency code, quoted per US dollar: how many of it one US dollar buys, e.g. EUR"
+    }
+   ],
+   "param_problems": [],
+   "listed": true,
+   "rank": 7,
+   "score": 1,
+   "price_usd": 0.01,
+   "form": "endpoint",
+   "ask": {
+    "answer": {
+     "currency": "EUR",
+     "rate": 0.9379080499,
+     "reference_date": "2026-12-29",
+     "unit": "EUR per USD"
+    },
+    "complete": null,
+    "miner": "IntelMesh exchange rates (id 7666)",
+    "intent": null,
+    "costUsd": 0.01,
+    "signalHash": "0xa1ce6ceaf6d15e4195d5e6f4e6592e66658f490e0fbe150d084c1896623cf929",
+    "receipt": {
+     "receipt_hash": "0xcc6e931f87d48492f9f1db72e928ea6e250f742d097f4c366aef4a124d854201",
+     "rail": "escrow",
+     "payer": "0x9544ca3319bff138bb9e75329d2297a1ee70eb32",
+     "miner": "7666",
+     "intent": "FX_NOW_EUR",
+     "amount_uusdc": "10000",
+     "epoch_id": 305,
+     "settlement": "epoch",
+     "chain": "telegraph",
+     "timestamp": 1798573057
+    },
+    "payments": [
+     {
+      "miner": "intelmesh-fx",
+      "intent": "FX_NOW_EUR",
+      "amount_uusdc": 10000,
+      "receipt_hash": "0xcc6e931f87d48492f9f1db72e928ea6e250f742d097f4c366aef4a124d854201",
+      "signal_hash": "0xa1ce6ceaf6d15e4195d5e6f4e6592e66658f490e0fbe150d084c1896623cf929",
+      "raw_result": {
+       "intent": "FX_NOW_EUR",
+       "limitations": [
+        "Daily reference rates, not tradable live quotes. Check reference_date.",
+        "Weekends and holidays return the last published rate."
+       ],
+       "miner": "fx",
+       "ms": 1283,
+       "provenance": [
+        {
+         "cache": "miss",
+         "license": "ECB reuse policy, source attribution",
+         "ms": 378,
+         "ok": true,
+         "retrieved_at": "2026-12-29T19:37:36.162Z",
+         "sha256": "3c3e793b94a3293a68bb20085cad6cbf21a242bdc6fe91338ac8075454e3253f",
+         "source": "European Central Bank",
+         "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml"
+        },
+        {
+         "cache": "miss",
+         "license": "Bank of Canada terms, source attribution",
+         "ms": 748,
+         "ok": true,
+         "retrieved_at": "2026-12-29T19:37:36.532Z",
+         "sha256": "82d4d90afaa2ad28c63a3d446abd58b4c119d56ba2ee41d7f1c825b225d006d4",
+         "source": "Bank of Canada",
+         "url": "https://www.bankofcanada.ca/valet/observations/group/FX_RATES_DAILY/json?recent=3"
+        },
+        {
+         "cache": "miss",
+         "license": "NLOD 2.0",
+         "ms": 1283,
+         "ok": true,
+         "retrieved_at": "2026-12-29T19:37:37.067Z",
+         "sha256": "938171fa8e6bd0bcd910a44b1fc7fe75d77a324fe9955536912f8d4996be055b",
+         "source": "Norges Bank",
+         "url": "https://data.norges-bank.no/api/data/EXR/B..NOK.SP?format=csv&locale=en&lastNObservations=1"
+        }
+       ],
+       "result": {
+        "currency": "EUR",
+        "rate": 0.9379080499,
+        "reference_date": "2026-12-29",
+        "unit": "EUR per USD"
+       },
+       "served_at": "2026-12-29T19:37:37.067Z",
+       "verification": {
+        "checks": [
+         {
+          "agrees": true,
+          "difference_pct": 0.0002,
+          "reference_date": "2026-12-29",
+          "source": "European Central Bank",
+          "value": 0.9379103357719002
+         },
+         {
+          "agrees": true,
+          "difference_pct": -0.0002,
+          "reference_date": "2026-12-29",
+          "source": "Norges Bank",
+          "value": 0.9379057640813643
+         },
+         {
+          "agrees": true,
+          "difference_pct": 0.402,
+          "older_date": true,
+          "reference_date": "2026-12-24",
+          "source": "Bank of Canada",
+          "value": 0.9341368078175896
+         }
+        ],
+        "method": "median of the newest central bank reference rates",
+        "status": "corroborated",
+        "tolerance_pct": 0.5
+       },
+       "version": "1.0.0"
+      }
+     }
+    ],
+    "fulfillment": null,
+    "fieldStatus": null,
+    "warnings": null,
+    "repeated": false,
+    "meta": {
+     "tool": "telegraph_ask_miner",
+     "request": {
+      "miner": "intelmesh-fx",
+      "endpoint": "/v1/FX_NOW_EUR",
+      "method": "GET",
+      "payload": {
+       "currency": "EUR"
+      }
+     },
+     "at": "2026-12-29T19:37:33.904Z",
+     "latencyMs": 3602,
+     "server": "2.4.4",
+     "node": "https://devnode.telegraphprotocol.com"
+    },
+    "reply": {
+     "intent": "FX_NOW_EUR",
+     "limitations": [
+      "Daily reference rates, not tradable live quotes. Check reference_date.",
+      "Weekends and holidays return the last published rate."
+     ],
+     "miner": "fx",
+     "ms": 1283,
+     "provenance": [
+      {
+       "cache": "miss",
+       "license": "ECB reuse policy, source attribution",
+       "ms": 378,
+       "ok": true,
+       "retrieved_at": "2026-12-29T19:37:36.162Z",
+       "sha256": "3c3e793b94a3293a68bb20085cad6cbf21a242bdc6fe91338ac8075454e3253f",
+       "source": "European Central Bank",
+       "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml"
+      },
+      {
+       "cache": "miss",
+       "license": "Bank of Canada terms, source attribution",
+       "ms": 748,
+       "ok": true,
+       "retrieved_at": "2026-12-29T19:37:36.532Z",
+       "sha256": "82d4d90afaa2ad28c63a3d446abd58b4c119d56ba2ee41d7f1c825b225d006d4",
+       "source": "Bank of Canada",
+       "url": "https://www.bankofcanada.ca/valet/observations/group/FX_RATES_DAILY/json?recent=3"
+      },
+      {
+       "cache": "miss",
+       "license": "NLOD 2.0",
+       "ms": 1283,
+       "ok": true,
+       "retrieved_at": "2026-12-29T19:37:37.067Z",
+       "sha256": "938171fa8e6bd0bcd910a44b1fc7fe75d77a324fe9955536912f8d4996be055b",
+       "source": "Norges Bank",
+       "url": "https://data.norges-bank.no/api/data/EXR/B..NOK.SP?format=csv&locale=en&lastNObservations=1"
+      }
+     ],
+     "result": {
+      "currency": "EUR",
+      "rate": 0.9379080499,
+      "reference_date": "2026-12-29",
+      "unit": "EUR per USD"
+     },
+     "served_at": "2026-12-29T19:37:37.067Z",
+     "verification": {
+      "checks": [
+       {
+        "agrees": true,
+        "difference_pct": 0.0002,
+        "reference_date": "2026-12-29",
+        "source": "European Central Bank",
+        "value": 0.9379103357719002
+       },
+       {
+        "agrees": true,
+        "difference_pct": -0.0002,
+        "reference_date": "2026-12-29",
+        "source": "Norges Bank",
+        "value": 0.9379057640813643
+       },
+       {
+        "agrees": true,
+        "difference_pct": 0.402,
+        "older_date": true,
+        "reference_date": "2026-12-24",
+        "source": "Bank of Canada",
+        "value": 0.9341368078175896
+       }
+      ],
+      "method": "median of the newest central bank reference rates",
+      "status": "corroborated",
+      "tolerance_pct": 0.5
+     },
+     "version": "1.0.0"
+    }
+   },
+   "direct": {
+    "rate": 0.9379080499
+   },
+   "passed_on_unchanged": true,
+   "comparison": {
+    "source": "open.er-api.com daily rate",
+    "value": 0.9379080499,
+    "reference": 0.936437,
+    "tolerance": 0.00936437,
+    "difference": 0.001471049900000021,
+    "within": true
+   }
+  }
+ ],
+ "not_asked": [
+  "intelmesh-certificate SSL_VERIFICATION_CERT",
+  "intelmesh-cve CVE_LOOKUP_CVSS",
+  "intelmesh-macro MACRO_ECONOMIC_INDICATOR_GENERAL",
+  "intelmesh-weather-verify WEATHER_FORECAST_VERIFY_GENERAL",
+  "intelmesh-fx FX_NOW_SEK",
+  "intelmesh-fx CURRENCY_EXCHANGE_CONVERT"
+ ],
+ "spend": {
+  "before_usd": "9.8",
+  "after_usd": "9.79"
+ },
+ "summary": {
+  "intents": 1,
+  "listed": 1,
+  "params_fit": 1,
+  "answered": 1,
+  "passed_on_unchanged": 1,
+  "paid_usd": 0.01
+ },
+ "finished_at": "2026-12-29T19:37:42.186Z"
+}

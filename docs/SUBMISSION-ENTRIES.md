@@ -37,7 +37,7 @@ Checked 24 December 2026, 04:37 UTC. The Miner entry is otherwise ready.
 
 **Summary.** IntelMesh answers business questions from official and openly available records. Where more than one source exists, it compares them and shows any conflict. Each answer lists its sources, times, licences and content hashes. When no source can answer, it returns an error instead of a guess.
 
-**Inventory.** 15 services with 20 Miner–Intent pairs, all callable at the public address. The four FX Intents are one capability, and so are the first three weather Intents. On 29 December 2026 four Miners are active on Telegraph: #7337 (macro), #7329 (observed), #7665 (CVE severity) and #7667 (website certificate, a newer service). Registration #7152, which held them together, was rejected.
+**Inventory.** 15 services with 20 Miner–Intent pairs, all callable at the public address. The four FX Intents are one capability, and so are the first three weather Intents. On 29 December 2026 five Miners are active on Telegraph: #7337 (macro), #7329 (observed), #7665 (CVE severity), #7666 (exchange rates) and #7667 (website certificate, a newer service). Registration #7152, which held them together, was rejected.
 
 | Service | Canonical Intents | Main mission |
 |---|---|---|

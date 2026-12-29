@@ -1,6 +1,6 @@
 # ACADEMIC_SEARCH judge adapter
 
-A small adapter (`lora-v2`, about 3 MB) for Telegraph's judge model. It helps the judge choose the right scholarly answer over a wrong one, including wrong DOIs, authors and titles. It is registered on Ethereum Sepolia as 2156.
+A small adapter (`lora-v2`, about 3 MB) for Telegraph's judge model. It helps the judge choose the right scholarly answer over a wrong one, including wrong DOIs, authors and titles. It was registered on Ethereum Sepolia as 2156. Telegraph rejected that registration on 29 December 2026 without scoring it, because our scoring server was off.
 
 | File | What it holds |
 |---|---|

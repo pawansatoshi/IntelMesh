@@ -1,20 +1,20 @@
 # Remaining steps on the phone
 
-Updated 29 December 2026, 12:20 UTC (5:50 PM India time). Entries close on **2 January 2027, 5:29 AM India time**. Chrome on the phone is enough. The entry form needs a sign-in and no wallet signature. It costs nothing.
+Updated 29 December 2026, 19:45 UTC (30 December, 1:15 AM India time). Entries close on **2 January 2027, 5:29 AM India time**. Chrome on the phone is enough. The entry form needs a sign-in and no wallet signature. It costs nothing.
 
 | What | State on 29 December | Your step | Latest safe day |
 |---|---|---|---|
 | Miners #7337 and #7329 | Active and entered | None | |
 | Miner #7665, CVE severity | Active, not entered | Step 1 | 31 December |
 | Miner #7667, website certificate | Active, not entered | Step 1 | 31 December |
-| Miner #7666, exchange rates | All three question types passed, not active yet | Wait for our message | |
-| Adapter #2156 | Entered. Telegraph still lists it as pending | Step 2 | 31 December |
+| Miner #7666, exchange rates | Active, not entered | Step 1 | 31 December |
+| Adapter #2156 | Entered. Telegraph rejected it on 29 December because our scoring server was off | Step 2 | 31 December |
 | Evaluation rows | 1,350 of 1,351 accepted rows entered. One is left out on purpose | None | |
 | Miner #7152 | Entered, but Telegraph rejected the registration | Step 4 | 31 December |
 | More Miners | Files ready | Step 3, as our message says | Register by 30 December |
 | Contract security | No finding, so no entry | None | |
 
-## Step 1: enter the two active Miners
+## Step 1: enter the active Miners
 
 About 10 minutes for each.
 
@@ -22,14 +22,16 @@ About 10 minutes for each.
 2. Under **Miners / Providers**, tick registration 7665. Leave every other box unticked.
 3. Copy the text box by box from [Entry for Miner #7665](entries/miner-7665.md). The order is the same as in the form.
 4. Press **Submit contributions**.
-5. Do the same for 7667 with [Entry for Miner #7667](entries/miner-7667.md).
-6. Open **My submissions** and check that both are there. Send us a screenshot.
+5. Do the same for 7667 with [Entry for Miner #7667](entries/miner-7667.md), and for 7666 with [Entry for Miner #7666](entries/miner-7666.md).
+6. Open **My submissions** and check that all of them are there. Send us a screenshot.
 
 Don't press Withdraw on anything.
 
 ## Step 2: update the adapter entry
 
-In **My submissions**, press **Edit** on the adapter entry. Compare it with [Entry for adapter #2156](entries/adapter-2156.md), replace what differs, and press **Save changes**. Telegraph needs our scoring server only when its check starts. We will tell you if you have to start the codespace.
+In **My submissions**, press **Edit** on the adapter entry. Compare it with [Entry for adapter #2156](entries/adapter-2156.md), replace what differs, and press **Save changes**. The boxes "Adapter version", "How to run it" and "Reproduction and test evidence" changed on 29 December. Don't withdraw the entry. An entry can't be moved to another registration, so a new adapter gets its own entry.
+
+If you register a new adapter, start the codespace first and keep it on until Telegraph gives its verdict. It stops after 12 hours at most, so open the same one again every morning and evening. Three failed calls reject the adapter. The steps and limits are in the [server guide](evaluators/SERVER.md).
 
 ## Step 3: register and enter more Miners
 
