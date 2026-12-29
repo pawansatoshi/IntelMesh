@@ -5,7 +5,7 @@ const line=(...parts)=>parts.flat().filter(Boolean).join(', ')
 const digits=v=>String(v??'').replace(/\D/g,'')
 
 const forms={AG:'Aktiengesellschaft',AB:'Aktiebolaget|Aktiebolag','A/S':'Aktieselskab',Oy:'Osakeyhtiö',Oyj:'Oyj',NV:'Naamloze Vennootschap',BV:'Besloten Vennootschap'}
-async function gleif(s,company,country){
+async function gleif(s,company,country,bare=false){
   const o={ttl:hour,stale:24*hour,license:'CC0 1.0',accept:'application/vnd.api+json',absent:[404]},base='https://api.gleif.org/api/v1/lei-records'
   const shape=r=>{
     const e=r.attributes.entity,a=e.legalAddress
@@ -25,7 +25,7 @@ async function gleif(s,company,country){
   }
   if(digits(company).length>=5&&/^[A-Z]{0,3}[\d .-]+$/i.test(company.trim()))return query({'filter[entity.registeredAs]':company.trim()})
   const exact=await query({'filter[entity.legalName]':company}),wanted=companyWords(company),fits=list=>list.some(r=>nameScore(wanted,companyWords(r.legal_name))>=0.97)
-  if(fits(exact))return exact
+  if(fits(exact)&&!bare)return exact
   // Registers often hold the legal form in full: "Siemens Aktiengesellschaft", not "Siemens AG".
   const wide=company.replace(/\b(AG|AB|A\/S|Oyj?|N\.?V\.?|B\.?V\.?)(?=[\s.,]*$)|^AB(?=\s)/,f=>forms[f.replace(/\./g,'')]??f)
   const spelled=wide.includes('|')?wide.match(/\S+\|\S+/)[0].split('|').map(f=>wide.replace(/\S+\|\S+/,f)):wide===company?[]:[wide]
@@ -47,13 +47,14 @@ async function france(s,company){
 const national={NO:[NO,norway],FR:[FR,france]}
 export async function findCompany(s,company,country){
   const isId=/^[A-Z0-9]{18}\d\d$/i.test(company.trim())||(digits(company).length>=5&&!/\p{L}{4}/u.test(company)),wanted=companyWords(company)
-  const options=[{source:GLEIF,read:()=>gleif(s,company,country)}]
+  const bare=wanted.length===words(company).length,options=[{source:GLEIF,read:()=>gleif(s,company,country,bare)}]
   if(national[country])options.push({source:national[country][0],read:()=>national[country][1](s,company)})
   const {answers,failures}=await s.consult(options)
   const all=answers.flatMap(a=>a.value).map(r=>({...r,score:isId?1:Math.max(...[r.legal_name,...(r.other_names??[])].map(n=>nameScore(wanted,companyWords(n))))}))
     .filter(r=>!country||r.country===country||r.jurisdiction?.startsWith(country))
     // The full name with its legal form breaks ties between a parent and its namesakes.
-    .sort((a,b)=>b.score-a.score||nameScore(words(company),words(b.legal_name))-nameScore(words(company),words(a.legal_name))||b.active-a.active)
+    // Without a legal form, a group's companies all fit the name. The oldest is usually the parent, and the reply lists the others.
+    .sort((a,b)=>b.score-a.score||(bare&&a.incorporated&&b.incorporated?a.incorporated.localeCompare(b.incorporated):0)||nameScore(words(company),words(b.legal_name))-nameScore(words(company),words(a.legal_name))||b.active-a.active)
   // A namesake with an extra word is another company: "Investor AB" is not "Beltran Investor AB". Only a short name such as "Toyota" may go on.
   const extra=r=>{
     const names=[r.legal_name,...(r.other_names??[])].map(companyWords)
@@ -94,11 +95,12 @@ export const registry={
       {check:'active status',source:peer.source,value:peer.active,agrees:peer.active===best.active},
       {check:'legal name',source:peer.source,value:peer.legal_name,agrees:nameScore(companyWords(peer.legal_name),companyWords(best.legal_name))>=0.9}]:[]
     // A national register is the authority for its own companies. The LEI record follows it.
+    const others=candidates.filter(c=>c.score>=0.97&&c.number!==best.number&&words(q.company).length===companyWords(q.company).length).slice(0,4)
     const lead=peer&&best.source===GLEIF?peer:best,lei=best.lei??peer?.lei??null,regId=lead.number??best.lei
     const since=lead.incorporated??best.incorporated
     // The register also keeps former and trading names. The reply says so when one of those matched, because the legal name then looks like another company.
     const alias=nameScore(companyWords(q.company),companyWords(lead.legal_name))<0.82?[...(lead.other_names??[]),...(best.other_names??[])].map(n=>({n,score:nameScore(companyWords(q.company),companyWords(n))})).filter(x=>x.score>=0.82).sort((a,b)=>b.score-a.score)[0]?.n:null
-    const answer=`${alias?`"${alias}" is another or former name of ${lead.legal_name.replace(/\.$/,"")}. `:''}${lead.legal_name} is ${lead.active?'an active':'an inactive'} company registered in ${countryName(lead.country)??lead.jurisdiction}${lead.jurisdiction&&lead.jurisdiction!==lead.country?' ('+lead.jurisdiction+')':''}. Registration number: ${regId}.${lei&&lei!==regId?' LEI: '+lei+'.':''}${since?' Incorporated: '+since+'.':''}${lead.address?' Registered address: '+lead.address+'.':''} Source: ${lead.source}${peer?', confirmed by '+(lead===peer?best:peer).source:''}. Directors and owners are not in this record.`
+    const answer=`${alias?`"${alias}" is another or former name of ${lead.legal_name.replace(/\.$/,"")}. `:''}${lead.legal_name} is ${lead.active?'an active':'an inactive'} company registered in ${countryName(lead.country)??lead.jurisdiction}${lead.jurisdiction&&lead.jurisdiction!==lead.country?' ('+lead.jurisdiction+')':''}. Registration number: ${regId}.${lei&&lei!==regId?' LEI: '+lei+'.':''}${since?' Incorporated: '+since+'.':''}${lead.address?' Registered address: '+lead.address+'.':''} Source: ${lead.source}${peer?', confirmed by '+(lead===peer?best:peer).source:''}. ${others.length?'Other companies share this name: '+others.map(c=>c.legal_name+' ('+(countryName(c.country)??c.country)+(c.branch?', branch':'')+')').join('; ')+'. Add the legal form or country to choose one. ':''}Directors and owners are not in this record.`
     return {result:{legal_name:lead.legal_name,registration_id:regId,lei,active:lead.active,jurisdiction:lead.jurisdiction,registered_address:lead.address,
       incorporated:lead.incorporated??best.incorporated,answer,match_score:best.score,other_candidates:candidates.map(brief)},
       verification:{status:!checks.length?'single_source':checks.every(c=>c.agrees)?'corroborated':'conflict',method:'register records compared',checks}}
@@ -126,7 +128,7 @@ async function outside(s,q,number){
   }
   const land=number.match(/^(AE|GB|CH|AU|IN|SA|US)(.+)$/),kind=land&&formats[land[1]],fits=kind?kind.ok(land[2])||(land[1]==='IN'&&kind.ok(number)):null
   const found=await findCompany(s,q.vendor,land?.[1]).catch(()=>null),r=found?.best,checks=[...(kind?[{check:kind.name+' format',value:number,agrees:fits}]:[]),...(r?[{check:'active company in the register',source:r.source,value:r.legal_name,lei:r.lei??null,agrees:r.active}]:[])]
-  const same=r?(found.candidates??[]).filter(c=>c.score>=0.97&&c.number!==r.number).slice(0,3):[]
+  const same=r?(found.candidates??[]).filter(c=>c.score>=0.97&&c.number!==r.number).slice(0,4):[]
   const company=r?` A company called ${r.legal_name} is ${r.active?'active':'inactive'} in the ${r.source} register (${r.number??r.lei}${r.address?', '+r.address:''}).${same.length?' Others share the name: '+same.map(c=>c.legal_name+' ('+(countryName(c.country)??c.country)+(c.branch?', branch':'')+')').join('; ')+'.':''}`:found?' No matching company was found in the global LEI register, which does not prove that it is unregistered.':''
   if(kind&&!fits)return result(false,null,r?.address??null,'reject','The number breaks the official format.',`${q.vendor} does not check out as given: ${number} is not a well-formed ${kind.name}, which has ${kind.rule}.${company} Ask the supplier for the tax certificate before onboarding or paying.`,checks)
   return result(null,null,r?.address??null,'review',number?'No free public register confirms this number.':'No tax number was given.',`${q.vendor} is not verified and needs a manual check: ${!number?'no tax number was given':kind?`${number} has the right format for a ${kind.name}, but no free public register confirms who holds it`:`${number} is not an EU VAT number, and its country could not be told from the number`}.${company} Ask the supplier for the tax certificate before onboarding or paying.`,checks)
@@ -144,8 +146,15 @@ export const vendor={
     // Spanish and Italian companies often quote the number without its country code. The legal form after the name settles which country it is.
     const number=/^[ABCDEFGHJNPQRSUVW]\d{7}[0-9A-J]$/.test(plain)&&/\bS\.? ?(?:L|A)\.?(?: ?U\.?)?[\s.]*$/i.test(q.vendor)?'ES'+plain:/^\d{11}$/.test(plain)&&/\bS\.? ?(?:R\.? ?L|P\.? ?A)\.?[\s.]*$/i.test(q.vendor)?'IT'+plain:plain,m=number.match(vat)
     if(!m)return outside(s,q,number)
-    const d=await s.get(VIES,'https://ec.europa.eu/taxation_customs/vies/rest-api/check-vat-number',{body:{countryCode:m[1],vatNumber:m[2]},ttl:hour,timeout:12000,gap:500,license:'European Commission, source attribution'})
-    if(typeof d.valid!=='boolean'||(d.userError&&!['VALID','INVALID'].includes(d.userError)))throw unavailable('The national VAT register did not answer. This says nothing about the number.')
+    // A busy national register answers "too many requests" inside a normal reply. That is not kept, and is asked again after a rest.
+    const settled=d=>typeof d.valid==='boolean'&&(!d.userError||['VALID','INVALID'].includes(d.userError))
+    let d,fault
+    for(let i=0;i<6&&!(d&&settled(d));i++){
+      if(i)await new Promise(r=>setTimeout(r,Math.min(1000*i,3000)))
+      d=await s.get(VIES,'https://ec.europa.eu/taxation_customs/vies/rest-api/check-vat-number',{body:{countryCode:m[1],vatNumber:m[2]},ttl:hour,keep:settled,timeout:12000,gap:500,license:'European Commission, source attribution'}).catch(error=>{fault=error;return null})
+    }
+    if(!d)throw fault
+    if(!settled(d))throw unavailable('The national VAT register did not answer. This says nothing about the number.')
     const known=v=>v&&!/^-+$/.test(v.trim())?v.trim().replace(/\s*\n\s*/g,', '):null,name=known(d.name)
     const parts=name?name.split('||').map(x=>x.trim()).filter(Boolean):[]
     const score=parts.length?Math.max(...parts.map(p=>nameScore(companyWords(q.vendor),companyWords(p)))):null,checks=[]

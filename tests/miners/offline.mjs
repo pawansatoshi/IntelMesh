@@ -543,3 +543,11 @@ test('a foreign branch never stands in for the company that owns it',async()=>{
   assert.equal((await app.run('registry',{company:'Tata Consultancy Services'})).result.registration_id,'L22210')
   const v=await app.run('vendor',{vendor:'Tata Consultancy Services'});assert.match(v.result.answer,/TATA CONSULTANCY SERVICES LIMITED is active.*Others share the name: Tata Consultancy Services \(Norway, branch\)/)
 })
+test('a busy tax register is asked again, and companies that share a name are listed',async()=>{
+  let n=0
+  const app=service(network([['taxation_customs',()=>++n<3?{valid:false,userError:'MS_MAX_CONCURRENT_REQ'}:{valid:true,userError:'VALID',name:'ACME GMBH',address:'A'}],['gleif.org',{data:[]}]]).options)
+  const v=await app.run('vendor',{vendor:'Acme GmbH',vat_number:'DE143454214'});assert.equal(v.result.valid,true);assert.equal(n,3)
+  const rec=(name,number,country,born)=>{const r=lei(name,number,country);r.attributes.entity.legalAddress.country=country;r.attributes.entity.creationDate=born+'T00:00:00Z';return r}
+  const two=service(network([['gleif.org',{data:[rec('INFOSYS S.R.L.','IT1','IT','2014-01-01'),rec('INFOSYS LIMITED','L85110','IN','1981-07-02')]}]]).options)
+  const r=await two.run('registry',{company:'Infosys'});assert.equal(r.result.registration_id,'L85110');assert.match(r.result.answer,/Other companies share this name: INFOSYS S\.R\.L\. \(Italy\)/)
+})

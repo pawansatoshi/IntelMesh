@@ -68,14 +68,22 @@ const indexes={
   [AX]:async(s,q)=>{
     if(q.reviewed||q.author)return null
     const phrase=q.title.replace(/[^\p{L}\p{N} -]+/gu,' ').trim()
-    const terms='(ti:"'+phrase+'" OR ('+q.terms.map(t=>'all:'+t).join(' AND ')+'))'+(q.from?' AND submittedDate:['+q.from+'01010000 TO 300012312359]':'')
-    const xml=await s.get(AX,'https://export.arxiv.org/api/query?'+new URLSearchParams({search_query:terms,max_results:'100',sortBy:'relevance'}),{ttl:24*hour,stale:72*hour,timeout:8000,limit:3000000,gap:3000,parse:t=>t,accept:'application/atom+xml',license:'CC0 1.0 metadata'})
-    const pick=(x,tag)=>x.match(new RegExp('<'+tag+'(?:\\s[^>]*)?>([\\s\\S]*?)</'+tag+'>'))?.[1]
-    return {total:+(pick(xml,'opensearch:totalResults')??0),items:[...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].map(([,e])=>{
-      const id=pick(e,'id')?.match(/abs\/(.+?)(?:v\d+)?$/)?.[1]
-      return {doi:doi(pick(e,'arxiv:doi')??(id?'10.48550/arxiv.'+id:'')),title:plain(pick(e,'title')),year:+pick(e,'published')?.slice(0,4)||null,venue:'arXiv',cited:null,retracted:false}
-    })}
-  }
+    // arXiv limits shared addresses, so its register of identifiers is asked at the same moment.
+    const spare=s.get(DC,'https://api.datacite.org/dois?'+new URLSearchParams({'client-id':'arxiv.content','page[size]':'20',query:(q.titled||q.terms.length<3?'titles.title:"'+phrase+'"':q.terms.map(t=>'titles.title:'+t).join(' AND '))+(q.from?' AND publicationYear:['+q.from+' TO *]':'')}),{ttl:24*hour,stale:72*hour,timeout:12000,limit:3000000,license:'CC0 1.0'})
+      .then(r=>r.data.length?{total:r.meta?.total??r.data.length,items:r.data.map(({attributes:x})=>({doi:doi(x.doi),title:plain(x.titles?.[0]?.title),year:x.publicationYear??null,venue:'arXiv',cited:x.citationCount??null,authors:(x.creators??[]).map(c=>c.familyName??c.name.split(',')[0]).filter(Boolean),retracted:false}))}:Promise.reject(missing('No arXiv title fits')))
+    spare.catch(()=>{})
+    const own=arxiv(s,q,phrase)
+    return Promise.any([spare,own.then(r=>r.items.length?r:Promise.reject(missing('No arXiv paper fits')))]).catch(()=>own)
+  },
+}
+async function arxiv(s,q,phrase){
+  const terms='(ti:"'+phrase+'" OR ('+q.terms.map(t=>'all:'+t).join(' AND ')+'))'+(q.from?' AND submittedDate:['+q.from+'01010000 TO 300012312359]':'')
+  const xml=await s.get(AX,'https://export.arxiv.org/api/query?'+new URLSearchParams({search_query:terms,max_results:'100',sortBy:'relevance'}),{ttl:24*hour,stale:72*hour,timeout:8000,limit:3000000,gap:3000,parse:t=>t,accept:'application/atom+xml',license:'CC0 1.0 metadata'})
+  const pick=(x,tag)=>x.match(new RegExp('<'+tag+'(?:\\s[^>]*)?>([\\s\\S]*?)</'+tag+'>'))?.[1]
+  return {total:+(pick(xml,'opensearch:totalResults')??0),items:[...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].map(([,e])=>{
+    const id=pick(e,'id')?.match(/abs\/(.+?)(?:v\d+)?$/)?.[1]
+    return {doi:doi(pick(e,'arxiv:doi')??(id?'10.48550/arxiv.'+id:'')),title:plain(pick(e,'title')),year:+pick(e,'published')?.slice(0,4)||null,venue:'arXiv',cited:null,retracted:false}
+  })}
 }
 const DC='DataCite'
 const people=list=>list.length>6?list.slice(0,3).join(', ')+' and '+(list.length-3)+' others':list.length>1?list.slice(0,-1).join(', ')+' and '+list.at(-1):list[0]??''
@@ -145,10 +153,10 @@ export const papers={
     }
     const found=[...merged.values()]
     let removed=found.filter(m=>m.retracted).length
-    // One title can have several DOIs, such as a talk and the later article. The most cited one stands for all.
+    // One title can have several DOIs, such as a talk and the later article. The most cited one stands for all, or the earliest when neither is cited more.
     const cited=m=>m.cited??0
     const top=found.filter(m=>!m.retracted&&m.match>=0.34).sort((a,b)=>b.rank-a.rank).filter((m,i,all)=>all.findIndex(o=>o.key===m.key)===i)
-      .map(m=>found.filter(o=>o.key===m.key&&!o.retracted).reduce((x,y)=>cited(y)>2*cited(x)?y:x,m)).slice(0,10)
+      .map(m=>found.filter(o=>o.key===m.key&&!o.retracted).reduce((x,y)=>cited(y)>2*cited(x)||(cited(x)<=2*cited(y)&&y.year&&y.year<x.year)?y:x,m)).slice(0,10)
     // Look up papers found in only one index by DOI in another, so each identifier is checked twice where possible.
     const confirm=async(source,list)=>{
       const ask=list.filter(m=>!m.indexes.includes(source)&&!/[,|]/.test(m.doi))
