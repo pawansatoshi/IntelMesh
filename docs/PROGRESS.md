@@ -1,5 +1,18 @@
 # IntelMesh progress
 
+## 29 December 2026 — four additional specialist registrations
+
+The signed-in Anjoman portal displayed **Miner registered** and returned a separate Sepolia transaction for each of these four descriptors pinned to `7628289e3db1453bbb325a5446643818ae37c045`. The owner approved a maximum 1.40 test USDC bond across the 12 candidates; actual quoted bonds for these four total 0.42 test USDC. Gas was sponsored. No existing registration was edited or deregistered.
+
+| Specialist | Intent(s) | Test USDC bond | Registration transaction |
+|---|---|---:|---|
+| Forecast | WEATHER_FORECAST_GENERAL | 0.07 | [Receipt](https://sepolia.etherscan.io/tx/0x012845cce4fe025c38698b5dee6c7b6474f58126f2e24639418ee97950573b31) |
+| CVE | CVE_LOOKUP_CVSS | 0.07 | [Receipt](https://sepolia.etherscan.io/tx/0x4f5b60818ddb479f7dcfc6c6e3e13b985c563c18fb9ab2c38982c87f823df414) |
+| FX | FX_NOW_EUR, FX_NOW_SEK, CURRENCY_EXCHANGE_CONVERT | 0.21 | [Receipt](https://sepolia.etherscan.io/tx/0xaf86391d3b74ea5fad781132cf34532a6b15608f083bfbbe7393a3857fa8ee95) |
+| Certificate | SSL_VERIFICATION_CERT | 0.07 | [Receipt](https://sepolia.etherscan.io/tx/0x3875b7589a143212fe5cd97525938ea6b59334b0b35cb3500aba14e032ea8bee) |
+
+These are **registration confirmations, not activation or hackathon entry confirmations**. The dashboard still showed two live and nine rejected older registrations immediately after the fourth receipt; the new registration IDs were not indexed in the visible list. Reconcile all four transaction receipts with the registry before any retry or further bond expenditure. The portal's endpoint preflight marked them accepted, including HTTP 400 responses on parameterless probes; that does not establish graded answer accuracy. Eight other candidate descriptors are still not registered: grid-price, wallet, vendor, registry, DNS, storm, patch-order, literature. The remaining approved ceiling is 0.98 test USDC, not an instruction to expend it blindly. Do not repeat these four transactions.
+
 ## Current checkpoint: 29 December 2026 (submission reconciliation)
 
 - **Live service: verified.** The address runs `7628289`. Its [release run](https://github.com/pawansatoshi/IntelMesh/actions/runs/52465568274) passed 102 of 103 live cases and is marked failed. The one miss is a Bitcoin balance: the case demanded two sources and only one answered in time, and the reply said so. `main` holds this version plus three small changes that are not released: that case now accepts one source, plain certificate questions reach the new check, and the website has a headline for it. The version before, `c07b4a8`, passed [94 of 94](https://github.com/pawansatoshi/IntelMesh/actions/runs/52464252066). We chose the cases ourselves, so this does not measure accuracy on other questions.
