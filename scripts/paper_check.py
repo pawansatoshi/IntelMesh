@@ -2,7 +2,7 @@
 
 The expected DOIs were written down by hand before asking. Each is first looked up at doi.org, so that a wrong one shows.
 """
-import json, re, time, urllib.error, urllib.parse, urllib.request
+import http.client, json, re, time, urllib.error, urllib.parse, urllib.request
 
 ARXIV = '10.48550/arxiv.'
 PAPERS = [
@@ -29,15 +29,15 @@ PAPERS = [
 
 def get(url, accept='application/json'):
     try:
-        with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'evidence-client/1.0', 'Accept': accept}), timeout=60) as reply:
+        with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'evidence-client/1.0', 'Accept': accept}), timeout=45) as reply:
             return reply.status, reply.read()
     except urllib.error.HTTPError as error:
-        return error.code, error.read()
-    except OSError as error:
+        return error.code, b''
+    except (OSError, http.client.HTTPException) as error:
         return 0, str(error).encode()
 
 
-right = 0
+right = unanswered = 0
 for title, accepted in PAPERS:
     for doi in accepted:
         code, body = get('https://doi.org/' + doi, 'application/vnd.citationstyles.csl+json')
@@ -57,10 +57,13 @@ for title, accepted in PAPERS:
     dois = [d.lower() for d in result.get('dois') or []]
     place = next((i + 1 for i, d in enumerate(dois) if d in accepted), None)
     right += place == 1
+    unanswered += code != 200 or not dois
     print('RIGHT' if place == 1 else 'WRONG', repr(title), code, f'{took:.1f}s', 'place', place, 'first', dois[:1], '|', result.get('brief') or reply.get('error'))
     if place != 1:
         print('  ', re.sub(r'\s*\n', ' / ', result.get('answer') or '')[:700])
     silent = [f"{s.get('source')}:{s.get('error')}" for s in reply.get('provenance') or [] if isinstance(s, dict) and s.get('ok') is False]
     print('   silent', silent, [(c.get('source'), c.get('agrees')) for c in (reply.get('verification') or {}).get('checks') or [] if c.get('check') == 'index answered'])
     time.sleep(8)
-print('TOTAL', right, 'of', len(PAPERS))
+print('TOTAL', right, 'of', len(PAPERS), 'and', unanswered, 'without an answer')
+if unanswered:
+    raise SystemExit(1)
